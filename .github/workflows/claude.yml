@@ -1,0 +1,74 @@
+# Claude arbeitet Issues ab: Label "claude" an einem Issue oder "@claude" in einem Kommentar.
+# Das Label setzt du selbst (sofort) oder claude-queue.yml (Warteschlange, Label "claude-queue").
+# Stack-unabhaengig. Toolchain und erlaubte Build-/Test-Befehle kommen aus
+# .github/actions/toolchain/action.yml (siehe README).
+name: Claude
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+
+jobs:
+  claude:
+    # Reviews von Bots (Vibe) behandelt claude-fix.yml, deshalb hier ausgeschlossen.
+    if: >-
+      (github.event_name == 'issues' && github.event.label.name == 'claude') ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude') &&
+        github.event.review.user.type != 'Bot')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # Sonst pusht git mit dem Workflow-Token (github-actions[bot]); solche Pushes
+          # starten Vibe Review nur nach manuellem "Approve and run". Die Action setzt Claudes App-Token.
+          persist-credentials: false
+          fetch-depth: 0   # volle Historie, damit Claude main mergen kann (Merge-Konflikte)
+
+      # Die Action holt den Branch, bevor sie ihr eigenes Token einrichtet, und braucht dafuer kurz das
+      # Workflow-Token. Es steht hier direkt in .git/config, dort entfernt die Action es danach wieder.
+      # (Den Eintrag von actions/checkout v6 entfernt sie nicht, deshalb persist-credentials: false.)
+      - name: Git-Zugang fuer die Branch-Vorbereitung
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
+
+      - uses: ./.github/actions/toolchain
+        id: toolchain
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          label_trigger: claude
+          # Die Vibe-App setzt das Label aus der Warteschlange und meldet Merge-Konflikte per @claude.
+          allowed_bots: "m4ddin-vibe-reviewer[bot]"
+          # PRs von Claude selbst (Autor claude[bot]) gelten der Action sonst als "nicht vertrauenswuerdig":
+          # dann sperrt sie Build- und Testbefehle (dotnet, npm, composer ...). Fuer fremde PRs bleibt die Sperre.
+          restrict_untrusted_prs: ${{ (github.event.pull_request.user.login || github.event.issue.user.login) != 'claude[bot]' }}
+          additional_permissions: |
+            actions: read
+          # gh pr create braucht kein eigenes GH_TOKEN: Die Action setzt es selbst auf das Token der
+          # Claude-App. Ein PR mit diesem Token startet Vibe Review, einer mit github.token nicht.
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash(gh pr create *),Bash(gh pr list *),Bash(git fetch *),Bash(git merge *),Bash(git status),Bash(git diff *),Bash(head *),Bash(tail *),Bash(grep *),Bash(wc *),Bash(ls *),${{ steps.toolchain.outputs.allowed-tools }}"
+            --append-system-prompt "Führe Shell-Befehle einzeln aus, nur die freigegebenen, ohne cd, && oder ;. Pipes in head, tail, grep oder wc sind erlaubt. Wenn dir Informationen fehlen, um das Issue sicher umzusetzen, implementiere nichts. Beende deine Antwort dann mit einem Abschnitt, der mit der Zeile '### Rückfragen' beginnt, gefolgt von nummerierten Fragen. Die Antworten kommen später als neuer @claude-Kommentar. Wenn du ein Issue umgesetzt, committet und gepusht hast und für deinen Branch noch kein Pull Request existiert (gh pr list --head <branch>), öffne selbst einen mit gh pr create --base main --head <branch> --title '<Issue-Titel>' und einem Body mit kurzer Zusammenfassung, deinen Annahmen und der Zeile 'Closes #<Issue-Nummer>'. Nenne den Link zum Pull Request in deiner Antwort. Wirst du gebeten, einen Merge-Konflikt mit main zu lösen: git fetch origin main, git merge origin/main, Konflikte im Sinne beider Änderungen auflösen, Tests ausführen, committen und auf den PR-Branch pushen."
