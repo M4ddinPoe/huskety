@@ -1,0 +1,7 @@
+# Lokale Einstellungen mit Schluessel
+appsettings.Local.json
+
+# Echte Fotos und erkannter Text bleiben auf dem eigenen Rechner
+photos/*
+!photos/.gitkeep
+output/

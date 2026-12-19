@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Paketversionen fuer die PoCs unter poc/. Die PoCs gehoeren nicht zur Solution;
+    diese Datei haelt ihre Versionen trotzdem zentral an einer Stelle.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>
