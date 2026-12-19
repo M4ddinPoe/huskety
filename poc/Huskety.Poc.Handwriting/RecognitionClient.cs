@@ -21,8 +21,7 @@ internal sealed class RecognitionClient(HttpClient http, PocSettings settings)
             throw new HttpRequestException($"HTTP {(int)response.StatusCode}: {shortBody}");
         }
 
-        return JsonNode.Parse(body)?["choices"]?[0]?["message"]?["content"]?.ToString()
-            ?? throw new HttpRequestException("Antwort enthaelt keine Nachricht (choices[0].message.content).");
+        return ChatResponseReader.ReadContent(body);
     }
 
     private JsonObject CreatePayload(string dataUrl)

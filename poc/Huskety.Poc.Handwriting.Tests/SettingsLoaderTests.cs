@@ -80,6 +80,8 @@ public sealed class SettingsLoaderTests
     [InlineData("""{"Recognition": {"ApiKey": "test-key", "Endpoint": "keine adresse"}}""", "Endpoint")]
     [InlineData("""{"Recognition": {"ApiKey": "test-key", "Model": ""}}""", "Model")]
     [InlineData("""{"Recognition": {"ApiKey": "test-key", "Prompt": 5}}""", "Prompt")]
+    [InlineData("""{"Recognition": {"ApiKey": "test-key", "JsonMode": "ja"}}""", "JsonMode")]
+    [InlineData("""{"Recognition": {"ApiKey": "test-key", "JsonMode": 1}}""", "JsonMode")]
     [InlineData("""{"Recognition": """, "appsettings.Local.json")]
     public void Load_InvalidLocalValue_ThrowsWithNameOfProblem(string local, string expectedInMessage)
     {

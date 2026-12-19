@@ -63,7 +63,7 @@ internal static class SettingsLoader
             Model: Require(section, "Model"),
             ApiKey: apiKey,
             Prompt: Require(section, "Prompt"),
-            JsonMode: section["JsonMode"]?.GetValue<bool>() ?? true,
+            JsonMode: ReadBool(section, "JsonMode", fallback: true),
             PhotosDirectory: ReadString(section, "PhotosDirectory") ?? "photos",
             OutputDirectory: ReadString(section, "OutputDirectory") ?? "output");
     }
@@ -84,6 +84,13 @@ internal static class SettingsLoader
         ReadString(section, key) is { Length: > 0 } value
             ? value
             : throw new InvalidOperationException($"'{Section}:{key}' fehlt in den AppSettings.");
+
+    private static bool ReadBool(JsonObject section, string key, bool fallback) => section[key] switch
+    {
+        null => fallback,
+        JsonValue value when value.TryGetValue<bool>(out var flag) => flag,
+        _ => throw new InvalidOperationException($"'{Section}:{key}' muss true oder false sein."),
+    };
 
     private static string? ReadString(JsonObject section, string key) =>
         section[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;

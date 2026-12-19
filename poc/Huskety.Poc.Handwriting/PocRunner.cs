@@ -67,14 +67,20 @@ internal static class PocRunner
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
-        var client = new RecognitionClient(http, settings);
         Console.WriteLine($"{photos.Count} Fotos, Modell {settings.Model}, Adresse {settings.Endpoint}");
+        return await ProcessPhotosAsync(
+            new RecognitionClient(http, settings), settings.Model, photos, outputDirectory, cancellationToken);
+    }
 
+    /// <summary>Verarbeitet alle Fotos; ein Fehler bei einem Foto haelt die uebrigen nicht auf.</summary>
+    internal static async Task<int> ProcessPhotosAsync(
+        RecognitionClient client, string model, IReadOnlyList<Photo> photos, string outputDirectory, CancellationToken cancellationToken)
+    {
         var succeeded = 0;
         foreach (var photo in photos)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (await ProcessAsync(client, settings.Model, photo, outputDirectory, cancellationToken))
+            if (await ProcessAsync(client, model, photo, outputDirectory, cancellationToken))
             {
                 succeeded++;
             }
@@ -117,6 +123,6 @@ internal static class PocRunner
 
     /// <summary>Fehler, die nur ein Foto betreffen: der Lauf geht mit dem naechsten Foto weiter.</summary>
     private static bool IsPerPhotoFailure(Exception ex) =>
-        ex is HttpRequestException or JsonException or TaskCanceledException
+        ex is HttpRequestException or JsonException or InvalidDataException or TaskCanceledException
             or IOException or UnauthorizedAccessException;
 }
