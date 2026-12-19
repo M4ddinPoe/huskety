@@ -13,6 +13,7 @@ Huskety is a self-hosted, open-source todo app inspired by Wunderlist (AGPL-3.0)
 - **Languages:** All user-facing text lives in resource files and exists in German and English.
  
 Workflow: Claude Code opens one pull request per story. Mistral Vibe reviews it, and review comments are addressed in the same PR.
+CI (`.github/workflows/ci.yml`) builds and tests every PR; Vibe merges only when CI is green.
  
 **Vor jedem Abschluss einer Aenderung: `./build.sh` muss gruen sein.** Das gilt fuer App und Server gleichermassen.
  

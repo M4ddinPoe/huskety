@@ -1,0 +1,95 @@
+# Baut und testet jeden Pull Request und jeden Stand von main (US-301: "Jeder Pull Request wird
+# automatisch gebaut und getestet"). Vibe Review wartet vor dem Merge auf diesen Workflow
+# (.github/scripts/wait-for-ci.sh).
+#
+# - Linux:   ./build.sh komplett (Style, Build, alle Tests). Nur hier laufen die Integrationstests,
+#            weil Testcontainers Linux-Container braucht (macOS-Runner haben kein Docker, Windows nur
+#            Windows-Container).
+# - Windows, macOS: Desktop-App bauen.
+# - Android: APK bauen.
+# Solange es die Projekte noch nicht gibt (vor US-301), wird uebersprungen statt rot zu werden.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  linux:
+    name: Linux (build.sh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - name: ./build.sh
+        if: hashFiles('Huskety.sln') != ''
+        run: ./build.sh
+      - name: Noch keine Solution
+        if: hashFiles('Huskety.sln') == ''
+        run: echo "::notice::Noch keine Huskety.sln, Build und Tests werden uebersprungen."
+
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - name: Desktop-App bauen
+        if: hashFiles('src/Huskety.App.Desktop/Huskety.App.Desktop.csproj') != ''
+        shell: bash
+        run: dotnet build src/Huskety.App.Desktop --configuration Release
+      - name: Noch keine Desktop-App
+        if: hashFiles('src/Huskety.App.Desktop/Huskety.App.Desktop.csproj') == ''
+        shell: bash
+        run: echo "::notice::Noch kein src/Huskety.App.Desktop, Build wird uebersprungen."
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - name: Android-Workload installieren
+        if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
+        run: dotnet workload install android
+      - name: ./build.sh android
+        if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
+        run: ./build.sh android
+      - name: Noch keine Android-App
+        if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') == ''
+        run: echo "::notice::Noch kein src/Huskety.App.Android, Build wird uebersprungen."
