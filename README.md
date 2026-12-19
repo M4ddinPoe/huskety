@@ -1,2 +1,2 @@
-# huskety
-Huskety ToDo App
+# Huskety
+

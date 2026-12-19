@@ -114,9 +114,11 @@ Build bricht bei jeder Warnung ab (`TreatWarningsAsErrors`, .NET-Analyzer, Sonar
  
 ## UI-Styles
  
-- Helles und dunkles Thema, folgt dem System oder der Wahl des Nutzers.
-  Eisblau (`#5CC8F2`) als einzige Akzentfarbe, Nachtblau (`#16263D`) als Grundton.
-- Handy: Listen und Details nacheinander; Desktop: nebeneinander. Touch-Ziele mindestens 44 px.
+- **Verbindliche Vorgabe: `docs/design/README.md` (Entwurf "Schneefeld") mit den Referenzbildern
+  in `docs/design/`.** Vor jeder Aenderung an Views oder Styles lesen. Neue Farben, Groessen oder
+  Bausteine erst dort eintragen, dann in `App/Styles/` umsetzen.
+- Helles und dunkles Thema, folgt dem System oder der Wahl des Nutzers. Das dunkle Thema ist
+  vorlaeufig, siehe Design-README.
 - Text mindestens 4,5 : 1 Kontrast in beiden Themen; Ueberfaellig nie nur ueber Farbe kennzeichnen.
 - Alles liegt in `App/Styles/`; `DesignTokens.axaml` bindet nur Colors, Typography und Spacing ein,
   `AppStyles.axaml` bindet nur Text, Controls und Layout ein.
