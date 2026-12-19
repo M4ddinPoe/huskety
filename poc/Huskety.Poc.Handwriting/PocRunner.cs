@@ -86,27 +86,37 @@ internal static class PocRunner
     private static async Task<bool> ProcessAsync(
         RecognitionClient client, string model, Photo photo, string outputDirectory, CancellationToken cancellationToken)
     {
-        if (photo.IsTooLarge())
-        {
-            Console.WriteLine($"  {photo.Name}: uebersprungen, groesser als {Photo.MaxBytes / 1024 / 1024} MB");
-            return false;
-        }
-
         try
         {
-            var stopwatch = Stopwatch.StartNew();
-            var content = await client.RecognizeAsync(photo, cancellationToken);
-            var result = new RecognitionResult(photo.Name, model, stopwatch.ElapsedMilliseconds, RecognizedLinesParser.Parse(content));
+            if (photo.IsTooLarge())
+            {
+                Console.WriteLine($"  {photo.Name}: uebersprungen, groesser als {Photo.MaxBytes / 1024 / 1024} MB");
+                return false;
+            }
+
+            var result = await RecognizeAsync(client, model, photo, cancellationToken);
             var target = Path.Combine(outputDirectory, photo.Name + ".json");
             await File.WriteAllTextAsync(target, JsonSerializer.Serialize(result, JsonOptions), cancellationToken);
             Console.WriteLine($"  {photo.Name}: {result.Lines.Count} Zeilen in {result.DurationMs} ms");
             return true;
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException
-            && !cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (IsPerPhotoFailure(ex) && !cancellationToken.IsCancellationRequested)
         {
             Console.WriteLine($"  {photo.Name}: Fehler - {ex.Message}");
             return false;
         }
     }
+
+    private static async Task<RecognitionResult> RecognizeAsync(
+        RecognitionClient client, string model, Photo photo, CancellationToken cancellationToken)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var content = await client.RecognizeAsync(photo, cancellationToken);
+        return new RecognitionResult(photo.Name, model, stopwatch.ElapsedMilliseconds, RecognizedLinesParser.Parse(content));
+    }
+
+    /// <summary>Fehler, die nur ein Foto betreffen: der Lauf geht mit dem naechsten Foto weiter.</summary>
+    private static bool IsPerPhotoFailure(Exception ex) =>
+        ex is HttpRequestException or JsonException or TaskCanceledException
+            or IOException or UnauthorizedAccessException;
 }

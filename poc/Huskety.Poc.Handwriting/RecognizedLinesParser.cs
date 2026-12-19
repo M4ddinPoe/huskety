@@ -32,7 +32,7 @@ internal static class RecognizedLinesParser
             return null;
         }
 
-        return root?["lines"] is JsonArray array
+        return root is JsonObject obj && obj["lines"] is JsonArray array
             ? array.Select(item => item?.ToString() ?? string.Empty)
             : null;
     }

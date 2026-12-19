@@ -52,6 +52,14 @@ Alle Werte liegen im Abschnitt `Recognition` von `appsettings.json`; jeder davon
 | `PhotosDirectory` | Fotoordner, Standard `photos`                                          |
 | `OutputDirectory` | Ausgabeordner, Standard `output`                                       |
 
+## Tests
+
+Parser und Einstellungen sind in `../Huskety.Poc.Handwriting.Tests` abgedeckt. Aus `poc/` heraus:
+
+```bash
+dotnet test --project Huskety.Poc.Handwriting.Tests
+```
+
 ## Was nicht ins Repository darf
 
 `appsettings.Local.json`, `photos/*` und `output/` sind ausgeschlossen. Vor einem Commit mit
