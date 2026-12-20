@@ -235,6 +235,12 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         }
 
         await RemoveAsync(item, listId);
+        if (_listId == targetListId)
+        {
+            await ApplyLoadAsync(targetListId, ++_generation);
+            return;
+        }
+
         await ReportCountAsync(targetListId);
     }
 

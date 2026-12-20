@@ -173,6 +173,26 @@ public sealed class TaskMoveTests
     }
 
     [Fact]
+    public async Task MoveToAsync_ZielwechselWaehrendVerschieben_LaedtAngezeigteZielliste()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var other = await fixture.Service.CreateAsync("Andere", _none);
+        var task = await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var gate = gated.HoldMove(task.Id);
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+
+        var move = viewModel.Items.Single().MoveToAsync(other.Id);
+        await viewModel.ShowAsync(other.Id, other.Name);
+        gate.SetResult();
+        await move;
+
+        Assert.Equal(task.Id, viewModel.Items.Single().Id);
+    }
+
+    [Fact]
     public void MoveToList_Aufgabe_SetztListeUndSortierungMitZeitstempel()
     {
         var clock = new TestClock();
