@@ -1,0 +1,100 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Application.Lists;
+
+internal sealed class ListService(ITodoListRepository lists, ITaskRepository tasks, TimeProvider time) : IListService
+{
+    private const long _sortStep = 1000;
+
+    public async Task<IReadOnlyList<ListDto>> GetListsAsync(CancellationToken cancellationToken)
+    {
+        var visible = await VisibleAsync(cancellationToken);
+        var counts = (await tasks.ListAsync(cancellationToken))
+            .Where(task => !task.Deleted.Value)
+            .GroupBy(task => task.ListId)
+            .ToDictionary(group => group.Key, group => group.Count());
+        return visible.Select(list => ToDto(list, counts.GetValueOrDefault(list.Id))).ToList();
+    }
+
+    public async Task<ListDto> CreateAsync(string name, CancellationToken cancellationToken)
+    {
+        var visible = await VisibleAsync(cancellationToken);
+        var sortOrder = visible.Count == 0 ? 0 : visible[^1].SortOrder.Value + _sortStep;
+        var list = TodoList.Create(RequireName(name), sortOrder, ListPalette.RandomColor(), TodoList.DefaultIcon, time);
+        await lists.SaveAsync(list, cancellationToken);
+        return ToDto(list, 0);
+    }
+
+    public async Task UpdateAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken)
+    {
+        var title = RequireName(name);
+        if (!ListPalette.IsValidColor(color) || !ListPalette.IsValidIcon(icon))
+        {
+            throw new ArgumentException("Farbe oder Symbol ungueltig.");
+        }
+
+        var list = await RequireAsync(id, cancellationToken);
+        var now = time.GetUtcNow();
+        var updated = list;
+        updated = title == list.Title.Value ? updated : updated.Rename(title, now);
+        updated = color == list.Color.Value ? updated : updated.Recolor(color, now);
+        updated = icon == list.Icon.Value ? updated : updated.ChangeIcon(icon, now);
+        if (updated != list)
+        {
+            await lists.SaveAsync(updated, cancellationToken);
+        }
+    }
+
+    public async Task MoveAsync(Guid id, int newIndex, CancellationToken cancellationToken)
+    {
+        var ordered = (await VisibleAsync(cancellationToken)).ToList();
+        var moving = ordered.Find(list => list.Id == id) ?? throw new KeyNotFoundException("Liste nicht gefunden.");
+        ordered.Remove(moving);
+        ordered.Insert(Math.Clamp(newIndex, 0, ordered.Count), moving);
+
+        var now = time.GetUtcNow();
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            var wanted = index * _sortStep;
+            if (ordered[index].SortOrder.Value != wanted)
+            {
+                await lists.SaveAsync(ordered[index].MoveTo(wanted, now), cancellationToken);
+            }
+        }
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var list = await RequireAsync(id, cancellationToken);
+        var now = time.GetUtcNow();
+        foreach (var task in (await tasks.ListAsync(cancellationToken)).Where(t => t.ListId == id && !t.Deleted.Value))
+        {
+            await tasks.SaveAsync(task.MarkDeleted(now), cancellationToken);
+        }
+
+        await lists.SaveAsync(list.MarkDeleted(now), cancellationToken);
+    }
+
+    private static ListDto ToDto(TodoList list, int taskCount) =>
+        new(list.Id, list.Title.Value, list.Color.Value, list.Icon.Value, taskCount);
+
+    private static string RequireName(string name)
+    {
+        var trimmed = name?.Trim();
+        return string.IsNullOrEmpty(trimmed) ? throw new ArgumentException("Der Name darf nicht leer sein.", nameof(name)) : trimmed;
+    }
+
+    private async Task<List<TodoList>> VisibleAsync(CancellationToken cancellationToken) =>
+        (await lists.ListAsync(cancellationToken))
+            .Where(list => !list.Deleted.Value)
+            .OrderBy(list => list.SortOrder.Value)
+            .ThenBy(list => list.Id)
+            .ToList();
+
+    private async Task<TodoList> RequireAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var list = await lists.FindAsync(id, cancellationToken);
+        return list is { Deleted.Value: false } ? list : throw new KeyNotFoundException("Liste nicht gefunden.");
+    }
+}

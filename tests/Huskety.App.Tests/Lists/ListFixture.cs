@@ -1,0 +1,44 @@
+using Huskety.App.Application.Lists;
+using Huskety.App.Infrastructure.Persistence;
+using Huskety.App.Tests.Persistence;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Tests.Lists;
+
+/// <summary>Echte SQLite-Datenbank mit Listen-Use-Cases; wird nach dem Test geloescht.</summary>
+internal sealed class ListFixture : IDisposable
+{
+    private readonly TestDatabase _database = new();
+
+    private ListFixture()
+    {
+        Clock = new TestClock();
+        Lists = new SqliteTodoListRepository(_database.Connections);
+        Tasks = new SqliteTaskRepository(_database.Connections);
+        Service = new ListService(Lists, Tasks, Clock);
+    }
+
+    public TestClock Clock { get; }
+
+    public SqliteTodoListRepository Lists { get; }
+
+    public SqliteTaskRepository Tasks { get; }
+
+    public ListService Service { get; }
+
+    public static async Task<ListFixture> CreateAsync()
+    {
+        var fixture = new ListFixture();
+        await fixture._database.Migrator().MigrateAsync(CancellationToken.None);
+        return fixture;
+    }
+
+    public async Task<TodoTask> AddTaskAsync(Guid listId)
+    {
+        var task = TodoTask.Create(listId, "Aufgabe", 0, Clock);
+        await Tasks.SaveAsync(task, CancellationToken.None);
+        return task;
+    }
+
+    public void Dispose() => _database.Dispose();
+}

@@ -18,4 +18,58 @@
   <data name="EmptyStateText" xml:space="preserve">
     <value>Deine Aufgaben erscheinen hier.</value>
   </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Listen</value>
+  </data>
+  <data name="ListsEmpty" xml:space="preserve">
+    <value>Noch keine Listen. Lege unten deine erste Liste an.</value>
+  </data>
+  <data name="NewListPlaceholder" xml:space="preserve">
+    <value>Name der neuen Liste</value>
+  </data>
+  <data name="AddList" xml:space="preserve">
+    <value>Liste hinzufügen</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Nach oben</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Nach unten</value>
+  </data>
+  <data name="NoListSelected" xml:space="preserve">
+    <value>Wähle eine Liste, um sie zu bearbeiten.</value>
+  </data>
+  <data name="EditorName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="EditorColor" xml:space="preserve">
+    <value>Farbe</value>
+  </data>
+  <data name="EditorColorHex" xml:space="preserve">
+    <value>Hex-Wert</value>
+  </data>
+  <data name="EditorIcon" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="InvalidColor" xml:space="preserve">
+    <value>Gib eine Farbe wie #2E9E6A ein.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="DeleteList" xml:space="preserve">
+    <value>Liste löschen</value>
+  </data>
+  <data name="DeleteConfirmQuestion" xml:space="preserve">
+    <value>Diese Liste enthält {0} Aufgabe(n). Liste und alle Aufgaben löschen?</value>
+  </data>
+  <data name="DeleteConfirmButton" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="DragHint" xml:space="preserve">
+    <value>Ziehe Listen, um sie umzusortieren, oder nutze die Pfeil-Knöpfe.</value>
+  </data>
 </root>

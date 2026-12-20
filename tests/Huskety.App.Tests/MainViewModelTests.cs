@@ -1,21 +1,25 @@
+using Huskety.App.Tests.Lists;
 using Huskety.App.ViewModels;
+using Huskety.App.ViewModels.Lists;
 
 namespace Huskety.App.Tests;
 
 public sealed class MainViewModelTests
 {
     [Fact]
-    public void Title_Neu_IstNichtLeer()
+    public async Task Title_Neu_IstNichtLeer()
     {
-        var viewModel = new MainViewModel();
+        using var fixture = await ListFixture.CreateAsync();
+        var viewModel = new MainViewModel(new ListsViewModel(fixture.Service));
 
         Assert.False(string.IsNullOrWhiteSpace(viewModel.Title));
     }
 
     [Fact]
-    public void EmptyStateText_Neu_KommtAusDenRessourcen()
+    public async Task EmptyStateText_Neu_KommtAusDenRessourcen()
     {
-        var viewModel = new MainViewModel();
+        using var fixture = await ListFixture.CreateAsync();
+        var viewModel = new MainViewModel(new ListsViewModel(fixture.Service));
 
         Assert.NotEqual(nameof(MainViewModel.EmptyStateText), viewModel.EmptyStateText);
     }

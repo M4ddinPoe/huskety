@@ -9,6 +9,7 @@ internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connecti
     private static readonly string[] _columns =
     [
         "Id", "CreatedAt", "Title", "TitleUpdatedAt", "SortOrder", "SortOrderUpdatedAt", "Deleted", "DeletedUpdatedAt",
+        "Color", "ColorUpdatedAt", "Icon", "IconUpdatedAt",
     ];
 
     protected override string Table => "TodoLists";
@@ -22,6 +23,8 @@ internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connecti
         parameters.AddStamped("Title", entity.Title);
         parameters.AddStamped("SortOrder", entity.SortOrder);
         parameters.AddStamped("Deleted", entity.Deleted);
+        parameters.AddStamped("Color", entity.Color);
+        parameters.AddStamped("Icon", entity.Icon);
     }
 
     protected override TodoList Read(SqliteRow row) => new(
@@ -29,5 +32,7 @@ internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connecti
         row.Time("CreatedAt"),
         row.Stamped("Title", row.String),
         row.Stamped("SortOrder", row.Long),
-        row.Stamped("Deleted", row.Bool));
+        row.Stamped("Deleted", row.Bool),
+        row.Stamped("Color", row.String),
+        row.Stamped("Icon", row.String));
 }

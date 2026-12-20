@@ -7,7 +7,15 @@ namespace Huskety.App.Infrastructure.Persistence;
 /// </summary>
 internal static class SchemaScripts
 {
-    public static IReadOnlyList<string> All { get; } = [_initial];
+    public static IReadOnlyList<string> All { get; } = [_initial, _listAppearance];
+
+    /// <summary>US-303: Farbe und Symbol je Liste, mit eigenem Zeitstempel fuer den Sync.</summary>
+    private const string _listAppearance = """
+        ALTER TABLE TodoLists ADD COLUMN Color TEXT NOT NULL DEFAULT '#7F91A5';
+        ALTER TABLE TodoLists ADD COLUMN ColorUpdatedAt INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE TodoLists ADD COLUMN Icon TEXT NOT NULL DEFAULT 'List';
+        ALTER TABLE TodoLists ADD COLUMN IconUpdatedAt INTEGER NOT NULL DEFAULT 0;
+        """;
 
     private const string _initial = """
         CREATE TABLE TodoLists (

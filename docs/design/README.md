@@ -56,6 +56,13 @@ Noch nicht entworfen. Bis dahin gelten diese Werte, abgeleitet aus Entwurf B:
 | `TextPrimary`   | `#EEF4F9` | `AccentText`   | `#8FDBFA` |
 | `TextSecondary` | `#A3B6CA` | `Danger`       | `#FF8A80` |
 
+Ergaenzt mit US-303 (ebenfalls vorlaeufig): `DangerSubtle` `#3D2128`, `TodaySubtle` `#4A3A1A`,
+`TodayText` `#FFD28A`; `Accent`, `OnDark` und `OnDarkSecondary` bleiben gleich.
+
+Listenfarben sind nur Vorschlaege: Eine Liste kann jede Hex-Farbe (`#RRGGBB`) haben, neue Listen
+bekommen zufaellig eine der sieben Farben. Listensymbole sind Lucide-Icons (Paket `Lucide.Avalonia`),
+gespeichert wird der Icon-Name.
+
 Alle Textkombinationen muessen in beiden Themen mindestens 4,5 : 1 Kontrast haben.
 
 ## Schrift

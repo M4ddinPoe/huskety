@@ -1,0 +1,16 @@
+using Huskety.App.Application.Lists;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Huskety.App.Application;
+
+public static class ServiceCollectionExtensions
+{
+    /// <summary>Registriert die Use Cases der App. Die Ports (Repositories) kommen aus der Infrastructure.</summary>
+    public static IServiceCollection AddAppApplication(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<IListService, ListService>();
+        return services;
+    }
+}
