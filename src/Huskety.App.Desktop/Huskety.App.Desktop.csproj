@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Huskety.App.Desktop</RootNamespace>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Huskety.App/Huskety.App.csproj" />
+    <ProjectReference Include="../Huskety.App.Application/Huskety.App.Application.csproj" />
+    <ProjectReference Include="../Huskety.App.Infrastructure/Huskety.App.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

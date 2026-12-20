@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Huskety.Server.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Huskety.Server.Application/Huskety.Server.Application.csproj" />
+    <ProjectReference Include="../Huskety.Server.Infrastructure/Huskety.Server.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Huskety.Server.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Huskety.Server.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Huskety.Server.Application/Huskety.Server.Application.csproj" />
+  </ItemGroup>
+
+</Project>

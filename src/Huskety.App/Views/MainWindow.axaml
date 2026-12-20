@@ -1,0 +1,12 @@
+﻿<Window
+    x:Class="Huskety.App.Views.MainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Huskety.App.Views"
+    xmlns:vm="using:Huskety.App.ViewModels"
+    Title="{Binding Title}"
+    Width="900"
+    Height="600"
+    x:DataType="vm:MainViewModel">
+    <v:MainView />
+</Window>
