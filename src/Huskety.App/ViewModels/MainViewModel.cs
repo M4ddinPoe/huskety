@@ -10,6 +10,7 @@ public sealed partial class MainViewModel : ObservableObject
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWide))]
+    [NotifyPropertyChangedFor(nameof(SidebarColumnSpan))]
     [NotifyPropertyChangedFor(nameof(ShowSidebar))]
     [NotifyPropertyChangedFor(nameof(ShowEditor))]
     [NotifyPropertyChangedFor(nameof(ShowPlaceholder))]
@@ -38,6 +39,9 @@ public sealed partial class MainViewModel : ObservableObject
     public ListsViewModel Lists { get; }
 
     public bool IsWide => !IsNarrow;
+
+    /// <summary>Schmal belegt die Seitenleiste beide Spalten, breit nur die erste.</summary>
+    public int SidebarColumnSpan => IsNarrow ? 2 : 1;
 
     /// <summary>Schmal (Smartphone): immer nur eine Seite, entweder Listen oder Editor.</summary>
     public bool ShowSidebar => !IsNarrow || Lists.Selected is null;

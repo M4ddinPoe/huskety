@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
@@ -25,7 +26,7 @@ public static partial class ListPalette
 
     public static string RandomColor() => Colors[RandomNumberGenerator.GetInt32(Colors.Count)];
 
-    public static bool IsValidColor(string? color) => color is not null && HexColor().IsMatch(color);
+    public static bool IsValidColor([NotNullWhen(true)] string? color) => color is not null && HexColor().IsMatch(color);
 
     public static bool IsValidIcon(string? icon) => icon is not null && Icons.Contains(icon);
 
@@ -37,7 +38,7 @@ public static partial class ListPalette
             return false;
         }
 
-        var luminance = (0.2126 * Linear(color![1..3])) + (0.7152 * Linear(color[3..5])) + (0.0722 * Linear(color[5..7]));
+        var luminance = (0.2126 * Linear(color[1..3])) + (0.7152 * Linear(color[3..5])) + (0.0722 * Linear(color[5..7]));
         return luminance > _darkIconThreshold;
     }
 

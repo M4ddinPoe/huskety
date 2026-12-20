@@ -9,7 +9,7 @@
     <Grid Classes="page" ColumnDefinitions="Auto,*">
         <v:ListsView
             Grid.Column="0"
-            Grid.ColumnSpan="2"
+            Grid.ColumnSpan="{Binding $parent[Grid].((vm:MainViewModel)DataContext).SidebarColumnSpan}"
             Classes.sidebar="{Binding $parent[Grid].((vm:MainViewModel)DataContext).IsWide}"
             DataContext="{Binding Lists}"
             IsVisible="{Binding $parent[Grid].((vm:MainViewModel)DataContext).ShowSidebar}" />
