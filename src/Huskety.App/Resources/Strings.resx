@@ -111,6 +111,12 @@
   <data name="TasksEmpty" xml:space="preserve">
     <value>No tasks yet. Type one below and press Enter.</value>
   </data>
+  <data name="TasksLoadFailed" xml:space="preserve">
+    <value>Tasks could not be loaded.</value>
+  </data>
+  <data name="TaskSaveFailed" xml:space="preserve">
+    <value>The change could not be saved.</value>
+  </data>
   <data name="NewTaskPlaceholder" xml:space="preserve">
     <value>Add a task</value>
   </data>

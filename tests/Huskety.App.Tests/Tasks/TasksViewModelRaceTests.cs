@@ -33,6 +33,47 @@ public sealed class TasksViewModelRaceTests
     }
 
     [Fact]
+    public async Task ToggleCommand_SpeichernScheitert_SetztHaekchenZurueckUndMeldetFehler()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("A", _none);
+        await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var gated = new GatedTaskService(fixture.TaskService) { FailSetCompleted = true };
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var item = viewModel.Items.Single();
+
+        item.IsCompleted = true;
+        await item.ToggleCommand.ExecuteAsync(null);
+
+        Assert.False(item.IsCompleted);
+        Assert.True(item.SaveFailed);
+    }
+
+    [Fact]
+    public async Task ToggleCommand_ZweiterKlickWaehrendSpeichern_SpeichertEndzustand()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("A", _none);
+        await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var item = viewModel.Items.Single();
+        var gate = gated.HoldSetCompleted(item.Id);
+
+        item.IsCompleted = true;
+        var first = item.ToggleCommand.ExecuteAsync(null);
+        item.IsCompleted = false;
+        await item.ToggleCommand.ExecuteAsync(null);
+        gate.SetResult();
+        await first;
+
+        Assert.False(item.IsCompleted);
+        Assert.False((await fixture.TaskService.GetTasksAsync(list.Id, _none)).Single().Completed);
+    }
+
+    [Fact]
     public async Task AddCommand_ListenwechselWaehrendSpeichern_FuegtNichtInNeueListeEin()
     {
         using var fixture = await ListFixture.CreateAsync();

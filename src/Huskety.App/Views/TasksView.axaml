@@ -17,12 +17,19 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TaskItemViewModel">
                         <Border Classes="taskRow">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto">
                                 <CheckBox
                                     Grid.Column="0"
                                     Command="{Binding ToggleCommand}"
                                     IsChecked="{Binding IsCompleted}"
                                     ToolTip.Tip="{x:Static res:Strings.ToggleTask}" />
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Classes="meta"
+                                    IsVisible="{Binding SaveFailed}"
+                                    Text="{x:Static res:Strings.TaskSaveFailed}"
+                                    TextTrimming="CharacterEllipsis" />
                                 <TextBlock
                                     Grid.Column="1"
                                     VerticalAlignment="Center"
@@ -76,6 +83,14 @@
             Classes="meta"
             IsVisible="{Binding IsEmpty}"
             Text="{x:Static res:Strings.TasksEmpty}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="meta"
+            IsVisible="{Binding LoadFailed}"
+            Text="{x:Static res:Strings.TasksLoadFailed}"
             TextWrapping="Wrap" />
         <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
             <TextBox

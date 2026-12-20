@@ -18,9 +18,14 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
     [ObservableProperty]
     private string _listName = string.Empty;
 
+    /// <summary>Wahr, wenn das Laden der Aufgaben scheiterte; die View zeigt dann einen Fehler statt des Leerzustands.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private bool _loadFailed;
+
     public ObservableCollection<TaskItemViewModel> Items { get; } = [];
 
-    public bool IsEmpty => Items.Count == 0;
+    public bool IsEmpty => Items.Count == 0 && !LoadFailed;
 
     /// <summary>Wird nach jeder Aenderung mit der neuen Aufgabenzahl der Liste aufgerufen.</summary>
     public event Action<Guid, int>? CountChanged;
@@ -32,20 +37,24 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         ListName = listName;
         Items.Clear();
         NewTitle = string.Empty;
-        IReadOnlyList<TaskDto> tasks = [];
-        if (listId is { } id)
-        {
-            tasks = await service.GetTasksAsync(id, CancellationToken.None);
-        }
-
+        LoadFailed = false;
+        var (tasks, failed) = await LoadAsync(listId);
         if (generation != _generation)
         {
             return;
         }
 
+        LoadFailed = failed;
+
         foreach (var task in tasks.Where(task => !Contains(task.Id)))
         {
             Items.Add(Create(task));
+        }
+
+        if (failed)
+        {
+            AddCommand.NotifyCanExecuteChanged();
+            return;
         }
 
         Changed();
@@ -79,9 +88,26 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         Changed();
     }
 
+    private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed)> LoadAsync(Guid? listId)
+    {
+        if (listId is not { } id)
+        {
+            return ([], false);
+        }
+
+        try
+        {
+            return (await service.GetTasksAsync(id, CancellationToken.None), false);
+        }
+        catch (Exception)
+        {
+            return ([], true);
+        }
+    }
+
     private bool Contains(Guid id) => Items.Any(item => item.Id == id);
 
-    private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null;
+    private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null && !LoadFailed;
 
     private TaskItemViewModel Create(TaskDto task) => new(task, service, Remove);
 

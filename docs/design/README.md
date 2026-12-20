@@ -110,8 +110,8 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `taskRow` (Stand US-305): Checkbox, Titel, Stift (umbenennen) und Papierkorb (loeschen) als `iconButton`.
   Erledigte Aufgaben: Titel in `TextSecondary` und durchgestrichen, nie nur ueber Farbe gekennzeichnet.
   Beim Umbenennen wird der Titel zum Eingabefeld (Enter = uebernehmen, Escape = abbrechen).
-- `taskInput`: Eingabefeld (50 hoch) am Ende der Aufgabenliste mit Plus-Knopf; Enter legt an, das Feld bleibt fokussiert.
-- `settingsExpander`: Listeneinstellungen (Name, Farbe, Symbol, Ordner, Loeschen) als eingeklappter Bereich
+- Eingabefeld am Ende der Aufgabenliste mit Plus-Knopf (`primary`): nutzt die Standard-TextBox ohne eigene Klasse; Enter legt an.
+- `settings`: Listeneinstellungen (Name, Farbe, Symbol, Ordner, Loeschen) als eingeklappter Bereich
   unter den Aufgaben, hoechstens 360 hoch (`SizeEditorMax`), bis die Details-Spalte der Aufgaben folgt.
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).

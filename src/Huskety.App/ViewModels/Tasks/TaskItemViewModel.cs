@@ -9,6 +9,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
 {
     private readonly ITaskService _service;
     private readonly Action<TaskItemViewModel> _removed;
+    private bool _savedCompleted;
 
     [ObservableProperty]
     private string _title;
@@ -18,6 +19,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isEditing;
+
+    /// <summary>Wahr, wenn das letzte Speichern des Haekchens gescheitert ist (das Haekchen wurde zurueckgesetzt).</summary>
+    [ObservableProperty]
+    private bool _saveFailed;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CommitRenameCommand))]
@@ -31,13 +36,34 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _title = task.Title;
         _editTitle = task.Title;
         _isCompleted = task.Completed;
+        _savedCompleted = task.Completed;
     }
 
     public Guid Id { get; }
 
-    /// <summary>Wird vom Kontrollkaestchen nach dem Umschalten ausgeloest; <see cref="IsCompleted"/> ist dann schon aktuell.</summary>
+    /// <summary>
+    /// Wird vom Kontrollkaestchen nach dem Umschalten ausgeloest; <see cref="IsCompleted"/> ist dann schon aktuell.
+    /// Klicks waehrend des Speicherns werden nachgezogen, bei einem Fehler springt das Haekchen auf den gespeicherten Stand zurueck.
+    /// </summary>
     [RelayCommand]
-    private Task ToggleAsync() => _service.SetCompletedAsync(Id, IsCompleted, CancellationToken.None);
+    private async Task ToggleAsync()
+    {
+        SaveFailed = false;
+        try
+        {
+            while (_savedCompleted != IsCompleted)
+            {
+                var target = IsCompleted;
+                await _service.SetCompletedAsync(Id, target, CancellationToken.None);
+                _savedCompleted = target;
+            }
+        }
+        catch (Exception)
+        {
+            IsCompleted = _savedCompleted;
+            SaveFailed = true;
+        }
+    }
 
     [RelayCommand]
     private void BeginRename()

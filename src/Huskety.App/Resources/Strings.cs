@@ -74,6 +74,10 @@ public static class Strings
 
     public static string TasksEmpty => Get(nameof(TasksEmpty));
 
+    public static string TasksLoadFailed => Get(nameof(TasksLoadFailed));
+
+    public static string TaskSaveFailed => Get(nameof(TaskSaveFailed));
+
     public static string NewTaskPlaceholder => Get(nameof(NewTaskPlaceholder));
 
     public static string AddTask => Get(nameof(AddTask));

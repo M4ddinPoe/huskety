@@ -10,7 +10,15 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     private readonly Dictionary<Guid, TaskCompletionSource> _renameGates = [];
 
+    private readonly Dictionary<Guid, TaskCompletionSource> _completeGates = [];
+
     public bool FailAdd { get; set; }
+
+    public bool FailSetCompleted { get; set; }
+
+    public bool FailLoad { get; set; }
+
+    public TaskCompletionSource HoldSetCompleted(Guid id) => _completeGates[id] = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public TaskCompletionSource HoldLoad(Guid listId) => _loadGates[listId] = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -20,6 +28,11 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken)
     {
+        if (FailLoad)
+        {
+            throw new InvalidOperationException("Laden fehlgeschlagen");
+        }
+
         var tasks = await inner.GetTasksAsync(listId, cancellationToken);
         if (_loadGates.TryGetValue(listId, out var gate))
         {
@@ -51,7 +64,20 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
         await inner.RenameAsync(id, title, cancellationToken);
     }
 
-    public Task SetCompletedAsync(Guid id, bool completed, CancellationToken cancellationToken) => inner.SetCompletedAsync(id, completed, cancellationToken);
+    public async Task SetCompletedAsync(Guid id, bool completed, CancellationToken cancellationToken)
+    {
+        if (_completeGates.TryGetValue(id, out var gate))
+        {
+            await gate.Task;
+        }
+
+        if (FailSetCompleted)
+        {
+            throw new InvalidOperationException("Speichern fehlgeschlagen");
+        }
+
+        await inner.SetCompletedAsync(id, completed, cancellationToken);
+    }
 
     public Task DeleteAsync(Guid id, CancellationToken cancellationToken) => inner.DeleteAsync(id, cancellationToken);
 }
