@@ -1,0 +1,32 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.App.Infrastructure.Persistence;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Huskety.App.Infrastructure;
+
+public static class ServiceCollectionExtensions
+{
+    /// <summary>
+    /// Registriert die lokale SQLite-Datenhaltung. Ohne eigenen <see cref="IDatabasePathProvider"/>
+    /// des Kopfes liegt die Datenbank im App-Datenordner.
+    /// </summary>
+    public static IServiceCollection AddAppInfrastructure(this IServiceCollection services)
+    {
+        services.TryAddSingleton<IDatabasePathProvider, AppDataPathProvider>();
+        services.AddSingleton<SqliteConnectionFactory>();
+        services.AddSingleton<IDatabaseMigrator>(provider =>
+            new SqliteDatabaseMigrator(provider.GetRequiredService<SqliteConnectionFactory>(), SchemaScripts.All));
+        services.AddSingleton<ISqliteConnectionFactory>(provider =>
+            new MigratingConnectionFactory(
+                provider.GetRequiredService<SqliteConnectionFactory>(),
+                provider.GetRequiredService<IDatabaseMigrator>()));
+        services.AddSingleton<ITodoListRepository, SqliteTodoListRepository>();
+        services.AddSingleton<ITaskRepository, SqliteTaskRepository>();
+        services.AddSingleton<IStepRepository, SqliteStepRepository>();
+        services.AddSingleton<INoteRepository, SqliteNoteRepository>();
+        services.AddSingleton<IReminderRepository, SqliteReminderRepository>();
+        services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
+        return services;
+    }
+}

@@ -1,0 +1,64 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Infrastructure.Persistence;
+
+internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
+    : SqliteRepository<TodoTask>(connections), ITaskRepository
+{
+    private static readonly string[] _columns =
+    [
+        "Id", "CreatedAt", "ListId",
+        "Title", "TitleUpdatedAt",
+        "DueAt", "DueAtUpdatedAt",
+        "Completed", "CompletedUpdatedAt",
+        "RepeatInterval", "RepeatUnit", "RepeatWeekdays", "RepeatEndsAt", "RepeatUpdatedAt",
+        "SortOrder", "SortOrderUpdatedAt",
+        "Deleted", "DeletedUpdatedAt",
+    ];
+
+    protected override string Table => "TodoTasks";
+
+    protected override IReadOnlyList<string> Columns => _columns;
+
+    protected override void Bind(SqliteParameters parameters, TodoTask entity)
+    {
+        parameters.Add("Id", entity.Id);
+        parameters.Add("CreatedAt", entity.CreatedAt);
+        parameters.Add("ListId", entity.ListId);
+        parameters.AddStamped("Title", entity.Title);
+        parameters.AddStamped("DueAt", entity.DueAt);
+        parameters.AddStamped("Completed", entity.Completed);
+        BindRepeat(parameters, entity.Repeat);
+        parameters.AddStamped("SortOrder", entity.SortOrder);
+        parameters.AddStamped("Deleted", entity.Deleted);
+    }
+
+    protected override TodoTask Read(SqliteRow row) => new(
+        row.Guid("Id"),
+        row.Time("CreatedAt"),
+        row.Guid("ListId"),
+        row.Stamped("Title", row.String),
+        row.Stamped("DueAt", row.NullableTime),
+        row.Stamped("Completed", row.Bool),
+        ReadRepeat(row),
+        row.Stamped("SortOrder", row.Long),
+        row.Stamped("Deleted", row.Bool));
+
+    private static void BindRepeat(SqliteParameters parameters, Stamped<Recurrence> repeat)
+    {
+        parameters.Add("RepeatInterval", repeat.Value.Interval);
+        parameters.Add("RepeatUnit", repeat.Value.Unit);
+        parameters.Add("RepeatWeekdays", repeat.Value.Weekdays);
+        parameters.Add("RepeatEndsAt", repeat.Value.EndsAt);
+        parameters.Add("RepeatUpdatedAt", repeat.UpdatedAt);
+    }
+
+    private static Stamped<Recurrence> ReadRepeat(SqliteRow row) => new(
+        new Recurrence(
+            row.Int("RepeatInterval"),
+            row.Enum<RecurrenceUnit>("RepeatUnit"),
+            row.Int("RepeatWeekdays"),
+            row.NullableTime("RepeatEndsAt")),
+        row.Time("RepeatUpdatedAt"));
+}
