@@ -1,0 +1,71 @@
+using Huskety.Domain.Todos;
+
+namespace Huskety.Domain.Tests;
+
+public sealed class TodoEntityTests
+{
+    private sealed class ClockStub(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    private static readonly DateTimeOffset _t0 = new(2026, 1, 1, 10, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void Create_ZweiAufgaben_HabenVerschiedeneKennungen()
+    {
+        var time = new ClockStub(_t0);
+
+        var first = TodoTask.Create(Guid.NewGuid(), "A", 0, time);
+        var second = TodoTask.Create(Guid.NewGuid(), "A", 0, time);
+
+        Assert.NotEqual(Guid.Empty, first.Id);
+        Assert.NotEqual(first.Id, second.Id);
+    }
+
+    [Fact]
+    public void Create_NeueAufgabe_StempeltAlleFelderMitErstellzeit()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));
+
+        Assert.Equal(_t0, task.Title.UpdatedAt);
+        Assert.Equal(_t0, task.DueAt.UpdatedAt);
+        Assert.Equal(_t0, task.Repeat.UpdatedAt);
+        Assert.False(task.Deleted.Value);
+    }
+
+    [Fact]
+    public void Rename_EinFeldGeaendert_StempeltNurDiesesFeld()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));
+        var later = _t0.AddMinutes(5);
+
+        var renamed = task.Rename("B", later);
+
+        Assert.Equal("B", renamed.Title.Value);
+        Assert.Equal(later, renamed.Title.UpdatedAt);
+        Assert.Equal(_t0, renamed.Completed.UpdatedAt);
+        Assert.Equal(_t0, renamed.DueAt.UpdatedAt);
+    }
+
+    [Fact]
+    public void MarkDeleted_Aufgabe_BleibtErhaltenAberMarkiert()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));
+        var later = _t0.AddMinutes(1);
+
+        var deleted = task.MarkDeleted(later);
+
+        Assert.Equal(task.Id, deleted.Id);
+        Assert.True(deleted.Deleted.Value);
+        Assert.Equal(later, deleted.Deleted.UpdatedAt);
+    }
+
+    [Fact]
+    public void Create_NeueAufgabe_HatKeineWiederholung()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));
+
+        Assert.False(task.Repeat.Value.IsRecurring);
+    }
+}

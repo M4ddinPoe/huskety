@@ -1,0 +1,74 @@
+using Huskety.App.Infrastructure.Persistence;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Tests.Persistence;
+
+public sealed class OtherEntityPersistenceTests : IDisposable
+{
+    private readonly TestDatabase _database = new();
+    private readonly TestClock _clock = new();
+
+    public void Dispose() => _database.Dispose();
+
+    private async Task MigrateAsync() => await _database.Migrator().MigrateAsync(CancellationToken.None);
+
+    [Fact]
+    public async Task SaveAsync_Liste_WirdUnveraendertGelesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteTodoListRepository(_database.Connections);
+        var list = TodoList.Create("Einkauf", 3, _clock);
+
+        await repository.SaveAsync(list, CancellationToken.None);
+
+        Assert.Equal(list, await repository.FindAsync(list.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_Teilschritt_WirdUnveraendertGelesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteStepRepository(_database.Connections);
+        var step = Step.Create(Guid.NewGuid(), "Eier", 1, _clock);
+
+        await repository.SaveAsync(step, CancellationToken.None);
+
+        Assert.Equal(step, await repository.FindAsync(step.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_Notiz_WirdUnveraendertGelesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteNoteRepository(_database.Connections);
+        var note = Note.Create(Guid.NewGuid(), "Bio kaufen", _clock);
+
+        await repository.SaveAsync(note, CancellationToken.None);
+
+        Assert.Equal(note, await repository.FindAsync(note.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_Erinnerung_WirdUnveraendertGelesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteReminderRepository(_database.Connections);
+        var reminder = Reminder.Create(Guid.NewGuid(), _clock.GetUtcNow().AddDays(1), _clock);
+
+        await repository.SaveAsync(reminder, CancellationToken.None);
+
+        Assert.Equal(reminder, await repository.FindAsync(reminder.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_Listenmitglied_WirdUnveraendertGelesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteListMemberRepository(_database.Connections);
+        var member = ListMember.Create(Guid.NewGuid(), LocalUser.Id, ListRole.Owner, _clock);
+
+        await repository.SaveAsync(member, CancellationToken.None);
+
+        Assert.Equal(member, await repository.FindAsync(member.Id, CancellationToken.None));
+    }
+}

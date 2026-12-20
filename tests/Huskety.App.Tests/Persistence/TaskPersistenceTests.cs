@@ -1,0 +1,99 @@
+using Huskety.App.Infrastructure.Persistence;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Tests.Persistence;
+
+public sealed class TaskPersistenceTests : IDisposable
+{
+    private readonly TestDatabase _database = new();
+    private readonly TestClock _clock = new();
+
+    public void Dispose() => _database.Dispose();
+
+    private async Task<SqliteTaskRepository> OpenRepositoryAsync()
+    {
+        await _database.Migrator().MigrateAsync(CancellationToken.None);
+        return new SqliteTaskRepository(_database.Connections);
+    }
+
+    [Fact]
+    public async Task SaveAsync_AufgabeMitAllenFeldern_WirdUnveraendertGelesen()
+    {
+        var repository = await OpenRepositoryAsync();
+        var due = _clock.GetUtcNow().AddDays(3);
+        var repeat = new Recurrence(2, RecurrenceUnit.Week, 0b0101010, due.AddYears(1));
+        var task = TodoTask.Create(Guid.NewGuid(), "Milch", 7, _clock)
+            .SetDueAt(due, _clock.GetUtcNow().AddMinutes(1))
+            .SetRepeat(repeat, _clock.GetUtcNow().AddMinutes(2));
+
+        await repository.SaveAsync(task, CancellationToken.None);
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.Equal(task, loaded);
+    }
+
+    [Fact]
+    public async Task SaveAsync_ZweiMalGleicheKennung_UeberschreibtStattDoppeltAnzulegen()
+    {
+        var repository = await OpenRepositoryAsync();
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock);
+        await repository.SaveAsync(task, CancellationToken.None);
+
+        await repository.SaveAsync(task.Rename("B", _clock.GetUtcNow().AddSeconds(1)), CancellationToken.None);
+        var all = await repository.ListAsync(CancellationToken.None);
+
+        var single = Assert.Single(all);
+        Assert.Equal("B", single.Title.Value);
+    }
+
+    [Fact]
+    public async Task SaveAsync_GeloeschteAufgabe_BleibtAlsMarkierungErhalten()
+    {
+        var repository = await OpenRepositoryAsync();
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock);
+        var deletedAt = _clock.GetUtcNow().AddMinutes(1);
+        await repository.SaveAsync(task.MarkDeleted(deletedAt), CancellationToken.None);
+
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.True(loaded.Deleted.Value);
+        Assert.Equal(deletedAt, loaded.Deleted.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task SaveAsync_FeldZeitstempel_WerdenJeFeldGespeichert()
+    {
+        var repository = await OpenRepositoryAsync();
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock);
+        var later = _clock.GetUtcNow().AddHours(1);
+        await repository.SaveAsync(task.SetCompleted(true, later), CancellationToken.None);
+
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(later, loaded.Completed.UpdatedAt);
+        Assert.Equal(task.Title.UpdatedAt, loaded.Title.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task FindAsync_UnbekannteKennung_LiefertNull()
+    {
+        var repository = await OpenRepositoryAsync();
+
+        Assert.Null(await repository.FindAsync(Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ListAsync_NachNeustart_ZeigtGespeicherteDaten()
+    {
+        var first = await OpenRepositoryAsync();
+        var task = TodoTask.Create(Guid.NewGuid(), "Bleibt", 0, _clock);
+        await first.SaveAsync(task, CancellationToken.None);
+
+        var restarted = await OpenRepositoryAsync();
+        var all = await restarted.ListAsync(CancellationToken.None);
+
+        Assert.Equal(task, Assert.Single(all));
+    }
+}

@@ -1,0 +1,30 @@
+using Huskety.Domain.Todos;
+using Microsoft.Data.Sqlite;
+
+namespace Huskety.App.Infrastructure.Persistence;
+
+/// <summary>Liest Domain-Werte aus einer Ergebniszeile; Gegenstueck zu <see cref="SqliteParameters"/>.</summary>
+internal sealed class SqliteRow(SqliteDataReader reader)
+{
+    public Guid Guid(string name) => System.Guid.Parse(String(name));
+
+    public string String(string name) => reader.GetString(reader.GetOrdinal(name));
+
+    public long Long(string name) => reader.GetInt64(reader.GetOrdinal(name));
+
+    public int Int(string name) => (int)Long(name);
+
+    public bool Bool(string name) => Long(name) != 0;
+
+    public DateTimeOffset Time(string name) => DateTimeOffset.FromUnixTimeMilliseconds(Long(name));
+
+    public DateTimeOffset? NullableTime(string name) =>
+        reader.IsDBNull(reader.GetOrdinal(name)) ? null : Time(name);
+
+    public TEnum Enum<TEnum>(string name)
+        where TEnum : struct, Enum => (TEnum)System.Enum.ToObject(typeof(TEnum), Long(name));
+
+    /// <summary>Liest Wert (<c>name</c>) und Aenderungszeitpunkt (<c>nameUpdatedAt</c>) zusammen.</summary>
+    public Stamped<T> Stamped<T>(string name, Func<string, T> read) =>
+        new(read(name), Time(name + "UpdatedAt"));
+}

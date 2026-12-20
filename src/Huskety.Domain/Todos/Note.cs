@@ -1,0 +1,20 @@
+namespace Huskety.Domain.Todos;
+
+/// <summary>Die Notiz zu einer Aufgabe.</summary>
+public sealed record Note(
+    Guid Id,
+    DateTimeOffset CreatedAt,
+    Guid TaskId,
+    Stamped<string> Text,
+    Stamped<bool> Deleted)
+{
+    public static Note Create(Guid taskId, string text, TimeProvider time)
+    {
+        var now = time.GetUtcNow();
+        return new(EntityId.New(time), now, taskId, new(text, now), new(false, now));
+    }
+
+    public Note Edit(string text, DateTimeOffset now) => this with { Text = Text.Set(text, now) };
+
+    public Note MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
+}

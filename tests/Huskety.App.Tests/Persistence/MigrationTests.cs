@@ -1,0 +1,67 @@
+using Huskety.App.Infrastructure.Persistence;
+using Huskety.Domain.Todos;
+using Microsoft.Data.Sqlite;
+
+namespace Huskety.App.Tests.Persistence;
+
+public sealed class MigrationTests : IDisposable
+{
+    private readonly TestDatabase _database = new();
+    private readonly TestClock _clock = new();
+
+    public void Dispose() => _database.Dispose();
+
+    private async Task<long> ReadVersionAsync()
+    {
+        await using var connection = await _database.Connections.OpenAsync(CancellationToken.None);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA user_version";
+        return (long)(await command.ExecuteScalarAsync())!;
+    }
+
+    [Fact]
+    public async Task MigrateAsync_ZweimalAufgerufen_IstIdempotent()
+    {
+        var migrator = _database.Migrator();
+
+        await migrator.MigrateAsync(CancellationToken.None);
+        await migrator.MigrateAsync(CancellationToken.None);
+
+        Assert.Equal(SchemaScripts.All.Count, await ReadVersionAsync());
+    }
+
+    [Fact]
+    public async Task MigrateAsync_NeuesSkriptNachUpdate_BehaeltVorhandeneDaten()
+    {
+        await _database.Migrator().MigrateAsync(CancellationToken.None);
+        var list = TodoList.Create("Einkauf", 0, _clock);
+        var lists = new SqliteTodoListRepository(_database.Connections);
+        await lists.SaveAsync(list, CancellationToken.None);
+
+        var updated = SchemaScripts.All.Append("ALTER TABLE TodoLists ADD COLUMN Color TEXT NULL;").ToList();
+        await _database.Migrator(updated).MigrateAsync(CancellationToken.None);
+
+        Assert.Equal(list, await lists.FindAsync(list.Id, CancellationToken.None));
+        Assert.Equal(updated.Count, await ReadVersionAsync());
+    }
+
+    [Fact]
+    public async Task MigrateAsync_FehlerhaftesSkript_RolltZurueckUndBehaeltVersion()
+    {
+        await _database.Migrator().MigrateAsync(CancellationToken.None);
+        var broken = SchemaScripts.All.Append("ALTER TABLE TodoLists ADD COLUMN Ok TEXT; SELEKT kaputt;").ToList();
+
+        await Assert.ThrowsAsync<SqliteException>(() => _database.Migrator(broken).MigrateAsync(CancellationToken.None));
+
+        Assert.Equal(SchemaScripts.All.Count, await ReadVersionAsync());
+    }
+
+    [Fact]
+    public async Task MigrateAsync_DatenbankNeuerAlsApp_BrichtAbStattDatenZuBeschaedigen()
+    {
+        var scripts = SchemaScripts.All.Append("SELECT 1;").ToList();
+        await _database.Migrator(scripts).MigrateAsync(CancellationToken.None);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _database.Migrator().MigrateAsync(CancellationToken.None));
+    }
+}
