@@ -54,26 +54,28 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         ordered.Insert(Math.Clamp(newIndex, 0, ordered.Count), moving);
 
         var now = time.GetUtcNow();
+        var changed = new List<TodoList>();
         for (var index = 0; index < ordered.Count; index++)
         {
             var wanted = index * _sortStep;
             if (ordered[index].SortOrder.Value != wanted)
             {
-                await lists.SaveAsync(ordered[index].MoveTo(wanted, now), cancellationToken);
+                changed.Add(ordered[index].MoveTo(wanted, now));
             }
         }
+
+        await lists.SaveAllAsync(changed, cancellationToken);
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         var list = await RequireAsync(id, cancellationToken);
         var now = time.GetUtcNow();
-        foreach (var task in (await tasks.ListAsync(cancellationToken)).Where(t => t.ListId == id && !t.Deleted.Value))
-        {
-            await tasks.SaveAsync(task.MarkDeleted(now), cancellationToken);
-        }
-
-        await lists.SaveAsync(list.MarkDeleted(now), cancellationToken);
+        var deleted = (await tasks.ListAsync(cancellationToken))
+            .Where(t => t.ListId == id && !t.Deleted.Value)
+            .Select(t => t.MarkDeleted(now))
+            .ToList();
+        await lists.SaveWithTasksAsync(list.MarkDeleted(now), deleted, cancellationToken);
     }
 
     private static ListDto ToDto(TodoList list, int taskCount) =>

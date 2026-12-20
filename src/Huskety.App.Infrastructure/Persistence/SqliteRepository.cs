@@ -28,6 +28,28 @@ internal abstract class SqliteRepository<TEntity>(ISqliteConnectionFactory conne
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    public async Task SaveAllAsync(IReadOnlyList<TEntity> entities, CancellationToken cancellationToken)
+    {
+        await using var connection = await connections.OpenAsync(cancellationToken);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        foreach (var entity in entities)
+        {
+            await SaveInAsync(connection, transaction, entity, cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    internal async Task SaveInAsync(
+        SqliteConnection connection, SqliteTransaction transaction, TEntity entity, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = _upsertSql ??= BuildUpsertSql();
+        Bind(new SqliteParameters(command), entity);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     public async Task<TEntity?> FindAsync(Guid id, CancellationToken cancellationToken)
     {
         var found = await QueryAsync("WHERE Id = @Id", new SqliteParameter("@Id", id.ToString()), cancellationToken);

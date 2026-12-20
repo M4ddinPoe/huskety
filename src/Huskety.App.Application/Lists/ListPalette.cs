@@ -26,6 +26,6 @@ public static partial class ListPalette
 
     public static bool IsValidIcon(string? icon) => icon is not null && Icons.Contains(icon);
 
-    [GeneratedRegex("^#[0-9A-Fa-f]{6}$")]
+    [GeneratedRegex("^#[0-9A-Fa-f]{6}\\z")]
     private static partial Regex HexColor();
 }

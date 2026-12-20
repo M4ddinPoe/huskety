@@ -1,11 +1,15 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.Domain.Todos;
+using Microsoft.Data.Sqlite;
 
 namespace Huskety.App.Infrastructure.Persistence;
 
 internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connections)
     : SqliteRepository<TodoList>(connections), ITodoListRepository
 {
+    private readonly ISqliteConnectionFactory _connections = connections;
+    private readonly SqliteTaskRepository _tasks = new(connections);
+
     private static readonly string[] _columns =
     [
         "Id", "CreatedAt", "Title", "TitleUpdatedAt", "SortOrder", "SortOrderUpdatedAt", "Deleted", "DeletedUpdatedAt",
@@ -15,6 +19,19 @@ internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connecti
     protected override string Table => "TodoLists";
 
     protected override IReadOnlyList<string> Columns => _columns;
+
+    public async Task SaveWithTasksAsync(TodoList list, IReadOnlyList<TodoTask> tasks, CancellationToken cancellationToken)
+    {
+        await using var connection = await _connections.OpenAsync(cancellationToken);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        foreach (var task in tasks)
+        {
+            await _tasks.SaveInAsync(connection, transaction, task, cancellationToken);
+        }
+
+        await SaveInAsync(connection, transaction, list, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
 
     protected override void Bind(SqliteParameters parameters, TodoList entity)
     {

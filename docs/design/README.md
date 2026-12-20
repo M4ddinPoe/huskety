@@ -24,6 +24,7 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `Divider`           | `#E5EDF3` | Trennlinien in Karten                                   |
 | `CheckboxBorder`    | `#7F91A5` | Rand offener Checkboxen                                 |
 | `Accent`            | `#5CC8F2` | Plus-Knopf, Scan-Symbol, erledigte Checkbox (Flaeche)   |
+| `OnAccent`          | `#16263D` | Text auf `Accent` (Primaerbutton), in beiden Themen gleich |
 | `AccentSubtle`      | `#D4EEFA` | Aktiver Menuepunkt, aktiver Tab, ausgewaehlte Aufgabe   |
 | `AccentText`        | `#0E5A80` | Text und Symbole auf `AccentSubtle`                     |
 | `Danger`            | `#B3362F` | Ueberfaellig (immer mit Symbol und Text)                |
