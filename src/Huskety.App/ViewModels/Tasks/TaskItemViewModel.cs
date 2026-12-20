@@ -8,7 +8,7 @@ namespace Huskety.App.ViewModels.Tasks;
 public sealed partial class TaskItemViewModel : ObservableObject
 {
     private readonly ITaskService _service;
-    private readonly Action<TaskItemViewModel> _removed;
+    private readonly Func<TaskItemViewModel, Task> _removed;
     private bool _savedCompleted;
 
     [ObservableProperty]
@@ -28,7 +28,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CommitRenameCommand))]
     private string _editTitle;
 
-    public TaskItemViewModel(TaskDto task, ITaskService service, Action<TaskItemViewModel> removed)
+    public TaskItemViewModel(TaskDto task, ITaskService service, Func<TaskItemViewModel, Task> removed)
     {
         _service = service;
         _removed = removed;
@@ -88,7 +88,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     private async Task DeleteAsync()
     {
         await _service.DeleteAsync(Id, CancellationToken.None);
-        _removed(this);
+        await _removed(this);
     }
 
     private bool CanCommitRename() => !string.IsNullOrWhiteSpace(EditTitle);

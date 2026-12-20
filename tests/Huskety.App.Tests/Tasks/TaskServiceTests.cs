@@ -80,6 +80,43 @@ public sealed class TaskServiceTests
     }
 
     [Fact]
+    public async Task UpdateAsync_ParalleleAenderungen_UeberschreibenEinanderNicht()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        for (var i = 0; i < 20; i++)
+        {
+            var task = await fixture.TaskService.AddAsync(list.Id, $"Alt {i}", _none);
+
+            await Task.WhenAll(
+                Task.Run(() => fixture.TaskService.RenameAsync(task.Id, $"Neu {i}", _none), TestContext.Current.CancellationToken),
+                Task.Run(() => fixture.TaskService.SetCompletedAsync(task.Id, true, _none), TestContext.Current.CancellationToken));
+
+            var stored = (await fixture.TaskService.GetTasksAsync(list.Id, _none)).Single(other => other.Id == task.Id);
+            Assert.Equal($"Neu {i}", stored.Title);
+            Assert.True(stored.Completed);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ParallelZuRename_BleibtGeloescht()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        for (var i = 0; i < 20; i++)
+        {
+            var task = await fixture.TaskService.AddAsync(list.Id, $"Alt {i}", _none);
+
+            var rename = Task.Run(() => fixture.TaskService.RenameAsync(task.Id, $"Neu {i}", _none), TestContext.Current.CancellationToken);
+            var delete = Task.Run(() => fixture.TaskService.DeleteAsync(task.Id, _none), TestContext.Current.CancellationToken);
+            await Task.WhenAny(Task.WhenAll(rename, delete));
+            await delete;
+
+            Assert.True((await fixture.Tasks.FindAsync(task.Id, _none))!.Deleted.Value);
+        }
+    }
+
+    [Fact]
     public async Task RenameAsync_GeloeschteAufgabe_WirftKeyNotFoundException()
     {
         using var fixture = await ListFixture.CreateAsync();

@@ -46,9 +46,10 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
         LoadFailed = failed;
 
-        foreach (var task in tasks.Where(task => !Contains(task.Id)))
+        var known = Items.Select(item => item.Id).ToHashSet();
+        foreach (var task in tasks.Where(task => known.Add(task.Id)))
         {
-            Items.Add(Create(task));
+            Items.Add(Create(task, listId.GetValueOrDefault()));
         }
 
         if (failed)
@@ -72,6 +73,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         var task = await service.AddAsync(listId, title, CancellationToken.None);
         if (_listId != listId)
         {
+            await ReportCountAsync(listId);
             return;
         }
 
@@ -82,7 +84,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
         if (!Contains(task.Id))
         {
-            Items.Add(Create(task));
+            Items.Add(Create(task, listId));
         }
 
         Changed();
@@ -109,12 +111,37 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null && !LoadFailed;
 
-    private TaskItemViewModel Create(TaskDto task) => new(task, service, Remove);
+    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(task, service, item => RemoveAsync(item, listId));
 
-    private void Remove(TaskItemViewModel item)
+    private async Task RemoveAsync(TaskItemViewModel item, Guid listId)
     {
-        Items.Remove(item);
+        if (_listId != listId)
+        {
+            await ReportCountAsync(listId);
+            return;
+        }
+
+        var shown = Items.FirstOrDefault(other => other.Id == item.Id);
+        if (shown is not null)
+        {
+            Items.Remove(shown);
+        }
+
         Changed();
+    }
+
+    /// <summary>Meldet den gespeicherten Stand einer Liste, die nicht mehr angezeigt wird.</summary>
+    private async Task ReportCountAsync(Guid listId)
+    {
+        try
+        {
+            var tasks = await service.GetTasksAsync(listId, CancellationToken.None);
+            CountChanged?.Invoke(listId, tasks.Count);
+        }
+        catch (Exception)
+        {
+            // Der Zaehler bleibt bis zum naechsten Laden der Liste unveraendert.
+        }
     }
 
     private void Changed()

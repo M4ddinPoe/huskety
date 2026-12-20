@@ -93,8 +93,48 @@ public sealed class TasksViewModelRaceTests
         await adding;
 
         Assert.Empty(viewModel.Items);
-        Assert.Equal([(b.Id, 0)], counts);
+        Assert.Equal([(b.Id, 0), (a.Id, 1)], counts);
         Assert.Single(await fixture.TaskService.GetTasksAsync(a.Id, _none));
+    }
+
+    [Fact]
+    public async Task DeleteCommand_ListenwechselWaehrendLoeschen_MeldetZaehlerDerAltenListe()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var a = await fixture.Service.CreateAsync("A", _none);
+        var b = await fixture.Service.CreateAsync("B", _none);
+        await fixture.TaskService.AddAsync(a.Id, "Eins", _none);
+        await fixture.TaskService.AddAsync(a.Id, "Zwei", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(a.Id, a.Name);
+        var item = viewModel.Items.First();
+        var gate = gated.HoldDelete(item.Id);
+        var counts = new List<(Guid, int)>();
+        viewModel.CountChanged += (id, count) => counts.Add((id, count));
+
+        var deleting = item.DeleteCommand.ExecuteAsync(null);
+        await viewModel.ShowAsync(b.Id, b.Name);
+        gate.SetResult();
+        await deleting;
+
+        Assert.Equal([(b.Id, 0), (a.Id, 1)], counts);
+    }
+
+    [Fact]
+    public async Task ShowAsync_GrosseListe_ZeigtJedeAufgabeEinmal()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        for (var i = 0; i < 50; i++)
+        {
+            await fixture.TaskService.AddAsync(list.Id, $"Aufgabe {i}", _none);
+        }
+
+        var viewModel = new TasksViewModel(fixture.TaskService);
+        await viewModel.ShowAsync(list.Id, list.Name);
+
+        Assert.Equal(50, viewModel.Items.Select(item => item.Id).Distinct().Count());
     }
 
     [Fact]
@@ -124,7 +164,7 @@ public sealed class TasksViewModelRaceTests
         var task = await fixture.TaskService.AddAsync(list.Id, "Alt", _none);
         var gated = new GatedTaskService(fixture.TaskService);
         var gate = gated.HoldRename(task.Id);
-        var item = new TaskItemViewModel(task, gated, _ => { });
+        var item = new TaskItemViewModel(task, gated, _ => Task.CompletedTask);
         item.EditTitle = "Neu";
 
         var renaming = item.CommitRenameCommand.ExecuteAsync(null);
