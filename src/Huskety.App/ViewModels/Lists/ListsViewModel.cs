@@ -2,29 +2,40 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Lists;
+using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Lists;
 
-/// <summary>Listenuebersicht: anlegen, auswaehlen, von Hand umsortieren.</summary>
-public sealed partial class ListsViewModel(IListService service) : ObservableObject
+/// <summary>Listenuebersicht: Listen und Ordner anlegen, auswaehlen, von Hand umsortieren.</summary>
+public sealed partial class ListsViewModel(IListService service, IFolderService folderService) : ObservableObject
 {
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
     private string _newName = string.Empty;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddFolderCommand))]
+    private string _newFolderName = string.Empty;
+
+    [ObservableProperty]
     private ListItemViewModel? _selected;
+
+    [ObservableProperty]
+    private ListItemViewModel? _rootSelected;
 
     [ObservableProperty]
     private ListEditorViewModel? _editor;
 
+    /// <summary>Listen der obersten Ebene (ohne Ordner).</summary>
     public ObservableCollection<ListItemViewModel> Items { get; } = [];
 
-    public bool IsEmpty => Items.Count == 0;
+    public ObservableCollection<FolderItemViewModel> Folders { get; } = [];
+
+    public bool IsEmpty => Items.Count == 0 && Folders.Count == 0;
 
     public bool HasNoSelection => Selected is null;
 
-    /// <summary>Verschiebt <paramref name="item"/> an die Position <paramref name="index"/> (z. B. nach Ziehen mit der Maus).</summary>
+    /// <summary>Verschiebt <paramref name="item"/> an die Position <paramref name="index"/> innerhalb seiner Gruppe.</summary>
     public async Task MoveToAsync(ListItemViewModel item, int index)
     {
         await service.MoveAsync(item.Id, index, CancellationToken.None);
@@ -42,31 +53,84 @@ public sealed partial class ListsViewModel(IListService service) : ObservableObj
         await ReloadAsync(created.Id);
     }
 
-    [RelayCommand]
-    private Task MoveUpAsync(ListItemViewModel item) => MoveToAsync(item, Items.IndexOf(item) - 1);
-
-    [RelayCommand]
-    private Task MoveDownAsync(ListItemViewModel item) => MoveToAsync(item, Items.IndexOf(item) + 1);
-
-    partial void OnSelectedChanged(ListItemViewModel? value)
+    [RelayCommand(CanExecute = nameof(CanAddFolder))]
+    private async Task AddFolderAsync()
     {
-        Editor = value is null ? null : new ListEditorViewModel(value, service, ReloadAsync);
+        await folderService.CreateAsync(NewFolderName, CancellationToken.None);
+        NewFolderName = string.Empty;
+        await ReloadAsync(Selected?.Id);
+    }
+
+    [RelayCommand]
+    private void Select(ListItemViewModel item) => Selected = item;
+
+    [RelayCommand]
+    private Task MoveUpAsync(ListItemViewModel item) => MoveToAsync(item, GroupOf(item).IndexOf(item) - 1);
+
+    [RelayCommand]
+    private Task MoveDownAsync(ListItemViewModel item) => MoveToAsync(item, GroupOf(item).IndexOf(item) + 1);
+
+    partial void OnSelectedChanged(ListItemViewModel? oldValue, ListItemViewModel? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsSelected = false;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+        }
+
+        RootSelected = newValue is not null && Items.Contains(newValue) ? newValue : null;
+        Editor = newValue is null ? null : new ListEditorViewModel(newValue, service, FolderChoices(), MoveToFolderAsync, ReloadAsync);
         OnPropertyChanged(nameof(HasNoSelection));
+    }
+
+    partial void OnRootSelectedChanged(ListItemViewModel? value)
+    {
+        if (value is not null)
+        {
+            Selected = value;
+        }
+        else if (Selected is not null && Items.Contains(Selected))
+        {
+            Selected = null;
+        }
     }
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewName);
 
+    private bool CanAddFolder() => !string.IsNullOrWhiteSpace(NewFolderName);
+
+    private Task MoveToFolderAsync(Guid listId, Guid? folderId) =>
+        folderService.MoveListAsync(listId, folderId, CancellationToken.None);
+
+    private ObservableCollection<ListItemViewModel> GroupOf(ListItemViewModel item) =>
+        Folders.FirstOrDefault(folder => folder.Id == item.FolderId)?.Lists ?? Items;
+
+    private List<FolderChoice> FolderChoices() =>
+        [new(null, Strings.NoFolder), .. Folders.Select(folder => new FolderChoice(folder.Id, folder.Name))];
+
     private async Task ReloadAsync(Guid? select)
     {
         var lists = await service.GetListsAsync(CancellationToken.None);
+        var folders = await folderService.GetFoldersAsync(CancellationToken.None);
         Selected = null;
         Items.Clear();
-        foreach (var list in lists)
+        Folders.Clear();
+        foreach (var folder in folders)
         {
-            Items.Add(new ListItemViewModel(list));
+            Folders.Add(new FolderItemViewModel(folder, folderService, ReloadAsync));
         }
 
-        Selected = Items.FirstOrDefault(item => item.Id == select);
+        foreach (var list in lists)
+        {
+            var item = new ListItemViewModel(list);
+            GroupOf(item).Add(item);
+        }
+
+        Selected = Items.Concat(Folders.SelectMany(folder => folder.Lists)).FirstOrDefault(item => item.Id == select);
         OnPropertyChanged(nameof(IsEmpty));
     }
 }

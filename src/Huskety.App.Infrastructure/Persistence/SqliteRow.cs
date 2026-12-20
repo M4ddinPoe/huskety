@@ -8,6 +8,9 @@ internal sealed class SqliteRow(SqliteDataReader reader)
 {
     public Guid Guid(string name) => System.Guid.Parse(String(name));
 
+    public Guid? NullableGuid(string name) =>
+        reader.IsDBNull(reader.GetOrdinal(name)) ? null : Guid(name);
+
     public string String(string name) => reader.GetString(reader.GetOrdinal(name));
 
     public long Long(string name) => reader.GetInt64(reader.GetOrdinal(name));

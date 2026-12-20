@@ -16,6 +16,8 @@ internal sealed class ListFixture : IDisposable
         Lists = new SqliteTodoListRepository(_database.Connections);
         Tasks = new SqliteTaskRepository(_database.Connections);
         Service = new ListService(Lists, Tasks, Clock);
+        FolderRepository = new SqliteFolderRepository(_database.Connections);
+        Folders = new FolderService(FolderRepository, Lists, Clock);
     }
 
     public TestClock Clock { get; }
@@ -25,6 +27,10 @@ internal sealed class ListFixture : IDisposable
     public SqliteTaskRepository Tasks { get; }
 
     public ListService Service { get; }
+
+    public SqliteFolderRepository FolderRepository { get; }
+
+    public FolderService Folders { get; }
 
     public static async Task<ListFixture> CreateAsync()
     {

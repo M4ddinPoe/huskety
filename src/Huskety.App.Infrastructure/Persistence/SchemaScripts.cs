@@ -7,7 +7,21 @@ namespace Huskety.App.Infrastructure.Persistence;
 /// </summary>
 internal static class SchemaScripts
 {
-    public static IReadOnlyList<string> All { get; } = [_initial, _listAppearance];
+    public static IReadOnlyList<string> All { get; } = [_initial, _listAppearance, _folders];
+
+    /// <summary>US-304: Ordner (eine Ebene) und die Zuordnung einer Liste zu einem Ordner.</summary>
+    private const string _folders = """
+        CREATE TABLE Folders (
+            Id TEXT NOT NULL PRIMARY KEY,
+            CreatedAt INTEGER NOT NULL,
+            Title TEXT NOT NULL, TitleUpdatedAt INTEGER NOT NULL,
+            SortOrder INTEGER NOT NULL, SortOrderUpdatedAt INTEGER NOT NULL,
+            Collapsed INTEGER NOT NULL, CollapsedUpdatedAt INTEGER NOT NULL,
+            Deleted INTEGER NOT NULL, DeletedUpdatedAt INTEGER NOT NULL
+        );
+        ALTER TABLE TodoLists ADD COLUMN FolderId TEXT NULL;
+        ALTER TABLE TodoLists ADD COLUMN FolderIdUpdatedAt INTEGER NOT NULL DEFAULT 0;
+        """;
 
     /// <summary>US-303: Farbe und Symbol je Liste, mit eigenem Zeitstempel fuer den Sync.</summary>
     private const string _listAppearance = """

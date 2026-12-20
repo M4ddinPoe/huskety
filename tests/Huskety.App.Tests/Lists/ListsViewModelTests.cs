@@ -10,7 +10,7 @@ public sealed class ListsViewModelTests
 
     private static async Task<ListsViewModel> LoadedAsync(ListFixture fixture)
     {
-        var viewModel = new ListsViewModel(fixture.Service);
+        var viewModel = new ListsViewModel(fixture.Service, fixture.Folders);
         await viewModel.LoadCommand.ExecuteAsync(null);
         return viewModel;
     }

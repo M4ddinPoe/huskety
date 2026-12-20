@@ -12,7 +12,10 @@ public interface IListService
     /// <summary>Aendert Name, Farbe (Hex) und Symbol; nur tatsaechlich geaenderte Felder werden gestempelt.</summary>
     Task UpdateAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken);
 
-    /// <summary>Verschiebt die Liste an die Position <paramref name="newIndex"/> (0-basiert) unter den sichtbaren Listen.</summary>
+    /// <summary>
+    /// Verschiebt die Liste an die Position <paramref name="newIndex"/> (0-basiert) unter den sichtbaren Listen
+    /// derselben Gruppe (gleicher Ordner oder oberste Ebene).
+    /// </summary>
     Task MoveAsync(Guid id, int newIndex, CancellationToken cancellationToken);
 
     /// <summary>Markiert die Liste und alle ihre Aufgaben als geloescht (Soft Delete).</summary>

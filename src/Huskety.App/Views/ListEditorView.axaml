@@ -23,6 +23,17 @@
                 </StackPanel>
                 <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.EditorName}" />
                 <TextBox Text="{Binding Name}" />
+                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.EditorFolder}" />
+                <ComboBox
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding FolderChoices}"
+                    SelectedItem="{Binding Folder}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FolderChoice">
+                            <TextBlock Classes="body" Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
                 <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.EditorColor}" />
                 <ItemsControl Classes="choices" ItemsSource="{Binding ColorChoices}">
                     <ItemsControl.ItemTemplate>

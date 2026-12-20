@@ -7,62 +7,87 @@ using Huskety.App.ViewModels.Lists;
 namespace Huskety.App.Views;
 
 /// <summary>
-/// Zeigt die Listen. Das Ziehen einer Zeile mit Maus oder Stift ruft nur <c>MoveToAsync</c> auf.
-/// Per Finger wird gescrollt; dort sortieren die Hoch/Runter-Schaltflaechen.
+/// Zeigt die Listen. Das Ziehen einer Zeile mit Maus oder Stift (oberste Ebene und in Ordnern) ruft nur
+/// <c>MoveToAsync</c> auf. Per Finger wird gescrollt; dort sortieren die Hoch/Runter-Schaltflaechen.
 /// </summary>
 public sealed partial class ListsView : UserControl
 {
     private const double _dragThreshold = 12;
 
     private ListItemViewModel? _dragged;
+    private ItemsControl? _group;
     private Point _dragStart;
 
     public ListsView()
     {
         InitializeComponent();
-        ListsBox.AddHandler(PointerPressedEvent, OnPointerPressed, handledEventsToo: true);
-        ListsBox.AddHandler(PointerReleasedEvent, OnPointerReleased, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, OnPointerPressed, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, OnPointerReleased, handledEventsToo: true);
     }
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        _dragged = null;
+        _group = null;
         var source = e.Source as Visual;
-        var onButton = source?.FindAncestorOfType<Button>(includeSelf: true) is not null;
-        var row = source?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
-        var isTouch = e.Pointer.Type == PointerType.Touch;
-        _dragged = !onButton && !isTouch && e.GetCurrentPoint(ListsBox).Properties.IsLeftButtonPressed
-            ? row?.DataContext as ListItemViewModel
-            : null;
-        _dragStart = e.GetPosition(ListsBox);
+        var button = source?.FindAncestorOfType<Button>(includeSelf: true);
+        var onButton = button is not null && !button.Classes.Contains("rowSelect");
+        if (onButton || e.Pointer.Type == PointerType.Touch || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        (_dragged, _group) = FindRow(source);
+        if (_group is not null)
+        {
+            _dragStart = e.GetPosition(_group);
+        }
     }
 
     private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         var dragged = _dragged;
+        var group = _group;
         _dragged = null;
-        var end = e.GetPosition(ListsBox);
-        if (dragged is null || DataContext is not ListsViewModel lists || Math.Abs(end.Y - _dragStart.Y) < _dragThreshold)
+        _group = null;
+        if (dragged is null || group is null || DataContext is not ListsViewModel lists)
         {
             return;
         }
 
-        await lists.MoveToAsync(dragged, TargetIndex(dragged, end.Y, lists));
+        var end = e.GetPosition(group);
+        if (Math.Abs(end.Y - _dragStart.Y) >= _dragThreshold && group.ItemsSource is IList<ListItemViewModel> items)
+        {
+            await lists.MoveToAsync(dragged, DropIndex.Compute(RowCenters(group, items.Count), items.IndexOf(dragged), end.Y));
+        }
     }
 
-    /// <summary>Position unter den uebrigen Zeilen, auch bei gescrollter (virtualisierter) Liste.</summary>
-    private int TargetIndex(ListItemViewModel dragged, double y, ListsViewModel lists)
+    /// <summary>Findet die Listenzeile samt der Gruppe (Wurzel-ListBox oder Ordner-ItemsControl), die sie enthaelt.</summary>
+    private static (ListItemViewModel?, ItemsControl?) FindRow(Visual? source)
     {
-        var centers = new List<double?>(lists.Items.Count);
-        for (var i = 0; i < lists.Items.Count; i++)
+        for (var visual = source; visual is not null; visual = visual.GetVisualParent())
         {
-            centers.Add(RowCenter(i));
+            if (visual is Control { DataContext: ListItemViewModel item } row
+                && ItemsControl.ItemsControlFromItemContainer(row) is { } group)
+            {
+                return (item, group);
+            }
         }
 
-        return DropIndex.Compute(centers, lists.Items.IndexOf(dragged), y);
+        return (null, null);
     }
 
-    private double? RowCenter(int index) =>
-        ListsBox.ContainerFromIndex(index) is Control row
-            ? row.TranslatePoint(new Point(0, row.Bounds.Height / 2), ListsBox)?.Y
-            : null;
+    /// <summary>Zeilenmitten je Eintrag, auch bei gescrollter (virtualisierter) Liste.</summary>
+    private static List<double?> RowCenters(ItemsControl group, int count)
+    {
+        var centers = new List<double?>(count);
+        for (var i = 0; i < count; i++)
+        {
+            centers.Add(group.ContainerFromIndex(i) is Control row
+                ? row.TranslatePoint(new Point(0, row.Bounds.Height / 2), group)?.Y
+                : null);
+        }
+
+        return centers;
+    }
 }

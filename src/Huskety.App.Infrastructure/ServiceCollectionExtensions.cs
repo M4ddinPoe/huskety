@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
                 provider.GetRequiredService<SqliteConnectionFactory>(),
                 provider.GetRequiredService<IDatabaseMigrator>()));
         services.AddSingleton<ITodoListRepository, SqliteTodoListRepository>();
+        services.AddSingleton<IFolderRepository, SqliteFolderRepository>();
         services.AddSingleton<ITaskRepository, SqliteTaskRepository>();
         services.AddSingleton<IStepRepository, SqliteStepRepository>();
         services.AddSingleton<INoteRepository, SqliteNoteRepository>();

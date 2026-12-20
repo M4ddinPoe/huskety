@@ -75,4 +75,28 @@
   <data name="DragHint" xml:space="preserve">
     <value>Drag lists to reorder them, or use the arrow buttons.</value>
   </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>No folder</value>
+  </data>
+  <data name="EditorFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="NewFolderPlaceholder" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
+  <data name="ToggleFolder" xml:space="preserve">
+    <value>Expand or collapse folder</value>
+  </data>
+  <data name="RenameFolder" xml:space="preserve">
+    <value>Rename folder</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Delete folder (its lists are kept)</value>
+  </data>
+  <data name="ConfirmRename" xml:space="preserve">
+    <value>Apply name</value>
+  </data>
 </root>

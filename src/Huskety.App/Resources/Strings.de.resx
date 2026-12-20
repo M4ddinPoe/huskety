@@ -75,4 +75,28 @@
   <data name="DragHint" xml:space="preserve">
     <value>Ziehe Listen, um sie umzusortieren, oder nutze die Pfeil-Knöpfe.</value>
   </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>Kein Ordner</value>
+  </data>
+  <data name="EditorFolder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="NewFolderPlaceholder" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Ordner anlegen</value>
+  </data>
+  <data name="ToggleFolder" xml:space="preserve">
+    <value>Ordner auf- oder zuklappen</value>
+  </data>
+  <data name="RenameFolder" xml:space="preserve">
+    <value>Ordner umbenennen</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Ordner löschen (die Listen bleiben erhalten)</value>
+  </data>
+  <data name="ConfirmRename" xml:space="preserve">
+    <value>Name übernehmen</value>
+  </data>
 </root>

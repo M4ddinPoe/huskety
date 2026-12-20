@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IListService, ListService>();
+        services.AddSingleton<IFolderService, FolderService>();
         return services;
     }
 }

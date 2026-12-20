@@ -10,7 +10,7 @@ public sealed class MainViewModelTests
     public async Task Title_Neu_IstNichtLeer()
     {
         using var fixture = await ListFixture.CreateAsync();
-        var viewModel = new MainViewModel(new ListsViewModel(fixture.Service));
+        var viewModel = new MainViewModel(new ListsViewModel(fixture.Service, fixture.Folders));
 
         Assert.False(string.IsNullOrWhiteSpace(viewModel.Title));
     }
@@ -19,7 +19,7 @@ public sealed class MainViewModelTests
     public async Task EmptyStateText_Neu_KommtAusDenRessourcen()
     {
         using var fixture = await ListFixture.CreateAsync();
-        var viewModel = new MainViewModel(new ListsViewModel(fixture.Service));
+        var viewModel = new MainViewModel(new ListsViewModel(fixture.Service, fixture.Folders));
 
         Assert.NotEqual(nameof(MainViewModel.EmptyStateText), viewModel.EmptyStateText);
     }

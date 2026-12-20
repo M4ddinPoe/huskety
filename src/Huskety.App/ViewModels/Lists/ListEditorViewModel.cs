@@ -15,6 +15,7 @@ public sealed partial class ListEditorViewModel : ObservableObject
 
     private readonly ListItemViewModel _item;
     private readonly IListService _service;
+    private readonly Func<Guid, Guid?, Task> _moveToFolder;
     private readonly Func<Guid?, Task> _reload;
 
     [ObservableProperty]
@@ -36,11 +37,22 @@ public sealed partial class ListEditorViewModel : ObservableObject
     [ObservableProperty]
     private bool _isConfirmingDelete;
 
-    public ListEditorViewModel(ListItemViewModel item, IListService service, Func<Guid?, Task> reload)
+    [ObservableProperty]
+    private FolderChoice _folder;
+
+    public ListEditorViewModel(
+        ListItemViewModel item,
+        IListService service,
+        IReadOnlyList<FolderChoice> folders,
+        Func<Guid, Guid?, Task> moveToFolder,
+        Func<Guid?, Task> reload)
     {
         _item = item;
         _service = service;
+        _moveToFolder = moveToFolder;
         _reload = reload;
+        FolderChoices = folders;
+        _folder = folders.FirstOrDefault(choice => choice.Id == item.FolderId) ?? folders[0];
         _name = item.Name;
         _color = item.Color;
         _icon = item.Icon;
@@ -49,6 +61,8 @@ public sealed partial class ListEditorViewModel : ObservableObject
     public IReadOnlyList<ColorChoice> ColorChoices { get; } = _colors;
 
     public IReadOnlyList<IconChoice> IconChoices { get; } = _icons;
+
+    public IReadOnlyList<FolderChoice> FolderChoices { get; }
 
     public bool IsColorValid => ListPalette.IsValidColor(Color);
 
@@ -70,6 +84,11 @@ public sealed partial class ListEditorViewModel : ObservableObject
     private async Task SaveAsync()
     {
         await _service.UpdateAsync(_item.Id, Name, Color.ToUpperInvariant(), Icon, CancellationToken.None);
+        if (Folder.Id != _item.FolderId)
+        {
+            await _moveToFolder(_item.Id, Folder.Id);
+        }
+
         await _reload(_item.Id);
     }
 
