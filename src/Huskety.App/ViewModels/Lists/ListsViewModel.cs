@@ -37,7 +37,7 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
 
     public ObservableCollection<FolderItemViewModel> Folders { get; } = [];
 
-    public bool IsEmpty => Items.Count == 0 && Folders.Count == 0;
+    public bool IsEmpty => Inbox is null && Items.Count == 0 && Folders.Count == 0;
 
     public bool HasNoSelection => Selected is null;
 

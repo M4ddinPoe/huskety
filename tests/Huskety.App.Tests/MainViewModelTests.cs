@@ -27,6 +27,21 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public async Task Konstruktor_ListenSchonGeladen_SetztVerschiebeziele()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        await fixture.Service.CreateAsync("Einkauf", CancellationToken.None);
+        var lists = new ListsViewModel(fixture.Service, fixture.Folders);
+        await lists.LoadCommand.ExecuteAsync(null);
+        var tasks = new TasksViewModel(fixture.TaskService);
+
+        _ = new MainViewModel(lists, tasks);
+
+        Assert.Equal(lists.AllLists.Select(list => list.Id), tasks.Targets.Select(target => target.Id));
+        Assert.Equal(2, tasks.Targets.Count);
+    }
+
+    [Fact]
     public async Task Selected_ListeGewaehlt_ZeigtAufgabenUndAktualisiertZaehler()
     {
         using var fixture = await ListFixture.CreateAsync();

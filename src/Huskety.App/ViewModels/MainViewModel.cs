@@ -35,7 +35,8 @@ public sealed partial class MainViewModel : ObservableObject
             }
         };
         Tasks.CountChanged += Lists.ApplyCount;
-        Lists.Reloaded += () => Tasks.SetTargets(Lists.AllLists.Select(list => new MoveTarget(list.Id, list.Name)));
+        Lists.Reloaded += UpdateTargets;
+        UpdateTargets();
     }
 
     public string Title { get; } = Strings.AppTitle;
@@ -62,6 +63,9 @@ public sealed partial class MainViewModel : ObservableObject
     public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null;
 
     public bool ShowBack => IsNarrow && Lists.Selected is not null;
+
+    private void UpdateTargets() =>
+        Tasks.SetTargets(Lists.AllLists.Select(list => new MoveTarget(list.Id, list.Name)));
 
     [RelayCommand]
     private void Back() => Lists.Selected = null;

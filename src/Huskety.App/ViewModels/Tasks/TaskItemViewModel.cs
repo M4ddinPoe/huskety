@@ -12,6 +12,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     private readonly Func<TaskItemViewModel, Guid, Task> _moved;
     private readonly Action<bool> _mutation;
     private bool _savedCompleted;
+    private bool _isMoving;
 
     /// <summary>Zielliste der Auswahl "Verschieben nach ..."; nach dem Verschieben wieder leer.</summary>
     [ObservableProperty]
@@ -149,6 +150,25 @@ public sealed partial class TaskItemViewModel : ObservableObject
 
     /// <summary>Haengt die Aufgabe ans Ende der Zielliste. Bei einem Fehler bleibt sie, wo sie ist.</summary>
     public async Task MoveToAsync(Guid targetListId)
+    {
+        if (_isMoving)
+        {
+            SelectedTarget = null;
+            return;
+        }
+
+        _isMoving = true;
+        try
+        {
+            await MoveCoreAsync(targetListId);
+        }
+        finally
+        {
+            _isMoving = false;
+        }
+    }
+
+    private async Task MoveCoreAsync(Guid targetListId)
     {
         SaveFailed = false;
         _mutation(true);

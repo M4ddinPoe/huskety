@@ -31,6 +31,18 @@ public sealed class ListsViewModelTests
     }
 
     [Fact]
+    public async Task IsEmpty_NurEingangVorhanden_IstFalse()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+
+        var viewModel = await LoadedAsync(fixture);
+
+        Assert.NotNull(viewModel.Inbox);
+        Assert.Empty(viewModel.Items);
+        Assert.False(viewModel.IsEmpty);
+    }
+
+    [Fact]
     public async Task AddCommand_LeererName_KannNichtAusgefuehrtWerden()
     {
         using var fixture = await ListFixture.CreateAsync();

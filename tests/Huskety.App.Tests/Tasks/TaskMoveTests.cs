@@ -150,6 +150,29 @@ public sealed class TaskMoveTests
     }
 
     [Fact]
+    public async Task MoveToAsync_ZweiterWechselWaehrendVerschieben_WirdIgnoriert()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var other = await fixture.Service.CreateAsync("Andere", _none);
+        var task = await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var gate = gated.HoldMove(task.Id);
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var item = viewModel.Items.Single();
+
+        var first = item.MoveToAsync(other.Id);
+        await item.MoveToAsync(list.Id);
+        gate.SetResult();
+        await first;
+
+        Assert.Equal(1, gated.MoveCalls);
+        Assert.Empty(viewModel.Items);
+        Assert.Equal(other.Id, (await fixture.Tasks.FindAsync(task.Id, _none))!.ListId.Value);
+    }
+
+    [Fact]
     public void MoveToList_Aufgabe_SetztListeUndSortierungMitZeitstempel()
     {
         var clock = new TestClock();
