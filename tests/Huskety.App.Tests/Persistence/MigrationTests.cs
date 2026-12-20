@@ -59,8 +59,9 @@ public sealed class MigrationTests : IDisposable
 
         await _database.Migrator().MigrateAsync(CancellationToken.None);
 
-        var list = await new SqliteTodoListRepository(_database.Connections).FindAsync(id, CancellationToken.None);
-        Assert.Equal(("Alt", TodoList.DefaultColor, TodoList.DefaultIcon), (list!.Title.Value, list.Color.Value, list.Icon.Value));
+        var list = await new SqliteTodoListRepository(_database.Connections).FindAsync(id, CancellationToken.None)
+            ?? throw new InvalidOperationException();
+        Assert.Equal(("Alt", TodoList.DefaultColor, TodoList.DefaultIcon), (list.Title.Value, list.Color.Value, list.Icon.Value));
     }
 
     [Fact]

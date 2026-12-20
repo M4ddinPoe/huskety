@@ -77,9 +77,10 @@ public sealed class ListsViewModelTests
         var viewModel = await LoadedAsync(fixture);
         viewModel.Selected = viewModel.Items[0];
 
-        await viewModel.Editor!.DeleteCommand.ExecuteAsync(null);
+        var editor = viewModel.Editor ?? throw new InvalidOperationException();
+        await editor.DeleteCommand.ExecuteAsync(null);
 
-        Assert.True(viewModel.Editor.IsConfirmingDelete);
+        Assert.True(editor.IsConfirmingDelete);
         Assert.Single(await fixture.Service.GetListsAsync(_none));
     }
 
@@ -106,11 +107,12 @@ public sealed class ListsViewModelTests
         await fixture.AddTaskAsync(created.Id);
         var viewModel = await LoadedAsync(fixture);
         viewModel.Selected = viewModel.Items[0];
-        await viewModel.Editor!.DeleteCommand.ExecuteAsync(null);
+        var editor = viewModel.Editor ?? throw new InvalidOperationException();
+        await editor.DeleteCommand.ExecuteAsync(null);
 
-        viewModel.Editor.CancelDeleteCommand.Execute(null);
+        editor.CancelDeleteCommand.Execute(null);
 
-        Assert.False(viewModel.Editor.IsConfirmingDelete);
+        Assert.False(editor.IsConfirmingDelete);
         Assert.Single(viewModel.Items);
     }
 
@@ -153,9 +155,10 @@ public sealed class ListsViewModelTests
         var viewModel = await LoadedAsync(fixture);
         viewModel.Selected = viewModel.Items[0];
 
-        viewModel.Editor!.Color = "blau";
+        var editor = viewModel.Editor ?? throw new InvalidOperationException();
+        editor.Color = "blau";
 
-        Assert.False(viewModel.Editor.SaveCommand.CanExecute(null));
+        Assert.False(editor.SaveCommand.CanExecute(null));
     }
 
     [Fact]

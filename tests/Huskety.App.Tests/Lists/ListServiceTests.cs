@@ -43,14 +43,14 @@ public sealed class ListServiceTests
     {
         using var fixture = await ListFixture.CreateAsync();
         var created = await fixture.Service.CreateAsync("A", _none);
-        var before = await fixture.Lists.FindAsync(created.Id, _none);
+        var before = await fixture.Lists.FindAsync(created.Id, _none) ?? throw new InvalidOperationException();
         fixture.Clock.Advance(TimeSpan.FromMinutes(5));
 
         await fixture.Service.UpdateAsync(created.Id, "Neu", created.Color, created.Icon, _none);
 
-        var after = await fixture.Lists.FindAsync(created.Id, _none);
-        Assert.Equal("Neu", after!.Title.Value);
-        Assert.True(after.Title.UpdatedAt > before!.Title.UpdatedAt);
+        var after = await fixture.Lists.FindAsync(created.Id, _none) ?? throw new InvalidOperationException();
+        Assert.Equal("Neu", after.Title.Value);
+        Assert.True(after.Title.UpdatedAt > before.Title.UpdatedAt);
         Assert.Equal(before.Color.UpdatedAt, after.Color.UpdatedAt);
         Assert.Equal(before.Icon.UpdatedAt, after.Icon.UpdatedAt);
     }

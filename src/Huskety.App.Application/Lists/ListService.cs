@@ -10,10 +10,7 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
     public async Task<IReadOnlyList<ListDto>> GetListsAsync(CancellationToken cancellationToken)
     {
         var visible = await VisibleAsync(cancellationToken);
-        var counts = (await tasks.ListAsync(cancellationToken))
-            .Where(task => !task.Deleted.Value)
-            .GroupBy(task => task.ListId)
-            .ToDictionary(group => group.Key, group => group.Count());
+        var counts = await tasks.CountActiveByListAsync(cancellationToken);
         return visible.Select(list => ToDto(list, counts.GetValueOrDefault(list.Id))).ToList();
     }
 
@@ -72,8 +69,7 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
     {
         var list = await RequireAsync(id, cancellationToken);
         var now = time.GetUtcNow();
-        var deleted = (await tasks.ListAsync(cancellationToken))
-            .Where(t => t.ListId == id && !t.Deleted.Value)
+        var deleted = (await tasks.ListActiveByListAsync(id, cancellationToken))
             .Select(t => t.MarkDeleted(now))
             .ToList();
         await lists.SaveWithTasksAsync(list.MarkDeleted(now), deleted, cancellationToken);

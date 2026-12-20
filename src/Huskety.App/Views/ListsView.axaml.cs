@@ -6,7 +6,10 @@ using Huskety.App.ViewModels.Lists;
 
 namespace Huskety.App.Views;
 
-/// <summary>Zeigt die Listen. Das Ziehen einer Zeile mit der Maus oder dem Finger ruft nur <c>MoveToAsync</c> auf.</summary>
+/// <summary>
+/// Zeigt die Listen. Das Ziehen einer Zeile mit Maus oder Stift ruft nur <c>MoveToAsync</c> auf.
+/// Per Finger wird gescrollt; dort sortieren die Hoch/Runter-Schaltflaechen.
+/// </summary>
 public sealed partial class ListsView : UserControl
 {
     private const double _dragThreshold = 12;
@@ -26,7 +29,8 @@ public sealed partial class ListsView : UserControl
         var source = e.Source as Visual;
         var onButton = source?.FindAncestorOfType<Button>(includeSelf: true) is not null;
         var row = source?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
-        _dragged = !onButton && e.GetCurrentPoint(ListsBox).Properties.IsLeftButtonPressed
+        var isTouch = e.Pointer.Type == PointerType.Touch;
+        _dragged = !onButton && !isTouch && e.GetCurrentPoint(ListsBox).Properties.IsLeftButtonPressed
             ? row?.DataContext as ListItemViewModel
             : null;
         _dragStart = e.GetPosition(ListsBox);
