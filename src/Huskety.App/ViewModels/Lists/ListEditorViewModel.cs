@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,7 +9,7 @@ using Lucide.Avalonia;
 namespace Huskety.App.ViewModels.Lists;
 
 /// <summary>Bearbeitet Name, Farbe und Symbol einer Liste und fuehrt durch das Loeschen.</summary>
-public sealed partial class ListEditorViewModel : ObservableObject
+public sealed partial class ListEditorViewModel : ObservableObject, IDisposable
 {
     private static readonly IReadOnlyList<ColorChoice> _colors = ListPalette.Colors.Select(hex => new ColorChoice(hex)).ToList();
     private static readonly IReadOnlyList<IconChoice> _icons = ListPalette.Icons.Select(name => new IconChoice(name)).ToList();
@@ -56,13 +57,7 @@ public sealed partial class ListEditorViewModel : ObservableObject
         _name = item.Name;
         _color = item.Color;
         _icon = item.Icon;
-        item.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(ListItemViewModel.TaskCount))
-            {
-                OnPropertyChanged(nameof(DeleteQuestion));
-            }
-        };
+        item.PropertyChanged += OnItemPropertyChanged;
     }
 
     public IReadOnlyList<ColorChoice> ColorChoices { get; } = _colors;
@@ -80,6 +75,17 @@ public sealed partial class ListEditorViewModel : ObservableObject
     public LucideIconKind PreviewIcon => IconKinds.Parse(Icon);
 
     public string DeleteQuestion => Strings.Format(nameof(Strings.DeleteConfirmQuestion), _item.TaskCount);
+
+    /// <summary>Meldet den Editor vom Listeneintrag ab, damit der Eintrag ihn nicht am Leben haelt.</summary>
+    public void Dispose() => _item.PropertyChanged -= OnItemPropertyChanged;
+
+    private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(ListItemViewModel.TaskCount))
+        {
+            OnPropertyChanged(nameof(DeleteQuestion));
+        }
+    }
 
     [RelayCommand]
     private void SelectColor(string hex) => Color = hex;

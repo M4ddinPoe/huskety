@@ -87,6 +87,8 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         OnPropertyChanged(nameof(HasNoSelection));
     }
 
+    partial void OnEditorChanged(ListEditorViewModel? oldValue, ListEditorViewModel? newValue) => oldValue?.Dispose();
+
     partial void OnRootSelectedChanged(ListItemViewModel? value)
     {
         if (value is not null)

@@ -8,11 +8,15 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
     private readonly Dictionary<Guid, TaskCompletionSource> _loadGates = [];
     private readonly Dictionary<Guid, TaskCompletionSource> _addGates = [];
 
+    private readonly Dictionary<Guid, TaskCompletionSource> _renameGates = [];
+
     public bool FailAdd { get; set; }
 
     public TaskCompletionSource HoldLoad(Guid listId) => _loadGates[listId] = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public TaskCompletionSource HoldAdd(Guid listId) => _addGates[listId] = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public TaskCompletionSource HoldRename(Guid id) => _renameGates[id] = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken)
     {
@@ -37,7 +41,15 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
             : await inner.AddAsync(listId, title, cancellationToken);
     }
 
-    public Task RenameAsync(Guid id, string title, CancellationToken cancellationToken) => inner.RenameAsync(id, title, cancellationToken);
+    public async Task RenameAsync(Guid id, string title, CancellationToken cancellationToken)
+    {
+        if (_renameGates.TryGetValue(id, out var gate))
+        {
+            await gate.Task;
+        }
+
+        await inner.RenameAsync(id, title, cancellationToken);
+    }
 
     public Task SetCompletedAsync(Guid id, bool completed, CancellationToken cancellationToken) => inner.SetCompletedAsync(id, completed, cancellationToken);
 

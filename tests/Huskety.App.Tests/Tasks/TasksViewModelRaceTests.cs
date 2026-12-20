@@ -57,6 +57,61 @@ public sealed class TasksViewModelRaceTests
     }
 
     [Fact]
+    public async Task AddCommand_ReloadWaehrendSpeichern_ZeigtGespeicherteAufgabe()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var gate = gated.HoldAdd(list.Id);
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        viewModel.NewTitle = "Milch";
+
+        var adding = viewModel.AddCommand.ExecuteAsync(null);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        gate.SetResult();
+        await adding;
+
+        Assert.Equal(["Milch"], viewModel.Items.Select(item => item.Title));
+    }
+
+    [Fact]
+    public async Task CommitRenameCommand_TitelAendertSichWaehrendSpeichern_ZeigtGespeichertenTitel()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var task = await fixture.TaskService.AddAsync(list.Id, "Alt", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var gate = gated.HoldRename(task.Id);
+        var item = new TaskItemViewModel(task, gated, _ => { });
+        item.EditTitle = "Neu";
+
+        var renaming = item.CommitRenameCommand.ExecuteAsync(null);
+        item.EditTitle = "Noch neuer";
+        gate.SetResult();
+        await renaming;
+
+        var saved = (await fixture.TaskService.GetTasksAsync(list.Id, _none)).Single();
+        Assert.Equal(saved.Title, item.Title);
+        Assert.Equal("Neu", item.Title);
+    }
+
+    [Fact]
+    public async Task Dispose_EditorVerworfen_ReagiertNichtMehrAufTaskCount()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var item = new ListItemViewModel(new ListDto(Guid.NewGuid(), "Liste", "#FFFFFF", "list", 1));
+        var editor = new ListEditorViewModel(item, fixture.Service, [new FolderChoice(null, "-")], (_, _) => Task.CompletedTask, _ => Task.CompletedTask);
+        var changed = new List<string?>();
+        editor.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        editor.Dispose();
+        item.TaskCount = 5;
+
+        Assert.Empty(changed);
+    }
+
+    [Fact]
     public async Task AddCommand_SpeichernSchlaegtFehl_BehaeltDenTitel()
     {
         using var fixture = await ListFixture.CreateAsync();

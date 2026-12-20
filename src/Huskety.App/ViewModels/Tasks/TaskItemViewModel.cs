@@ -49,8 +49,9 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanCommitRename))]
     private async Task CommitRenameAsync()
     {
-        await _service.RenameAsync(Id, EditTitle, CancellationToken.None);
-        Title = EditTitle.Trim();
+        var title = EditTitle;
+        await _service.RenameAsync(Id, title, CancellationToken.None);
+        Title = title.Trim();
         IsEditing = false;
     }
 

@@ -43,7 +43,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
             return;
         }
 
-        foreach (var task in tasks)
+        foreach (var task in tasks.Where(task => !Contains(task.Id)))
         {
             Items.Add(Create(task));
         }
@@ -59,10 +59,9 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
             return;
         }
 
-        var generation = _generation;
         var title = NewTitle;
         var task = await service.AddAsync(listId, title, CancellationToken.None);
-        if (generation != _generation)
+        if (_listId != listId)
         {
             return;
         }
@@ -72,9 +71,15 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
             NewTitle = string.Empty;
         }
 
-        Items.Add(Create(task));
+        if (!Contains(task.Id))
+        {
+            Items.Add(Create(task));
+        }
+
         Changed();
     }
+
+    private bool Contains(Guid id) => Items.Any(item => item.Id == id);
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null;
 
