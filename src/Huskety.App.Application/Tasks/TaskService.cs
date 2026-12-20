@@ -23,11 +23,18 @@ internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lis
             throw new KeyNotFoundException("Liste nicht gefunden.");
         }
 
-        var existing = await OrderedAsync(listId, cancellationToken);
-        var sortOrder = existing.Count == 0 ? 0 : existing[^1].SortOrder.Value + _sortStep;
-        var task = TodoTask.Create(listId, name, sortOrder, time);
-        await tasks.SaveAsync(task, cancellationToken);
-        return ToDto(task);
+        await _writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            var max = await tasks.GetMaxSortOrderAsync(listId, cancellationToken);
+            var task = TodoTask.Create(listId, name, max is { } last ? last + _sortStep : 0, time);
+            await tasks.SaveAsync(task, cancellationToken);
+            return ToDto(task);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
     }
 
     public async Task RenameAsync(Guid id, string title, CancellationToken cancellationToken)

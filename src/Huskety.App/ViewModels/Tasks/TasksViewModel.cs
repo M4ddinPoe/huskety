@@ -23,6 +23,10 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _loadFailed;
 
+    /// <summary>Wahr, wenn das Anlegen scheiterte; der eingetippte Titel bleibt im Eingabefeld erhalten.</summary>
+    [ObservableProperty]
+    private bool _addFailed;
+
     public ObservableCollection<TaskItemViewModel> Items { get; } = [];
 
     public bool IsEmpty => Items.Count == 0 && !LoadFailed;
@@ -38,6 +42,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         Items.Clear();
         NewTitle = string.Empty;
         LoadFailed = false;
+        AddFailed = false;
         var (tasks, failed) = await LoadAsync(listId);
         if (generation != _generation)
         {
@@ -70,7 +75,14 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         }
 
         var title = NewTitle;
-        var task = await service.AddAsync(listId, title, CancellationToken.None);
+        AddFailed = false;
+        var task = await TryAddAsync(listId, title);
+        if (task is null)
+        {
+            AddFailed = _listId == listId;
+            return;
+        }
+
         if (_listId != listId)
         {
             await ReportCountAsync(listId);
@@ -88,6 +100,18 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         }
 
         Changed();
+    }
+
+    private async Task<TaskDto?> TryAddAsync(Guid listId, string title)
+    {
+        try
+        {
+            return await service.AddAsync(listId, title, CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed)> LoadAsync(Guid? listId)

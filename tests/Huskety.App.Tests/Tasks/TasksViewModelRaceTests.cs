@@ -193,7 +193,7 @@ public sealed class TasksViewModelRaceTests
     }
 
     [Fact]
-    public async Task AddCommand_SpeichernSchlaegtFehl_BehaeltDenTitel()
+    public async Task AddCommand_SpeichernSchlaegtFehl_BehaeltDenTitelUndMeldetFehler()
     {
         using var fixture = await ListFixture.CreateAsync();
         var list = await fixture.Service.CreateAsync("Liste", _none);
@@ -202,10 +202,48 @@ public sealed class TasksViewModelRaceTests
         await viewModel.ShowAsync(list.Id, list.Name);
         viewModel.NewTitle = "Milch";
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => viewModel.AddCommand.ExecuteAsync(null));
+        await viewModel.AddCommand.ExecuteAsync(null);
 
         Assert.Equal("Milch", viewModel.NewTitle);
         Assert.Empty(viewModel.Items);
+        Assert.True(viewModel.AddFailed);
+    }
+
+    [Fact]
+    public async Task CommitRenameCommand_SpeichernSchlaegtFehl_BleibtImBearbeitenUndMeldetFehler()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var gated = new GatedTaskService(fixture.TaskService) { FailRename = true };
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var item = viewModel.Items.Single();
+        item.BeginRenameCommand.Execute(null);
+        item.EditTitle = "Brot";
+
+        await item.CommitRenameCommand.ExecuteAsync(null);
+
+        Assert.True(item.IsEditing);
+        Assert.True(item.SaveFailed);
+        Assert.Equal("Milch", item.Title);
+    }
+
+    [Fact]
+    public async Task DeleteCommand_SpeichernSchlaegtFehl_BehaeltDieAufgabeUndMeldetFehler()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var gated = new GatedTaskService(fixture.TaskService) { FailDelete = true };
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var item = viewModel.Items.Single();
+
+        await item.DeleteCommand.ExecuteAsync(null);
+
+        Assert.Single(viewModel.Items);
+        Assert.True(item.SaveFailed);
     }
 
     [Fact]

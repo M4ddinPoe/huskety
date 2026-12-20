@@ -20,7 +20,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isEditing;
 
-    /// <summary>Wahr, wenn das letzte Speichern des Haekchens gescheitert ist (das Haekchen wurde zurueckgesetzt).</summary>
+    /// <summary>Wahr, wenn die letzte Aenderung (Haekchen, Umbenennen, Loeschen) nicht gespeichert werden konnte.</summary>
     [ObservableProperty]
     private bool _saveFailed;
 
@@ -76,7 +76,17 @@ public sealed partial class TaskItemViewModel : ObservableObject
     private async Task CommitRenameAsync()
     {
         var title = EditTitle;
-        await _service.RenameAsync(Id, title, CancellationToken.None);
+        SaveFailed = false;
+        try
+        {
+            await _service.RenameAsync(Id, title, CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            SaveFailed = true;
+            return;
+        }
+
         Title = title.Trim();
         IsEditing = false;
     }
@@ -87,7 +97,17 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [RelayCommand]
     private async Task DeleteAsync()
     {
-        await _service.DeleteAsync(Id, CancellationToken.None);
+        SaveFailed = false;
+        try
+        {
+            await _service.DeleteAsync(Id, CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            SaveFailed = true;
+            return;
+        }
+
         await _removed(this);
     }
 

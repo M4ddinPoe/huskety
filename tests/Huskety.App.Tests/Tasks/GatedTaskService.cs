@@ -20,6 +20,10 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     public bool FailLoad { get; set; }
 
+    public bool FailRename { get; set; }
+
+    public bool FailDelete { get; set; }
+
     public TaskCompletionSource HoldSetCompleted(Guid id) => _completeGates[id] = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public TaskCompletionSource HoldDelete(Guid id) => _deleteGates[id] = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -65,6 +69,11 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
             await gate.Task;
         }
 
+        if (FailRename)
+        {
+            throw new InvalidOperationException("Speichern fehlgeschlagen");
+        }
+
         await inner.RenameAsync(id, title, cancellationToken);
     }
 
@@ -88,6 +97,11 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
         if (_deleteGates.TryGetValue(id, out var gate))
         {
             await gate.Task;
+        }
+
+        if (FailDelete)
+        {
+            throw new InvalidOperationException("Speichern fehlgeschlagen");
         }
 
         await inner.DeleteAsync(id, cancellationToken);

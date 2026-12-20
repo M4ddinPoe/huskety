@@ -20,6 +20,19 @@ public sealed class TaskServiceTests
     }
 
     [Fact]
+    public async Task AddAsync_ParalleleAufrufe_VergebenEindeutigeAufsteigendeSortierung()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+
+        await Task.WhenAll(Enumerable.Range(0, 20).Select(i =>
+            Task.Run(() => fixture.TaskService.AddAsync(list.Id, $"Aufgabe {i}", _none), TestContext.Current.CancellationToken)));
+
+        var stored = await fixture.Tasks.ListActiveByListAsync(list.Id, _none);
+        Assert.Equal(20, stored.Select(task => task.SortOrder.Value).Distinct().Count());
+    }
+
+    [Fact]
     public async Task AddAsync_LeererTitel_WirftArgumentException()
     {
         using var fixture = await ListFixture.CreateAsync();

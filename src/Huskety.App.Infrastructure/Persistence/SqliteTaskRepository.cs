@@ -37,6 +37,16 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
         return counts;
     }
 
+    public async Task<long?> GetMaxSortOrderAsync(Guid listId, CancellationToken cancellationToken)
+    {
+        await using var connection = await Connections.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT MAX(SortOrder) FROM TodoTasks WHERE ListId = @ListId AND Deleted = 0";
+        command.Parameters.AddWithValue("@ListId", listId.ToString());
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        return result is null or DBNull ? null : Convert.ToInt64(result, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     public async Task<IReadOnlyList<TodoTask>> ListActiveByListAsync(Guid listId, CancellationToken cancellationToken) =>
         await QueryAsync(
             "WHERE ListId = @ListId AND Deleted = 0", new SqliteParameter("@ListId", listId.ToString()), cancellationToken);
