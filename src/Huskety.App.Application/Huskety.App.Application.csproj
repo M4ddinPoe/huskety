@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Huskety.App.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Huskety.Domain/Huskety.Domain.csproj" />
+    <ProjectReference Include="../Huskety.Contracts/Huskety.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

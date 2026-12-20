@@ -1,0 +1,11 @@
+﻿<UserControl
+    x:Class="Huskety.App.Views.MainView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Huskety.App.ViewModels"
+    x:DataType="vm:MainViewModel">
+    <TextBlock
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Text="{Binding EmptyStateText}" />
+</UserControl>
