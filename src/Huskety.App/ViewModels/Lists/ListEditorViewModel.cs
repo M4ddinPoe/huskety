@@ -56,6 +56,13 @@ public sealed partial class ListEditorViewModel : ObservableObject
         _name = item.Name;
         _color = item.Color;
         _icon = item.Icon;
+        item.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ListItemViewModel.TaskCount))
+            {
+                OnPropertyChanged(nameof(DeleteQuestion));
+            }
+        };
     }
 
     public IReadOnlyList<ColorChoice> ColorChoices { get; } = _colors;

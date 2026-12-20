@@ -9,6 +9,7 @@ namespace Huskety.App.ViewModels.Tasks;
 public sealed partial class TasksViewModel(ITaskService service) : ObservableObject
 {
     private Guid? _listId;
+    private int _generation;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
@@ -26,16 +27,25 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
     public async Task ShowAsync(Guid? listId, string listName)
     {
+        var generation = ++_generation;
         _listId = listId;
         ListName = listName;
         Items.Clear();
         NewTitle = string.Empty;
+        IReadOnlyList<TaskDto> tasks = [];
         if (listId is { } id)
         {
-            foreach (var task in await service.GetTasksAsync(id, CancellationToken.None))
-            {
-                Items.Add(Create(task));
-            }
+            tasks = await service.GetTasksAsync(id, CancellationToken.None);
+        }
+
+        if (generation != _generation)
+        {
+            return;
+        }
+
+        foreach (var task in tasks)
+        {
+            Items.Add(Create(task));
         }
 
         Changed();
@@ -49,9 +59,20 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
             return;
         }
 
+        var generation = _generation;
         var title = NewTitle;
-        NewTitle = string.Empty;
-        Items.Add(Create(await service.AddAsync(listId, title, CancellationToken.None)));
+        var task = await service.AddAsync(listId, title, CancellationToken.None);
+        if (generation != _generation)
+        {
+            return;
+        }
+
+        if (NewTitle == title)
+        {
+            NewTitle = string.Empty;
+        }
+
+        Items.Add(Create(task));
         Changed();
     }
 
