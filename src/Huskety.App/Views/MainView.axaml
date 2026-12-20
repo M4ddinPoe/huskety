@@ -16,14 +16,22 @@
         <Grid
             Grid.Column="1"
             IsVisible="{Binding ShowEditor}"
-            RowDefinitions="Auto,*">
+            RowDefinitions="Auto,*,Auto">
             <Button
                 Grid.Row="0"
                 Classes="secondary"
                 Command="{Binding BackCommand}"
                 Content="{x:Static res:Strings.Back}"
                 IsVisible="{Binding ShowBack}" />
-            <v:ListEditorView Grid.Row="1" DataContext="{Binding Lists.Editor}" />
+            <Border Grid.Row="1" Classes="panel">
+                <v:TasksView DataContext="{Binding Tasks}" />
+            </Border>
+            <Expander
+                Grid.Row="2"
+                Classes="settings"
+                Header="{x:Static res:Strings.ListSettings}">
+                <v:ListEditorView Classes="limited" DataContext="{Binding Lists.Editor}" />
+            </Expander>
         </Grid>
         <Border
             Grid.Column="1"

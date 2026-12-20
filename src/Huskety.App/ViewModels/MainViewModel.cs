@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Resources;
 using Huskety.App.ViewModels.Lists;
+using Huskety.App.ViewModels.Tasks;
 
 namespace Huskety.App.ViewModels;
 
@@ -17,9 +18,10 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowBack))]
     private bool _isNarrow;
 
-    public MainViewModel(ListsViewModel lists)
+    public MainViewModel(ListsViewModel lists, TasksViewModel tasks)
     {
         Lists = lists;
+        Tasks = tasks;
         Lists.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(ListsViewModel.Selected))
@@ -28,8 +30,10 @@ public sealed partial class MainViewModel : ObservableObject
                 OnPropertyChanged(nameof(ShowEditor));
                 OnPropertyChanged(nameof(ShowPlaceholder));
                 OnPropertyChanged(nameof(ShowBack));
+                _ = Tasks.ShowAsync(Lists.Selected?.Id, Lists.Selected?.Name ?? string.Empty);
             }
         };
+        Tasks.CountChanged += Lists.ApplyCount;
     }
 
     public string Title { get; } = Strings.AppTitle;
@@ -37,6 +41,8 @@ public sealed partial class MainViewModel : ObservableObject
     public string EmptyStateText { get; } = Strings.EmptyStateText;
 
     public ListsViewModel Lists { get; }
+
+    public TasksViewModel Tasks { get; }
 
     public bool IsWide => !IsNarrow;
 

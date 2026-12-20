@@ -28,6 +28,10 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeMeta}" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
+    <Style Selector="TextBlock.completed">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
     <Style Selector="TextBlock.error">
         <Setter Property="FontSize" Value="{StaticResource FontSizeMeta}" />
         <Setter Property="FontWeight" Value="{StaticResource FontWeightBold}" />

@@ -99,4 +99,31 @@
   <data name="ConfirmRename" xml:space="preserve">
     <value>Name übernehmen</value>
   </data>
+  <data name="ToggleTask" xml:space="preserve">
+    <value>Als erledigt oder offen markieren</value>
+  </data>
+  <data name="RenameTask" xml:space="preserve">
+    <value>Aufgabe umbenennen</value>
+  </data>
+  <data name="DeleteTask" xml:space="preserve">
+    <value>Aufgabe löschen</value>
+  </data>
+  <data name="TasksEmpty" xml:space="preserve">
+    <value>Noch keine Aufgaben. Unten eintippen und Enter drücken.</value>
+  </data>
+  <data name="TasksLoadFailed" xml:space="preserve">
+    <value>Aufgaben konnten nicht geladen werden.</value>
+  </data>
+  <data name="TaskSaveFailed" xml:space="preserve">
+    <value>Die Änderung konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="NewTaskPlaceholder" xml:space="preserve">
+    <value>Aufgabe hinzufügen</value>
+  </data>
+  <data name="AddTask" xml:space="preserve">
+    <value>Aufgabe hinzufügen</value>
+  </data>
+  <data name="ListSettings" xml:space="preserve">
+    <value>Listeneinstellungen</value>
+  </data>
 </root>

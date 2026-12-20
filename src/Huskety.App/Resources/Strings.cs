@@ -66,6 +66,24 @@ public static class Strings
 
     public static string ConfirmRename => Get(nameof(ConfirmRename));
 
+    public static string ToggleTask => Get(nameof(ToggleTask));
+
+    public static string RenameTask => Get(nameof(RenameTask));
+
+    public static string DeleteTask => Get(nameof(DeleteTask));
+
+    public static string TasksEmpty => Get(nameof(TasksEmpty));
+
+    public static string TasksLoadFailed => Get(nameof(TasksLoadFailed));
+
+    public static string TaskSaveFailed => Get(nameof(TaskSaveFailed));
+
+    public static string NewTaskPlaceholder => Get(nameof(NewTaskPlaceholder));
+
+    public static string AddTask => Get(nameof(AddTask));
+
+    public static string ListSettings => Get(nameof(ListSettings));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

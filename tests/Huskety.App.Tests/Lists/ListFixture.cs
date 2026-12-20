@@ -1,4 +1,6 @@
+using Huskety.App.Application;
 using Huskety.App.Application.Lists;
+using Huskety.App.Application.Tasks;
 using Huskety.App.Infrastructure.Persistence;
 using Huskety.App.Tests.Persistence;
 using Huskety.Domain.Todos;
@@ -9,13 +11,15 @@ namespace Huskety.App.Tests.Lists;
 internal sealed class ListFixture : IDisposable
 {
     private readonly TestDatabase _database = new();
+    private readonly WriteGate _gate = new();
 
     private ListFixture()
     {
         Clock = new TestClock();
         Lists = new SqliteTodoListRepository(_database.Connections);
         Tasks = new SqliteTaskRepository(_database.Connections);
-        Service = new ListService(Lists, Tasks, Clock);
+        Service = new ListService(Lists, Tasks, _gate, Clock);
+        TaskService = new TaskService(Tasks, Lists, _gate, Clock);
         FolderRepository = new SqliteFolderRepository(_database.Connections);
         Folders = new FolderService(FolderRepository, Lists, Clock);
     }
@@ -27,6 +31,8 @@ internal sealed class ListFixture : IDisposable
     public SqliteTaskRepository Tasks { get; }
 
     public ListService Service { get; }
+
+    public TaskService TaskService { get; }
 
     public SqliteFolderRepository FolderRepository { get; }
 
@@ -46,5 +52,9 @@ internal sealed class ListFixture : IDisposable
         return task;
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        _gate.Dispose();
+        _database.Dispose();
+    }
 }

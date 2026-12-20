@@ -3,7 +3,7 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Application.Lists;
 
-internal sealed class ListService(ITodoListRepository lists, ITaskRepository tasks, TimeProvider time) : IListService
+internal sealed class ListService(ITodoListRepository lists, ITaskRepository tasks, WriteGate gate, TimeProvider time) : IListService
 {
     private const long _sortStep = 1000;
 
@@ -23,7 +23,14 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         return ToDto(list, 0);
     }
 
-    public async Task UpdateAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken)
+    public Task UpdateAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken) =>
+        gate.RunAsync(async () =>
+        {
+            await UpdateCoreAsync(id, name, color, icon, cancellationToken);
+            return true;
+        }, cancellationToken);
+
+    private async Task UpdateCoreAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken)
     {
         var title = RequireName(name);
         var list = await RequireAsync(id, cancellationToken);
@@ -66,15 +73,17 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         await lists.SaveAllAsync(changed, cancellationToken);
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var list = await RequireAsync(id, cancellationToken);
-        var now = time.GetUtcNow();
-        var deleted = (await tasks.ListActiveByListAsync(id, cancellationToken))
-            .Select(t => t.MarkDeleted(now))
-            .ToList();
-        await lists.SaveWithTasksAsync(list.MarkDeleted(now), deleted, cancellationToken);
-    }
+    public Task DeleteAsync(Guid id, CancellationToken cancellationToken) =>
+        gate.RunAsync(async () =>
+        {
+            var list = await RequireAsync(id, cancellationToken);
+            var now = time.GetUtcNow();
+            var deleted = (await tasks.ListActiveByListAsync(id, cancellationToken))
+                .Select(t => t.MarkDeleted(now))
+                .ToList();
+            await lists.SaveWithTasksAsync(list.MarkDeleted(now), deleted, cancellationToken);
+            return true;
+        }, cancellationToken);
 
     private static ListDto ToDto(TodoList list, int taskCount) =>
         new(list.Id, list.Title.Value, list.Color.Value, list.Icon.Value, taskCount, list.FolderId.Value);

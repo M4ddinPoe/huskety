@@ -1,0 +1,242 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Huskety.App.Application.Tasks;
+
+namespace Huskety.App.ViewModels.Tasks;
+
+/// <summary>Die Aufgaben der gewaehlten Liste. Das Eingabefeld bleibt nach dem Anlegen leer und bereit.</summary>
+public sealed partial class TasksViewModel(ITaskService service) : ObservableObject
+{
+    private const int _maxLoadAttempts = 5;
+
+    private readonly TaskMutationTracker _mutations = new();
+    private Guid? _listId;
+    private int _generation;
+    private bool _adding;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddCommand))]
+    private string _newTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _listName = string.Empty;
+
+    /// <summary>Wahr, wenn das Laden der Aufgaben scheiterte; die View zeigt dann einen Fehler statt des Leerzustands.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private bool _loadFailed;
+
+    /// <summary>Wahr, wenn das Anlegen scheiterte; der eingetippte Titel bleibt im Eingabefeld erhalten.</summary>
+    [ObservableProperty]
+    private bool _addFailed;
+
+    public ObservableCollection<TaskItemViewModel> Items { get; } = [];
+
+    public bool IsEmpty => Items.Count == 0 && !LoadFailed;
+
+    /// <summary>Wird nach jeder Aenderung mit der neuen Aufgabenzahl der Liste aufgerufen.</summary>
+    public event Action<Guid, int>? CountChanged;
+
+    public async Task ShowAsync(Guid? listId, string listName)
+    {
+        var generation = ++_generation;
+        _listId = listId;
+        ListName = listName;
+        Items.Clear();
+        NewTitle = string.Empty;
+        LoadFailed = false;
+        AddFailed = false;
+        await ApplyLoadAsync(listId, generation);
+    }
+
+    /// <summary>
+    /// Laedt die Liste erneut, wenn waehrend der Ladung eine Aenderung gestartet oder beendet wurde;
+    /// sonst koennte das Ergebnis einen veralteten Stand zeigen (geloeschte Aufgabe, alter Titel oder Status).
+    /// </summary>
+    private async Task ApplyLoadAsync(Guid? listId, int generation)
+    {
+        var (tasks, failed, stale) = await LoadStableAsync(listId, generation);
+        if (generation != _generation)
+        {
+            return;
+        }
+
+        LoadFailed = failed;
+        Items.Clear();
+        foreach (var task in tasks)
+        {
+            Items.Add(Create(task, listId.GetValueOrDefault()));
+        }
+
+        _mutations.ReloadNeeded = _mutations.Pending > 0;
+        if (failed)
+        {
+            AddCommand.NotifyCanExecuteChanged();
+            return;
+        }
+
+        Changed();
+        if (stale && _mutations.Pending == 0)
+        {
+            _ = ApplyLoadAsync(listId, ++_generation);
+        }
+    }
+
+    private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed, bool Stale)> LoadStableAsync(Guid? listId, int generation)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var version = _mutations.Version;
+            var (tasks, failed) = await LoadAsync(listId);
+            var changed = version != _mutations.Version;
+            if (generation != _generation || !changed || attempt >= _maxLoadAttempts)
+            {
+                return (tasks, failed, changed);
+            }
+        }
+    }
+
+    private void OnMutation(bool started, Guid listId)
+    {
+        if (started)
+        {
+            _mutations.Started();
+            return;
+        }
+
+        _mutations.Finished();
+        if (_mutations.Pending == 0 && _mutations.ReloadNeeded && _listId == listId)
+        {
+            _mutations.ReloadNeeded = false;
+            _ = ApplyLoadAsync(listId, ++_generation);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAdd), AllowConcurrentExecutions = false)]
+    private async Task AddAsync()
+    {
+        if (_listId is not { } listId || _adding)
+        {
+            return;
+        }
+
+        _adding = true;
+        try
+        {
+            await AddCoreAsync(listId);
+        }
+        finally
+        {
+            _adding = false;
+        }
+    }
+
+    private async Task AddCoreAsync(Guid listId)
+    {
+        var title = NewTitle;
+        AddFailed = false;
+        OnMutation(true, listId);
+        var task = await TryAddAsync(listId, title);
+        OnMutation(false, listId);
+        if (task is null)
+        {
+            AddFailed = _listId == listId;
+            return;
+        }
+
+        if (_listId != listId)
+        {
+            await ReportCountAsync(listId);
+            return;
+        }
+
+        if (NewTitle == title)
+        {
+            NewTitle = string.Empty;
+        }
+
+        if (!Contains(task.Id))
+        {
+            Items.Add(Create(task, listId));
+        }
+
+        Changed();
+    }
+
+    private async Task<TaskDto?> TryAddAsync(Guid listId, string title)
+    {
+        try
+        {
+            return await service.AddAsync(listId, title, CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed)> LoadAsync(Guid? listId)
+    {
+        if (listId is not { } id)
+        {
+            return ([], false);
+        }
+
+        try
+        {
+            return (await service.GetTasksAsync(id, CancellationToken.None), false);
+        }
+        catch (Exception)
+        {
+            return ([], true);
+        }
+    }
+
+    private bool Contains(Guid id) => Items.Any(item => item.Id == id);
+
+    private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null && !LoadFailed;
+
+    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(task, service, item => RemoveAsync(item, listId), started => OnMutation(started, listId));
+
+    private async Task RemoveAsync(TaskItemViewModel item, Guid listId)
+    {
+        if (_listId != listId)
+        {
+            await ReportCountAsync(listId);
+            return;
+        }
+
+        var shown = Items.FirstOrDefault(other => other.Id == item.Id);
+        if (shown is not null)
+        {
+            Items.Remove(shown);
+        }
+
+        Changed();
+    }
+
+    /// <summary>Meldet den gespeicherten Stand einer Liste, die nicht mehr angezeigt wird.</summary>
+    private async Task ReportCountAsync(Guid listId)
+    {
+        try
+        {
+            var tasks = await service.GetTasksAsync(listId, CancellationToken.None);
+            CountChanged?.Invoke(listId, tasks.Count);
+        }
+        catch (Exception)
+        {
+            // Der Zaehler bleibt bis zum naechsten Laden der Liste unveraendert.
+        }
+    }
+
+    private void Changed()
+    {
+        OnPropertyChanged(nameof(IsEmpty));
+        AddCommand.NotifyCanExecuteChanged();
+        if (_listId is { } id)
+        {
+            CountChanged?.Invoke(id, Items.Count);
+        }
+    }
+}

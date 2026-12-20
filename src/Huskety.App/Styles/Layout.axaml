@@ -47,6 +47,14 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
         <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
     </Style>
+    <Style Selector="UserControl.limited">
+        <Setter Property="MaxHeight" Value="{StaticResource SizeEditorMax}" />
+    </Style>
+    <Style Selector="Border.taskRow">
+        <Setter Property="MinHeight" Value="{StaticResource SizeRowMin}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+    </Style>
     <Style Selector="StackPanel.stack">
         <Setter Property="Spacing" Value="{StaticResource Space12}" />
     </Style>

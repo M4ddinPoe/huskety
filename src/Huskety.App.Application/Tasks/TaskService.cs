@@ -1,0 +1,86 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Application.Tasks;
+
+internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lists, WriteGate gate, TimeProvider time) : ITaskService
+{
+    private const long _sortStep = 1000;
+
+    public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken) =>
+        (await OrderedAsync(listId, cancellationToken)).Select(ToDto).ToList();
+
+    /// <summary>Pruefen der Liste und Speichern laufen unter der gemeinsamen Sperre, damit keine Aufgabe in einer parallel geloeschten Liste entsteht.</summary>
+    public Task<TaskDto> AddAsync(Guid listId, string title, CancellationToken cancellationToken)
+    {
+        var name = RequireTitle(title);
+        return gate.RunAsync(async () =>
+        {
+            await RequireListAsync(listId, cancellationToken);
+            var max = await tasks.GetMaxSortOrderAsync(listId, cancellationToken);
+            var task = TodoTask.Create(listId, name, max is { } last ? last + _sortStep : 0, time);
+            await tasks.SaveAsync(task, cancellationToken);
+            return ToDto(task);
+        }, cancellationToken);
+    }
+
+    public async Task RenameAsync(Guid id, string title, CancellationToken cancellationToken)
+    {
+        var name = RequireTitle(title);
+        await UpdateAsync(id, task => task.Title.Value != name ? task.Rename(name, time.GetUtcNow()) : null, cancellationToken);
+    }
+
+    public Task SetCompletedAsync(Guid id, bool completed, CancellationToken cancellationToken) =>
+        UpdateAsync(id, task => task.Completed.Value != completed ? task.SetCompleted(completed, time.GetUtcNow()) : null, cancellationToken);
+
+    public Task DeleteAsync(Guid id, CancellationToken cancellationToken) =>
+        UpdateAsync(id, task => task.MarkDeleted(time.GetUtcNow()), cancellationToken);
+
+    /// <summary>
+    /// Lesen, Pruefen der Liste, Aendern und Speichern laufen unter der gemeinsamen Sperre, damit parallele Aenderungen
+    /// und das Loeschen der Liste einander nicht mit veraltetem Stand ueberschreiben.
+    /// </summary>
+    private async Task UpdateAsync(Guid id, Func<TodoTask, TodoTask?> change, CancellationToken cancellationToken) =>
+        await gate.RunAsync(async () =>
+        {
+            var task = await RequireAsync(id, cancellationToken);
+            await RequireListAsync(task.ListId, cancellationToken);
+            var changed = change(task);
+            if (changed is not null)
+            {
+                await tasks.SaveAsync(changed, cancellationToken);
+            }
+
+            return true;
+        }, cancellationToken);
+
+    private static TaskDto ToDto(TodoTask task) => new(task.Id, task.Title.Value, task.Completed.Value);
+
+    private static string RequireTitle(string title)
+    {
+        var trimmed = title?.Trim();
+        return string.IsNullOrEmpty(trimmed) ? throw new ArgumentException("Der Titel darf nicht leer sein.", nameof(title)) : trimmed;
+    }
+
+    private async Task<List<TodoTask>> OrderedAsync(Guid listId, CancellationToken cancellationToken) =>
+        (await tasks.ListActiveByListAsync(listId, cancellationToken))
+            .OrderBy(task => task.SortOrder.Value)
+            .ThenBy(task => task.CreatedAt)
+            .ThenBy(task => task.Id)
+            .ToList();
+
+    private async Task<TodoTask> RequireAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var task = await tasks.FindAsync(id, cancellationToken);
+        return task is { Deleted.Value: false } ? task : throw new KeyNotFoundException("Aufgabe nicht gefunden.");
+    }
+
+    private async Task RequireListAsync(Guid listId, CancellationToken cancellationToken)
+    {
+        var list = await lists.FindAsync(listId, cancellationToken);
+        if (list is null or { Deleted.Value: true })
+        {
+            throw new KeyNotFoundException("Liste nicht gefunden.");
+        }
+    }
+}

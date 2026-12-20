@@ -9,6 +9,8 @@ namespace Huskety.App.ViewModels.Lists;
 /// <summary>Listenuebersicht: Listen und Ordner anlegen, auswaehlen, von Hand umsortieren.</summary>
 public sealed partial class ListsViewModel(IListService service, IFolderService folderService) : ObservableObject
 {
+    private readonly List<Dictionary<Guid, int>> _pendingCounts = [];
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
     private string _newName = string.Empty;
@@ -87,6 +89,8 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         OnPropertyChanged(nameof(HasNoSelection));
     }
 
+    partial void OnEditorChanged(ListEditorViewModel? oldValue, ListEditorViewModel? newValue) => oldValue?.Dispose();
+
     partial void OnRootSelectedChanged(ListItemViewModel? value)
     {
         if (value is not null)
@@ -112,10 +116,42 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     private List<FolderChoice> FolderChoices() =>
         [new(null, Strings.NoFolder), .. Folders.Select(folder => new FolderChoice(folder.Id, folder.Name))];
 
+    /// <summary>Uebernimmt einen neuen Aufgabenzaehler; merkt ihn sich, falls gerade ein Neuaufbau laeuft.</summary>
+    public void ApplyCount(Guid listId, int count)
+    {
+        foreach (var item in Items.Concat(Folders.SelectMany(folder => folder.Lists)).Where(item => item.Id == listId))
+        {
+            item.TaskCount = count;
+        }
+
+        foreach (var pending in _pendingCounts)
+        {
+            pending[listId] = count;
+        }
+    }
+
     private async Task ReloadAsync(Guid? select)
     {
-        var lists = await service.GetListsAsync(CancellationToken.None);
-        var folders = await folderService.GetFoldersAsync(CancellationToken.None);
+        var newer = new Dictionary<Guid, int>();
+        _pendingCounts.Add(newer);
+        try
+        {
+            var lists = await service.GetListsAsync(CancellationToken.None);
+            var folders = await folderService.GetFoldersAsync(CancellationToken.None);
+            Rebuild(lists, folders, newer, select);
+        }
+        finally
+        {
+            _pendingCounts.Remove(newer);
+        }
+    }
+
+    private void Rebuild(
+        IReadOnlyList<ListDto> lists,
+        IReadOnlyList<FolderDto> folders,
+        Dictionary<Guid, int> newer,
+        Guid? select)
+    {
         Selected = null;
         Items.Clear();
         Folders.Clear();
@@ -126,7 +162,7 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
 
         foreach (var list in lists)
         {
-            var item = new ListItemViewModel(list);
+            var item = new ListItemViewModel(newer.TryGetValue(list.Id, out var count) ? list with { TaskCount = count } : list);
             GroupOf(item).Add(item);
         }
 

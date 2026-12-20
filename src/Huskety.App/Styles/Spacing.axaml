@@ -22,4 +22,5 @@
     <x:Double x:Key="SizeIconSmall">14</x:Double>
     <x:Double x:Key="SizeRowMin">52</x:Double>
     <x:Double x:Key="SizeSidebar">380</x:Double>
+    <x:Double x:Key="SizeEditorMax">360</x:Double>
 </ResourceDictionary>

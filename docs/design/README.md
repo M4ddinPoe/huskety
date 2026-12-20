@@ -107,6 +107,12 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Am Desktop als dunkler Knopf unten in der Seitenleiste.
 - `listRow`: Listensymbol, Name, Zaehler, Pfeil. Mindesthoehe 52, Trennlinie ausser bei der letzten Zeile.
 - `taskRow`: Checkbox, Titel, darunter Metadaten. Ausgewaehlt: Hintergrund `AccentSubtle`, Radius 14.
+- `taskRow` (Stand US-305): Checkbox, Titel, Stift (umbenennen) und Papierkorb (loeschen) als `iconButton`.
+  Erledigte Aufgaben: Titel in `TextSecondary` und durchgestrichen, nie nur ueber Farbe gekennzeichnet.
+  Beim Umbenennen wird der Titel zum Eingabefeld (Enter = uebernehmen, Escape = abbrechen).
+- Eingabefeld am Ende der Aufgabenliste mit Plus-Knopf (`primary`): nutzt die Standard-TextBox ohne eigene Klasse; Enter legt an.
+- `settings`: Listeneinstellungen (Name, Farbe, Symbol, Ordner, Loeschen) als eingeklappter Bereich
+  unter den Aufgaben, hoechstens 360 hoch (`SizeEditorMax`), bis die Details-Spalte der Aufgaben folgt.
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.
