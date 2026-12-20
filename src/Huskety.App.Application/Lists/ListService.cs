@@ -23,7 +23,14 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         return ToDto(list, 0);
     }
 
-    public async Task UpdateAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken)
+    public Task UpdateAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken) =>
+        gate.RunAsync(async () =>
+        {
+            await UpdateCoreAsync(id, name, color, icon, cancellationToken);
+            return true;
+        }, cancellationToken);
+
+    private async Task UpdateCoreAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken)
     {
         var title = RequireName(name);
         var list = await RequireAsync(id, cancellationToken);

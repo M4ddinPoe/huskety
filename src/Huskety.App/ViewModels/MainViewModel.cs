@@ -33,13 +33,7 @@ public sealed partial class MainViewModel : ObservableObject
                 _ = Tasks.ShowAsync(Lists.Selected?.Id, Lists.Selected?.Name ?? string.Empty);
             }
         };
-        Tasks.CountChanged += (listId, count) =>
-        {
-            foreach (var item in Lists.Items.Concat(Lists.Folders.SelectMany(folder => folder.Lists)).Where(item => item.Id == listId))
-            {
-                item.TaskCount = count;
-            }
-        };
+        Tasks.CountChanged += Lists.ApplyCount;
     }
 
     public string Title { get; } = Strings.AppTitle;
