@@ -1,0 +1,87 @@
+﻿<UserControl
+    x:Class="Huskety.App.Views.ListEditorView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Lists"
+    x:DataType="vm:ListEditorViewModel">
+    <Border Classes="panel">
+        <ScrollViewer>
+            <StackPanel Classes="stack">
+                <StackPanel Classes="inline">
+                    <Border
+                        Background="{Binding PreviewBrush}"
+                        Classes="listIcon"
+                        Classes.darkIcon="{Binding UseDarkIcon}">
+                        <lucide:LucideIcon Kind="{Binding PreviewIcon}" />
+                    </Border>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Classes="title"
+                        Text="{Binding Name}" />
+                </StackPanel>
+                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.EditorName}" />
+                <TextBox Text="{Binding Name}" />
+                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.EditorColor}" />
+                <ItemsControl Classes="choices" ItemsSource="{Binding ColorChoices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ColorChoice">
+                            <Button
+                                Background="{Binding Brush}"
+                                Classes="swatch"
+                                Command="{Binding $parent[ItemsControl].((vm:ListEditorViewModel)DataContext).SelectColorCommand}"
+                                CommandParameter="{Binding Hex}"
+                                ToolTip.Tip="{Binding Hex}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBox PlaceholderText="{x:Static res:Strings.EditorColorHex}" Text="{Binding Color}" />
+                <TextBlock
+                    Classes="error"
+                    IsVisible="{Binding !IsColorValid}"
+                    Text="{x:Static res:Strings.InvalidColor}" />
+                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.EditorIcon}" />
+                <ItemsControl Classes="choices" ItemsSource="{Binding IconChoices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IconChoice">
+                            <Button
+                                Classes="iconChoice"
+                                Command="{Binding $parent[ItemsControl].((vm:ListEditorViewModel)DataContext).SelectIconCommand}"
+                                CommandParameter="{Binding Name}"
+                                ToolTip.Tip="{Binding Name}">
+                                <lucide:LucideIcon Classes="glyph" Kind="{Binding Kind}" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button
+                    Classes="primary"
+                    Command="{Binding SaveCommand}"
+                    Content="{x:Static res:Strings.Save}" />
+                <Button
+                    Classes="danger"
+                    Command="{Binding DeleteCommand}"
+                    Content="{x:Static res:Strings.DeleteList}" />
+                <Border Classes="confirmBanner" IsVisible="{Binding IsConfirmingDelete}">
+                    <StackPanel Classes="stack">
+                        <TextBlock
+                            Classes="itemTitle"
+                            Text="{Binding DeleteQuestion}"
+                            TextWrapping="Wrap" />
+                        <StackPanel Classes="inline">
+                            <Button
+                                Classes="danger"
+                                Command="{Binding ConfirmDeleteCommand}"
+                                Content="{x:Static res:Strings.DeleteConfirmButton}" />
+                            <Button
+                                Classes="secondary"
+                                Command="{Binding CancelDeleteCommand}"
+                                Content="{x:Static res:Strings.Cancel}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

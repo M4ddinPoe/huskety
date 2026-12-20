@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Double x:Key="Space4">4</x:Double>
+    <x:Double x:Key="Space8">8</x:Double>
+    <x:Double x:Key="Space12">12</x:Double>
+    <x:Double x:Key="Space16">16</x:Double>
+    <x:Double x:Key="Space20">20</x:Double>
+    <x:Double x:Key="Space24">24</x:Double>
+    <Thickness x:Key="PaddingRow">12,8</Thickness>
+    <Thickness x:Key="PaddingPanel">20</Thickness>
+    <Thickness x:Key="PaddingField">16,0</Thickness>
+    <Thickness x:Key="MarginPage">20</Thickness>
+    <CornerRadius x:Key="RadiusPanel">24</CornerRadius>
+    <CornerRadius x:Key="RadiusField">16</CornerRadius>
+    <CornerRadius x:Key="RadiusRow">14</CornerRadius>
+    <CornerRadius x:Key="RadiusButton">12</CornerRadius>
+    <CornerRadius x:Key="RadiusListIcon">10</CornerRadius>
+    <x:Double x:Key="SizeTouch">44</x:Double>
+    <x:Double x:Key="SizeField">50</x:Double>
+    <x:Double x:Key="SizeListIcon">32</x:Double>
+    <x:Double x:Key="SizeIcon">20</x:Double>
+    <x:Double x:Key="SizeIconSmall">14</x:Double>
+    <x:Double x:Key="SizeRowMin">52</x:Double>
+    <x:Double x:Key="SizeSidebar">380</x:Double>
+</ResourceDictionary>

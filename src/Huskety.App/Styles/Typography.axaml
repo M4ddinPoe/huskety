@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Double x:Key="FontSizeHeadline">30</x:Double>
+    <x:Double x:Key="FontSizeHeadlinePhone">28</x:Double>
+    <x:Double x:Key="FontSizeTitle">22</x:Double>
+    <x:Double x:Key="FontSizeTileNumber">26</x:Double>
+    <x:Double x:Key="FontSizeItemTitle">16</x:Double>
+    <x:Double x:Key="FontSizeBody">15</x:Double>
+    <x:Double x:Key="FontSizeSectionTitle">14</x:Double>
+    <x:Double x:Key="FontSizeMeta">13</x:Double>
+    <x:Double x:Key="FontSizeTabLabel">12</x:Double>
+    <FontWeight x:Key="FontWeightExtraBold">800</FontWeight>
+    <FontWeight x:Key="FontWeightBold">700</FontWeight>
+    <FontWeight x:Key="FontWeightSemiBold">600</FontWeight>
+    <FontWeight x:Key="FontWeightRegular">400</FontWeight>
+</ResourceDictionary>

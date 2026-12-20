@@ -62,6 +62,31 @@ public sealed class TodoEntityTests
     }
 
     [Fact]
+    public void Recolor_Liste_StempeltNurDieFarbe()
+    {
+        var list = TodoList.Create("A", 0, "#2E9E6A", "House", new ClockStub(_t0));
+        var later = _t0.AddMinutes(2);
+
+        var recolored = list.Recolor("#3B7DD8", later);
+
+        Assert.Equal(("#3B7DD8", later), (recolored.Color.Value, recolored.Color.UpdatedAt));
+        Assert.Equal(_t0, recolored.Icon.UpdatedAt);
+        Assert.Equal(_t0, recolored.Title.UpdatedAt);
+    }
+
+    [Fact]
+    public void ChangeIcon_Liste_StempeltNurDasSymbol()
+    {
+        var list = TodoList.Create("A", 0, "#2E9E6A", "House", new ClockStub(_t0));
+        var later = _t0.AddMinutes(2);
+
+        var changed = list.ChangeIcon("Star", later);
+
+        Assert.Equal(("Star", later), (changed.Icon.Value, changed.Icon.UpdatedAt));
+        Assert.Equal(_t0, changed.Color.UpdatedAt);
+    }
+
+    [Fact]
     public void Create_NeueAufgabe_HatKeineWiederholung()
     {
         var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));

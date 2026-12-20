@@ -9,6 +9,9 @@ internal abstract class SqliteRepository<TEntity>(ISqliteConnectionFactory conne
 {
     private string? _upsertSql;
 
+    /// <summary>Verbindungsquelle fuer abgeleitete Repositories mit eigenen Abfragen.</summary>
+    protected ISqliteConnectionFactory Connections { get; } = connections;
+
     /// <summary>Tabellenname.</summary>
     protected abstract string Table { get; }
 
@@ -21,8 +24,30 @@ internal abstract class SqliteRepository<TEntity>(ISqliteConnectionFactory conne
 
     public async Task SaveAsync(TEntity entity, CancellationToken cancellationToken)
     {
-        await using var connection = await connections.OpenAsync(cancellationToken);
+        await using var connection = await Connections.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
+        command.CommandText = _upsertSql ??= BuildUpsertSql();
+        Bind(new SqliteParameters(command), entity);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task SaveAllAsync(IReadOnlyList<TEntity> entities, CancellationToken cancellationToken)
+    {
+        await using var connection = await Connections.OpenAsync(cancellationToken);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        foreach (var entity in entities)
+        {
+            await SaveInAsync(connection, transaction, entity, cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    internal async Task SaveInAsync(
+        SqliteConnection connection, SqliteTransaction transaction, TEntity entity, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = _upsertSql ??= BuildUpsertSql();
         Bind(new SqliteParameters(command), entity);
         await command.ExecuteNonQueryAsync(cancellationToken);
@@ -37,9 +62,9 @@ internal abstract class SqliteRepository<TEntity>(ISqliteConnectionFactory conne
     public async Task<IReadOnlyList<TEntity>> ListAsync(CancellationToken cancellationToken) =>
         await QueryAsync(string.Empty, null, cancellationToken);
 
-    private async Task<List<TEntity>> QueryAsync(string where, SqliteParameter? parameter, CancellationToken cancellationToken)
+    protected async Task<List<TEntity>> QueryAsync(string where, SqliteParameter? parameter, CancellationToken cancellationToken)
     {
-        await using var connection = await connections.OpenAsync(cancellationToken);
+        await using var connection = await Connections.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = $"SELECT {string.Join(", ", Columns)} FROM {Table} {where} ORDER BY Id";
         if (parameter is not null)

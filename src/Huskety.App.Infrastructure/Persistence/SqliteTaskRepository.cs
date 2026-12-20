@@ -1,5 +1,6 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.Domain.Todos;
+using Microsoft.Data.Sqlite;
 
 namespace Huskety.App.Infrastructure.Persistence;
 
@@ -20,6 +21,25 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
     protected override string Table => "TodoTasks";
 
     protected override IReadOnlyList<string> Columns => _columns;
+
+    public async Task<IReadOnlyDictionary<Guid, int>> CountActiveByListAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await Connections.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT ListId, COUNT(*) FROM TodoTasks WHERE Deleted = 0 GROUP BY ListId";
+        var counts = new Dictionary<Guid, int>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            counts[Guid.Parse(reader.GetString(0))] = reader.GetInt32(1);
+        }
+
+        return counts;
+    }
+
+    public async Task<IReadOnlyList<TodoTask>> ListActiveByListAsync(Guid listId, CancellationToken cancellationToken) =>
+        await QueryAsync(
+            "WHERE ListId = @ListId AND Deleted = 0", new SqliteParameter("@ListId", listId.ToString()), cancellationToken);
 
     protected override void Bind(SqliteParameters parameters, TodoTask entity)
     {

@@ -12,6 +12,47 @@ public static class Strings
 
     public static string EmptyStateText => Get(nameof(EmptyStateText));
 
+    public static string ListsTitle => Get(nameof(ListsTitle));
+
+    public static string ListsEmpty => Get(nameof(ListsEmpty));
+
+    public static string NewListPlaceholder => Get(nameof(NewListPlaceholder));
+
+    public static string AddList => Get(nameof(AddList));
+
+    public static string MoveUp => Get(nameof(MoveUp));
+
+    public static string MoveDown => Get(nameof(MoveDown));
+
+    public static string NoListSelected => Get(nameof(NoListSelected));
+
+    public static string Back => Get(nameof(Back));
+
+    public static string EditorName => Get(nameof(EditorName));
+
+    public static string EditorColor => Get(nameof(EditorColor));
+
+    public static string EditorColorHex => Get(nameof(EditorColorHex));
+
+    public static string EditorIcon => Get(nameof(EditorIcon));
+
+    public static string InvalidColor => Get(nameof(InvalidColor));
+
+    public static string Save => Get(nameof(Save));
+
+    public static string DeleteList => Get(nameof(DeleteList));
+
+    public static string DeleteConfirmQuestion => Get(nameof(DeleteConfirmQuestion));
+
+    public static string DeleteConfirmButton => Get(nameof(DeleteConfirmButton));
+
+    public static string Cancel => Get(nameof(Cancel));
+
+    public static string DragHint => Get(nameof(DragHint));
+
+    public static string Format(string name, params object[] arguments) =>
+        string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

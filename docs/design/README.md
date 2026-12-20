@@ -24,6 +24,7 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `Divider`           | `#E5EDF3` | Trennlinien in Karten                                   |
 | `CheckboxBorder`    | `#7F91A5` | Rand offener Checkboxen                                 |
 | `Accent`            | `#5CC8F2` | Plus-Knopf, Scan-Symbol, erledigte Checkbox (Flaeche)   |
+| `OnAccent`          | `#16263D` | Text auf `Accent` (Primaerbutton), in beiden Themen gleich |
 | `AccentSubtle`      | `#D4EEFA` | Aktiver Menuepunkt, aktiver Tab, ausgewaehlte Aufgabe   |
 | `AccentText`        | `#0E5A80` | Text und Symbole auf `AccentSubtle`                     |
 | `Danger`            | `#B3362F` | Ueberfaellig (immer mit Symbol und Text)                |
@@ -55,6 +56,13 @@ Noch nicht entworfen. Bis dahin gelten diese Werte, abgeleitet aus Entwurf B:
 | `SurfaceSubtle` | `#0F1A2B` | `AccentSubtle` | `#1E4766` |
 | `TextPrimary`   | `#EEF4F9` | `AccentText`   | `#8FDBFA` |
 | `TextSecondary` | `#A3B6CA` | `Danger`       | `#FF8A80` |
+
+Ergaenzt mit US-303 (ebenfalls vorlaeufig): `DangerSubtle` `#3D2128`, `TodaySubtle` `#4A3A1A`,
+`TodayText` `#FFD28A`; `Accent`, `OnDark` und `OnDarkSecondary` bleiben gleich.
+
+Listenfarben sind nur Vorschlaege: Eine Liste kann jede Hex-Farbe (`#RRGGBB`) haben, neue Listen
+bekommen zufaellig eine der sieben Farben. Listensymbole sind Lucide-Icons (Paket `Lucide.Avalonia`),
+gespeichert wird der Icon-Name.
 
 Alle Textkombinationen muessen in beiden Themen mindestens 4,5 : 1 Kontrast haben.
 

@@ -38,11 +38,30 @@ public sealed class MigrationTests : IDisposable
         var lists = new SqliteTodoListRepository(_database.Connections);
         await lists.SaveAsync(list, CancellationToken.None);
 
-        var updated = SchemaScripts.All.Append("ALTER TABLE TodoLists ADD COLUMN Color TEXT NULL;").ToList();
+        var updated = SchemaScripts.All.Append("ALTER TABLE TodoLists ADD COLUMN Extra TEXT NULL;").ToList();
         await _database.Migrator(updated).MigrateAsync(CancellationToken.None);
 
         Assert.Equal(list, await lists.FindAsync(list.Id, CancellationToken.None));
         Assert.Equal(updated.Count, await ReadVersionAsync());
+    }
+
+    [Fact]
+    public async Task MigrateAsync_ListeAusAltemSchema_BekommtStandardFarbeUndSymbol()
+    {
+        await _database.Migrator(SchemaScripts.All.Take(1).ToList()).MigrateAsync(CancellationToken.None);
+        var id = Guid.NewGuid();
+        await using (var connection = await _database.Connections.OpenAsync(CancellationToken.None))
+        await using (var insert = connection.CreateCommand())
+        {
+            insert.CommandText = $"INSERT INTO TodoLists VALUES ('{id}', 1, 'Alt', 1, 0, 1, 0, 1)";
+            await insert.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+
+        await _database.Migrator().MigrateAsync(CancellationToken.None);
+
+        var list = await new SqliteTodoListRepository(_database.Connections).FindAsync(id, CancellationToken.None)
+            ?? throw new InvalidOperationException();
+        Assert.Equal(("Alt", TodoList.DefaultColor, TodoList.DefaultIcon), (list.Title.Value, list.Color.Value, list.Icon.Value));
     }
 
     [Fact]
