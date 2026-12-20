@@ -7,9 +7,9 @@ namespace Huskety.App.Infrastructure.Persistence;
 /// </summary>
 internal static class SchemaScripts
 {
-    public static IReadOnlyList<string> All { get; } = [Initial];
+    public static IReadOnlyList<string> All { get; } = [_initial];
 
-    private const string Initial = """
+    private const string _initial = """
         CREATE TABLE TodoLists (
             Id TEXT NOT NULL PRIMARY KEY,
             CreatedAt INTEGER NOT NULL,

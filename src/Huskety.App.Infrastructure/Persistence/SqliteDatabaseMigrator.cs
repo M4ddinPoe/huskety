@@ -33,12 +33,12 @@ internal sealed class SqliteDatabaseMigrator(ISqliteConnectionFactory connection
         return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken), System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    private async Task ApplyAsync(SqliteConnection connection, int version, CancellationToken cancellationToken)
+    private async Task ApplyAsync(SqliteConnection connection, long version, CancellationToken cancellationToken)
     {
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = scripts[version - 1] + $"\nPRAGMA user_version = {version};";
+        command.CommandText = scripts[(int)version - 1] + $"\nPRAGMA user_version = {version};";
         await command.ExecuteNonQueryAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }

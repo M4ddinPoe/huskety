@@ -4,7 +4,7 @@ using Huskety.Domain.Todos;
 namespace Huskety.App.Infrastructure.Persistence;
 
 internal sealed class SqliteStepRepository(ISqliteConnectionFactory connections)
-    : SqliteRepository<Step>(connections), IStepRepository
+    : SqliteRepository<TaskStep>(connections), IStepRepository
 {
     private static readonly string[] _columns =
     [
@@ -19,7 +19,7 @@ internal sealed class SqliteStepRepository(ISqliteConnectionFactory connections)
 
     protected override IReadOnlyList<string> Columns => _columns;
 
-    protected override void Bind(SqliteParameters parameters, Step entity)
+    protected override void Bind(SqliteParameters parameters, TaskStep entity)
     {
         parameters.Add("Id", entity.Id);
         parameters.Add("CreatedAt", entity.CreatedAt);
@@ -30,7 +30,7 @@ internal sealed class SqliteStepRepository(ISqliteConnectionFactory connections)
         parameters.AddStamped("Deleted", entity.Deleted);
     }
 
-    protected override Step Read(SqliteRow row) => new(
+    protected override TaskStep Read(SqliteRow row) => new(
         row.Guid("Id"),
         row.Time("CreatedAt"),
         row.Guid("TaskId"),

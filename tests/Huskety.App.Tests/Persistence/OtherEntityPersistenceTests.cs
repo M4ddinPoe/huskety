@@ -29,7 +29,7 @@ public sealed class OtherEntityPersistenceTests : IDisposable
     {
         await MigrateAsync();
         var repository = new SqliteStepRepository(_database.Connections);
-        var step = Step.Create(Guid.NewGuid(), "Eier", 1, _clock);
+        var step = TaskStep.Create(Guid.NewGuid(), "Eier", 1, _clock);
 
         await repository.SaveAsync(step, CancellationToken.None);
 
