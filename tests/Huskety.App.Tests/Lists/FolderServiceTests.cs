@@ -144,13 +144,13 @@ public sealed class FolderServiceTests
         var root = await fixture.Service.CreateAsync("Root", _none);
         await fixture.Folders.MoveListAsync(first.Id, folder.Id, _none);
         await fixture.Folders.MoveListAsync(second.Id, folder.Id, _none);
-        await fixture.Service.MoveAsync(first.Id, 0, _none);
+        await fixture.Service.MoveAsync(second.Id, 0, _none);
 
         await fixture.Folders.MoveListAsync(root.Id, folder.Id, _none);
 
         var stored = await Task.WhenAll(new[] { first, second, root }.Select(list => fixture.Lists.FindAsync(list.Id, _none)));
         Assert.Equal(3, stored.Select(list => list!.SortOrder.Value).Distinct().Count());
         var inFolder = (await fixture.Service.GetListsAsync(_none)).Where(list => list.FolderId == folder.Id);
-        Assert.Equal(["A1", "A2", "Root"], inFolder.Select(list => list.Name));
+        Assert.Equal(["A2", "A1", "Root"], inFolder.Select(list => list.Name));
     }
 }
