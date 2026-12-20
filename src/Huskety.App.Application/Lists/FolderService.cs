@@ -43,7 +43,7 @@ internal sealed class FolderService(IFolderRepository folders, ITodoListReposito
         var folder = await RequireAsync(id, cancellationToken);
         var now = time.GetUtcNow();
         var freed = (await lists.ListAsync(cancellationToken))
-            .Where(list => !list.Deleted.Value && list.FolderId.Value == id)
+            .Where(list => list.FolderId.Value == id)
             .Select(list => list.MoveToFolder(null, now))
             .ToList();
         await folders.SaveWithListsAsync(folder.MarkDeleted(now), freed, cancellationToken);

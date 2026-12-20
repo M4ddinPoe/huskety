@@ -82,7 +82,7 @@
                                                         <Button
                                                             Grid.Column="0"
                                                             HorizontalAlignment="Stretch"
-                                                            Classes="iconButton"
+                                                            Classes="iconButton rowSelect"
                                                             Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).SelectCommand}"
                                                             CommandParameter="{Binding}">
                                                             <StackPanel Classes="inline">

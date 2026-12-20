@@ -30,7 +30,8 @@ public sealed partial class ListsView : UserControl
         _dragged = null;
         _group = null;
         var source = e.Source as Visual;
-        var onButton = source?.FindAncestorOfType<Button>(includeSelf: true) is not null;
+        var button = source?.FindAncestorOfType<Button>(includeSelf: true);
+        var onButton = button is not null && !button.Classes.Contains("rowSelect");
         if (onButton || e.Pointer.Type == PointerType.Touch || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;

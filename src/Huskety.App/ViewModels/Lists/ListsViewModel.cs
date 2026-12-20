@@ -93,6 +93,10 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         {
             Selected = value;
         }
+        else if (Selected is not null && Items.Contains(Selected))
+        {
+            Selected = null;
+        }
     }
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewName);

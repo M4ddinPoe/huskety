@@ -91,6 +91,21 @@ public sealed class FolderServiceTests
     }
 
     [Fact]
+    public async Task DeleteAsync_BereitsGeloeschteListeImOrdner_LoestOrdnerReferenz()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var folder = await fixture.Folders.CreateAsync("A", _none);
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        await fixture.Folders.MoveListAsync(list.Id, folder.Id, _none);
+        await fixture.Service.DeleteAsync(list.Id, _none);
+
+        await fixture.Folders.DeleteAsync(folder.Id, _none);
+
+        var stored = await fixture.Lists.FindAsync(list.Id, _none);
+        Assert.Null(stored!.FolderId.Value);
+    }
+
+    [Fact]
     public async Task DeleteAsync_Ordner_BleibtAlsSoftDeleteErhalten()
     {
         using var fixture = await ListFixture.CreateAsync();
