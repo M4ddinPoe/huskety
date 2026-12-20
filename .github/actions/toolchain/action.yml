@@ -20,6 +20,14 @@ runs:
                                     # stattdessen: global-json-file: global.json
     # Ohne Solution und Projektdatei (z. B. beim Issue fuer das Projektgeruest) bricht dotnet restore
     # mit MSB1003 ab und Claude startet gar nicht. Dann ueberspringen, Claude legt die Solution selbst an.
+    # Die Solution enthaelt das Android-Projekt; ohne Workload bricht dotnet restore mit NETSDK1147 ab.
+    - shell: bash
+      run: |
+        if [ -f src/Huskety.App.Android/Huskety.App.Android.csproj ]; then
+          dotnet workload install android
+        else
+          echo "Noch kein Android-Projekt, Android-Workload wird nicht installiert."
+        fi
     - shell: bash
       run: bash .github/scripts/restore-if-possible.sh
     # Lokale .NET-Tools (XamlStyler fuer ./build.sh style), sobald es ein Tool-Manifest gibt.
