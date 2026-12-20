@@ -8,7 +8,8 @@ public sealed record TodoList(
     Stamped<long> SortOrder,
     Stamped<bool> Deleted,
     Stamped<string> Color,
-    Stamped<string> Icon)
+    Stamped<string> Icon,
+    Stamped<Guid?> FolderId)
 {
     /// <summary>Farbe (Hex, z. B. <c>#2E9E6A</c>) fuer Listen, die noch keine eigene haben.</summary>
     public const string DefaultColor = "#7F91A5";
@@ -20,7 +21,7 @@ public sealed record TodoList(
     {
         var now = time.GetUtcNow();
         return new(
-            EntityId.New(time), now, new(title, now), new(sortOrder, now), new(false, now), new(color, now), new(icon, now));
+            EntityId.New(time), now, new(title, now), new(sortOrder, now), new(false, now), new(color, now), new(icon, now), new(null, now));
     }
 
     public static TodoList Create(string title, long sortOrder, TimeProvider time) =>
@@ -33,6 +34,9 @@ public sealed record TodoList(
     public TodoList ChangeIcon(string icon, DateTimeOffset now) => this with { Icon = Icon.Set(icon, now) };
 
     public TodoList MoveTo(long sortOrder, DateTimeOffset now) => this with { SortOrder = SortOrder.Set(sortOrder, now) };
+
+    /// <summary>Legt die Liste in einen Ordner oder (mit <c>null</c>) auf die oberste Ebene.</summary>
+    public TodoList MoveToFolder(Guid? folderId, DateTimeOffset now) => this with { FolderId = FolderId.Set(folderId, now) };
 
     public TodoList MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
 }

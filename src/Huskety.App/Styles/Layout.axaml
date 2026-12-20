@@ -35,6 +35,13 @@
     <Style Selector="Border.listRow">
         <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
     </Style>
+    <Style Selector="Border.listRow.selectedRow">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+    </Style>
+    <Style Selector="ItemsControl.folderBody">
+        <Setter Property="Margin" Value="{StaticResource MarginFolderBody}" />
+    </Style>
     <Style Selector="Border.confirmBanner">
         <Setter Property="Background" Value="{DynamicResource DangerSubtleBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />

@@ -50,6 +50,22 @@ public static class Strings
 
     public static string DragHint => Get(nameof(DragHint));
 
+    public static string NoFolder => Get(nameof(NoFolder));
+
+    public static string EditorFolder => Get(nameof(EditorFolder));
+
+    public static string NewFolderPlaceholder => Get(nameof(NewFolderPlaceholder));
+
+    public static string AddFolder => Get(nameof(AddFolder));
+
+    public static string ToggleFolder => Get(nameof(ToggleFolder));
+
+    public static string RenameFolder => Get(nameof(RenameFolder));
+
+    public static string DeleteFolder => Get(nameof(DeleteFolder));
+
+    public static string ConfirmRename => Get(nameof(ConfirmRename));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

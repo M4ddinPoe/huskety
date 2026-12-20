@@ -46,8 +46,9 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
 
     public async Task MoveAsync(Guid id, int newIndex, CancellationToken cancellationToken)
     {
-        var ordered = (await VisibleAsync(cancellationToken)).ToList();
-        var moving = ordered.Find(list => list.Id == id) ?? throw new KeyNotFoundException("Liste nicht gefunden.");
+        var visible = await VisibleAsync(cancellationToken);
+        var moving = visible.Find(list => list.Id == id) ?? throw new KeyNotFoundException("Liste nicht gefunden.");
+        var ordered = visible.Where(list => list.FolderId.Value == moving.FolderId.Value).ToList();
         ordered.Remove(moving);
         ordered.Insert(Math.Clamp(newIndex, 0, ordered.Count), moving);
 
@@ -76,7 +77,7 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
     }
 
     private static ListDto ToDto(TodoList list, int taskCount) =>
-        new(list.Id, list.Title.Value, list.Color.Value, list.Icon.Value, taskCount);
+        new(list.Id, list.Title.Value, list.Color.Value, list.Icon.Value, taskCount, list.FolderId.Value);
 
     private static string RequireName(string name)
     {

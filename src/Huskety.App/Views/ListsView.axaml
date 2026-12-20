@@ -7,7 +7,7 @@
     xmlns:vm="using:Huskety.App.ViewModels.Lists"
     x:DataType="vm:ListsViewModel">
     <Border Classes="panel">
-        <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
             <TextBlock
                 Grid.Row="0"
                 Classes="headline"
@@ -17,55 +17,163 @@
                 Classes="meta"
                 Text="{x:Static res:Strings.DragHint}"
                 TextWrapping="Wrap" />
-            <ListBox
-                x:Name="ListsBox"
-                Grid.Row="2"
-                Classes="lists"
-                ItemsSource="{Binding Items}"
-                SelectedItem="{Binding Selected}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ListItemViewModel">
-                        <Border Classes="listRow">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
-                                <Border
-                                    Grid.Column="0"
-                                    Background="{Binding ColorBrush}"
-                                    Classes="listIcon"
-                                    Classes.darkIcon="{Binding UseDarkIcon}">
-                                    <lucide:LucideIcon Kind="{Binding IconKind}" />
+            <ScrollViewer Grid.Row="2">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Folders}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FolderItemViewModel">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                        <Button
+                                            Grid.Column="0"
+                                            Classes="iconButton"
+                                            Command="{Binding ToggleCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.ToggleFolder}">
+                                            <lucide:LucideIcon Classes="glyph" Kind="{Binding ToggleIcon}" />
+                                        </Button>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Classes="sectionTitle"
+                                            IsVisible="{Binding !IsEditing}"
+                                            Text="{Binding Name}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBox
+                                            Grid.Column="1"
+                                            IsVisible="{Binding IsEditing}"
+                                            Text="{Binding EditName}">
+                                            <TextBox.KeyBindings>
+                                                <KeyBinding Command="{Binding CommitRenameCommand}" Gesture="Enter" />
+                                                <KeyBinding Command="{Binding CancelRenameCommand}" Gesture="Escape" />
+                                            </TextBox.KeyBindings>
+                                        </TextBox>
+                                        <Button
+                                            Grid.Column="2"
+                                            Classes="iconButton"
+                                            Command="{Binding BeginRenameCommand}"
+                                            IsVisible="{Binding !IsEditing}"
+                                            ToolTip.Tip="{x:Static res:Strings.RenameFolder}">
+                                            <lucide:LucideIcon Classes="glyph" Kind="Pencil" />
+                                        </Button>
+                                        <Button
+                                            Grid.Column="2"
+                                            Classes="iconButton"
+                                            Command="{Binding CommitRenameCommand}"
+                                            IsVisible="{Binding IsEditing}"
+                                            ToolTip.Tip="{x:Static res:Strings.ConfirmRename}">
+                                            <lucide:LucideIcon Classes="glyph" Kind="Check" />
+                                        </Button>
+                                        <Button
+                                            Grid.Column="3"
+                                            Classes="iconButton"
+                                            Command="{Binding DeleteCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.DeleteFolder}">
+                                            <lucide:LucideIcon Classes="glyph" Kind="Trash" />
+                                        </Button>
+                                    </Grid>
+                                    <ItemsControl
+                                        Classes="folderBody"
+                                        IsVisible="{Binding IsExpanded}"
+                                        ItemsSource="{Binding Lists}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ListItemViewModel">
+                                                <Border Classes="listRow" Classes.selectedRow="{Binding IsSelected}">
+                                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                                        <Button
+                                                            Grid.Column="0"
+                                                            HorizontalAlignment="Stretch"
+                                                            Classes="iconButton"
+                                                            Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).SelectCommand}"
+                                                            CommandParameter="{Binding}">
+                                                            <StackPanel Classes="inline">
+                                                                <Border
+                                                                    Background="{Binding ColorBrush}"
+                                                                    Classes="listIcon"
+                                                                    Classes.darkIcon="{Binding UseDarkIcon}">
+                                                                    <lucide:LucideIcon Kind="{Binding IconKind}" />
+                                                                </Border>
+                                                                <TextBlock
+                                                                    VerticalAlignment="Center"
+                                                                    Classes="itemTitle"
+                                                                    Text="{Binding Name}"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button
+                                                            Grid.Column="1"
+                                                            Classes="iconButton"
+                                                            Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).MoveUpCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip.Tip="{x:Static res:Strings.MoveUp}">
+                                                            <lucide:LucideIcon Classes="glyph" Kind="ChevronUp" />
+                                                        </Button>
+                                                        <Button
+                                                            Grid.Column="2"
+                                                            Classes="iconButton"
+                                                            Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).MoveDownCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip.Tip="{x:Static res:Strings.MoveDown}">
+                                                            <lucide:LucideIcon Classes="glyph" Kind="ChevronDown" />
+                                                        </Button>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ListBox
+                        x:Name="ListsBox"
+                        Classes="lists"
+                        ItemsSource="{Binding Items}"
+                        SelectedItem="{Binding RootSelected}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ListItemViewModel">
+                                <Border Classes="listRow">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                        <Border
+                                            Grid.Column="0"
+                                            Background="{Binding ColorBrush}"
+                                            Classes="listIcon"
+                                            Classes.darkIcon="{Binding UseDarkIcon}">
+                                            <lucide:LucideIcon Kind="{Binding IconKind}" />
+                                        </Border>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Classes="itemTitle"
+                                            Text="{Binding Name}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Classes="meta"
+                                            Text="{Binding TaskCount}" />
+                                        <Button
+                                            Grid.Column="3"
+                                            Classes="iconButton"
+                                            Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).MoveUpCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{x:Static res:Strings.MoveUp}">
+                                            <lucide:LucideIcon Classes="glyph" Kind="ChevronUp" />
+                                        </Button>
+                                        <Button
+                                            Grid.Column="4"
+                                            Classes="iconButton"
+                                            Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).MoveDownCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{x:Static res:Strings.MoveDown}">
+                                            <lucide:LucideIcon Classes="glyph" Kind="ChevronDown" />
+                                        </Button>
+                                    </Grid>
                                 </Border>
-                                <TextBlock
-                                    Grid.Column="1"
-                                    VerticalAlignment="Center"
-                                    Classes="itemTitle"
-                                    Text="{Binding Name}"
-                                    TextTrimming="CharacterEllipsis" />
-                                <TextBlock
-                                    Grid.Column="2"
-                                    VerticalAlignment="Center"
-                                    Classes="meta"
-                                    Text="{Binding TaskCount}" />
-                                <Button
-                                    Grid.Column="3"
-                                    Classes="iconButton"
-                                    Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).MoveUpCommand}"
-                                    CommandParameter="{Binding}"
-                                    ToolTip.Tip="{x:Static res:Strings.MoveUp}">
-                                    <lucide:LucideIcon Classes="glyph" Kind="ChevronUp" />
-                                </Button>
-                                <Button
-                                    Grid.Column="4"
-                                    Classes="iconButton"
-                                    Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).MoveDownCommand}"
-                                    CommandParameter="{Binding}"
-                                    ToolTip.Tip="{x:Static res:Strings.MoveDown}">
-                                    <lucide:LucideIcon Classes="glyph" Kind="ChevronDown" />
-                                </Button>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </ScrollViewer>
             <TextBlock
                 Grid.Row="2"
                 HorizontalAlignment="Center"
@@ -89,6 +197,23 @@
                     Command="{Binding AddCommand}"
                     ToolTip.Tip="{x:Static res:Strings.AddList}">
                     <lucide:LucideIcon Classes="glyph" Kind="Plus" />
+                </Button>
+            </Grid>
+            <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
+                <TextBox
+                    Grid.Column="0"
+                    PlaceholderText="{x:Static res:Strings.NewFolderPlaceholder}"
+                    Text="{Binding NewFolderName}">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Command="{Binding AddFolderCommand}" Gesture="Enter" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <Button
+                    Grid.Column="1"
+                    Classes="secondary"
+                    Command="{Binding AddFolderCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.AddFolder}">
+                    <lucide:LucideIcon Classes="glyph" Kind="FolderPlus" />
                 </Button>
             </Grid>
         </Grid>

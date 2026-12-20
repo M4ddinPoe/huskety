@@ -9,6 +9,7 @@
     <Thickness x:Key="PaddingPanel">20</Thickness>
     <Thickness x:Key="PaddingField">16,0</Thickness>
     <Thickness x:Key="MarginPage">20</Thickness>
+    <Thickness x:Key="MarginFolderBody">24,0,0,0</Thickness>
     <CornerRadius x:Key="RadiusPanel">24</CornerRadius>
     <CornerRadius x:Key="RadiusField">16</CornerRadius>
     <CornerRadius x:Key="RadiusRow">14</CornerRadius>
