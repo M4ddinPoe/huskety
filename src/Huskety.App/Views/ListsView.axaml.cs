@@ -49,21 +49,20 @@ public sealed partial class ListsView : UserControl
         await lists.MoveToAsync(dragged, TargetIndex(dragged, end.Y, lists));
     }
 
-    /// <summary>Position unter den uebrigen Zeilen: so viele Zeilen liegen mit ihrer Mitte oberhalb des Loslass-Punkts.</summary>
+    /// <summary>Position unter den uebrigen Zeilen, auch bei gescrollter (virtualisierter) Liste.</summary>
     private int TargetIndex(ListItemViewModel dragged, double y, ListsViewModel lists)
     {
-        var index = 0;
+        var centers = new List<double?>(lists.Items.Count);
         for (var i = 0; i < lists.Items.Count; i++)
         {
-            if (lists.Items[i] == dragged || ListsBox.ContainerFromIndex(i) is not Control row)
-            {
-                continue;
-            }
-
-            var center = row.TranslatePoint(new Point(0, row.Bounds.Height / 2), ListsBox)?.Y ?? double.MaxValue;
-            index += center < y ? 1 : 0;
+            centers.Add(RowCenter(i));
         }
 
-        return index;
+        return DropIndex.Compute(centers, lists.Items.IndexOf(dragged), y);
     }
+
+    private double? RowCenter(int index) =>
+        ListsBox.ContainerFromIndex(index) is Control row
+            ? row.TranslatePoint(new Point(0, row.Bounds.Height / 2), ListsBox)?.Y
+            : null;
 }
