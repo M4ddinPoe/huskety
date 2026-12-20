@@ -9,9 +9,11 @@ runs:
   using: composite
   steps:
     # Erlaubte Befehle fuer Claude, kommagetrennt. So eng wie moeglich halten.
+    # ./build.sh ist laut CLAUDE.md die Pruefung vor jedem Abschluss und braucht dotnet tool restore
+    # (XamlStyler). dotnet new legt Projekte und Solution an, statt sie von Hand zu schreiben.
     - id: tools
       shell: bash
-      run: echo 'allowed=Bash(dotnet --version),Bash(dotnet --info),Bash(dotnet restore *),Bash(dotnet build *),Bash(dotnet test *),Bash(dotnet format *)' >> "$GITHUB_OUTPUT"
+      run: echo 'allowed=Bash(./build.sh),Bash(./build.sh *),Bash(dotnet --version),Bash(dotnet --info),Bash(dotnet new *),Bash(dotnet restore *),Bash(dotnet tool restore),Bash(dotnet build *),Bash(dotnet test *),Bash(dotnet format *)' >> "$GITHUB_OUTPUT"
     - uses: actions/setup-dotnet@v5
       with:
         dotnet-version: "10.0.x"    # an das TargetFramework anpassen; hat das Repo eine global.json,
@@ -20,3 +22,11 @@ runs:
     # mit MSB1003 ab und Claude startet gar nicht. Dann ueberspringen, Claude legt die Solution selbst an.
     - shell: bash
       run: bash .github/scripts/restore-if-possible.sh
+    # Lokale .NET-Tools (XamlStyler fuer ./build.sh style), sobald es ein Tool-Manifest gibt.
+    - shell: bash
+      run: |
+        if [ -f .config/dotnet-tools.json ]; then
+          dotnet tool restore
+        else
+          echo "Noch kein .config/dotnet-tools.json, dotnet tool restore wird uebersprungen."
+        fi
