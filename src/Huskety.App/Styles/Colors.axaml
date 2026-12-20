@@ -1,0 +1,76 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="BackgroundColor">#EAF3F9</Color>
+            <Color x:Key="SurfaceColor">#FFFFFF</Color>
+            <Color x:Key="SurfaceSubtleColor">#EAF3F9</Color>
+            <Color x:Key="TextPrimaryColor">#16263D</Color>
+            <Color x:Key="TextSecondaryColor">#56677A</Color>
+            <Color x:Key="DividerColor">#E5EDF3</Color>
+            <Color x:Key="CheckboxBorderColor">#7F91A5</Color>
+            <Color x:Key="AccentColor">#5CC8F2</Color>
+            <Color x:Key="OnAccentColor">#16263D</Color>
+            <Color x:Key="AccentSubtleColor">#D4EEFA</Color>
+            <Color x:Key="AccentTextColor">#0E5A80</Color>
+            <Color x:Key="DangerColor">#B3362F</Color>
+            <Color x:Key="DangerSubtleColor">#FDECEA</Color>
+            <Color x:Key="TodaySubtleColor">#FFF1D6</Color>
+            <Color x:Key="TodayTextColor">#9A5B00</Color>
+            <Color x:Key="OnDarkColor">#FFFFFF</Color>
+            <Color x:Key="OnDarkSecondaryColor">#C9D6E3</Color>
+            <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+            <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="{StaticResource SurfaceSubtleColor}" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+            <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource DividerColor}" />
+            <SolidColorBrush x:Key="CheckboxBorderBrush" Color="{StaticResource CheckboxBorderColor}" />
+            <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+            <SolidColorBrush x:Key="OnAccentBrush" Color="{StaticResource OnAccentColor}" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="{StaticResource AccentSubtleColor}" />
+            <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+            <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+            <SolidColorBrush x:Key="DangerSubtleBrush" Color="{StaticResource DangerSubtleColor}" />
+            <SolidColorBrush x:Key="TodaySubtleBrush" Color="{StaticResource TodaySubtleColor}" />
+            <SolidColorBrush x:Key="TodayTextBrush" Color="{StaticResource TodayTextColor}" />
+            <SolidColorBrush x:Key="OnDarkBrush" Color="{StaticResource OnDarkColor}" />
+            <SolidColorBrush x:Key="OnDarkSecondaryBrush" Color="{StaticResource OnDarkSecondaryColor}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="BackgroundColor">#0F1A2B</Color>
+            <Color x:Key="SurfaceColor">#1B2C45</Color>
+            <Color x:Key="SurfaceSubtleColor">#0F1A2B</Color>
+            <Color x:Key="TextPrimaryColor">#EEF4F9</Color>
+            <Color x:Key="TextSecondaryColor">#A3B6CA</Color>
+            <Color x:Key="DividerColor">#24385A</Color>
+            <Color x:Key="CheckboxBorderColor">#7FA3C4</Color>
+            <Color x:Key="AccentColor">#5CC8F2</Color>
+            <Color x:Key="OnAccentColor">#16263D</Color>
+            <Color x:Key="AccentSubtleColor">#1E4766</Color>
+            <Color x:Key="AccentTextColor">#8FDBFA</Color>
+            <Color x:Key="DangerColor">#FF8A80</Color>
+            <Color x:Key="DangerSubtleColor">#3D2128</Color>
+            <Color x:Key="TodaySubtleColor">#4A3A1A</Color>
+            <Color x:Key="TodayTextColor">#FFD28A</Color>
+            <Color x:Key="OnDarkColor">#FFFFFF</Color>
+            <Color x:Key="OnDarkSecondaryColor">#C9D6E3</Color>
+            <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+            <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="{StaticResource SurfaceSubtleColor}" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+            <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource DividerColor}" />
+            <SolidColorBrush x:Key="CheckboxBorderBrush" Color="{StaticResource CheckboxBorderColor}" />
+            <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+            <SolidColorBrush x:Key="OnAccentBrush" Color="{StaticResource OnAccentColor}" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="{StaticResource AccentSubtleColor}" />
+            <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+            <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+            <SolidColorBrush x:Key="DangerSubtleBrush" Color="{StaticResource DangerSubtleColor}" />
+            <SolidColorBrush x:Key="TodaySubtleBrush" Color="{StaticResource TodaySubtleColor}" />
+            <SolidColorBrush x:Key="TodayTextBrush" Color="{StaticResource TodayTextColor}" />
+            <SolidColorBrush x:Key="OnDarkBrush" Color="{StaticResource OnDarkColor}" />
+            <SolidColorBrush x:Key="OnDarkSecondaryBrush" Color="{StaticResource OnDarkSecondaryColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

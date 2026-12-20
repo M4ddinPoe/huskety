@@ -2,10 +2,38 @@
     x:Class="Huskety.App.Views.MainView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:v="using:Huskety.App.Views"
     xmlns:vm="using:Huskety.App.ViewModels"
     x:DataType="vm:MainViewModel">
-    <TextBlock
-        HorizontalAlignment="Center"
-        VerticalAlignment="Center"
-        Text="{Binding EmptyStateText}" />
+    <Grid Classes="page" ColumnDefinitions="Auto,*">
+        <v:ListsView
+            Grid.Column="0"
+            Grid.ColumnSpan="{Binding $parent[Grid].((vm:MainViewModel)DataContext).SidebarColumnSpan}"
+            Classes.sidebar="{Binding $parent[Grid].((vm:MainViewModel)DataContext).IsWide}"
+            DataContext="{Binding Lists}"
+            IsVisible="{Binding $parent[Grid].((vm:MainViewModel)DataContext).ShowSidebar}" />
+        <Grid
+            Grid.Column="1"
+            IsVisible="{Binding ShowEditor}"
+            RowDefinitions="Auto,*">
+            <Button
+                Grid.Row="0"
+                Classes="secondary"
+                Command="{Binding BackCommand}"
+                Content="{x:Static res:Strings.Back}"
+                IsVisible="{Binding ShowBack}" />
+            <v:ListEditorView Grid.Row="1" DataContext="{Binding Lists.Editor}" />
+        </Grid>
+        <Border
+            Grid.Column="1"
+            Classes="panel"
+            IsVisible="{Binding ShowPlaceholder}">
+            <TextBlock
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Classes="meta"
+                Text="{x:Static res:Strings.NoListSelected}" />
+        </Border>
+    </Grid>
 </UserControl>

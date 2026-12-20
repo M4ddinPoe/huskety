@@ -1,0 +1,5 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StyleInclude Source="avares://Huskety.App/Styles/Text.axaml" />
+    <StyleInclude Source="avares://Huskety.App/Styles/Controls.axaml" />
+    <StyleInclude Source="avares://Huskety.App/Styles/Layout.axaml" />
+</Styles>

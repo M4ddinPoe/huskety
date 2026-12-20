@@ -18,4 +18,61 @@
   <data name="EmptyStateText" xml:space="preserve">
     <value>Your to-dos will appear here.</value>
   </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Lists</value>
+  </data>
+  <data name="ListsEmpty" xml:space="preserve">
+    <value>No lists yet. Create your first list below.</value>
+  </data>
+  <data name="NewListPlaceholder" xml:space="preserve">
+    <value>Name of the new list</value>
+  </data>
+  <data name="AddList" xml:space="preserve">
+    <value>Add list</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="NoListSelected" xml:space="preserve">
+    <value>Select a list to edit it.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back to lists</value>
+  </data>
+  <data name="EditorName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="EditorColor" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="EditorColorHex" xml:space="preserve">
+    <value>Hex value</value>
+  </data>
+  <data name="EditorIcon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="InvalidColor" xml:space="preserve">
+    <value>Enter a color like #2E9E6A.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="DeleteList" xml:space="preserve">
+    <value>Delete list</value>
+  </data>
+  <data name="DeleteConfirmQuestion" xml:space="preserve">
+    <value>This list contains {0} task(s). Delete the list and all its tasks?</value>
+  </data>
+  <data name="DeleteConfirmButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DragHint" xml:space="preserve">
+    <value>Drag lists to reorder them, or use the arrow buttons.</value>
+  </data>
 </root>

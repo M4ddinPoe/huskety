@@ -25,6 +25,18 @@ public sealed class OtherEntityPersistenceTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveAsync_ListeMitFarbeUndSymbol_WirdUnveraendertGelesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteTodoListRepository(_database.Connections);
+        var list = TodoList.Create("Haus", 1, "#3B7DD8", "House", _clock).Recolor("#8A5CD1", _clock.GetUtcNow().AddMinutes(1));
+
+        await repository.SaveAsync(list, CancellationToken.None);
+
+        Assert.Equal(list, await repository.FindAsync(list.Id, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task SaveAsync_Teilschritt_WirdUnveraendertGelesen()
     {
         await MigrateAsync();

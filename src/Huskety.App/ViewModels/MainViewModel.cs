@@ -1,12 +1,57 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Resources;
+using Huskety.App.ViewModels.Lists;
 
 namespace Huskety.App.ViewModels;
 
-/// <summary>Hauptfenster der leeren App. Weitere Inhalte folgen mit den naechsten Stories.</summary>
-public sealed class MainViewModel : ObservableObject
+/// <summary>Hauptfenster der App. Weitere Bereiche folgen mit den naechsten Stories.</summary>
+public sealed partial class MainViewModel : ObservableObject
 {
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWide))]
+    [NotifyPropertyChangedFor(nameof(SidebarColumnSpan))]
+    [NotifyPropertyChangedFor(nameof(ShowSidebar))]
+    [NotifyPropertyChangedFor(nameof(ShowEditor))]
+    [NotifyPropertyChangedFor(nameof(ShowPlaceholder))]
+    [NotifyPropertyChangedFor(nameof(ShowBack))]
+    private bool _isNarrow;
+
+    public MainViewModel(ListsViewModel lists)
+    {
+        Lists = lists;
+        Lists.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ListsViewModel.Selected))
+            {
+                OnPropertyChanged(nameof(ShowSidebar));
+                OnPropertyChanged(nameof(ShowEditor));
+                OnPropertyChanged(nameof(ShowPlaceholder));
+                OnPropertyChanged(nameof(ShowBack));
+            }
+        };
+    }
+
     public string Title { get; } = Strings.AppTitle;
 
     public string EmptyStateText { get; } = Strings.EmptyStateText;
+
+    public ListsViewModel Lists { get; }
+
+    public bool IsWide => !IsNarrow;
+
+    /// <summary>Schmal belegt die Seitenleiste beide Spalten, breit nur die erste.</summary>
+    public int SidebarColumnSpan => IsNarrow ? 2 : 1;
+
+    /// <summary>Schmal (Smartphone): immer nur eine Seite, entweder Listen oder Editor.</summary>
+    public bool ShowSidebar => !IsNarrow || Lists.Selected is null;
+
+    public bool ShowEditor => Lists.Selected is not null;
+
+    public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null;
+
+    public bool ShowBack => IsNarrow && Lists.Selected is not null;
+
+    [RelayCommand]
+    private void Back() => Lists.Selected = null;
 }
