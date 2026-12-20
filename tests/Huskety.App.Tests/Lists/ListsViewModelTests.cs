@@ -81,7 +81,7 @@ public sealed class ListsViewModelTests
         await editor.DeleteCommand.ExecuteAsync(null);
 
         Assert.True(editor.IsConfirmingDelete);
-        Assert.Single(await fixture.Service.GetListsAsync(_none));
+        Assert.Single(await fixture.UserListsAsync());
     }
 
     [Fact]

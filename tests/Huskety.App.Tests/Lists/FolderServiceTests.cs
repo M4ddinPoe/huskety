@@ -57,9 +57,9 @@ public sealed class FolderServiceTests
         var list = await fixture.Service.CreateAsync("Liste", _none);
 
         await fixture.Folders.MoveListAsync(list.Id, folder.Id, _none);
-        var inside = (await fixture.Service.GetListsAsync(_none)).Single().FolderId;
+        var inside = (await fixture.UserListsAsync()).Single().FolderId;
         await fixture.Folders.MoveListAsync(list.Id, null, _none);
-        var outside = (await fixture.Service.GetListsAsync(_none)).Single().FolderId;
+        var outside = (await fixture.UserListsAsync()).Single().FolderId;
 
         Assert.Equal(folder.Id, inside);
         Assert.Null(outside);
@@ -85,7 +85,7 @@ public sealed class FolderServiceTests
 
         await fixture.Folders.DeleteAsync(folder.Id, _none);
 
-        var remaining = (await fixture.Service.GetListsAsync(_none)).Single();
+        var remaining = (await fixture.UserListsAsync()).Single();
         Assert.Equal((list.Id, null, 1), (remaining.Id, remaining.FolderId, remaining.TaskCount));
         Assert.Empty(await fixture.Folders.GetFoldersAsync(_none));
     }
@@ -130,7 +130,7 @@ public sealed class FolderServiceTests
 
         await fixture.Service.MoveAsync(second.Id, 0, _none);
 
-        var inFolder = (await fixture.Service.GetListsAsync(_none)).Where(list => list.FolderId == folder.Id);
+        var inFolder = (await fixture.UserListsAsync()).Where(list => list.FolderId == folder.Id);
         Assert.Equal(["A2", "A1"], inFolder.Select(list => list.Name));
     }
 
@@ -150,7 +150,7 @@ public sealed class FolderServiceTests
 
         var stored = await Task.WhenAll(new[] { first, second, root }.Select(list => fixture.Lists.FindAsync(list.Id, _none)));
         Assert.Equal(3, stored.Select(list => list!.SortOrder.Value).Distinct().Count());
-        var inFolder = (await fixture.Service.GetListsAsync(_none)).Where(list => list.FolderId == folder.Id);
+        var inFolder = (await fixture.UserListsAsync()).Where(list => list.FolderId == folder.Id);
         Assert.Equal(["A2", "A1", "Root"], inFolder.Select(list => list.Name));
     }
 }

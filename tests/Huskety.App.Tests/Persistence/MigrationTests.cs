@@ -65,6 +65,26 @@ public sealed class MigrationTests : IDisposable
     }
 
     [Fact]
+    public async Task MigrateAsync_AufgabeAusAltemSchema_BehaeltListeMitErstellzeitAlsStempel()
+    {
+        await _database.Migrator(SchemaScripts.All.Take(3).ToList()).MigrateAsync(CancellationToken.None);
+        var listId = Guid.NewGuid();
+        var taskId = Guid.NewGuid();
+        await using (var connection = await _database.Connections.OpenAsync(CancellationToken.None))
+        await using (var insert = connection.CreateCommand())
+        {
+            insert.CommandText = $"INSERT INTO TodoTasks VALUES ('{taskId}', 42, '{listId}', 'Alt', 1, NULL, 1, 0, 1, 1, 0, 0, NULL, 1, 0, 1, 0, 1)";
+            await insert.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+
+        await _database.Migrator().MigrateAsync(CancellationToken.None);
+
+        var task = await new SqliteTaskRepository(_database.Connections).FindAsync(taskId, CancellationToken.None)
+            ?? throw new InvalidOperationException();
+        Assert.Equal((listId, new DateTimeOffset(42, TimeSpan.Zero)), (task.ListId.Value, task.ListId.UpdatedAt));
+    }
+
+    [Fact]
     public async Task MigrateAsync_FehlerhaftesSkript_RolltZurueckUndBehaeltVersion()
     {
         await _database.Migrator().MigrateAsync(CancellationToken.None);

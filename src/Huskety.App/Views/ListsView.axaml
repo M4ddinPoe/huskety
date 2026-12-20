@@ -19,6 +19,40 @@
                 TextWrapping="Wrap" />
             <ScrollViewer Grid.Row="2">
                 <StackPanel>
+                    <ContentControl Content="{Binding Inbox}">
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate x:DataType="vm:ListItemViewModel">
+                                <Border Classes="listRow" Classes.selectedRow="{Binding IsSelected}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Button
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Stretch"
+                                            Classes="iconButton rowSelect"
+                                            Command="{Binding $parent[UserControl].((vm:ListsViewModel)DataContext).SelectCommand}"
+                                            CommandParameter="{Binding}">
+                                            <StackPanel Classes="inline">
+                                                <Border
+                                                    Background="{Binding ColorBrush}"
+                                                    Classes="listIcon"
+                                                    Classes.darkIcon="{Binding UseDarkIcon}">
+                                                    <lucide:LucideIcon Kind="Inbox" />
+                                                </Border>
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Classes="itemTitle"
+                                                    Text="{Binding Name}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Classes="meta"
+                                            Text="{Binding TaskCount}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
                     <ItemsControl ItemsSource="{Binding Folders}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:FolderItemViewModel">

@@ -17,7 +17,7 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TaskItemViewModel">
                         <Border Classes="taskRow">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
                                 <CheckBox
                                     Grid.Column="0"
                                     Command="{Binding ToggleCommand}"
@@ -63,8 +63,20 @@
                                     ToolTip.Tip="{x:Static res:Strings.ConfirmRename}">
                                     <lucide:LucideIcon Classes="glyph" Kind="Check" />
                                 </Button>
-                                <Button
+                                <ComboBox
                                     Grid.Column="3"
+                                    ItemsSource="{Binding $parent[UserControl].((vm:TasksViewModel)DataContext).Targets}"
+                                    PlaceholderText="{x:Static res:Strings.MoveTaskPlaceholder}"
+                                    SelectedItem="{Binding SelectedTarget}"
+                                    ToolTip.Tip="{x:Static res:Strings.MoveTask}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MoveTarget">
+                                            <TextBlock Classes="body" Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button
+                                    Grid.Column="4"
                                     Classes="iconButton"
                                     Command="{Binding DeleteCommand}"
                                     ToolTip.Tip="{x:Static res:Strings.DeleteTask}">

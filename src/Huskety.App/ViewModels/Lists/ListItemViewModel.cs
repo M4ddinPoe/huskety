@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Huskety.App.Application.Lists;
+using Huskety.App.Resources;
 using Lucide.Avalonia;
 
 namespace Huskety.App.ViewModels.Lists;
@@ -16,7 +17,10 @@ public sealed partial class ListItemViewModel(ListDto list) : ObservableObject
 
     public Guid Id { get; } = list.Id;
 
-    public string Name { get; } = list.Name;
+    public bool IsInbox { get; } = list.IsInbox;
+
+    /// <summary>Der Eingang heisst in der Oberflaeche immer wie in der Sprache des Nutzers, nicht wie gespeichert.</summary>
+    public string Name { get; } = list.IsInbox ? Strings.Inbox : list.Name;
 
     public string Color { get; } = list.Color;
 

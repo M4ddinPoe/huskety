@@ -117,4 +117,7 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
         await inner.DeleteAsync(id, cancellationToken);
     }
+
+    public Task MoveAsync(Guid id, Guid targetListId, CancellationToken cancellationToken) =>
+        inner.MoveAsync(id, targetListId, cancellationToken);
 }

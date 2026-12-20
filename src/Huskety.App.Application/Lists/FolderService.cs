@@ -66,6 +66,11 @@ internal sealed class FolderService(IFolderRepository folders, ITodoListReposito
             throw new KeyNotFoundException("Liste nicht gefunden.");
         }
 
+        if (list.IsInbox)
+        {
+            throw new InvalidOperationException("Der Eingang laesst sich nicht in einen Ordner legen.");
+        }
+
         if (list.FolderId.Value != folderId)
         {
             var now = time.GetUtcNow();
@@ -76,7 +81,7 @@ internal sealed class FolderService(IFolderRepository folders, ITodoListReposito
 
     private static long NextSortOrder(IEnumerable<TodoList> all, Guid? folderId)
     {
-        var sorts = all.Where(list => !list.Deleted.Value && list.FolderId.Value == folderId).Select(list => list.SortOrder.Value).ToList();
+        var sorts = all.Where(list => !list.Deleted.Value && !list.IsInbox && list.FolderId.Value == folderId).Select(list => list.SortOrder.Value).ToList();
         return sorts.Count == 0 ? 0 : sorts.Max() + _sortStep;
     }
 

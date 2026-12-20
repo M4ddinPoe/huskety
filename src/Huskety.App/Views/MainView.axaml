@@ -29,7 +29,8 @@
             <Expander
                 Grid.Row="2"
                 Classes="settings"
-                Header="{x:Static res:Strings.ListSettings}">
+                Header="{x:Static res:Strings.ListSettings}"
+                IsVisible="{Binding ShowSettings}">
                 <v:ListEditorView Classes="limited" DataContext="{Binding Lists.Editor}" />
             </Expander>
         </Grid>

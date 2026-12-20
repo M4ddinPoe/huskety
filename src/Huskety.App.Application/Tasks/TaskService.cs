@@ -36,6 +36,23 @@ internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lis
     public Task DeleteAsync(Guid id, CancellationToken cancellationToken) =>
         UpdateAsync(id, task => task.MarkDeleted(time.GetUtcNow()), cancellationToken);
 
+    /// <summary>Haengt die Aufgabe ans Ende der Zielliste (auch vom und zum Eingang).</summary>
+    public Task MoveAsync(Guid id, Guid targetListId, CancellationToken cancellationToken) =>
+        gate.RunAsync(async () =>
+        {
+            var task = await RequireAsync(id, cancellationToken);
+            await RequireListAsync(task.ListId.Value, cancellationToken);
+            await RequireListAsync(targetListId, cancellationToken);
+            if (task.ListId.Value != targetListId)
+            {
+                var max = await tasks.GetMaxSortOrderAsync(targetListId, cancellationToken);
+                var moved = task.MoveToList(targetListId, max is { } last ? last + _sortStep : 0, time.GetUtcNow());
+                await tasks.SaveAsync(moved, cancellationToken);
+            }
+
+            return true;
+        }, cancellationToken);
+
     /// <summary>
     /// Lesen, Pruefen der Liste, Aendern und Speichern laufen unter der gemeinsamen Sperre, damit parallele Aenderungen
     /// und das Loeschen der Liste einander nicht mit veraltetem Stand ueberschreiben.
@@ -44,7 +61,7 @@ internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lis
         await gate.RunAsync(async () =>
         {
             var task = await RequireAsync(id, cancellationToken);
-            await RequireListAsync(task.ListId, cancellationToken);
+            await RequireListAsync(task.ListId.Value, cancellationToken);
             var changed = change(task);
             if (changed is not null)
             {

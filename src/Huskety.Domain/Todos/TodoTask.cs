@@ -4,7 +4,7 @@ namespace Huskety.Domain.Todos;
 public sealed record TodoTask(
     Guid Id,
     DateTimeOffset CreatedAt,
-    Guid ListId,
+    Stamped<Guid> ListId,
     Stamped<string> Title,
     Stamped<DateTimeOffset?> DueAt,
     Stamped<bool> Completed,
@@ -18,7 +18,7 @@ public sealed record TodoTask(
         return new(
             EntityId.New(time),
             now,
-            listId,
+            new(listId, now),
             new(title, now),
             new(null, now),
             new(false, now),
@@ -34,6 +34,10 @@ public sealed record TodoTask(
     public TodoTask SetCompleted(bool completed, DateTimeOffset now) => this with { Completed = Completed.Set(completed, now) };
 
     public TodoTask SetRepeat(Recurrence repeat, DateTimeOffset now) => this with { Repeat = Repeat.Set(repeat, now) };
+
+    /// <summary>Verschiebt die Aufgabe in eine andere Liste, an die Stelle <paramref name="sortOrder"/> (z. B. ans Ende).</summary>
+    public TodoTask MoveToList(Guid listId, long sortOrder, DateTimeOffset now) =>
+        this with { ListId = ListId.Set(listId, now), SortOrder = SortOrder.Set(sortOrder, now) };
 
     public TodoTask MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
 }
