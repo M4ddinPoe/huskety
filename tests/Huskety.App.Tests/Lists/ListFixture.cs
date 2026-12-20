@@ -1,4 +1,5 @@
 using Huskety.App.Application.Lists;
+using Huskety.App.Application.Tasks;
 using Huskety.App.Infrastructure.Persistence;
 using Huskety.App.Tests.Persistence;
 using Huskety.Domain.Todos;
@@ -16,6 +17,7 @@ internal sealed class ListFixture : IDisposable
         Lists = new SqliteTodoListRepository(_database.Connections);
         Tasks = new SqliteTaskRepository(_database.Connections);
         Service = new ListService(Lists, Tasks, Clock);
+        TaskService = new TaskService(Tasks, Lists, Clock);
         FolderRepository = new SqliteFolderRepository(_database.Connections);
         Folders = new FolderService(FolderRepository, Lists, Clock);
     }
@@ -27,6 +29,8 @@ internal sealed class ListFixture : IDisposable
     public SqliteTaskRepository Tasks { get; }
 
     public ListService Service { get; }
+
+    public TaskService TaskService { get; }
 
     public SqliteFolderRepository FolderRepository { get; }
 

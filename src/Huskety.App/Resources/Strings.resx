@@ -99,4 +99,25 @@
   <data name="ConfirmRename" xml:space="preserve">
     <value>Apply name</value>
   </data>
+  <data name="ToggleTask" xml:space="preserve">
+    <value>Mark as done or not done</value>
+  </data>
+  <data name="RenameTask" xml:space="preserve">
+    <value>Rename task</value>
+  </data>
+  <data name="DeleteTask" xml:space="preserve">
+    <value>Delete task</value>
+  </data>
+  <data name="TasksEmpty" xml:space="preserve">
+    <value>No tasks yet. Type one below and press Enter.</value>
+  </data>
+  <data name="NewTaskPlaceholder" xml:space="preserve">
+    <value>Add a task</value>
+  </data>
+  <data name="AddTask" xml:space="preserve">
+    <value>Add task</value>
+  </data>
+  <data name="ListSettings" xml:space="preserve">
+    <value>List settings</value>
+  </data>
 </root>

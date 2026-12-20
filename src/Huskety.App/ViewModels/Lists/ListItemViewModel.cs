@@ -11,6 +11,9 @@ public sealed partial class ListItemViewModel(ListDto list) : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
+    [ObservableProperty]
+    private int _taskCount = list.TaskCount;
+
     public Guid Id { get; } = list.Id;
 
     public string Name { get; } = list.Name;
@@ -18,8 +21,6 @@ public sealed partial class ListItemViewModel(ListDto list) : ObservableObject
     public string Color { get; } = list.Color;
 
     public string Icon { get; } = list.Icon;
-
-    public int TaskCount { get; } = list.TaskCount;
 
     public Guid? FolderId { get; } = list.FolderId;
 

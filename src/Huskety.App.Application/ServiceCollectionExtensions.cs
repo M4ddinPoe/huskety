@@ -1,4 +1,5 @@
 using Huskety.App.Application.Lists;
+using Huskety.App.Application.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -12,6 +13,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IListService, ListService>();
         services.AddSingleton<IFolderService, FolderService>();
+        services.AddSingleton<ITaskService, TaskService>();
         return services;
     }
 }

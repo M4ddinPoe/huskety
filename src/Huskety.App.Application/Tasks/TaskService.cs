@@ -1,0 +1,74 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Application.Tasks;
+
+internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lists, TimeProvider time) : ITaskService
+{
+    private const long _sortStep = 1000;
+
+    public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken) =>
+        (await OrderedAsync(listId, cancellationToken)).Select(ToDto).ToList();
+
+    public async Task<TaskDto> AddAsync(Guid listId, string title, CancellationToken cancellationToken)
+    {
+        var name = RequireTitle(title);
+        var list = await lists.FindAsync(listId, cancellationToken);
+        if (list is null or { Deleted.Value: true })
+        {
+            throw new KeyNotFoundException("Liste nicht gefunden.");
+        }
+
+        var existing = await OrderedAsync(listId, cancellationToken);
+        var sortOrder = existing.Count == 0 ? 0 : existing[^1].SortOrder.Value + _sortStep;
+        var task = TodoTask.Create(listId, name, sortOrder, time);
+        await tasks.SaveAsync(task, cancellationToken);
+        return ToDto(task);
+    }
+
+    public async Task RenameAsync(Guid id, string title, CancellationToken cancellationToken)
+    {
+        var name = RequireTitle(title);
+        var task = await RequireAsync(id, cancellationToken);
+        if (task.Title.Value != name)
+        {
+            await tasks.SaveAsync(task.Rename(name, time.GetUtcNow()), cancellationToken);
+        }
+    }
+
+    public async Task SetCompletedAsync(Guid id, bool completed, CancellationToken cancellationToken)
+    {
+        var task = await RequireAsync(id, cancellationToken);
+        if (task.Completed.Value != completed)
+        {
+            await tasks.SaveAsync(task.SetCompleted(completed, time.GetUtcNow()), cancellationToken);
+        }
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var task = await RequireAsync(id, cancellationToken);
+        await tasks.SaveAsync(task.MarkDeleted(time.GetUtcNow()), cancellationToken);
+    }
+
+    private static TaskDto ToDto(TodoTask task) => new(task.Id, task.Title.Value, task.Completed.Value);
+
+    private static string RequireTitle(string title)
+    {
+        var trimmed = title?.Trim();
+        return string.IsNullOrEmpty(trimmed) ? throw new ArgumentException("Der Titel darf nicht leer sein.", nameof(title)) : trimmed;
+    }
+
+    private async Task<List<TodoTask>> OrderedAsync(Guid listId, CancellationToken cancellationToken) =>
+        (await tasks.ListActiveByListAsync(listId, cancellationToken))
+            .OrderBy(task => task.SortOrder.Value)
+            .ThenBy(task => task.CreatedAt)
+            .ThenBy(task => task.Id)
+            .ToList();
+
+    private async Task<TodoTask> RequireAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var task = await tasks.FindAsync(id, cancellationToken);
+        return task is { Deleted.Value: false } ? task : throw new KeyNotFoundException("Aufgabe nicht gefunden.");
+    }
+}
