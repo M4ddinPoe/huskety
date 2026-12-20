@@ -3,7 +3,7 @@ namespace Huskety.App.Infrastructure.Persistence;
 /// <summary>
 /// Versionierte Schema-Skripte. Der Index plus 1 ist die Schemaversion (<c>PRAGMA user_version</c>).
 /// Bestehende Skripte nie aendern, Neues nur als weiteres Skript anhaengen.
-/// Zeit ist Unix-Millisekunden (UTC), Kennungen sind Text (UUIDv7), Wahrheitswerte 0/1.
+/// Zeit ist UTC-Ticks (100 ns, UTC), Kennungen sind Text (UUIDv7), Wahrheitswerte 0/1.
 /// </summary>
 internal static class SchemaScripts
 {

@@ -33,6 +33,37 @@ public sealed class TaskPersistenceTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveAsync_SubMillisekundenTicks_GehenNichtVerloren()
+    {
+        var repository = await OpenRepositoryAsync();
+        var first = _clock.GetUtcNow().AddTicks(1);
+        var second = first.AddTicks(1);
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock).Rename("B", first).SetCompleted(true, second);
+
+        await repository.SaveAsync(task, CancellationToken.None);
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(first.UtcTicks, loaded.Title.UpdatedAt.UtcTicks);
+        Assert.Equal(second.UtcTicks, loaded.Completed.UpdatedAt.UtcTicks);
+        Assert.NotEqual(loaded.Title.UpdatedAt, loaded.Completed.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task SaveAsync_NichtUtcOffset_BehaeltDenZeitpunkt()
+    {
+        var repository = await OpenRepositoryAsync();
+        var local = new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.FromHours(5.5)).AddTicks(7);
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock).Rename("B", local);
+
+        await repository.SaveAsync(task, CancellationToken.None);
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(local.UtcTicks, loaded.Title.UpdatedAt.UtcTicks);
+    }
+
+    [Fact]
     public async Task SaveAsync_ZweiMalGleicheKennung_UeberschreibtStattDoppeltAnzulegen()
     {
         var repository = await OpenRepositoryAsync();

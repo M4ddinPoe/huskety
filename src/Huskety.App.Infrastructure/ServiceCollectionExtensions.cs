@@ -14,9 +14,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddAppInfrastructure(this IServiceCollection services)
     {
         services.TryAddSingleton<IDatabasePathProvider, AppDataPathProvider>();
-        services.AddSingleton<ISqliteConnectionFactory, SqliteConnectionFactory>();
+        services.AddSingleton<SqliteConnectionFactory>();
         services.AddSingleton<IDatabaseMigrator>(provider =>
-            new SqliteDatabaseMigrator(provider.GetRequiredService<ISqliteConnectionFactory>(), SchemaScripts.All));
+            new SqliteDatabaseMigrator(provider.GetRequiredService<SqliteConnectionFactory>(), SchemaScripts.All));
+        services.AddSingleton<ISqliteConnectionFactory>(provider =>
+            new MigratingConnectionFactory(
+                provider.GetRequiredService<SqliteConnectionFactory>(),
+                provider.GetRequiredService<IDatabaseMigrator>()));
         services.AddSingleton<ITodoListRepository, SqliteTodoListRepository>();
         services.AddSingleton<ITaskRepository, SqliteTaskRepository>();
         services.AddSingleton<IStepRepository, SqliteStepRepository>();

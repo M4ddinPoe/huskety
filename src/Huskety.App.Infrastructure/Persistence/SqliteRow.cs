@@ -16,7 +16,7 @@ internal sealed class SqliteRow(SqliteDataReader reader)
 
     public bool Bool(string name) => Long(name) != 0;
 
-    public DateTimeOffset Time(string name) => DateTimeOffset.FromUnixTimeMilliseconds(Long(name));
+    public DateTimeOffset Time(string name) => new(Long(name), TimeSpan.Zero);
 
     public DateTimeOffset? NullableTime(string name) =>
         reader.IsDBNull(reader.GetOrdinal(name)) ? null : Time(name);

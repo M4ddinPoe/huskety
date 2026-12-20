@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Huskety.App.Infrastructure.Persistence;
 
-/// <summary>Schreibt Domain-Werte in Befehlsparameter: Guid als Text, Zeit als Unix-Millisekunden, bool als 0/1.</summary>
+/// <summary>Schreibt Domain-Werte in Befehlsparameter: Guid als Text, Zeit als UTC-Ticks (100 ns), bool als 0/1.</summary>
 internal sealed class SqliteParameters(SqliteCommand command)
 {
     public void Add(string name, object? value) =>
@@ -21,7 +21,7 @@ internal sealed class SqliteParameters(SqliteCommand command)
         null => DBNull.Value,
         Guid guid => guid.ToString(),
         bool flag => flag ? 1L : 0L,
-        DateTimeOffset time => time.ToUnixTimeMilliseconds(),
+        DateTimeOffset time => time.UtcTicks,
         Enum option => System.Convert.ToInt64(option, System.Globalization.CultureInfo.InvariantCulture),
         int number => (long)number,
         _ => value,
