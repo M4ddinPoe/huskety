@@ -71,6 +71,30 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public async Task CountChanged_ListenwechselWaehrendAnlegen_AktualisiertZaehlerDerAltenListe()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var a = await fixture.Service.CreateAsync("A", CancellationToken.None);
+        await fixture.Service.CreateAsync("B", CancellationToken.None);
+        var lists = new ListsViewModel(fixture.Service, fixture.Folders);
+        await lists.LoadCommand.ExecuteAsync(null);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var tasks = new TasksViewModel(gated);
+        _ = new MainViewModel(lists, tasks);
+        var itemA = lists.Items.Single(item => item.Id == a.Id);
+        await tasks.ShowAsync(a.Id, a.Name);
+        var gate = gated.HoldAdd(a.Id);
+        tasks.NewTitle = "Milch";
+
+        var adding = tasks.AddCommand.ExecuteAsync(null);
+        await tasks.ShowAsync(lists.Items.Single(item => item.Id != a.Id).Id, "B");
+        gate.SetResult();
+        await adding;
+
+        Assert.Equal(1, itemA.TaskCount);
+    }
+
+    [Fact]
     public async Task Selected_LadenScheitert_ZeigtFehlerStattLeerzustand()
     {
         using var fixture = await ListFixture.CreateAsync();

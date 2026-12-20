@@ -9,6 +9,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
 {
     private readonly ITaskService _service;
     private readonly Func<TaskItemViewModel, Task> _removed;
+    private readonly Action<bool> _mutation;
     private bool _savedCompleted;
 
     [ObservableProperty]
@@ -28,10 +29,11 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CommitRenameCommand))]
     private string _editTitle;
 
-    public TaskItemViewModel(TaskDto task, ITaskService service, Func<TaskItemViewModel, Task> removed)
+    public TaskItemViewModel(TaskDto task, ITaskService service, Func<TaskItemViewModel, Task> removed, Action<bool>? mutation = null)
     {
         _service = service;
         _removed = removed;
+        _mutation = mutation ?? (_ => { });
         Id = task.Id;
         _title = task.Title;
         _editTitle = task.Title;
@@ -49,6 +51,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     private async Task ToggleAsync()
     {
         SaveFailed = false;
+        _mutation(true);
         try
         {
             while (_savedCompleted != IsCompleted)
@@ -62,6 +65,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
         {
             IsCompleted = _savedCompleted;
             SaveFailed = true;
+        }
+        finally
+        {
+            _mutation(false);
         }
     }
 
@@ -77,6 +84,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     {
         var title = EditTitle;
         SaveFailed = false;
+        _mutation(true);
         try
         {
             await _service.RenameAsync(Id, title, CancellationToken.None);
@@ -85,6 +93,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
         {
             SaveFailed = true;
             return;
+        }
+        finally
+        {
+            _mutation(false);
         }
 
         Title = title.Trim();
@@ -98,6 +110,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     private async Task DeleteAsync()
     {
         SaveFailed = false;
+        _mutation(true);
         try
         {
             await _service.DeleteAsync(Id, CancellationToken.None);
@@ -106,6 +119,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
         {
             SaveFailed = true;
             return;
+        }
+        finally
+        {
+            _mutation(false);
         }
 
         await _removed(this);

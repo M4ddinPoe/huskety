@@ -35,9 +35,9 @@ public sealed partial class MainViewModel : ObservableObject
         };
         Tasks.CountChanged += (listId, count) =>
         {
-            if (Lists.Selected is { } selected && selected.Id == listId)
+            foreach (var item in Lists.Items.Concat(Lists.Folders.SelectMany(folder => folder.Lists)).Where(item => item.Id == listId))
             {
-                selected.TaskCount = count;
+                item.TaskCount = count;
             }
         };
     }

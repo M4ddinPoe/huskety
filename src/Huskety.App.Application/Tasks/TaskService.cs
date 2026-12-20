@@ -3,38 +3,25 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Application.Tasks;
 
-internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lists, TimeProvider time) : ITaskService, IDisposable
+internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lists, WriteGate gate, TimeProvider time) : ITaskService
 {
     private const long _sortStep = 1000;
-
-    private readonly SemaphoreSlim _writeGate = new(1, 1);
-
-    public void Dispose() => _writeGate.Dispose();
 
     public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken) =>
         (await OrderedAsync(listId, cancellationToken)).Select(ToDto).ToList();
 
-    public async Task<TaskDto> AddAsync(Guid listId, string title, CancellationToken cancellationToken)
+    /// <summary>Pruefen der Liste und Speichern laufen unter der gemeinsamen Sperre, damit keine Aufgabe in einer parallel geloeschten Liste entsteht.</summary>
+    public Task<TaskDto> AddAsync(Guid listId, string title, CancellationToken cancellationToken)
     {
         var name = RequireTitle(title);
-        var list = await lists.FindAsync(listId, cancellationToken);
-        if (list is null or { Deleted.Value: true })
+        return gate.RunAsync(async () =>
         {
-            throw new KeyNotFoundException("Liste nicht gefunden.");
-        }
-
-        await _writeGate.WaitAsync(cancellationToken);
-        try
-        {
+            await RequireListAsync(listId, cancellationToken);
             var max = await tasks.GetMaxSortOrderAsync(listId, cancellationToken);
             var task = TodoTask.Create(listId, name, max is { } last ? last + _sortStep : 0, time);
             await tasks.SaveAsync(task, cancellationToken);
             return ToDto(task);
-        }
-        finally
-        {
-            _writeGate.Release();
-        }
+        }, cancellationToken);
     }
 
     public async Task RenameAsync(Guid id, string title, CancellationToken cancellationToken)
@@ -50,25 +37,22 @@ internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lis
         UpdateAsync(id, task => task.MarkDeleted(time.GetUtcNow()), cancellationToken);
 
     /// <summary>
-    /// Lesen, Aendern und Speichern laufen unter einer Sperre, damit parallele Aenderungen
-    /// (Umbenennen, Abhaken, Loeschen) einander nicht mit veraltetem Stand ueberschreiben.
+    /// Lesen, Pruefen der Liste, Aendern und Speichern laufen unter der gemeinsamen Sperre, damit parallele Aenderungen
+    /// und das Loeschen der Liste einander nicht mit veraltetem Stand ueberschreiben.
     /// </summary>
-    private async Task UpdateAsync(Guid id, Func<TodoTask, TodoTask?> change, CancellationToken cancellationToken)
-    {
-        await _writeGate.WaitAsync(cancellationToken);
-        try
+    private async Task UpdateAsync(Guid id, Func<TodoTask, TodoTask?> change, CancellationToken cancellationToken) =>
+        await gate.RunAsync(async () =>
         {
-            var changed = change(await RequireAsync(id, cancellationToken));
+            var task = await RequireAsync(id, cancellationToken);
+            await RequireListAsync(task.ListId, cancellationToken);
+            var changed = change(task);
             if (changed is not null)
             {
                 await tasks.SaveAsync(changed, cancellationToken);
             }
-        }
-        finally
-        {
-            _writeGate.Release();
-        }
-    }
+
+            return true;
+        }, cancellationToken);
 
     private static TaskDto ToDto(TodoTask task) => new(task.Id, task.Title.Value, task.Completed.Value);
 
@@ -89,5 +73,14 @@ internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lis
     {
         var task = await tasks.FindAsync(id, cancellationToken);
         return task is { Deleted.Value: false } ? task : throw new KeyNotFoundException("Aufgabe nicht gefunden.");
+    }
+
+    private async Task RequireListAsync(Guid listId, CancellationToken cancellationToken)
+    {
+        var list = await lists.FindAsync(listId, cancellationToken);
+        if (list is null or { Deleted.Value: true })
+        {
+            throw new KeyNotFoundException("Liste nicht gefunden.");
+        }
     }
 }

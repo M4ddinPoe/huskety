@@ -8,6 +8,9 @@ namespace Huskety.App.ViewModels.Tasks;
 /// <summary>Die Aufgaben der gewaehlten Liste. Das Eingabefeld bleibt nach dem Anlegen leer und bereit.</summary>
 public sealed partial class TasksViewModel(ITaskService service) : ObservableObject
 {
+    private const int _maxLoadAttempts = 5;
+
+    private readonly TaskMutationTracker _mutations = new();
     private Guid? _listId;
     private int _generation;
 
@@ -43,20 +46,29 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         NewTitle = string.Empty;
         LoadFailed = false;
         AddFailed = false;
-        var (tasks, failed) = await LoadAsync(listId);
+        await ApplyLoadAsync(listId, generation);
+    }
+
+    /// <summary>
+    /// Laedt die Liste erneut, wenn waehrend der Ladung eine Aenderung gestartet oder beendet wurde;
+    /// sonst koennte das Ergebnis einen veralteten Stand zeigen (geloeschte Aufgabe, alter Titel oder Status).
+    /// </summary>
+    private async Task ApplyLoadAsync(Guid? listId, int generation)
+    {
+        var (tasks, failed) = await LoadStableAsync(listId, generation);
         if (generation != _generation)
         {
             return;
         }
 
         LoadFailed = failed;
-
-        var known = Items.Select(item => item.Id).ToHashSet();
-        foreach (var task in tasks.Where(task => known.Add(task.Id)))
+        Items.Clear();
+        foreach (var task in tasks)
         {
             Items.Add(Create(task, listId.GetValueOrDefault()));
         }
 
+        _mutations.ReloadNeeded = _mutations.Pending > 0;
         if (failed)
         {
             AddCommand.NotifyCanExecuteChanged();
@@ -64,6 +76,35 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         }
 
         Changed();
+    }
+
+    private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed)> LoadStableAsync(Guid? listId, int generation)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var version = _mutations.Version;
+            var result = await LoadAsync(listId);
+            if (generation != _generation || version == _mutations.Version || attempt >= _maxLoadAttempts)
+            {
+                return result;
+            }
+        }
+    }
+
+    private void OnMutation(bool started, Guid listId)
+    {
+        if (started)
+        {
+            _mutations.Started();
+            return;
+        }
+
+        _mutations.Finished();
+        if (_mutations.Pending == 0 && _mutations.ReloadNeeded && _listId == listId)
+        {
+            _mutations.ReloadNeeded = false;
+            _ = ApplyLoadAsync(listId, ++_generation);
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanAdd))]
@@ -76,7 +117,9 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
         var title = NewTitle;
         AddFailed = false;
+        OnMutation(true, listId);
         var task = await TryAddAsync(listId, title);
+        OnMutation(false, listId);
         if (task is null)
         {
             AddFailed = _listId == listId;
@@ -135,7 +178,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null && !LoadFailed;
 
-    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(task, service, item => RemoveAsync(item, listId));
+    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(task, service, item => RemoveAsync(item, listId), started => OnMutation(started, listId));
 
     private async Task RemoveAsync(TaskItemViewModel item, Guid listId)
     {
