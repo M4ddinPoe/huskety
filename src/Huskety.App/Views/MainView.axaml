@@ -7,15 +7,28 @@
     xmlns:vm="using:Huskety.App.ViewModels"
     x:DataType="vm:MainViewModel">
     <Grid Classes="page" ColumnDefinitions="Auto,*">
-        <v:ListsView Grid.Column="0" DataContext="{Binding Lists}" />
-        <v:ListEditorView
+        <v:ListsView
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Classes.sidebar="{Binding $parent[Grid].((vm:MainViewModel)DataContext).IsWide}"
+            DataContext="{Binding Lists}"
+            IsVisible="{Binding $parent[Grid].((vm:MainViewModel)DataContext).ShowSidebar}" />
+        <Grid
             Grid.Column="1"
-            DataContext="{Binding Lists.Editor}"
-            IsVisible="{Binding !$parent[Grid].((vm:MainViewModel)DataContext).Lists.HasNoSelection}" />
+            IsVisible="{Binding ShowEditor}"
+            RowDefinitions="Auto,*">
+            <Button
+                Grid.Row="0"
+                Classes="secondary"
+                Command="{Binding BackCommand}"
+                Content="{x:Static res:Strings.Back}"
+                IsVisible="{Binding ShowBack}" />
+            <v:ListEditorView Grid.Row="1" DataContext="{Binding Lists.Editor}" />
+        </Grid>
         <Border
             Grid.Column="1"
             Classes="panel"
-            IsVisible="{Binding Lists.HasNoSelection}">
+            IsVisible="{Binding ShowPlaceholder}">
             <TextBlock
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"

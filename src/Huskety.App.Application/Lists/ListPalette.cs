@@ -6,6 +6,9 @@ namespace Huskety.App.Application.Lists;
 /// <summary>Vorschlaege fuer Listenfarben (Design "Schneefeld") und Symbole (Lucide-Namen).</summary>
 public static partial class ListPalette
 {
+    // Ab dieser Helligkeit ist das dunkle Symbol (#16263D) kontrastreicher als Weiss.
+    private const double _darkIconThreshold = 0.22;
+
     /// <summary>Listenfarben aus dem Design; die Auswahl ist darauf nicht beschraenkt, jede Hex-Farbe ist erlaubt.</summary>
     public static IReadOnlyList<string> Colors { get; } =
     [
@@ -25,6 +28,24 @@ public static partial class ListPalette
     public static bool IsValidColor(string? color) => color is not null && HexColor().IsMatch(color);
 
     public static bool IsValidIcon(string? icon) => icon is not null && Icons.Contains(icon);
+
+    /// <summary>True, wenn auf dieser Hintergrundfarbe ein dunkles Symbol besser lesbar ist als ein weisses.</summary>
+    public static bool PrefersDarkIcon(string? color)
+    {
+        if (!IsValidColor(color))
+        {
+            return false;
+        }
+
+        var luminance = (0.2126 * Linear(color![1..3])) + (0.7152 * Linear(color[3..5])) + (0.0722 * Linear(color[5..7]));
+        return luminance > _darkIconThreshold;
+    }
+
+    private static double Linear(string hex)
+    {
+        var channel = Convert.ToInt32(hex, 16) / 255.0;
+        return channel <= 0.03928 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+    }
 
     [GeneratedRegex("^#[0-9A-Fa-f]{6}\\z")]
     private static partial Regex HexColor();

@@ -19,5 +19,7 @@ public sealed class ListItemViewModel(ListDto list)
 
     public IBrush ColorBrush { get; } = Brush.Parse(list.Color);
 
+    public bool UseDarkIcon { get; } = ListPalette.PrefersDarkIcon(list.Color);
+
     public LucideIconKind IconKind { get; } = IconKinds.Parse(list.Icon);
 }

@@ -11,10 +11,16 @@
         <Setter Property="Padding" Value="{StaticResource PaddingPanel}" />
         <Setter Property="Margin" Value="{StaticResource MarginPage}" />
     </Style>
+    <Style Selector="UserControl.sidebar">
+        <Setter Property="Width" Value="{StaticResource SizeSidebar}" />
+    </Style>
     <Style Selector="Border.listIcon">
         <Setter Property="Width" Value="{StaticResource SizeListIcon}" />
         <Setter Property="Height" Value="{StaticResource SizeListIcon}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusListIcon}" />
+    </Style>
+    <Style Selector="Border.listIcon.darkIcon lucide|LucideIcon">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
     <Style Selector="Border.listIcon lucide|LucideIcon">
         <Setter Property="Size" Value="{StaticResource SizeIcon}" />

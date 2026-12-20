@@ -29,12 +29,13 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
     public async Task UpdateAsync(Guid id, string name, string color, string icon, CancellationToken cancellationToken)
     {
         var title = RequireName(name);
-        if (!ListPalette.IsValidColor(color) || !ListPalette.IsValidIcon(icon))
+        var list = await RequireAsync(id, cancellationToken);
+        var iconUnchanged = icon == list.Icon.Value;
+        if (!ListPalette.IsValidColor(color) || !(iconUnchanged || ListPalette.IsValidIcon(icon)))
         {
             throw new ArgumentException("Farbe oder Symbol ungueltig.");
         }
 
-        var list = await RequireAsync(id, cancellationToken);
         var now = time.GetUtcNow();
         var updated = list;
         updated = title == list.Title.Value ? updated : updated.Rename(title, now);

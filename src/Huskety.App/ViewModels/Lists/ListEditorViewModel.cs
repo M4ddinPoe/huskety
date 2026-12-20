@@ -20,11 +20,13 @@ public sealed partial class ListEditorViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PreviewBrush))]
     [NotifyPropertyChangedFor(nameof(IsColorValid))]
+    [NotifyPropertyChangedFor(nameof(UseDarkIcon))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _color;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PreviewIcon))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _icon;
 
     [ObservableProperty]
@@ -51,6 +53,8 @@ public sealed partial class ListEditorViewModel : ObservableObject
     public bool IsColorValid => ListPalette.IsValidColor(Color);
 
     public IBrush PreviewBrush => IsColorValid ? Brush.Parse(Color) : _item.ColorBrush;
+
+    public bool UseDarkIcon => IsColorValid ? ListPalette.PrefersDarkIcon(Color) : _item.UseDarkIcon;
 
     public LucideIconKind PreviewIcon => IconKinds.Parse(Icon);
 
@@ -91,5 +95,5 @@ public sealed partial class ListEditorViewModel : ObservableObject
     [RelayCommand]
     private void CancelDelete() => IsConfirmingDelete = false;
 
-    private bool CanSave() => !string.IsNullOrWhiteSpace(Name) && IsColorValid;
+    private bool CanSave() => !string.IsNullOrWhiteSpace(Name) && IsColorValid && (ListPalette.IsValidIcon(Icon) || Icon == _item.Icon);
 }

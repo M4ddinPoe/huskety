@@ -26,6 +26,8 @@ public static class Strings
 
     public static string NoListSelected => Get(nameof(NoListSelected));
 
+    public static string Back => Get(nameof(Back));
+
     public static string EditorName => Get(nameof(EditorName));
 
     public static string EditorColor => Get(nameof(EditorColor));

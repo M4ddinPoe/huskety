@@ -1,15 +1,53 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Resources;
 using Huskety.App.ViewModels.Lists;
 
 namespace Huskety.App.ViewModels;
 
 /// <summary>Hauptfenster der App. Weitere Bereiche folgen mit den naechsten Stories.</summary>
-public sealed class MainViewModel(ListsViewModel lists) : ObservableObject
+public sealed partial class MainViewModel : ObservableObject
 {
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWide))]
+    [NotifyPropertyChangedFor(nameof(ShowSidebar))]
+    [NotifyPropertyChangedFor(nameof(ShowEditor))]
+    [NotifyPropertyChangedFor(nameof(ShowPlaceholder))]
+    [NotifyPropertyChangedFor(nameof(ShowBack))]
+    private bool _isNarrow;
+
+    public MainViewModel(ListsViewModel lists)
+    {
+        Lists = lists;
+        Lists.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ListsViewModel.Selected))
+            {
+                OnPropertyChanged(nameof(ShowSidebar));
+                OnPropertyChanged(nameof(ShowEditor));
+                OnPropertyChanged(nameof(ShowPlaceholder));
+                OnPropertyChanged(nameof(ShowBack));
+            }
+        };
+    }
+
     public string Title { get; } = Strings.AppTitle;
 
     public string EmptyStateText { get; } = Strings.EmptyStateText;
 
-    public ListsViewModel Lists { get; } = lists;
+    public ListsViewModel Lists { get; }
+
+    public bool IsWide => !IsNarrow;
+
+    /// <summary>Schmal (Smartphone): immer nur eine Seite, entweder Listen oder Editor.</summary>
+    public bool ShowSidebar => !IsNarrow || Lists.Selected is null;
+
+    public bool ShowEditor => Lists.Selected is not null;
+
+    public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null;
+
+    public bool ShowBack => IsNarrow && Lists.Selected is not null;
+
+    [RelayCommand]
+    private void Back() => Lists.Selected = null;
 }

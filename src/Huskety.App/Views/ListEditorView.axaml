@@ -10,7 +10,10 @@
         <ScrollViewer>
             <StackPanel Classes="stack">
                 <StackPanel Classes="inline">
-                    <Border Background="{Binding PreviewBrush}" Classes="listIcon">
+                    <Border
+                        Background="{Binding PreviewBrush}"
+                        Classes="listIcon"
+                        Classes.darkIcon="{Binding UseDarkIcon}">
                         <lucide:LucideIcon Kind="{Binding PreviewIcon}" />
                     </Border>
                     <TextBlock

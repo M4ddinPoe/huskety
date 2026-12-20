@@ -39,6 +39,9 @@
   <data name="NoListSelected" xml:space="preserve">
     <value>Wähle eine Liste, um sie zu bearbeiten.</value>
   </data>
+  <data name="Back" xml:space="preserve">
+    <value>Zurück zu den Listen</value>
+  </data>
   <data name="EditorName" xml:space="preserve">
     <value>Name</value>
   </data>

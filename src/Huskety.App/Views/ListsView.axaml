@@ -5,7 +5,6 @@
     xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
     xmlns:res="using:Huskety.App.Resources"
     xmlns:vm="using:Huskety.App.ViewModels.Lists"
-    Width="{StaticResource SizeSidebar}"
     x:DataType="vm:ListsViewModel">
     <Border Classes="panel">
         <Grid RowDefinitions="Auto,Auto,*,Auto">
@@ -31,7 +30,8 @@
                                 <Border
                                     Grid.Column="0"
                                     Background="{Binding ColorBrush}"
-                                    Classes="listIcon">
+                                    Classes="listIcon"
+                                    Classes.darkIcon="{Binding UseDarkIcon}">
                                     <lucide:LucideIcon Kind="{Binding IconKind}" />
                                 </Border>
                                 <TextBlock
