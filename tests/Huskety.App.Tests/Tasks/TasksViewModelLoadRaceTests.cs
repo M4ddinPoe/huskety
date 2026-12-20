@@ -89,4 +89,53 @@ public sealed class TasksViewModelLoadRaceTests
 
         Assert.Empty(viewModel.Items);
     }
+
+    [Fact]
+    public async Task AddCommand_DoppelterAufrufWaehrendSpeichern_LegtNurEineAufgabeAn()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var gate = gated.HoldAdd(list.Id);
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        viewModel.NewTitle = "Milch";
+
+        var first = viewModel.AddCommand.ExecuteAsync(null);
+        var second = viewModel.AddCommand.ExecuteAsync(null);
+        gate.SetResult();
+        await first;
+        await second;
+
+        Assert.Equal(1, gated.AddCalls);
+        Assert.Equal(["Milch"], viewModel.Items.Select(item => item.Title));
+    }
+
+    [Fact]
+    public async Task ShowAsync_AenderungenUeberLadelimitHinaus_LaedtNachDemLimitNeu()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        await fixture.TaskService.AddAsync(list.Id, "Alt", _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var viewModel = new TasksViewModel(gated);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var item = viewModel.Items.Single();
+        var renames = 0;
+        gated.AfterLoad = async () =>
+        {
+            if (renames >= 10)
+            {
+                return;
+            }
+
+            item.EditTitle = $"Titel {++renames}";
+            await item.CommitRenameCommand.ExecuteAsync(null);
+        };
+
+        await viewModel.ShowAsync(list.Id, list.Name);
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+
+        Assert.Equal("Titel 10", viewModel.Items.Single().Title);
+    }
 }

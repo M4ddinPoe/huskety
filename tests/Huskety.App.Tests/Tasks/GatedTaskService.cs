@@ -16,6 +16,11 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     public bool FailAdd { get; set; }
 
+    /// <summary>Wird nach jedem Lesen aus dem Speicher aufgerufen, noch bevor das Ergebnis zurueckgegeben wird.</summary>
+    public Func<Task>? AfterLoad { get; set; }
+
+    public int AddCalls { get; private set; }
+
     public bool FailSetCompleted { get; set; }
 
     public bool FailLoad { get; set; }
@@ -42,6 +47,11 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
         }
 
         var tasks = await inner.GetTasksAsync(listId, cancellationToken);
+        if (AfterLoad is { } afterLoad)
+        {
+            await afterLoad();
+        }
+
         if (_loadGates.TryGetValue(listId, out var gate))
         {
             await gate.Task;
@@ -52,6 +62,7 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     public async Task<TaskDto> AddAsync(Guid listId, string title, CancellationToken cancellationToken)
     {
+        AddCalls++;
         if (_addGates.TryGetValue(listId, out var gate))
         {
             await gate.Task;

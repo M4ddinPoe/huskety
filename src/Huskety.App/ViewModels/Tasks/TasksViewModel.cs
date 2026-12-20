@@ -13,6 +13,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
     private readonly TaskMutationTracker _mutations = new();
     private Guid? _listId;
     private int _generation;
+    private bool _adding;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
@@ -55,7 +56,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
     /// </summary>
     private async Task ApplyLoadAsync(Guid? listId, int generation)
     {
-        var (tasks, failed) = await LoadStableAsync(listId, generation);
+        var (tasks, failed, stale) = await LoadStableAsync(listId, generation);
         if (generation != _generation)
         {
             return;
@@ -76,17 +77,22 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         }
 
         Changed();
+        if (stale && _mutations.Pending == 0)
+        {
+            _ = ApplyLoadAsync(listId, ++_generation);
+        }
     }
 
-    private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed)> LoadStableAsync(Guid? listId, int generation)
+    private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed, bool Stale)> LoadStableAsync(Guid? listId, int generation)
     {
         for (var attempt = 0; ; attempt++)
         {
             var version = _mutations.Version;
-            var result = await LoadAsync(listId);
-            if (generation != _generation || version == _mutations.Version || attempt >= _maxLoadAttempts)
+            var (tasks, failed) = await LoadAsync(listId);
+            var changed = version != _mutations.Version;
+            if (generation != _generation || !changed || attempt >= _maxLoadAttempts)
             {
-                return result;
+                return (tasks, failed, changed);
             }
         }
     }
@@ -107,14 +113,27 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanAdd))]
+    [RelayCommand(CanExecute = nameof(CanAdd), AllowConcurrentExecutions = false)]
     private async Task AddAsync()
     {
-        if (_listId is not { } listId)
+        if (_listId is not { } listId || _adding)
         {
             return;
         }
 
+        _adding = true;
+        try
+        {
+            await AddCoreAsync(listId);
+        }
+        finally
+        {
+            _adding = false;
+        }
+    }
+
+    private async Task AddCoreAsync(Guid listId)
+    {
         var title = NewTitle;
         AddFailed = false;
         OnMutation(true, listId);
