@@ -62,4 +62,6 @@ public sealed record TodoList(
     public TodoList MoveToFolder(Guid? folderId, DateTimeOffset now) => this with { FolderId = FolderId.Set(folderId, now) };
 
     public TodoList MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
+
+    public TodoList Restore(DateTimeOffset now) => this with { Deleted = Deleted.Set(false, now) };
 }

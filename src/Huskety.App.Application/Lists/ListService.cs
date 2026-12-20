@@ -16,20 +16,25 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         return visible.Prepend(inbox).Select(list => ToDto(list, counts.GetValueOrDefault(list.Id))).ToList();
     }
 
-    /// <summary>Legt den Eingang an, falls er fehlt. Die feste Kennung verhindert doppelte Eingaenge auf mehreren Geraeten.</summary>
+    /// <summary>
+    /// Legt den Eingang an, falls er fehlt, und reaktiviert ihn, falls er geloescht wurde.
+    /// Die feste Kennung verhindert doppelte Eingaenge auf mehreren Geraeten.
+    /// </summary>
     private async Task<TodoList> EnsureInboxAsync(CancellationToken cancellationToken)
     {
         var id = TodoList.InboxIdFor(LocalUser.Id);
-        return await lists.FindAsync(id, cancellationToken) ?? await gate.RunAsync(async () =>
+        var found = await lists.FindAsync(id, cancellationToken);
+        return found is { Deleted.Value: false } ? found : await gate.RunAsync(async () =>
         {
             var existing = await lists.FindAsync(id, cancellationToken);
-            if (existing is null)
+            if (existing is { Deleted.Value: false })
             {
-                existing = TodoList.CreateInbox(LocalUser.Id, time);
-                await lists.SaveAsync(existing, cancellationToken);
+                return existing;
             }
 
-            return existing;
+            var inbox = existing?.Restore(time.GetUtcNow()) ?? TodoList.CreateInbox(LocalUser.Id, time);
+            await lists.SaveAsync(inbox, cancellationToken);
+            return inbox;
         }, cancellationToken);
     }
 

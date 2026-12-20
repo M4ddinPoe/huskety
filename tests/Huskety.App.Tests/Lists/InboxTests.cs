@@ -33,6 +33,25 @@ public sealed class InboxTests
     }
 
     [Fact]
+    public async Task GetListsAsync_EingangSoftGeloescht_ReaktiviertEingang()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var inboxId = (await fixture.Service.GetListsAsync(_none))[0].Id;
+        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
+        var inbox = await fixture.Lists.FindAsync(inboxId, _none);
+        await fixture.Lists.SaveAsync(inbox!.MarkDeleted(fixture.Clock.GetUtcNow()), _none);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        var lists = await fixture.Service.GetListsAsync(_none);
+
+        Assert.True(lists[0].IsInbox);
+        Assert.Equal(inboxId, lists[0].Id);
+        var stored = await fixture.Lists.FindAsync(inboxId, _none);
+        Assert.False(stored!.Deleted.Value);
+        Assert.Single(await fixture.Lists.ListAsync(_none), list => list.IsInbox);
+    }
+
+    [Fact]
     public async Task DeleteAsync_Eingang_WirftUndBehaeltEingang()
     {
         using var fixture = await ListFixture.CreateAsync();
