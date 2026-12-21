@@ -184,6 +184,13 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _mutation(true);
         try
         {
+            if (Note is { } note && !await note.FlushAsync())
+            {
+                SelectedTarget = null;
+                SaveFailed = true;
+                return;
+            }
+
             await _service.MoveAsync(Id, targetListId, CancellationToken.None);
         }
         catch (Exception)

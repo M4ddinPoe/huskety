@@ -118,6 +118,29 @@ public sealed class NoteDraftSafetyTests
         Assert.Equal("Nicht gespeichert", await fixture.NoteService.GetAsync(task.Id, _none));
     }
 
+    [Fact]
+    public async Task MoveTaskAsync_FlushScheitert_VerschiebtAufgabeNicht()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var other = await fixture.Service.CreateAsync("Andere", _none);
+        var task = await fixture.TaskService.AddAsync(list.Id, "Aufgabe", _none);
+        var notes = new GatedNoteService(fixture.NoteService);
+        var viewModel = new TasksViewModel(fixture.TaskService, notes);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var note = viewModel.Items[0].Note!;
+        await note.ToggleOpenCommand.ExecuteAsync(null);
+        note.Text = "Entwurf";
+        notes.FailSave = true;
+
+        await viewModel.MoveTaskAsync(task.Id, other.Id);
+
+        Assert.Single(viewModel.Items);
+        Assert.True(viewModel.Items[0].SaveFailed);
+        Assert.Equal("Entwurf", note.Text);
+        Assert.Equal(list.Id, (await fixture.Tasks.FindAsync(task.Id, _none))!.ListId.Value);
+    }
+
     private sealed class GatedNoteService(INoteService? inner = null) : INoteService
     {
         private readonly TaskCompletionSource _gate = new(TaskCreationOptions.RunContinuationsAsynchronously);

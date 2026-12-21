@@ -266,11 +266,6 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
             return;
         }
 
-        if (item.Note is { } note && !await note.FlushAsync())
-        {
-            return;
-        }
-
         await RemoveAsync(item, listId);
         if (_listId == targetListId)
         {

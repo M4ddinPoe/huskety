@@ -30,9 +30,9 @@ internal sealed class NoteService(INoteRepository notes, ITaskRepository tasks, 
 
             var all = await notes.ListByTaskAsync(taskId, cancellationToken);
             var changed = Apply(all, taskId, value);
-            foreach (var note in changed)
+            if (changed.Count > 0)
             {
-                await notes.SaveAsync(note, cancellationToken);
+                await notes.SaveAllAsync(changed, cancellationToken);
             }
 
             return !string.IsNullOrWhiteSpace(value);
