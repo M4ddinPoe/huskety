@@ -32,10 +32,31 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
                 return existing;
             }
 
-            var inbox = existing?.Restore(time.GetUtcNow()) ?? TodoList.CreateInbox(LocalUser.Id, time);
-            await lists.SaveAsync(inbox, cancellationToken);
-            return inbox;
+            if (existing is null)
+            {
+                var created = TodoList.CreateInbox(LocalUser.Id, time);
+                await lists.SaveAsync(created, cancellationToken);
+                return created;
+            }
+
+            return await RestoreInboxAsync(existing, cancellationToken);
         }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reaktiviert den Eingang samt der Aufgaben, die beim Loeschen des Eingangs mitgeloescht wurden
+    /// (gleicher Loeschzeitpunkt). Einzeln vorher geloeschte Aufgaben bleiben geloescht.
+    /// </summary>
+    private async Task<TodoList> RestoreInboxAsync(TodoList deleted, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var cascaded = (await tasks.ListAsync(cancellationToken))
+            .Where(t => t.ListId.Value == deleted.Id && t.Deleted.Value && t.Deleted.UpdatedAt == deleted.Deleted.UpdatedAt)
+            .Select(t => t.Restore(now))
+            .ToList();
+        var inbox = deleted.Restore(now);
+        await lists.SaveWithTasksAsync(inbox, cascaded, cancellationToken);
+        return inbox;
     }
 
     public async Task<ListDto> CreateAsync(string name, CancellationToken cancellationToken)

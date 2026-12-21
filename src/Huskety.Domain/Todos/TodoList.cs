@@ -12,9 +12,16 @@ public sealed record TodoList(
     Stamped<bool> Deleted,
     Stamped<string> Color,
     Stamped<string> Icon,
-    Stamped<Guid?> FolderId,
-    bool IsInbox = false)
+    Stamped<Guid?> FolderId)
 {
+    private static readonly Guid _inboxId = InboxIdFor(LocalUser.Id);
+
+    /// <summary>
+    /// Der Eingang ist ueber seine feste Kennung bestimmt und wird nicht gespeichert oder synchronisiert;
+    /// so kann der Marker bei konkurrierenden Geraeten nicht verloren gehen.
+    /// </summary>
+    public bool IsInbox => Id == _inboxId;
+
     /// <summary>Farbe (Hex, z. B. <c>#2E9E6A</c>) fuer Listen, die noch keine eigene haben.</summary>
     public const string DefaultColor = "#7F91A5";
 
@@ -47,7 +54,7 @@ public sealed record TodoList(
         var now = time.GetUtcNow();
         return new(
             InboxIdFor(userId), now, new("Inbox", now), new(0, now), new(false, now),
-            new(DefaultColor, now), new("Inbox", now), new(null, now), IsInbox: true);
+            new(DefaultColor, now), new("Inbox", now), new(null, now));
     }
 
     public TodoList Rename(string title, DateTimeOffset now) => this with { Title = Title.Set(title, now) };

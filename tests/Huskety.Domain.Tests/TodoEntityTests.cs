@@ -21,7 +21,8 @@ public sealed class TodoEntityTests
 
         Assert.Equal(first, second.Id);
         Assert.NotEqual(first, TodoList.InboxIdFor(Guid.NewGuid()));
-        Assert.True(second.IsInbox);
+        Assert.False(second.IsInbox);
+        Assert.True(TodoList.CreateInbox(LocalUser.Id, new ClockStub(_t0)).IsInbox);
     }
 
     [Fact]

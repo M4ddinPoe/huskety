@@ -40,4 +40,6 @@ public sealed record TodoTask(
         this with { ListId = ListId.Set(listId, now), SortOrder = SortOrder.Set(sortOrder, now) };
 
     public TodoTask MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
+
+    public TodoTask Restore(DateTimeOffset now) => this with { Deleted = Deleted.Set(false, now) };
 }
