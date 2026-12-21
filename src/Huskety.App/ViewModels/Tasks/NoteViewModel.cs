@@ -16,6 +16,7 @@ public sealed partial class NoteViewModel : ObservableObject
     private Task _saveChain = Task.CompletedTask;
     private string _savedText = string.Empty;
     private bool _loaded;
+    private bool _toggling;
 
     [ObservableProperty]
     private bool _isOpen;
@@ -42,8 +43,27 @@ public sealed partial class NoteViewModel : ObservableObject
 
     public bool IsEditing => !IsPreview;
 
-    [RelayCommand]
+    /// <summary>Keine parallelen Ausfuehrungen: ein zweites Oeffnen waehrend des Ladens koennte einen Entwurf ueberschreiben.</summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task ToggleOpenAsync()
+    {
+        if (_toggling)
+        {
+            return;
+        }
+
+        _toggling = true;
+        try
+        {
+            await ToggleOpenCoreAsync();
+        }
+        finally
+        {
+            _toggling = false;
+        }
+    }
+
+    private async Task ToggleOpenCoreAsync()
     {
         if (IsOpen)
         {

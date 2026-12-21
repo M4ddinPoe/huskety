@@ -42,11 +42,12 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
     /// <summary>Wird nach jeder Aenderung mit der neuen Aufgabenzahl der Liste aufgerufen.</summary>
     public event Action<Guid, int>? CountChanged;
 
-    public async Task ShowAsync(Guid? listId, string listName)
+    /// <summary>Zeigt die Liste; false, wenn das Speichern offener Notizen scheiterte und die alte Liste stehen blieb.</summary>
+    public async Task<bool> ShowAsync(Guid? listId, string listName)
     {
         if (!await FlushNotesAsync())
         {
-            return;
+            return false;
         }
 
         var generation = ++_generation;
@@ -57,6 +58,7 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
         LoadFailed = false;
         AddFailed = false;
         await ApplyLoadAsync(listId, generation);
+        return true;
     }
 
     /// <summary>
