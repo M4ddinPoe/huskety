@@ -1,8 +1,9 @@
-<UserControl
+﻿<UserControl
     x:Class="Huskety.App.Views.TasksView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:md="clr-namespace:Markdown.Avalonia;assembly=Markdown.Avalonia"
     xmlns:res="using:Huskety.App.Resources"
     xmlns:vm="using:Huskety.App.ViewModels.Tasks"
     x:DataType="vm:TasksViewModel">
@@ -17,7 +18,7 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TaskItemViewModel">
                         <Border Classes="taskRow">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
                                 <CheckBox
                                     Grid.Column="0"
                                     Command="{Binding ToggleCommand}"
@@ -63,8 +64,25 @@
                                     ToolTip.Tip="{x:Static res:Strings.ConfirmRename}">
                                     <lucide:LucideIcon Classes="glyph" Kind="Check" />
                                 </Button>
-                                <ComboBox
+                                <Button
                                     Grid.Column="3"
+                                    Classes="iconButton"
+                                    Command="{Binding Note.ToggleOpenCommand}"
+                                    IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    ToolTip.Tip="{x:Static res:Strings.NoteToggle}">
+                                    <Grid>
+                                        <lucide:LucideIcon
+                                            Classes="glyph"
+                                            IsVisible="{Binding !HasNote}"
+                                            Kind="FileText" />
+                                        <lucide:LucideIcon
+                                            Classes="glyph"
+                                            IsVisible="{Binding HasNote}"
+                                            Kind="StickyNote" />
+                                    </Grid>
+                                </Button>
+                                <ComboBox
+                                    Grid.Column="4"
                                     ItemsSource="{Binding $parent[UserControl].((vm:TasksViewModel)DataContext).Targets}"
                                     PlaceholderText="{x:Static res:Strings.MoveTaskPlaceholder}"
                                     SelectedItem="{Binding SelectedTarget}"
@@ -76,12 +94,59 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
                                 <Button
-                                    Grid.Column="4"
+                                    Grid.Column="5"
                                     Classes="iconButton"
                                     Command="{Binding DeleteCommand}"
                                     ToolTip.Tip="{x:Static res:Strings.DeleteTask}">
                                     <lucide:LucideIcon Classes="glyph" Kind="Trash" />
                                 </Button>
+                                <ContentControl
+                                    Grid.Row="2"
+                                    Grid.ColumnSpan="6"
+                                    Content="{Binding Note}">
+                                    <ContentControl.ContentTemplate>
+                                        <DataTemplate x:DataType="vm:NoteViewModel">
+                                            <StackPanel Classes="stack" IsVisible="{Binding IsOpen}">
+                                                <TextBox
+                                                    AcceptsReturn="True"
+                                                    IsVisible="{Binding IsEditing}"
+                                                    MaxLength="{Binding MaxLength}"
+                                                    PlaceholderText="{x:Static res:Strings.NotePlaceholder}"
+                                                    Text="{Binding Text}"
+                                                    TextWrapping="Wrap" />
+                                                <md:MarkdownScrollViewer IsVisible="{Binding IsPreview}" Markdown="{Binding Text}">
+                                                    <md:MarkdownScrollViewer.Plugins>
+                                                        <md:MdAvPlugins HyperlinkCommand="{x:Static vm:NoteLinks.OpenCommand}" />
+                                                    </md:MarkdownScrollViewer.Plugins>
+                                                </md:MarkdownScrollViewer>
+                                                <TextBlock
+                                                    Classes="meta"
+                                                    IsVisible="{Binding Failed}"
+                                                    Text="{x:Static res:Strings.NoteSaveFailed}" />
+                                                <StackPanel Classes="inline">
+                                                    <Button Classes="secondary" Command="{Binding TogglePreviewCommand}">
+                                                        <Grid>
+                                                            <TextBlock
+                                                                Classes="body"
+                                                                IsVisible="{Binding IsEditing}"
+                                                                Text="{x:Static res:Strings.NotePreview}" />
+                                                            <TextBlock
+                                                                Classes="body"
+                                                                IsVisible="{Binding IsPreview}"
+                                                                Text="{x:Static res:Strings.NoteEdit}" />
+                                                        </Grid>
+                                                    </Button>
+                                                    <Button
+                                                        Classes="primary"
+                                                        Command="{Binding SaveCommand}"
+                                                        IsVisible="{Binding IsEditing}">
+                                                        <TextBlock Classes="body" Text="{x:Static res:Strings.Save}" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ContentControl.ContentTemplate>
+                                </ContentControl>
                             </Grid>
                         </Border>
                     </DataTemplate>

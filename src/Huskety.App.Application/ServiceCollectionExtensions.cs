@@ -1,4 +1,5 @@
 using Huskety.App.Application.Lists;
+using Huskety.App.Application.Notes;
 using Huskety.App.Application.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -15,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IListService, ListService>();
         services.AddSingleton<IFolderService, FolderService>();
         services.AddSingleton<ITaskService, TaskService>();
+        services.AddSingleton<INoteService, NoteService>();
         return services;
     }
 }

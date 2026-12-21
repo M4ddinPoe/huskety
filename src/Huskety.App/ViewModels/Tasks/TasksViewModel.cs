@@ -1,12 +1,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Huskety.App.Application.Notes;
 using Huskety.App.Application.Tasks;
 
 namespace Huskety.App.ViewModels.Tasks;
 
 /// <summary>Die Aufgaben der gewaehlten Liste. Das Eingabefeld bleibt nach dem Anlegen leer und bereit.</summary>
-public sealed partial class TasksViewModel(ITaskService service) : ObservableObject
+public sealed partial class TasksViewModel(ITaskService service, INoteService? notes = null) : ObservableObject
 {
     private const int _maxLoadAttempts = 5;
 
@@ -200,12 +201,21 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null && !LoadFailed;
 
-    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(
-        task,
-        service,
-        item => RemoveAsync(item, listId),
-        started => OnMutation(started, listId),
-        (item, target) => MovedAsync(item, listId, target));
+    private TaskItemViewModel Create(TaskDto task, Guid listId)
+    {
+        var item = new TaskItemViewModel(
+            task,
+            service,
+            row => RemoveAsync(row, listId),
+            started => OnMutation(started, listId),
+            (row, target) => MovedAsync(row, listId, target));
+        if (notes is not null)
+        {
+            item.AttachNote(new NoteViewModel(task.Id, notes, hasNote => item.HasNote = hasNote));
+        }
+
+        return item;
+    }
 
     /// <summary>Ersetzt die Ziele fuer "Verschieben nach ..." (alle Listen samt Eingang).</summary>
     public void SetTargets(IEnumerable<MoveTarget> targets)

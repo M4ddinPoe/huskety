@@ -1,5 +1,6 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.Domain.Todos;
+using Microsoft.Data.Sqlite;
 
 namespace Huskety.App.Infrastructure.Persistence;
 
@@ -14,6 +15,27 @@ internal sealed class SqliteNoteRepository(ISqliteConnectionFactory connections)
     protected override string Table => "Notes";
 
     protected override IReadOnlyList<string> Columns => _columns;
+
+    public async Task<Note?> FindByTaskAsync(Guid taskId, CancellationToken cancellationToken)
+    {
+        var found = await QueryAsync("WHERE TaskId = @TaskId", new SqliteParameter("@TaskId", taskId.ToString()), cancellationToken);
+        return found.OrderBy(note => note.Deleted.Value).ThenBy(note => note.CreatedAt).FirstOrDefault();
+    }
+
+    public async Task<IReadOnlySet<Guid>> ListTaskIdsWithNoteAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await Connections.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT DISTINCT TaskId FROM Notes WHERE Deleted = 0";
+        var ids = new HashSet<Guid>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            ids.Add(Guid.Parse(reader.GetString(0)));
+        }
+
+        return ids;
+    }
 
     protected override void Bind(SqliteParameters parameters, Note entity)
     {

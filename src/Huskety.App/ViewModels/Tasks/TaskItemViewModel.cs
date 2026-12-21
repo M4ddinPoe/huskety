@@ -27,6 +27,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isEditing;
 
+    /// <summary>Wahr, wenn die Aufgabe eine nicht leere Notiz hat; die Zeile zeigt dann ein Notiz-Symbol.</summary>
+    [ObservableProperty]
+    private bool _hasNote;
+
     /// <summary>Wahr, wenn die letzte Aenderung (Haekchen, Umbenennen, Loeschen) nicht gespeichert werden konnte.</summary>
     [ObservableProperty]
     private bool _saveFailed;
@@ -51,9 +55,15 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _editTitle = task.Title;
         _isCompleted = task.Completed;
         _savedCompleted = task.Completed;
+        _hasNote = task.HasNote;
     }
 
     public Guid Id { get; }
+
+    /// <summary>Das aufklappbare Notizfeld; null, wenn die Zeile ohne Notizdienst erzeugt wurde.</summary>
+    public NoteViewModel? Note { get; private set; }
+
+    public void AttachNote(NoteViewModel note) => Note = note;
 
     /// <summary>
     /// Wird vom Kontrollkaestchen nach dem Umschalten ausgeloest; <see cref="IsCompleted"/> ist dann schon aktuell.

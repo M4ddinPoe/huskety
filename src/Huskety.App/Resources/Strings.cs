@@ -90,6 +90,16 @@ public static class Strings
 
     public static string MoveTaskPlaceholder => Get(nameof(MoveTaskPlaceholder));
 
+    public static string NoteToggle => Get(nameof(NoteToggle));
+
+    public static string NotePlaceholder => Get(nameof(NotePlaceholder));
+
+    public static string NotePreview => Get(nameof(NotePreview));
+
+    public static string NoteEdit => Get(nameof(NoteEdit));
+
+    public static string NoteSaveFailed => Get(nameof(NoteSaveFailed));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 
