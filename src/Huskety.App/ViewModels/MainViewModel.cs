@@ -76,13 +76,13 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var selected = Lists.Selected;
-        var applied = await Tasks.ShowAsync(selected?.Id, selected?.Name ?? string.Empty);
-        if (Lists.Selected != selected)
+        var result = await Tasks.ShowAsync(selected?.Id, selected?.Name ?? string.Empty);
+        if (result == ShowResult.Superseded || Lists.Selected != selected)
         {
             return;
         }
 
-        if (applied)
+        if (result == ShowResult.Shown)
         {
             _shown = selected;
             return;

@@ -46,7 +46,7 @@ public sealed class NoteLockAndLoadTests
     }
 
     [Fact]
-    public async Task ShowAsync_VonNeuererAnfrageAbgeloest_MeldetFalse()
+    public async Task ShowAsync_VonNeuererAnfrageAbgeloest_MeldetAbgeloest()
     {
         using var fixture = await ListFixture.CreateAsync();
         var first = await fixture.Service.CreateAsync("Eins", _none);
@@ -60,8 +60,8 @@ public sealed class NoteLockAndLoadTests
         var current = viewModel.ShowAsync(second.Id, second.Name);
         gate.SetResult();
 
-        Assert.False(await superseded);
-        Assert.True(await current);
+        Assert.Equal(ShowResult.Superseded, await superseded);
+        Assert.Equal(ShowResult.Shown, await current);
         Assert.Equal(second.Name, viewModel.ListName);
     }
 

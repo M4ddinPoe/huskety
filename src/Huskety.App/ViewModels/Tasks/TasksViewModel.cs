@@ -43,15 +43,22 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
     public event Action<Guid, int>? CountChanged;
 
     /// <summary>
-    /// Zeigt die Liste; false, wenn das Speichern offener Notizen scheiterte (alte Liste bleibt stehen)
-    /// oder die Anfrage von einer neueren abgeloest wurde. Die Generation wird vor dem ersten await erhoeht.
+    /// Zeigt die Liste. <see cref="ShowResult.FlushFailed"/>, wenn das Speichern offener Notizen scheiterte
+    /// (alte Liste bleibt stehen), <see cref="ShowResult.Superseded"/>, wenn eine neuere Anfrage sie abloeste.
+    /// Die Generation wird vor dem ersten await erhoeht.
     /// </summary>
-    public async Task<bool> ShowAsync(Guid? listId, string listName)
+    public async Task<ShowResult> ShowAsync(Guid? listId, string listName)
     {
         var generation = ++_generation;
-        if (!await FlushNotesAsync() || generation != _generation)
+        var flushed = await FlushNotesAsync();
+        if (generation != _generation)
         {
-            return false;
+            return ShowResult.Superseded;
+        }
+
+        if (!flushed)
+        {
+            return ShowResult.FlushFailed;
         }
 
         _listId = listId;
@@ -66,19 +73,25 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
     /// <summary>
     /// Laedt die Liste erneut, wenn waehrend der Ladung eine Aenderung gestartet oder beendet wurde;
     /// sonst koennte das Ergebnis einen veralteten Stand zeigen (geloeschte Aufgabe, alter Titel oder Status).
-    /// Gibt true zurueck, wenn das Ergebnis tatsaechlich angezeigt wurde.
+    /// Meldet, ob das Ergebnis angezeigt, abgeloest oder wegen eines Flush-Fehlers verworfen wurde.
     /// </summary>
-    private async Task<bool> ApplyLoadAsync(Guid? listId, int generation)
+    private async Task<ShowResult> ApplyLoadAsync(Guid? listId, int generation)
     {
         var (tasks, failed, stale) = await LoadStableAsync(listId, generation);
         if (generation != _generation)
         {
-            return false;
+            return ShowResult.Superseded;
         }
 
-        if (!await FlushNotesAsync() || generation != _generation)
+        var flushed = await FlushNotesAsync();
+        if (generation != _generation)
         {
-            return false;
+            return ShowResult.Superseded;
+        }
+
+        if (!flushed)
+        {
+            return ShowResult.FlushFailed;
         }
 
         LoadFailed = failed;
@@ -92,7 +105,7 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
         if (failed)
         {
             AddCommand.NotifyCanExecuteChanged();
-            return true;
+            return ShowResult.Shown;
         }
 
         Changed();
@@ -101,20 +114,36 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
             _ = ApplyLoadAsync(listId, ++_generation);
         }
 
-        return true;
+        return ShowResult.Shown;
     }
 
     /// <summary>Speichert offene Notizen, bevor <see cref="Items"/> ersetzt wird; false bei einem Fehler, damit kein ungespeicherter Text verloren geht.</summary>
     private async Task<bool> FlushNotesAsync()
     {
-        var saved = true;
-        foreach (var note in Items.Select(item => item.Note).OfType<NoteViewModel>().ToList())
+        while (true)
         {
-            saved &= await note.FlushAsync();
-        }
+            var saved = true;
+            foreach (var note in OpenNotes())
+            {
+                saved &= await note.FlushAsync();
+            }
 
-        return saved;
+            if (!saved)
+            {
+                return false;
+            }
+
+            // Waehrend des Wartens koennen bereits gespeicherte Notizen erneut geaendert worden sein;
+            // erst wenn nichts mehr offen ist, folgt ohne weiteres await das Leeren der Liste.
+            if (!OpenNotes().Any(note => note.HasUnsavedText))
+            {
+                return true;
+            }
+        }
     }
+
+    private List<NoteViewModel> OpenNotes() =>
+        Items.Select(item => item.Note).OfType<NoteViewModel>().ToList();
 
     private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed, bool Stale)> LoadStableAsync(Guid? listId, int generation)
     {

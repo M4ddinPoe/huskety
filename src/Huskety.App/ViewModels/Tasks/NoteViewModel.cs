@@ -129,6 +129,9 @@ public sealed partial class NoteViewModel : ObservableObject
         return true;
     }
 
+    /// <summary>Wahr, wenn der Text seit dem letzten erfolgreichen Speichern geaendert wurde.</summary>
+    public bool HasUnsavedText => _loaded && Text != _savedText;
+
     /// <summary>Speichert einen noch nicht gespeicherten Text (z. B. vor dem Wechsel der Liste); false bei einem Fehler.</summary>
     public Task<bool> FlushAsync() => _loaded ? SaveCoreAsync() : Task.FromResult(true);
 
