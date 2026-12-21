@@ -27,6 +27,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isEditing;
 
+    /// <summary>Wahr, wenn die Aufgabe eine nicht leere Notiz hat; die Zeile zeigt dann ein Notiz-Symbol.</summary>
+    [ObservableProperty]
+    private bool _hasNote;
+
     /// <summary>Wahr, wenn die letzte Aenderung (Haekchen, Umbenennen, Loeschen) nicht gespeichert werden konnte.</summary>
     [ObservableProperty]
     private bool _saveFailed;
@@ -51,9 +55,15 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _editTitle = task.Title;
         _isCompleted = task.Completed;
         _savedCompleted = task.Completed;
+        _hasNote = task.HasNote;
     }
 
     public Guid Id { get; }
+
+    /// <summary>Das aufklappbare Notizfeld; null, wenn die Zeile ohne Notizdienst erzeugt wurde.</summary>
+    public NoteViewModel? Note { get; private set; }
+
+    public void AttachNote(NoteViewModel note) => Note = note;
 
     /// <summary>
     /// Wird vom Kontrollkaestchen nach dem Umschalten ausgeloest; <see cref="IsCompleted"/> ist dann schon aktuell.
@@ -122,6 +132,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     private async Task DeleteAsync()
     {
         SaveFailed = false;
+        SetNoteLocked(true);
         _mutation(true);
         try
         {
@@ -130,6 +141,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
         catch (Exception)
         {
             SaveFailed = true;
+            SetNoteLocked(false);
             return;
         }
         finally
@@ -158,13 +170,24 @@ public sealed partial class TaskItemViewModel : ObservableObject
         }
 
         _isMoving = true;
+        SetNoteLocked(true);
         try
         {
             await MoveCoreAsync(targetListId);
         }
         finally
         {
+            SetNoteLocked(false);
             _isMoving = false;
+        }
+    }
+
+    /// <summary>Sperrt das Notizfeld waehrend einer Mutation, damit kein Text zwischen Speichern und Entfernen der Zeile verloren geht.</summary>
+    private void SetNoteLocked(bool locked)
+    {
+        if (Note is { } note)
+        {
+            note.IsLocked = locked;
         }
     }
 
@@ -174,13 +197,12 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _mutation(true);
         try
         {
-            await _service.MoveAsync(Id, targetListId, CancellationToken.None);
-        }
-        catch (Exception)
-        {
-            SelectedTarget = null;
-            SaveFailed = true;
-            return;
+            if (!await SaveNoteAndMoveAsync(targetListId))
+            {
+                SelectedTarget = null;
+                SaveFailed = true;
+                return;
+            }
         }
         finally
         {
@@ -195,6 +217,24 @@ public sealed partial class TaskItemViewModel : ObservableObject
         {
             SelectedTarget = null;
             SaveFailed = true;
+        }
+    }
+
+    private async Task<bool> SaveNoteAndMoveAsync(Guid targetListId)
+    {
+        try
+        {
+            if (Note is { } note && !await note.FlushAsync())
+            {
+                return false;
+            }
+
+            await _service.MoveAsync(Id, targetListId, CancellationToken.None);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

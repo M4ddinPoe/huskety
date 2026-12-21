@@ -14,7 +14,12 @@ public sealed record Note(
         return new(EntityId.New(time), now, taskId, new(text, now), new(false, now));
     }
 
-    public Note Edit(string text, DateTimeOffset now) => this with { Text = Text.Set(text, now) };
+    /// <summary>Setzt den Text; eine zuvor geloeschte Notiz wird dabei wieder sichtbar.</summary>
+    public Note Edit(string text, DateTimeOffset now) => this with
+    {
+        Text = Text.Set(text, now),
+        Deleted = Deleted.Value ? Deleted.Set(false, now) : Deleted,
+    };
 
     public Note MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
 }

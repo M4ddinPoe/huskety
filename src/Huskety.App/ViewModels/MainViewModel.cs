@@ -9,6 +9,9 @@ namespace Huskety.App.ViewModels;
 /// <summary>Hauptfenster der App. Weitere Bereiche folgen mit den naechsten Stories.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
+    private ListItemViewModel? _shown;
+    private bool _reverting;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWide))]
     [NotifyPropertyChangedFor(nameof(SidebarColumnSpan))]
@@ -31,7 +34,7 @@ public sealed partial class MainViewModel : ObservableObject
                 OnPropertyChanged(nameof(ShowSettings));
                 OnPropertyChanged(nameof(ShowPlaceholder));
                 OnPropertyChanged(nameof(ShowBack));
-                _ = Tasks.ShowAsync(Lists.Selected?.Id, Lists.Selected?.Name ?? string.Empty);
+                _ = ShowSelectedAsync();
             }
         };
         Tasks.CountChanged += Lists.ApplyCount;
@@ -63,6 +66,32 @@ public sealed partial class MainViewModel : ObservableObject
     public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null;
 
     public bool ShowBack => IsNarrow && Lists.Selected is not null;
+
+    /// <summary>Zeigt die gewaehlte Liste; scheitert das Speichern offener Notizen, wird die Auswahl auf die noch angezeigte Liste zurueckgesetzt.</summary>
+    private async Task ShowSelectedAsync()
+    {
+        if (_reverting)
+        {
+            return;
+        }
+
+        var selected = Lists.Selected;
+        var result = await Tasks.ShowAsync(selected?.Id, selected?.Name ?? string.Empty);
+        if (result == ShowResult.Superseded || Lists.Selected != selected)
+        {
+            return;
+        }
+
+        if (result == ShowResult.Shown)
+        {
+            _shown = selected;
+            return;
+        }
+
+        _reverting = true;
+        Lists.Selected = _shown;
+        _reverting = false;
+    }
 
     private void UpdateTargets() =>
         Tasks.SetTargets(Lists.AllLists.Select(list => new MoveTarget(list.Id, list.Name)));

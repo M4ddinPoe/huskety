@@ -135,4 +135,22 @@
   <data name="MoveTaskPlaceholder" xml:space="preserve">
     <value>Move to …</value>
   </data>
+  <data name="NoteToggle" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Write a note (Markdown)</value>
+  </data>
+  <data name="NotePreview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="NoteEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="NoteSaveFailed" xml:space="preserve">
+    <value>The note could not be saved.</value>
+  </data>
+  <data name="NoteLoadFailed" xml:space="preserve">
+    <value>The note could not be loaded.</value>
+  </data>
 </root>

@@ -3,12 +3,17 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Application.Tasks;
 
-internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lists, WriteGate gate, TimeProvider time) : ITaskService
+internal sealed class TaskService(
+    ITaskRepository tasks, ITodoListRepository lists, INoteRepository notes, WriteGate gate, TimeProvider time) : ITaskService
 {
     private const long _sortStep = 1000;
 
-    public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken) =>
-        (await OrderedAsync(listId, cancellationToken)).Select(ToDto).ToList();
+    public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken)
+    {
+        var ordered = await OrderedAsync(listId, cancellationToken);
+        var withNote = await notes.ListTaskIdsWithNoteAsync(listId, cancellationToken);
+        return ordered.Select(task => ToDto(task, withNote.Contains(task.Id))).ToList();
+    }
 
     /// <summary>Pruefen der Liste und Speichern laufen unter der gemeinsamen Sperre, damit keine Aufgabe in einer parallel geloeschten Liste entsteht.</summary>
     public Task<TaskDto> AddAsync(Guid listId, string title, CancellationToken cancellationToken)
@@ -20,7 +25,7 @@ internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lis
             var max = await tasks.GetMaxSortOrderAsync(listId, cancellationToken);
             var task = TodoTask.Create(listId, name, max is { } last ? last + _sortStep : 0, time);
             await tasks.SaveAsync(task, cancellationToken);
-            return ToDto(task);
+            return ToDto(task, false);
         }, cancellationToken);
     }
 
@@ -71,7 +76,7 @@ internal sealed class TaskService(ITaskRepository tasks, ITodoListRepository lis
             return true;
         }, cancellationToken);
 
-    private static TaskDto ToDto(TodoTask task) => new(task.Id, task.Title.Value, task.Completed.Value);
+    private static TaskDto ToDto(TodoTask task, bool hasNote) => new(task.Id, task.Title.Value, task.Completed.Value, hasNote);
 
     private static string RequireTitle(string title)
     {

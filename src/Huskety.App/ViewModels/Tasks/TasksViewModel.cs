@@ -1,12 +1,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Huskety.App.Application.Notes;
 using Huskety.App.Application.Tasks;
 
 namespace Huskety.App.ViewModels.Tasks;
 
 /// <summary>Die Aufgaben der gewaehlten Liste. Das Eingabefeld bleibt nach dem Anlegen leer und bereit.</summary>
-public sealed partial class TasksViewModel(ITaskService service) : ObservableObject
+public sealed partial class TasksViewModel(ITaskService service, INoteService? notes = null) : ObservableObject
 {
     private const int _maxLoadAttempts = 5;
 
@@ -41,28 +42,56 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
     /// <summary>Wird nach jeder Aenderung mit der neuen Aufgabenzahl der Liste aufgerufen.</summary>
     public event Action<Guid, int>? CountChanged;
 
-    public async Task ShowAsync(Guid? listId, string listName)
+    /// <summary>
+    /// Zeigt die Liste. <see cref="ShowResult.FlushFailed"/>, wenn das Speichern offener Notizen scheiterte
+    /// (alte Liste bleibt stehen), <see cref="ShowResult.Superseded"/>, wenn eine neuere Anfrage sie abloeste.
+    /// Die Generation wird vor dem ersten await erhoeht.
+    /// </summary>
+    public async Task<ShowResult> ShowAsync(Guid? listId, string listName)
     {
         var generation = ++_generation;
+        var flushed = await FlushNotesAsync();
+        if (generation != _generation)
+        {
+            return ShowResult.Superseded;
+        }
+
+        if (!flushed)
+        {
+            return ShowResult.FlushFailed;
+        }
+
         _listId = listId;
         ListName = listName;
         Items.Clear();
         NewTitle = string.Empty;
         LoadFailed = false;
         AddFailed = false;
-        await ApplyLoadAsync(listId, generation);
+        return await ApplyLoadAsync(listId, generation);
     }
 
     /// <summary>
     /// Laedt die Liste erneut, wenn waehrend der Ladung eine Aenderung gestartet oder beendet wurde;
     /// sonst koennte das Ergebnis einen veralteten Stand zeigen (geloeschte Aufgabe, alter Titel oder Status).
+    /// Meldet, ob das Ergebnis angezeigt, abgeloest oder wegen eines Flush-Fehlers verworfen wurde.
     /// </summary>
-    private async Task ApplyLoadAsync(Guid? listId, int generation)
+    private async Task<ShowResult> ApplyLoadAsync(Guid? listId, int generation)
     {
         var (tasks, failed, stale) = await LoadStableAsync(listId, generation);
         if (generation != _generation)
         {
-            return;
+            return ShowResult.Superseded;
+        }
+
+        var flushed = await FlushNotesAsync();
+        if (generation != _generation)
+        {
+            return ShowResult.Superseded;
+        }
+
+        if (!flushed)
+        {
+            return ShowResult.FlushFailed;
         }
 
         LoadFailed = failed;
@@ -76,7 +105,7 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         if (failed)
         {
             AddCommand.NotifyCanExecuteChanged();
-            return;
+            return ShowResult.Shown;
         }
 
         Changed();
@@ -84,7 +113,37 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
         {
             _ = ApplyLoadAsync(listId, ++_generation);
         }
+
+        return ShowResult.Shown;
     }
+
+    /// <summary>Speichert offene Notizen, bevor <see cref="Items"/> ersetzt wird; false bei einem Fehler, damit kein ungespeicherter Text verloren geht.</summary>
+    private async Task<bool> FlushNotesAsync()
+    {
+        while (true)
+        {
+            var saved = true;
+            foreach (var note in OpenNotes())
+            {
+                saved &= await note.FlushAsync();
+            }
+
+            if (!saved)
+            {
+                return false;
+            }
+
+            // Waehrend des Wartens koennen bereits gespeicherte Notizen erneut geaendert worden sein;
+            // erst wenn nichts mehr offen ist, folgt ohne weiteres await das Leeren der Liste.
+            if (!OpenNotes().Any(note => note.HasUnsavedText))
+            {
+                return true;
+            }
+        }
+    }
+
+    private List<NoteViewModel> OpenNotes() =>
+        Items.Select(item => item.Note).OfType<NoteViewModel>().ToList();
 
     private async Task<(IReadOnlyList<TaskDto> Tasks, bool Failed, bool Stale)> LoadStableAsync(Guid? listId, int generation)
     {
@@ -200,12 +259,21 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null && !LoadFailed;
 
-    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(
-        task,
-        service,
-        item => RemoveAsync(item, listId),
-        started => OnMutation(started, listId),
-        (item, target) => MovedAsync(item, listId, target));
+    private TaskItemViewModel Create(TaskDto task, Guid listId)
+    {
+        var item = new TaskItemViewModel(
+            task,
+            service,
+            row => RemoveAsync(row, listId),
+            started => OnMutation(started, listId),
+            (row, target) => MovedAsync(row, listId, target));
+        if (notes is not null)
+        {
+            item.AttachNote(new NoteViewModel(task.Id, notes, hasNote => item.HasNote = hasNote));
+        }
+
+        return item;
+    }
 
     /// <summary>Ersetzt die Ziele fuer "Verschieben nach ..." (alle Listen samt Eingang).</summary>
     public void SetTargets(IEnumerable<MoveTarget> targets)
