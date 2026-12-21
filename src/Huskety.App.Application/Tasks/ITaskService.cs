@@ -12,4 +12,7 @@ public interface ITaskService
     Task SetCompletedAsync(Guid id, bool completed, CancellationToken cancellationToken);
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Verschiebt eine Aufgabe ans Ende einer anderen Liste, auch vom oder zum Eingang.</summary>
+    Task MoveAsync(Guid id, Guid targetListId, CancellationToken cancellationToken);
 }

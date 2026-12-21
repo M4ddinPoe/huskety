@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+
 namespace Huskety.Domain.Todos;
 
 /// <summary>Eine Aufgabenliste. Jedes syncbare Feld traegt seinen eigenen Aenderungszeitpunkt.</summary>
@@ -11,6 +14,14 @@ public sealed record TodoList(
     Stamped<string> Icon,
     Stamped<Guid?> FolderId)
 {
+    private static readonly Guid _inboxId = InboxIdFor(LocalUser.Id);
+
+    /// <summary>
+    /// Der Eingang ist ueber seine feste Kennung bestimmt. Die Liste selbst wird wie jede andere gespeichert und
+    /// synchronisiert, der Marker aber nicht als eigenes Feld; so kann er bei konkurrierenden Geraeten nicht verloren gehen.
+    /// </summary>
+    public bool IsInbox => Id == _inboxId;
+
     /// <summary>Farbe (Hex, z. B. <c>#2E9E6A</c>) fuer Listen, die noch keine eigene haben.</summary>
     public const string DefaultColor = "#7F91A5";
 
@@ -27,6 +38,25 @@ public sealed record TodoList(
     public static TodoList Create(string title, long sortOrder, TimeProvider time) =>
         Create(title, sortOrder, DefaultColor, DefaultIcon, time);
 
+    /// <summary>
+    /// Kennung des Eingangs eines Nutzers. Sie ist aus der Nutzerkennung abgeleitet, damit jedes Geraet
+    /// denselben Eingang anlegt und der Sync keine doppelten Eingaenge erzeugt.
+    /// </summary>
+    public static Guid InboxIdFor(Guid userId)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes("huskety-inbox:" + userId.ToString("D")));
+        return new Guid(hash.AsSpan(0, 16));
+    }
+
+    /// <summary>Der Eingang: eine feste Liste, die sich nicht aendern, verschieben oder loeschen laesst.</summary>
+    public static TodoList CreateInbox(Guid userId, TimeProvider time)
+    {
+        var now = time.GetUtcNow();
+        return new(
+            InboxIdFor(userId), now, new("Inbox", now), new(0, now), new(false, now),
+            new(DefaultColor, now), new("Inbox", now), new(null, now));
+    }
+
     public TodoList Rename(string title, DateTimeOffset now) => this with { Title = Title.Set(title, now) };
 
     public TodoList Recolor(string color, DateTimeOffset now) => this with { Color = Color.Set(color, now) };
@@ -39,4 +69,6 @@ public sealed record TodoList(
     public TodoList MoveToFolder(Guid? folderId, DateTimeOffset now) => this with { FolderId = FolderId.Set(folderId, now) };
 
     public TodoList MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
+
+    public TodoList Restore(DateTimeOffset now) => this with { Deleted = Deleted.Set(false, now) };
 }

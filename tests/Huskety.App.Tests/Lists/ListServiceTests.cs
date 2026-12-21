@@ -33,7 +33,7 @@ public sealed class ListServiceTests
         await fixture.Service.CreateAsync("A", _none);
         await fixture.Service.CreateAsync("B", _none);
 
-        var lists = await fixture.Service.GetListsAsync(_none);
+        var lists = await fixture.UserListsAsync();
 
         Assert.Equal(["A", "B"], lists.Select(list => list.Name));
     }
@@ -63,7 +63,7 @@ public sealed class ListServiceTests
 
         await fixture.Service.UpdateAsync(created.Id, "A", "#123abc", "House", _none);
 
-        var list = (await fixture.Service.GetListsAsync(_none)).Single();
+        var list = (await fixture.UserListsAsync()).Single();
         Assert.Equal("#123abc", list.Color);
         Assert.Equal("House", list.Icon);
     }
@@ -96,7 +96,7 @@ public sealed class ListServiceTests
 
         await fixture.Service.MoveAsync(created[from].Id, to, _none);
 
-        Assert.Equal(expected, (await fixture.Service.GetListsAsync(_none)).Select(list => list.Name));
+        Assert.Equal(expected, (await fixture.UserListsAsync()).Select(list => list.Name));
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class ListServiceTests
 
         await fixture.Service.DeleteAsync(created.Id, _none);
 
-        Assert.Empty(await fixture.Service.GetListsAsync(_none));
+        Assert.Empty(await fixture.UserListsAsync());
         Assert.True((await fixture.Lists.FindAsync(created.Id, _none))!.Deleted.Value);
         Assert.True((await fixture.Tasks.FindAsync(task.Id, _none))!.Deleted.Value);
     }
@@ -122,7 +122,7 @@ public sealed class ListServiceTests
         var removed = await fixture.AddTaskAsync(created.Id);
         await fixture.Tasks.SaveAsync(removed.MarkDeleted(fixture.Clock.GetUtcNow()), _none);
 
-        var list = (await fixture.Service.GetListsAsync(_none)).Single();
+        var list = (await fixture.UserListsAsync()).Single();
 
         Assert.Equal(1, list.TaskCount);
     }

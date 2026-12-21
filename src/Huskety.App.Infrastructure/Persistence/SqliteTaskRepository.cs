@@ -9,7 +9,7 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
 {
     private static readonly string[] _columns =
     [
-        "Id", "CreatedAt", "ListId",
+        "Id", "CreatedAt", "ListId", "ListIdUpdatedAt",
         "Title", "TitleUpdatedAt",
         "DueAt", "DueAtUpdatedAt",
         "Completed", "CompletedUpdatedAt",
@@ -55,7 +55,7 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
     {
         parameters.Add("Id", entity.Id);
         parameters.Add("CreatedAt", entity.CreatedAt);
-        parameters.Add("ListId", entity.ListId);
+        parameters.AddStamped("ListId", entity.ListId);
         parameters.AddStamped("Title", entity.Title);
         parameters.AddStamped("DueAt", entity.DueAt);
         parameters.AddStamped("Completed", entity.Completed);
@@ -67,7 +67,7 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
     protected override TodoTask Read(SqliteRow row) => new(
         row.Guid("Id"),
         row.Time("CreatedAt"),
-        row.Guid("ListId"),
+        row.Stamped("ListId", row.Guid),
         row.Stamped("Title", row.String),
         row.Stamped("DueAt", row.NullableTime),
         row.Stamped("Completed", row.Bool),

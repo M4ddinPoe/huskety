@@ -28,12 +28,15 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(ShowSidebar));
                 OnPropertyChanged(nameof(ShowEditor));
+                OnPropertyChanged(nameof(ShowSettings));
                 OnPropertyChanged(nameof(ShowPlaceholder));
                 OnPropertyChanged(nameof(ShowBack));
                 _ = Tasks.ShowAsync(Lists.Selected?.Id, Lists.Selected?.Name ?? string.Empty);
             }
         };
         Tasks.CountChanged += Lists.ApplyCount;
+        Lists.Reloaded += UpdateTargets;
+        UpdateTargets();
     }
 
     public string Title { get; } = Strings.AppTitle;
@@ -54,9 +57,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowEditor => Lists.Selected is not null;
 
+    /// <summary>Der Eingang hat keine Listeneinstellungen.</summary>
+    public bool ShowSettings => Lists.Selected is { IsInbox: false };
+
     public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null;
 
     public bool ShowBack => IsNarrow && Lists.Selected is not null;
+
+    private void UpdateTargets() =>
+        Tasks.SetTargets(Lists.AllLists.Select(list => new MoveTarget(list.Id, list.Name)));
 
     [RelayCommand]
     private void Back() => Lists.Selected = null;

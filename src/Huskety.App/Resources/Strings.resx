@@ -126,4 +126,13 @@
   <data name="ListSettings" xml:space="preserve">
     <value>List settings</value>
   </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="MoveTask" xml:space="preserve">
+    <value>Move task</value>
+  </data>
+  <data name="MoveTaskPlaceholder" xml:space="preserve">
+    <value>Move to …</value>
+  </data>
 </root>

@@ -12,6 +12,20 @@ public sealed class TodoEntityTests
     private static readonly DateTimeOffset _t0 = new(2026, 1, 1, 10, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    public void InboxIdFor_GleicherNutzer_ErgibtGleicheKennungAufJedemGeraet()
+    {
+        var user = Guid.NewGuid();
+
+        var first = TodoList.InboxIdFor(user);
+        var second = TodoList.CreateInbox(user, new ClockStub(_t0));
+
+        Assert.Equal(first, second.Id);
+        Assert.NotEqual(first, TodoList.InboxIdFor(Guid.NewGuid()));
+        Assert.False(second.IsInbox);
+        Assert.True(TodoList.CreateInbox(LocalUser.Id, new ClockStub(_t0)).IsInbox);
+    }
+
+    [Fact]
     public void Create_ZweiAufgaben_HabenVerschiedeneKennungen()
     {
         var time = new ClockStub(_t0);

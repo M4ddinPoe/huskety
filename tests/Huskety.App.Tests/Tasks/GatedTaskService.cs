@@ -14,6 +14,8 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     private readonly Dictionary<Guid, TaskCompletionSource> _deleteGates = [];
 
+    private readonly Dictionary<Guid, TaskCompletionSource> _moveGates = [];
+
     public bool FailAdd { get; set; }
 
     /// <summary>Wird nach jedem Lesen aus dem Speicher aufgerufen, noch bevor das Ergebnis zurueckgegeben wird.</summary>
@@ -116,5 +118,20 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
         }
 
         await inner.DeleteAsync(id, cancellationToken);
+    }
+
+    public int MoveCalls { get; private set; }
+
+    public TaskCompletionSource HoldMove(Guid id) => _moveGates[id] = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public async Task MoveAsync(Guid id, Guid targetListId, CancellationToken cancellationToken)
+    {
+        MoveCalls++;
+        if (_moveGates.TryGetValue(id, out var gate))
+        {
+            await gate.Task;
+        }
+
+        await inner.MoveAsync(id, targetListId, cancellationToken);
     }
 }

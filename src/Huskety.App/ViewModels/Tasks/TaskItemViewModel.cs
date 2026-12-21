@@ -9,8 +9,14 @@ public sealed partial class TaskItemViewModel : ObservableObject
 {
     private readonly ITaskService _service;
     private readonly Func<TaskItemViewModel, Task> _removed;
+    private readonly Func<TaskItemViewModel, Guid, Task> _moved;
     private readonly Action<bool> _mutation;
     private bool _savedCompleted;
+    private bool _isMoving;
+
+    /// <summary>Zielliste der Auswahl "Verschieben nach ..."; nach dem Verschieben wieder leer.</summary>
+    [ObservableProperty]
+    private MoveTarget? _selectedTarget;
 
     [ObservableProperty]
     private string _title;
@@ -29,10 +35,16 @@ public sealed partial class TaskItemViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CommitRenameCommand))]
     private string _editTitle;
 
-    public TaskItemViewModel(TaskDto task, ITaskService service, Func<TaskItemViewModel, Task> removed, Action<bool>? mutation = null)
+    public TaskItemViewModel(
+        TaskDto task,
+        ITaskService service,
+        Func<TaskItemViewModel, Task> removed,
+        Action<bool>? mutation = null,
+        Func<TaskItemViewModel, Guid, Task>? moved = null)
     {
         _service = service;
         _removed = removed;
+        _moved = moved ?? ((item, _) => removed(item));
         _mutation = mutation ?? (_ => { });
         Id = task.Id;
         _title = task.Title;
@@ -126,6 +138,64 @@ public sealed partial class TaskItemViewModel : ObservableObject
         }
 
         await _removed(this);
+    }
+
+    partial void OnSelectedTargetChanged(MoveTarget? value)
+    {
+        if (value is not null)
+        {
+            _ = MoveToAsync(value.Id);
+        }
+    }
+
+    /// <summary>Haengt die Aufgabe ans Ende der Zielliste. Bei einem Fehler bleibt sie, wo sie ist.</summary>
+    public async Task MoveToAsync(Guid targetListId)
+    {
+        if (_isMoving)
+        {
+            SelectedTarget = null;
+            return;
+        }
+
+        _isMoving = true;
+        try
+        {
+            await MoveCoreAsync(targetListId);
+        }
+        finally
+        {
+            _isMoving = false;
+        }
+    }
+
+    private async Task MoveCoreAsync(Guid targetListId)
+    {
+        SaveFailed = false;
+        _mutation(true);
+        try
+        {
+            await _service.MoveAsync(Id, targetListId, CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            SelectedTarget = null;
+            SaveFailed = true;
+            return;
+        }
+        finally
+        {
+            _mutation(false);
+        }
+
+        try
+        {
+            await _moved(this, targetListId);
+        }
+        catch (Exception)
+        {
+            SelectedTarget = null;
+            SaveFailed = true;
+        }
     }
 
     private bool CanCommitRename() => !string.IsNullOrWhiteSpace(EditTitle);

@@ -33,6 +33,9 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
     public ObservableCollection<TaskItemViewModel> Items { get; } = [];
 
+    /// <summary>Alle Listen samt Eingang als Ziel fuer das Verschieben.</summary>
+    public ObservableCollection<MoveTarget> Targets { get; } = [];
+
     public bool IsEmpty => Items.Count == 0 && !LoadFailed;
 
     /// <summary>Wird nach jeder Aenderung mit der neuen Aufgabenzahl der Liste aufgerufen.</summary>
@@ -197,7 +200,49 @@ public sealed partial class TasksViewModel(ITaskService service) : ObservableObj
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewTitle) && _listId is not null && !LoadFailed;
 
-    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(task, service, item => RemoveAsync(item, listId), started => OnMutation(started, listId));
+    private TaskItemViewModel Create(TaskDto task, Guid listId) => new(
+        task,
+        service,
+        item => RemoveAsync(item, listId),
+        started => OnMutation(started, listId),
+        (item, target) => MovedAsync(item, listId, target));
+
+    /// <summary>Ersetzt die Ziele fuer "Verschieben nach ..." (alle Listen samt Eingang).</summary>
+    public void SetTargets(IEnumerable<MoveTarget> targets)
+    {
+        Targets.Clear();
+        foreach (var target in targets)
+        {
+            Targets.Add(target);
+        }
+    }
+
+    /// <summary>Verschiebt eine angezeigte Aufgabe (z. B. per Ziehen auf eine Liste); unbekannte Aufgaben werden ignoriert.</summary>
+    public async Task MoveTaskAsync(Guid taskId, Guid targetListId)
+    {
+        if (Items.FirstOrDefault(item => item.Id == taskId) is { } item)
+        {
+            await item.MoveToAsync(targetListId);
+        }
+    }
+
+    private async Task MovedAsync(TaskItemViewModel item, Guid listId, Guid targetListId)
+    {
+        if (targetListId == listId)
+        {
+            item.SelectedTarget = null;
+            return;
+        }
+
+        await RemoveAsync(item, listId);
+        if (_listId == targetListId)
+        {
+            await ApplyLoadAsync(targetListId, ++_generation);
+            return;
+        }
+
+        await ReportCountAsync(targetListId);
+    }
 
     private async Task RemoveAsync(TaskItemViewModel item, Guid listId)
     {

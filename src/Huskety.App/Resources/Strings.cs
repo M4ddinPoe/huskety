@@ -84,6 +84,12 @@ public static class Strings
 
     public static string ListSettings => Get(nameof(ListSettings));
 
+    public static string Inbox => Get(nameof(Inbox));
+
+    public static string MoveTask => Get(nameof(MoveTask));
+
+    public static string MoveTaskPlaceholder => Get(nameof(MoveTaskPlaceholder));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

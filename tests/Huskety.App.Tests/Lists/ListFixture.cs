@@ -45,6 +45,10 @@ internal sealed class ListFixture : IDisposable
         return fixture;
     }
 
+    /// <summary>Alle Listen ausser dem Eingang, der immer vorhanden ist.</summary>
+    public async Task<IReadOnlyList<ListDto>> UserListsAsync() =>
+        (await Service.GetListsAsync(CancellationToken.None)).Where(list => !list.IsInbox).ToList();
+
     public async Task<TodoTask> AddTaskAsync(Guid listId)
     {
         var task = TodoTask.Create(listId, "Aufgabe", 0, Clock);

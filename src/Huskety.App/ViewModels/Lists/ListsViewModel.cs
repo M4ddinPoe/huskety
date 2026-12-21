@@ -28,14 +28,31 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     [ObservableProperty]
     private ListEditorViewModel? _editor;
 
+    /// <summary>Der Eingang: immer vorhanden, steht ueber den Ordnern und laesst sich nicht aendern.</summary>
+    [ObservableProperty]
+    private ListItemViewModel? _inbox;
+
     /// <summary>Listen der obersten Ebene (ohne Ordner).</summary>
     public ObservableCollection<ListItemViewModel> Items { get; } = [];
 
     public ObservableCollection<FolderItemViewModel> Folders { get; } = [];
 
-    public bool IsEmpty => Items.Count == 0 && Folders.Count == 0;
+    public bool IsEmpty => Inbox is null && Items.Count == 0 && Folders.Count == 0;
 
     public bool HasNoSelection => Selected is null;
+
+    /// <summary>Alle Listen samt Eingang (Ziele fuer das Verschieben von Aufgaben).</summary>
+    public IEnumerable<ListItemViewModel> AllLists
+    {
+        get
+        {
+            var grouped = Items.Concat(Folders.SelectMany(folder => folder.Lists));
+            return Inbox is null ? grouped : grouped.Prepend(Inbox);
+        }
+    }
+
+    /// <summary>Wird nach jedem Neuaufbau der Listen ausgeloest.</summary>
+    public event Action? Reloaded;
 
     /// <summary>Verschiebt <paramref name="item"/> an die Position <paramref name="index"/> innerhalb seiner Gruppe.</summary>
     public async Task MoveToAsync(ListItemViewModel item, int index)
@@ -85,7 +102,7 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         }
 
         RootSelected = newValue is not null && Items.Contains(newValue) ? newValue : null;
-        Editor = newValue is null ? null : new ListEditorViewModel(newValue, service, FolderChoices(), MoveToFolderAsync, ReloadAsync);
+        Editor = newValue is null or { IsInbox: true } ? null : new ListEditorViewModel(newValue, service, FolderChoices(), MoveToFolderAsync, ReloadAsync);
         OnPropertyChanged(nameof(HasNoSelection));
     }
 
@@ -119,7 +136,7 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     /// <summary>Uebernimmt einen neuen Aufgabenzaehler; merkt ihn sich, falls gerade ein Neuaufbau laeuft.</summary>
     public void ApplyCount(Guid listId, int count)
     {
-        foreach (var item in Items.Concat(Folders.SelectMany(folder => folder.Lists)).Where(item => item.Id == listId))
+        foreach (var item in AllLists.Where(item => item.Id == listId))
         {
             item.TaskCount = count;
         }
@@ -153,6 +170,7 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         Guid? select)
     {
         Selected = null;
+        Inbox = null;
         Items.Clear();
         Folders.Clear();
         foreach (var folder in folders)
@@ -163,10 +181,18 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         foreach (var list in lists)
         {
             var item = new ListItemViewModel(newer.TryGetValue(list.Id, out var count) ? list with { TaskCount = count } : list);
-            GroupOf(item).Add(item);
+            if (item.IsInbox)
+            {
+                Inbox = item;
+            }
+            else
+            {
+                GroupOf(item).Add(item);
+            }
         }
 
-        Selected = Items.Concat(Folders.SelectMany(folder => folder.Lists)).FirstOrDefault(item => item.Id == select);
+        Selected = AllLists.FirstOrDefault(item => item.Id == select);
         OnPropertyChanged(nameof(IsEmpty));
+        Reloaded?.Invoke();
     }
 }

@@ -27,6 +27,50 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public async Task Konstruktor_ListenSchonGeladen_SetztVerschiebeziele()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        await fixture.Service.CreateAsync("Einkauf", CancellationToken.None);
+        var lists = new ListsViewModel(fixture.Service, fixture.Folders);
+        await lists.LoadCommand.ExecuteAsync(null);
+        var tasks = new TasksViewModel(fixture.TaskService);
+
+        _ = new MainViewModel(lists, tasks);
+
+        Assert.Equal(lists.AllLists.Select(list => list.Id), tasks.Targets.Select(target => target.Id));
+        Assert.Equal(2, tasks.Targets.Count);
+    }
+
+    [Fact]
+    public async Task Selected_Eingang_ZeigtEditorbereichOhneListeneinstellungen()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var lists = new ListsViewModel(fixture.Service, fixture.Folders);
+        await lists.LoadCommand.ExecuteAsync(null);
+        var viewModel = new MainViewModel(lists, new TasksViewModel(fixture.TaskService));
+
+        lists.Selected = lists.Inbox;
+
+        Assert.True(viewModel.ShowEditor);
+        Assert.False(viewModel.ShowSettings);
+    }
+
+    [Fact]
+    public async Task Selected_NormaleListe_ZeigtEditorbereichMitListeneinstellungen()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        await fixture.Service.CreateAsync("Einkauf", CancellationToken.None);
+        var lists = new ListsViewModel(fixture.Service, fixture.Folders);
+        await lists.LoadCommand.ExecuteAsync(null);
+        var viewModel = new MainViewModel(lists, new TasksViewModel(fixture.TaskService));
+
+        lists.Selected = lists.Items.Single();
+
+        Assert.True(viewModel.ShowEditor);
+        Assert.True(viewModel.ShowSettings);
+    }
+
+    [Fact]
     public async Task Selected_ListeGewaehlt_ZeigtAufgabenUndAktualisiertZaehler()
     {
         using var fixture = await ListFixture.CreateAsync();
