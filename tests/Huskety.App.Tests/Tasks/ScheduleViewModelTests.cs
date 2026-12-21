@@ -109,4 +109,69 @@ public sealed class ScheduleViewModelTests
 
         await WaitForAsync(async () => await fixture.ReminderService.GetAsync(task.Id, _none) is null);
     }
+
+    [Fact]
+    public async Task Reminder_BeidePickerGeleert_LoeschtDieFesteErinnerung()
+    {
+        var (fixture, task, _) = await CreateAsync();
+        using var _ = fixture;
+        await fixture.ReminderService.SetAsync(task.Id, ReminderDto.At(new DateOnly(2026, 3, 10), new TimeOnly(8, 0)), _none);
+        var reminder = new ReminderViewModel(task.Id, fixture.ReminderService, hasDueDate: false);
+        await reminder.LoadAsync();
+
+        reminder.RemindDate = null;
+        reminder.RemindTime = null;
+
+        await WaitForAsync(async () => await fixture.ReminderService.GetAsync(task.Id, _none) is null);
+        Assert.False(reminder.Failed);
+    }
+
+    [Fact]
+    public async Task Reminder_FaelligkeitEntfernt_SetztRelativeAuswahlZurueck()
+    {
+        var (fixture, task, _) = await CreateAsync();
+        using var _ = fixture;
+        await fixture.TaskService.SetDueAsync(task.Id, new DateOnly(2026, 3, 14), null, _none);
+        await fixture.ReminderService.SetAsync(task.Id, ReminderDto.Before(5), _none);
+        var reminder = new ReminderViewModel(task.Id, fixture.ReminderService, hasDueDate: true);
+        await reminder.LoadAsync();
+
+        reminder.HasDueDate = false;
+
+        Assert.Null(reminder.SelectedOffset.Minutes);
+    }
+
+    [Fact]
+    public async Task Date_SpeichernSchlaegtFehl_SpringtAufGespeichertenStandZurueck()
+    {
+        var (fixture, task, listId) = await CreateAsync();
+        using var _ = fixture;
+        await fixture.TaskService.SetDueAsync(task.Id, new DateOnly(2026, 3, 14), new TimeOnly(9, 0), _none);
+        var shown = Assert.Single(await fixture.TaskService.GetTasksAsync(listId, _none));
+        var due = new DueViewModel(shown, fixture.TaskService);
+        await fixture.TaskService.DeleteAsync(task.Id, _none);
+
+        due.Date = new DateTimeOffset(2026, 4, 1, 0, 0, 0, TimeSpan.Zero);
+
+        await WaitForAsync(() => Task.FromResult(due.Failed));
+        Assert.Equal(new DateTime(2026, 3, 14), due.Date!.Value.DateTime);
+        Assert.Equal(new TimeSpan(9, 0, 0), due.Time);
+    }
+
+    [Fact]
+    public async Task Reminder_SpeichernSchlaegtFehl_SpringtAufGespeichertenStandZurueck()
+    {
+        var (fixture, task, _) = await CreateAsync();
+        using var _ = fixture;
+        await fixture.TaskService.SetDueAsync(task.Id, new DateOnly(2026, 3, 14), null, _none);
+        await fixture.ReminderService.SetAsync(task.Id, ReminderDto.Before(15), _none);
+        var reminder = new ReminderViewModel(task.Id, fixture.ReminderService, hasDueDate: true);
+        await reminder.LoadAsync();
+        await fixture.TaskService.DeleteAsync(task.Id, _none);
+
+        reminder.SelectedOffset = reminder.Offsets[1];
+
+        await WaitForAsync(() => Task.FromResult(reminder.Failed));
+        Assert.Equal(15, reminder.SelectedOffset.Minutes);
+    }
 }

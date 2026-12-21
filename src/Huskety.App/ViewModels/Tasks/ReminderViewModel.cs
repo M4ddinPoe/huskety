@@ -76,6 +76,19 @@ public sealed partial class ReminderViewModel : ObservableObject
         _loaded = true;
     }
 
+    /// <summary>Ohne Faelligkeitstag entfernt der Dienst die Erinnerung vor der Faelligkeit; die Anzeige folgt dem.</summary>
+    partial void OnHasDueDateChanged(bool value)
+    {
+        if (value || !_loaded || SelectedOffset.Minutes is null)
+        {
+            return;
+        }
+
+        _saved = null;
+        _loaded = false;
+        Sync(() => SelectedOffset = _none);
+    }
+
     [RelayCommand]
     private void Clear()
     {
@@ -109,12 +122,17 @@ public sealed partial class ReminderViewModel : ObservableObject
 
     private void AbsoluteChanged()
     {
-        if (_syncing || RemindDate is null || RemindTime is null)
+        var partial = (RemindDate is null) != (RemindTime is null);
+        if (_syncing || partial)
         {
             return;
         }
 
-        Sync(() => SelectedOffset = _none);
+        if (RemindDate is not null)
+        {
+            Sync(() => SelectedOffset = _none);
+        }
+
         _ = SaveAsync();
     }
 

@@ -101,6 +101,33 @@ public sealed class ReminderServiceTests
     }
 
     [Fact]
+    public async Task SetDueAsync_FaelligkeitEntfernt_LoeschtErinnerungVorFaelligkeit()
+    {
+        var (fixture, id) = await CreateAsync();
+        using var _ = fixture;
+        await fixture.TaskService.SetDueAsync(id, new DateOnly(2026, 3, 14), null, _none);
+        await fixture.ReminderService.SetAsync(id, ReminderDto.Before(15), _none);
+
+        await fixture.TaskService.SetDueAsync(id, null, null, _none);
+
+        Assert.Null(await fixture.ReminderService.GetAsync(id, _none));
+    }
+
+    [Fact]
+    public async Task SetDueAsync_FaelligkeitEntfernt_BehaeltFesteErinnerung()
+    {
+        var (fixture, id) = await CreateAsync();
+        using var _ = fixture;
+        await fixture.TaskService.SetDueAsync(id, new DateOnly(2026, 3, 14), null, _none);
+        var fixed9 = ReminderDto.At(new DateOnly(2026, 3, 10), new TimeOnly(9, 0));
+        await fixture.ReminderService.SetAsync(id, fixed9, _none);
+
+        await fixture.TaskService.SetDueAsync(id, null, null, _none);
+
+        Assert.Equal(fixed9, await fixture.ReminderService.GetAsync(id, _none));
+    }
+
+    [Fact]
     public async Task SetAsync_UnbekannteAufgabe_WirftKeyNotFound()
     {
         var (fixture, _) = await CreateAsync();

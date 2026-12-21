@@ -22,9 +22,9 @@ internal sealed class ListFixture : IDisposable
         Tasks = new SqliteTaskRepository(_database.Connections);
         Service = new ListService(Lists, Tasks, _gate, Clock);
         Notes = new SqliteNoteRepository(_database.Connections);
-        TaskService = new TaskService(Tasks, Lists, Notes, _gate, Clock);
-        NoteService = new NoteService(Notes, Tasks, _gate, Clock);
         Reminders = new SqliteReminderRepository(_database.Connections);
+        TaskService = new TaskService(Tasks, Lists, Notes, Reminders, _gate, Clock);
+        NoteService = new NoteService(Notes, Tasks, _gate, Clock);
         ReminderService = new ReminderService(Reminders, Tasks, _gate, Clock);
         FolderRepository = new SqliteFolderRepository(_database.Connections);
         Folders = new FolderService(FolderRepository, Lists, Clock);
