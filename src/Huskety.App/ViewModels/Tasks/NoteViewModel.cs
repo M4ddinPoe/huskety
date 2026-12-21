@@ -119,18 +119,18 @@ public sealed partial class NoteViewModel : ObservableObject
     /// <summary>Faengt jeden Fehler ab, damit die Kette nie scheitert.</summary>
     private async Task<bool> SaveLockedAsync()
     {
-        if (Text == _savedText)
-        {
-            return true;
-        }
-
         Failed = false;
-        var text = Text;
         try
         {
-            var hasNote = await _service.SaveAsync(_taskId, text, CancellationToken.None);
-            _savedText = text;
-            _hasNoteChanged(hasNote);
+            // Aendert sich der Text waehrend des Speicherns, wird der neuere Stand nachgefuehrt.
+            while (Text != _savedText)
+            {
+                var text = Text;
+                var hasNote = await _service.SaveAsync(_taskId, text, CancellationToken.None);
+                _savedText = text;
+                _hasNoteChanged(hasNote);
+            }
+
             return true;
         }
         catch (Exception)

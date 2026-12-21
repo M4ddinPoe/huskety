@@ -18,13 +18,19 @@ internal sealed class SqliteNoteRepository(ISqliteConnectionFactory connections)
 
     public async Task<Note?> FindByTaskAsync(Guid taskId, CancellationToken cancellationToken)
     {
+        var all = await ListByTaskAsync(taskId, cancellationToken);
+        return all.Count > 0 ? all[0] : null;
+    }
+
+    public async Task<IReadOnlyList<Note>> ListByTaskAsync(Guid taskId, CancellationToken cancellationToken)
+    {
         var found = await QueryAsync("WHERE TaskId = @TaskId", new SqliteParameter("@TaskId", taskId.ToString()), cancellationToken);
         return found
             .OrderBy(note => note.Deleted.Value)
             .ThenByDescending(note => note.Text.UpdatedAt)
             .ThenByDescending(note => note.CreatedAt)
             .ThenBy(note => note.Id)
-            .FirstOrDefault();
+            .ToList();
     }
 
     public async Task<IReadOnlySet<Guid>> ListTaskIdsWithNoteAsync(Guid listId, CancellationToken cancellationToken)

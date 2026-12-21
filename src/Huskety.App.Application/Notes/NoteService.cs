@@ -28,24 +28,38 @@ internal sealed class NoteService(INoteRepository notes, ITaskRepository tasks, 
                 throw new KeyNotFoundException("Aufgabe nicht gefunden.");
             }
 
-            var existing = await notes.FindByTaskAsync(taskId, cancellationToken);
-            var changed = Apply(existing, taskId, value);
-            if (changed is not null)
+            var all = await notes.ListByTaskAsync(taskId, cancellationToken);
+            var changed = Apply(all, taskId, value);
+            foreach (var note in changed)
             {
-                await notes.SaveAsync(changed, cancellationToken);
+                await notes.SaveAsync(note, cancellationToken);
             }
 
             return !string.IsNullOrWhiteSpace(value);
         }, cancellationToken);
     }
 
-    private Note? Apply(Note? existing, Guid taskId, string value)
+    /// <summary>Die erste Notiz behaelt den Text; weitere aktive Notizen der Aufgabe werden geloescht, damit genau eine sichtbar bleibt (bei leerem Text alle).</summary>
+    private List<Note> Apply(IReadOnlyList<Note> all, Guid taskId, string value)
     {
         var now = time.GetUtcNow();
-        if (string.IsNullOrWhiteSpace(value))
+        var empty = string.IsNullOrWhiteSpace(value);
+        var changed = new List<Note>();
+        foreach (var extra in all.Skip(empty ? 0 : 1).Where(note => !note.Deleted.Value))
         {
-            return existing is { Deleted.Value: false } ? existing.MarkDeleted(now) : null;
+            changed.Add(extra.MarkDeleted(now));
         }
+
+        if (!empty && ApplyText(all.Count > 0 ? all[0] : null, taskId, value, now) is { } primary)
+        {
+            changed.Add(primary);
+        }
+
+        return changed;
+    }
+
+    private Note? ApplyText(Note? existing, Guid taskId, string value, DateTimeOffset now)
+    {
 
         if (existing is null)
         {
