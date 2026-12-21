@@ -135,6 +135,45 @@ public sealed class TaskMoveTests
     }
 
     [Fact]
+    public async Task SelectedTarget_ZielGesetzt_VerschiebtAufgabe()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var other = await fixture.Service.CreateAsync("Andere", _none);
+        var task = await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var viewModel = new TasksViewModel(fixture.TaskService);
+        await viewModel.ShowAsync(list.Id, list.Name);
+        var moved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        viewModel.Items.CollectionChanged += (_, _) => moved.TrySetResult();
+
+        viewModel.Items[0].SelectedTarget = new MoveTarget(other.Id, other.Name);
+        await moved.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Empty(viewModel.Items);
+        Assert.Equal(other.Id, (await fixture.Tasks.FindAsync(task.Id, _none))!.ListId.Value);
+    }
+
+    [Fact]
+    public async Task MoveToAsync_MovedCallbackWirft_ZeigtFehlerStattAusnahme()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var other = await fixture.Service.CreateAsync("Andere", _none);
+        var task = await fixture.TaskService.AddAsync(list.Id, "Milch", _none);
+        var item = new TaskItemViewModel(
+            task,
+            fixture.TaskService,
+            _ => Task.CompletedTask,
+            null,
+            (_, _) => throw new InvalidOperationException());
+
+        await item.MoveToAsync(other.Id);
+
+        Assert.True(item.SaveFailed);
+        Assert.Null(item.SelectedTarget);
+    }
+
+    [Fact]
     public async Task MoveToAsync_UnbekannteZielliste_ZeigtFehlerUndBehaeltAufgabe()
     {
         using var fixture = await ListFixture.CreateAsync();

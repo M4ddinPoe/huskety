@@ -187,7 +187,15 @@ public sealed partial class TaskItemViewModel : ObservableObject
             _mutation(false);
         }
 
-        await _moved(this, targetListId);
+        try
+        {
+            await _moved(this, targetListId);
+        }
+        catch (Exception)
+        {
+            SelectedTarget = null;
+            SaveFailed = true;
+        }
     }
 
     private bool CanCommitRename() => !string.IsNullOrWhiteSpace(EditTitle);

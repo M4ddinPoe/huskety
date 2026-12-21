@@ -17,8 +17,8 @@ public sealed record TodoList(
     private static readonly Guid _inboxId = InboxIdFor(LocalUser.Id);
 
     /// <summary>
-    /// Der Eingang ist ueber seine feste Kennung bestimmt und wird nicht gespeichert oder synchronisiert;
-    /// so kann der Marker bei konkurrierenden Geraeten nicht verloren gehen.
+    /// Der Eingang ist ueber seine feste Kennung bestimmt. Die Liste selbst wird wie jede andere gespeichert und
+    /// synchronisiert, der Marker aber nicht als eigenes Feld; so kann er bei konkurrierenden Geraeten nicht verloren gehen.
     /// </summary>
     public bool IsInbox => Id == _inboxId;
 

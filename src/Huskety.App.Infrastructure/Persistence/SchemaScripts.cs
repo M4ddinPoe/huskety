@@ -11,7 +11,6 @@ internal static class SchemaScripts
 
     /// <summary>US-306: Eingang (feste Liste) und die Listenzuordnung einer Aufgabe als Feld mit eigenem Zeitstempel.</summary>
     private const string _inbox = """
-        ALTER TABLE TodoLists ADD COLUMN IsInbox INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE TodoTasks ADD COLUMN ListIdUpdatedAt INTEGER NOT NULL DEFAULT 0;
         UPDATE TodoTasks SET ListIdUpdatedAt = CreatedAt;
         """;
