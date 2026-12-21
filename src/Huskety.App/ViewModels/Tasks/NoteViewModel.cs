@@ -32,6 +32,14 @@ public sealed partial class NoteViewModel : ObservableObject
     [ObservableProperty]
     private bool _failed;
 
+    /// <summary>Wahr, wenn das Laden scheiterte; der Fehler wird ausserhalb des (dann geschlossenen) Notizfelds angezeigt.</summary>
+    [ObservableProperty]
+    private bool _loadFailed;
+
+    /// <summary>Wahr, solange die Aufgabe verschoben oder geloescht wird; das Eingabefeld ist dann schreibgeschuetzt.</summary>
+    [ObservableProperty]
+    private bool _isLocked;
+
     public NoteViewModel(Guid taskId, INoteService service, Action<bool> hasNoteChanged)
     {
         _taskId = taskId;
@@ -104,6 +112,7 @@ public sealed partial class NoteViewModel : ObservableObject
         }
 
         Failed = false;
+        LoadFailed = false;
         try
         {
             _savedText = await _service.GetAsync(_taskId, CancellationToken.None);
@@ -111,6 +120,7 @@ public sealed partial class NoteViewModel : ObservableObject
         catch (Exception)
         {
             Failed = true;
+            LoadFailed = true;
             return false;
         }
 

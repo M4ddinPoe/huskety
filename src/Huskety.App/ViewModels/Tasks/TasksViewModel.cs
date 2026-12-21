@@ -42,40 +42,43 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
     /// <summary>Wird nach jeder Aenderung mit der neuen Aufgabenzahl der Liste aufgerufen.</summary>
     public event Action<Guid, int>? CountChanged;
 
-    /// <summary>Zeigt die Liste; false, wenn das Speichern offener Notizen scheiterte und die alte Liste stehen blieb.</summary>
+    /// <summary>
+    /// Zeigt die Liste; false, wenn das Speichern offener Notizen scheiterte (alte Liste bleibt stehen)
+    /// oder die Anfrage von einer neueren abgeloest wurde. Die Generation wird vor dem ersten await erhoeht.
+    /// </summary>
     public async Task<bool> ShowAsync(Guid? listId, string listName)
     {
-        if (!await FlushNotesAsync())
+        var generation = ++_generation;
+        if (!await FlushNotesAsync() || generation != _generation)
         {
             return false;
         }
 
-        var generation = ++_generation;
         _listId = listId;
         ListName = listName;
         Items.Clear();
         NewTitle = string.Empty;
         LoadFailed = false;
         AddFailed = false;
-        await ApplyLoadAsync(listId, generation);
-        return true;
+        return await ApplyLoadAsync(listId, generation);
     }
 
     /// <summary>
     /// Laedt die Liste erneut, wenn waehrend der Ladung eine Aenderung gestartet oder beendet wurde;
     /// sonst koennte das Ergebnis einen veralteten Stand zeigen (geloeschte Aufgabe, alter Titel oder Status).
+    /// Gibt true zurueck, wenn das Ergebnis tatsaechlich angezeigt wurde.
     /// </summary>
-    private async Task ApplyLoadAsync(Guid? listId, int generation)
+    private async Task<bool> ApplyLoadAsync(Guid? listId, int generation)
     {
         var (tasks, failed, stale) = await LoadStableAsync(listId, generation);
         if (generation != _generation)
         {
-            return;
+            return false;
         }
 
         if (!await FlushNotesAsync() || generation != _generation)
         {
-            return;
+            return false;
         }
 
         LoadFailed = failed;
@@ -89,7 +92,7 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
         if (failed)
         {
             AddCommand.NotifyCanExecuteChanged();
-            return;
+            return true;
         }
 
         Changed();
@@ -97,6 +100,8 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
         {
             _ = ApplyLoadAsync(listId, ++_generation);
         }
+
+        return true;
     }
 
     /// <summary>Speichert offene Notizen, bevor <see cref="Items"/> ersetzt wird; false bei einem Fehler, damit kein ungespeicherter Text verloren geht.</summary>

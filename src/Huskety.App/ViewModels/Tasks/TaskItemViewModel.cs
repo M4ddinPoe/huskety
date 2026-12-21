@@ -132,6 +132,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
     private async Task DeleteAsync()
     {
         SaveFailed = false;
+        SetNoteLocked(true);
         _mutation(true);
         try
         {
@@ -140,6 +141,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
         catch (Exception)
         {
             SaveFailed = true;
+            SetNoteLocked(false);
             return;
         }
         finally
@@ -168,13 +170,24 @@ public sealed partial class TaskItemViewModel : ObservableObject
         }
 
         _isMoving = true;
+        SetNoteLocked(true);
         try
         {
             await MoveCoreAsync(targetListId);
         }
         finally
         {
+            SetNoteLocked(false);
             _isMoving = false;
+        }
+    }
+
+    /// <summary>Sperrt das Notizfeld waehrend einer Mutation, damit kein Text zwischen Speichern und Entfernen der Zeile verloren geht.</summary>
+    private void SetNoteLocked(bool locked)
+    {
+        if (Note is { } note)
+        {
+            note.IsLocked = locked;
         }
     }
 
@@ -184,20 +197,12 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _mutation(true);
         try
         {
-            if (Note is { } note && !await note.FlushAsync())
+            if (!await SaveNoteAndMoveAsync(targetListId))
             {
                 SelectedTarget = null;
                 SaveFailed = true;
                 return;
             }
-
-            await _service.MoveAsync(Id, targetListId, CancellationToken.None);
-        }
-        catch (Exception)
-        {
-            SelectedTarget = null;
-            SaveFailed = true;
-            return;
         }
         finally
         {
@@ -212,6 +217,24 @@ public sealed partial class TaskItemViewModel : ObservableObject
         {
             SelectedTarget = null;
             SaveFailed = true;
+        }
+    }
+
+    private async Task<bool> SaveNoteAndMoveAsync(Guid targetListId)
+    {
+        try
+        {
+            if (Note is { } note && !await note.FlushAsync())
+            {
+                return false;
+            }
+
+            await _service.MoveAsync(Id, targetListId, CancellationToken.None);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

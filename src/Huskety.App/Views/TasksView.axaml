@@ -106,42 +106,49 @@
                                     Content="{Binding Note}">
                                     <ContentControl.ContentTemplate>
                                         <DataTemplate x:DataType="vm:NoteViewModel">
-                                            <StackPanel Classes="stack" IsVisible="{Binding IsOpen}">
-                                                <TextBox
-                                                    AcceptsReturn="True"
-                                                    IsVisible="{Binding IsEditing}"
-                                                    MaxLength="{Binding MaxLength}"
-                                                    PlaceholderText="{x:Static res:Strings.NotePlaceholder}"
-                                                    Text="{Binding Text}"
-                                                    TextWrapping="Wrap" />
-                                                <md:MarkdownScrollViewer IsVisible="{Binding IsPreview}" Markdown="{Binding Text}">
-                                                    <md:MarkdownScrollViewer.Plugins>
-                                                        <md:MdAvPlugins HyperlinkCommand="{x:Static vm:NoteLinks.OpenCommand}" />
-                                                    </md:MarkdownScrollViewer.Plugins>
-                                                </md:MarkdownScrollViewer>
+                                            <StackPanel Classes="stack">
                                                 <TextBlock
                                                     Classes="meta"
-                                                    IsVisible="{Binding Failed}"
-                                                    Text="{x:Static res:Strings.NoteSaveFailed}" />
-                                                <StackPanel Classes="inline">
-                                                    <Button Classes="secondary" Command="{Binding TogglePreviewCommand}">
-                                                        <Grid>
-                                                            <TextBlock
-                                                                Classes="body"
-                                                                IsVisible="{Binding IsEditing}"
-                                                                Text="{x:Static res:Strings.NotePreview}" />
-                                                            <TextBlock
-                                                                Classes="body"
-                                                                IsVisible="{Binding IsPreview}"
-                                                                Text="{x:Static res:Strings.NoteEdit}" />
-                                                        </Grid>
-                                                    </Button>
-                                                    <Button
-                                                        Classes="primary"
-                                                        Command="{Binding SaveCommand}"
-                                                        IsVisible="{Binding IsEditing}">
-                                                        <TextBlock Classes="body" Text="{x:Static res:Strings.Save}" />
-                                                    </Button>
+                                                    IsVisible="{Binding LoadFailed}"
+                                                    Text="{x:Static res:Strings.NoteLoadFailed}" />
+                                                <StackPanel Classes="stack" IsVisible="{Binding IsOpen}">
+                                                    <TextBox
+                                                        AcceptsReturn="True"
+                                                        IsReadOnly="{Binding IsLocked}"
+                                                        IsVisible="{Binding IsEditing}"
+                                                        MaxLength="{Binding MaxLength}"
+                                                        PlaceholderText="{x:Static res:Strings.NotePlaceholder}"
+                                                        Text="{Binding Text}"
+                                                        TextWrapping="Wrap" />
+                                                    <md:MarkdownScrollViewer IsVisible="{Binding IsPreview}" Markdown="{Binding Text}">
+                                                        <md:MarkdownScrollViewer.Plugins>
+                                                            <md:MdAvPlugins HyperlinkCommand="{x:Static vm:NoteLinks.OpenCommand}" />
+                                                        </md:MarkdownScrollViewer.Plugins>
+                                                    </md:MarkdownScrollViewer>
+                                                    <TextBlock
+                                                        Classes="meta"
+                                                        IsVisible="{Binding Failed}"
+                                                        Text="{x:Static res:Strings.NoteSaveFailed}" />
+                                                    <StackPanel Classes="inline">
+                                                        <Button Classes="secondary" Command="{Binding TogglePreviewCommand}">
+                                                            <Grid>
+                                                                <TextBlock
+                                                                    Classes="body"
+                                                                    IsVisible="{Binding IsEditing}"
+                                                                    Text="{x:Static res:Strings.NotePreview}" />
+                                                                <TextBlock
+                                                                    Classes="body"
+                                                                    IsVisible="{Binding IsPreview}"
+                                                                    Text="{x:Static res:Strings.NoteEdit}" />
+                                                            </Grid>
+                                                        </Button>
+                                                        <Button
+                                                            Classes="primary"
+                                                            Command="{Binding SaveCommand}"
+                                                            IsVisible="{Binding IsEditing}">
+                                                            <TextBlock Classes="body" Text="{x:Static res:Strings.Save}" />
+                                                        </Button>
+                                                    </StackPanel>
                                                 </StackPanel>
                                             </StackPanel>
                                         </DataTemplate>

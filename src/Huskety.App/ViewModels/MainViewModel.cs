@@ -76,18 +76,21 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var selected = Lists.Selected;
-        if (await Tasks.ShowAsync(selected?.Id, selected?.Name ?? string.Empty))
+        var applied = await Tasks.ShowAsync(selected?.Id, selected?.Name ?? string.Empty);
+        if (Lists.Selected != selected)
+        {
+            return;
+        }
+
+        if (applied)
         {
             _shown = selected;
             return;
         }
 
-        if (Lists.Selected == selected)
-        {
-            _reverting = true;
-            Lists.Selected = _shown;
-            _reverting = false;
-        }
+        _reverting = true;
+        Lists.Selected = _shown;
+        _reverting = false;
     }
 
     private void UpdateTargets() =>

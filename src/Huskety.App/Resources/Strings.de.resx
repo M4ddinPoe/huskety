@@ -150,4 +150,7 @@
   <data name="NoteSaveFailed" xml:space="preserve">
     <value>Die Notiz konnte nicht gespeichert werden.</value>
   </data>
+  <data name="NoteLoadFailed" xml:space="preserve">
+    <value>Die Notiz konnte nicht geladen werden.</value>
+  </data>
 </root>

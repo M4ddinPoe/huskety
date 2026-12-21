@@ -100,6 +100,8 @@ public static class Strings
 
     public static string NoteSaveFailed => Get(nameof(NoteSaveFailed));
 
+    public static string NoteLoadFailed => Get(nameof(NoteLoadFailed));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 
