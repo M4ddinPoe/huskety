@@ -102,6 +102,40 @@ public static class Strings
 
     public static string NoteLoadFailed => Get(nameof(NoteLoadFailed));
 
+    public static string DueToggle => Get(nameof(DueToggle));
+
+    public static string DueDate => Get(nameof(DueDate));
+
+    public static string DueTime => Get(nameof(DueTime));
+
+    public static string DueClear => Get(nameof(DueClear));
+
+    public static string DueOverdue => Get(nameof(DueOverdue));
+
+    public static string DueSaveFailed => Get(nameof(DueSaveFailed));
+
+    public static string ReminderTitle => Get(nameof(ReminderTitle));
+
+    public static string ReminderBefore => Get(nameof(ReminderBefore));
+
+    public static string ReminderFixed => Get(nameof(ReminderFixed));
+
+    public static string ReminderClear => Get(nameof(ReminderClear));
+
+    public static string ReminderNone => Get(nameof(ReminderNone));
+
+    public static string ReminderAtDue => Get(nameof(ReminderAtDue));
+
+    public static string ReminderHourBefore => Get(nameof(ReminderHourBefore));
+
+    public static string ReminderDayBefore => Get(nameof(ReminderDayBefore));
+
+    public static string ReminderMinutesBefore => Get(nameof(ReminderMinutesBefore));
+
+    public static string ReminderSaveFailed => Get(nameof(ReminderSaveFailed));
+
+    public static string ReminderLoadFailed => Get(nameof(ReminderLoadFailed));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

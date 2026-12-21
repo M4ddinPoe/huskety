@@ -122,5 +122,8 @@ public sealed class NoteLockAndLoadTests
             LockedDuringMove = OnMove?.Invoke() ?? false;
             return inner.MoveAsync(id, targetListId, cancellationToken);
         }
+
+        public Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken) =>
+            inner.SetDueAsync(id, day, clock, cancellationToken);
     }
 }

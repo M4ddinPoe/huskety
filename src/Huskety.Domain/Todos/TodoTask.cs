@@ -6,7 +6,8 @@ public sealed record TodoTask(
     DateTimeOffset CreatedAt,
     Stamped<Guid> ListId,
     Stamped<string> Title,
-    Stamped<DateTimeOffset?> DueAt,
+    Stamped<DateOnly?> DueDate,
+    Stamped<TimeOnly?> DueTime,
     Stamped<bool> Completed,
     Stamped<Recurrence> Repeat,
     Stamped<long> SortOrder,
@@ -21,6 +22,7 @@ public sealed record TodoTask(
             new(listId, now),
             new(title, now),
             new(null, now),
+            new(null, now),
             new(false, now),
             new(Recurrence.None, now),
             new(sortOrder, now),
@@ -29,7 +31,35 @@ public sealed record TodoTask(
 
     public TodoTask Rename(string title, DateTimeOffset now) => this with { Title = Title.Set(title, now) };
 
-    public TodoTask SetDueAt(DateTimeOffset? dueAt, DateTimeOffset now) => this with { DueAt = DueAt.Set(dueAt, now) };
+    /// <summary>
+    /// Setzt die Faelligkeit als Tag mit freiwilliger Uhrzeit. Beides ist Wanduhrzeit ohne Zeitzone:
+    /// 9 Uhr bleibt 9 Uhr. Ohne Tag gibt es keine Uhrzeit. Nur geaenderte Felder werden neu gestempelt.
+    /// </summary>
+    public TodoTask SetDue(DateOnly? date, TimeOnly? time, DateTimeOffset now)
+    {
+        var clock = date is null ? null : time;
+        return this with
+        {
+            DueDate = DueDate.Value == date ? DueDate : DueDate.Set(date, now),
+            DueTime = DueTime.Value == clock ? DueTime : DueTime.Set(clock, now),
+        };
+    }
+
+    /// <summary>
+    /// Ueberfaellig ist eine offene Aufgabe ohne Uhrzeit ab dem Folgetag, mit Uhrzeit ab dieser Uhrzeit.
+    /// <paramref name="localNow"/> ist die aktuelle Wanduhrzeit des Geraets.
+    /// </summary>
+    public bool IsOverdue(DateTime localNow)
+    {
+        if (Completed.Value || DueDate.Value is not { } date)
+        {
+            return false;
+        }
+
+        return DueTime.Value is { } clock
+            ? date.ToDateTime(clock) <= localNow
+            : date < DateOnly.FromDateTime(localNow);
+    }
 
     public TodoTask SetCompleted(bool completed, DateTimeOffset now) => this with { Completed = Completed.Set(completed, now) };
 

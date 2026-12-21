@@ -65,6 +65,11 @@ public sealed partial class TaskItemViewModel : ObservableObject
 
     public void AttachNote(NoteViewModel note) => Note = note;
 
+    /// <summary>Faelligkeit und Erinnerung; null, wenn die Zeile ohne diese Dienste erzeugt wurde.</summary>
+    public ScheduleViewModel? Schedule { get; private set; }
+
+    public void AttachSchedule(ScheduleViewModel schedule) => Schedule = schedule;
+
     /// <summary>
     /// Wird vom Kontrollkaestchen nach dem Umschalten ausgeloest; <see cref="IsCompleted"/> ist dann schon aktuell.
     /// Klicks waehrend des Speicherns werden nachgezogen, bei einem Fehler springt das Haekchen auf den gespeicherten Stand zurueck.

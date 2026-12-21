@@ -153,4 +153,55 @@
   <data name="NoteLoadFailed" xml:space="preserve">
     <value>Die Notiz konnte nicht geladen werden.</value>
   </data>
+  <data name="DueToggle" xml:space="preserve">
+    <value>Fälligkeit und Erinnerung</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>Fällig am</value>
+  </data>
+  <data name="DueTime" xml:space="preserve">
+    <value>Uhrzeit (freiwillig)</value>
+  </data>
+  <data name="DueClear" xml:space="preserve">
+    <value>Fälligkeit entfernen</value>
+  </data>
+  <data name="DueOverdue" xml:space="preserve">
+    <value>Überfällig</value>
+  </data>
+  <data name="DueSaveFailed" xml:space="preserve">
+    <value>Die Fälligkeit konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="ReminderTitle" xml:space="preserve">
+    <value>Erinnerung</value>
+  </data>
+  <data name="ReminderBefore" xml:space="preserve">
+    <value>Vor der Fälligkeit</value>
+  </data>
+  <data name="ReminderFixed" xml:space="preserve">
+    <value>Oder zu einer festen Zeit</value>
+  </data>
+  <data name="ReminderClear" xml:space="preserve">
+    <value>Erinnerung entfernen</value>
+  </data>
+  <data name="ReminderNone" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="ReminderAtDue" xml:space="preserve">
+    <value>Zur Fälligkeit</value>
+  </data>
+  <data name="ReminderHourBefore" xml:space="preserve">
+    <value>1 Stunde vorher</value>
+  </data>
+  <data name="ReminderDayBefore" xml:space="preserve">
+    <value>1 Tag vorher</value>
+  </data>
+  <data name="ReminderMinutesBefore" xml:space="preserve">
+    <value>{0} Minuten vorher</value>
+  </data>
+  <data name="ReminderSaveFailed" xml:space="preserve">
+    <value>Die Erinnerung konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="ReminderLoadFailed" xml:space="preserve">
+    <value>Die Erinnerung konnte nicht geladen werden.</value>
+  </data>
 </root>

@@ -15,4 +15,10 @@ public interface ITaskService
 
     /// <summary>Verschiebt eine Aufgabe ans Ende einer anderen Liste, auch vom oder zum Eingang.</summary>
     Task MoveAsync(Guid id, Guid targetListId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Setzt die Faelligkeit: Tag mit freiwilliger Uhrzeit; ohne Tag entfaellt die Faelligkeit.
+    /// Eine Uhrzeit ohne Tag ist ungueltig (<see cref="ArgumentException"/>). Liefert den gespeicherten Stand.
+    /// </summary>
+    Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken);
 }

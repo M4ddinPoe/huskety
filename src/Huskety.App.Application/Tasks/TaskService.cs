@@ -41,6 +41,26 @@ internal sealed class TaskService(
     public Task DeleteAsync(Guid id, CancellationToken cancellationToken) =>
         UpdateAsync(id, task => task.MarkDeleted(time.GetUtcNow()), cancellationToken);
 
+    public async Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken)
+    {
+        if (day is null && clock is not null)
+        {
+            throw new ArgumentException("Eine Uhrzeit braucht einen Tag.", nameof(clock));
+        }
+
+        var due = new DueDto(null, null, false);
+        await UpdateAsync(
+            id,
+            task =>
+            {
+                var changed = task.SetDue(day, clock, time.GetUtcNow());
+                due = ToDue(changed);
+                return changed;
+            },
+            cancellationToken);
+        return due;
+    }
+
     /// <summary>Haengt die Aufgabe ans Ende der Zielliste (auch vom und zum Eingang).</summary>
     public Task MoveAsync(Guid id, Guid targetListId, CancellationToken cancellationToken) =>
         gate.RunAsync(async () =>
@@ -76,7 +96,17 @@ internal sealed class TaskService(
             return true;
         }, cancellationToken);
 
-    private static TaskDto ToDto(TodoTask task, bool hasNote) => new(task.Id, task.Title.Value, task.Completed.Value, hasNote);
+    private TaskDto ToDto(TodoTask task, bool hasNote) => new(
+        task.Id,
+        task.Title.Value,
+        task.Completed.Value,
+        hasNote,
+        task.DueDate.Value,
+        task.DueTime.Value,
+        task.IsOverdue(time.GetLocalNow().DateTime));
+
+    private DueDto ToDue(TodoTask task) =>
+        new(task.DueDate.Value, task.DueTime.Value, task.IsOverdue(time.GetLocalNow().DateTime));
 
     private static string RequireTitle(string title)
     {

@@ -134,4 +134,7 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
         await inner.MoveAsync(id, targetListId, cancellationToken);
     }
+
+    public Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken) =>
+        inner.SetDueAsync(id, day, clock, cancellationToken);
 }
