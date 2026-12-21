@@ -11,7 +11,7 @@ internal sealed class TaskService(
     public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken)
     {
         var ordered = await OrderedAsync(listId, cancellationToken);
-        var withNote = await notes.ListTaskIdsWithNoteAsync(cancellationToken);
+        var withNote = await notes.ListTaskIdsWithNoteAsync(listId, cancellationToken);
         return ordered.Select(task => ToDto(task, withNote.Contains(task.Id))).ToList();
     }
 

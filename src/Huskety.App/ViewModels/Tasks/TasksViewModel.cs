@@ -44,6 +44,7 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
 
     public async Task ShowAsync(Guid? listId, string listName)
     {
+        await FlushNotesAsync();
         var generation = ++_generation;
         _listId = listId;
         ListName = listName;
@@ -61,6 +62,12 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
     private async Task ApplyLoadAsync(Guid? listId, int generation)
     {
         var (tasks, failed, stale) = await LoadStableAsync(listId, generation);
+        if (generation != _generation)
+        {
+            return;
+        }
+
+        await FlushNotesAsync();
         if (generation != _generation)
         {
             return;
@@ -84,6 +91,15 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
         if (stale && _mutations.Pending == 0)
         {
             _ = ApplyLoadAsync(listId, ++_generation);
+        }
+    }
+
+    /// <summary>Speichert offene Notizen, bevor <see cref="Items"/> ersetzt wird; ein Fehler (z. B. geloeschte Aufgabe) haelt den Wechsel nicht auf.</summary>
+    private async Task FlushNotesAsync()
+    {
+        foreach (var note in Items.Select(item => item.Note).OfType<NoteViewModel>().ToList())
+        {
+            await note.FlushAsync();
         }
     }
 

@@ -13,6 +13,7 @@ public sealed partial class NoteViewModel : ObservableObject
     private readonly Guid _taskId;
     private readonly INoteService _service;
     private readonly Action<bool> _hasNoteChanged;
+    private Task _saveChain = Task.CompletedTask;
     private string _savedText = string.Empty;
     private bool _loaded;
 
@@ -98,7 +99,25 @@ public sealed partial class NoteViewModel : ObservableObject
         return true;
     }
 
-    private async Task<bool> SaveCoreAsync()
+    /// <summary>Speichert einen noch nicht gespeicherten Text (z. B. vor dem Wechsel der Liste); false bei einem Fehler.</summary>
+    public Task<bool> FlushAsync() => _loaded ? SaveCoreAsync() : Task.FromResult(true);
+
+    /// <summary>Speichervorgaenge laufen nacheinander; jeder liest den aktuellen Text erst nach Erhalt der Sperre.</summary>
+    private Task<bool> SaveCoreAsync()
+    {
+        var queued = SaveAfterAsync(_saveChain);
+        _saveChain = queued;
+        return queued;
+    }
+
+    private async Task<bool> SaveAfterAsync(Task previous)
+    {
+        await previous;
+        return await SaveLockedAsync();
+    }
+
+    /// <summary>Faengt jeden Fehler ab, damit die Kette nie scheitert.</summary>
+    private async Task<bool> SaveLockedAsync()
     {
         if (Text == _savedText)
         {

@@ -25,6 +25,24 @@ public sealed class TasksViewModelTests
     }
 
     [Fact]
+    public async Task ShowAsync_Listenwechsel_SpeichertOffeneNotiz()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var first = await fixture.Service.CreateAsync("Eins", _none);
+        var second = await fixture.Service.CreateAsync("Zwei", _none);
+        var task = await fixture.TaskService.AddAsync(first.Id, "Aufgabe", _none);
+        var viewModel = new TasksViewModel(fixture.TaskService, fixture.NoteService);
+        await viewModel.ShowAsync(first.Id, first.Name);
+        var note = viewModel.Items[0].Note!;
+        await note.ToggleOpenCommand.ExecuteAsync(null);
+        note.Text = "Nicht gespeichert";
+
+        await viewModel.ShowAsync(second.Id, second.Name);
+
+        Assert.Equal("Nicht gespeichert", await fixture.NoteService.GetAsync(task.Id, _none));
+    }
+
+    [Fact]
     public async Task AddCommand_LeererTitel_KannNichtAusgefuehrtWerden()
     {
         using var fixture = await ListFixture.CreateAsync();

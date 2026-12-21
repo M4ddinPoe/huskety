@@ -83,6 +83,48 @@ public sealed class NoteViewModelTests
     }
 
     [Fact]
+    public async Task SaveCommand_ParalleleSpeicherungen_LaufenNacheinanderUndEndenMitNeuemText()
+    {
+        var service = new SlowNoteService();
+        var reported = new List<bool>();
+        var note = new NoteViewModel(Guid.NewGuid(), service, reported.Add) { Text = "eins" };
+
+        var first = note.SaveCommand.ExecuteAsync(null);
+        note.Text = "zwei";
+        var second = note.SaveCommand.ExecuteAsync(null);
+        service.Release();
+        await Task.WhenAll(first, second);
+
+        Assert.Equal(["eins", "zwei"], service.Saved);
+        Assert.Equal(1, service.MaxConcurrent);
+        Assert.Equal([true, true], reported);
+    }
+
+    [Fact]
     public void MaxLength_EntsprichtDemDienst() =>
         Assert.Equal(INoteService.MaxLength, new NoteViewModel(Guid.NewGuid(), null!, _ => { }).MaxLength);
+
+    private sealed class SlowNoteService : INoteService
+    {
+        private readonly TaskCompletionSource _gate = new();
+        private int _running;
+
+        public List<string> Saved { get; } = [];
+
+        public int MaxConcurrent { get; private set; }
+
+        public void Release() => _gate.TrySetResult();
+
+        public Task<string> GetAsync(Guid taskId, CancellationToken cancellationToken) => Task.FromResult(string.Empty);
+
+        public async Task<bool> SaveAsync(Guid taskId, string text, CancellationToken cancellationToken)
+        {
+            MaxConcurrent = Math.Max(MaxConcurrent, ++_running);
+            await _gate.Task;
+            await Task.Yield();
+            Saved.Add(text);
+            _running--;
+            return true;
+        }
+    }
 }

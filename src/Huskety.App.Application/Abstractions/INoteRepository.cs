@@ -4,9 +4,9 @@ namespace Huskety.App.Application.Abstractions;
 
 public interface INoteRepository : ISyncRepository<Note>
 {
-    /// <summary>Die Notiz einer Aufgabe; bevorzugt eine nicht geloeschte. Null, wenn es keine gibt.</summary>
+    /// <summary>Die Notiz einer Aufgabe; bevorzugt eine nicht geloeschte, davon die zuletzt geaenderte. Null, wenn es keine gibt.</summary>
     Task<Note?> FindByTaskAsync(Guid taskId, CancellationToken cancellationToken);
 
-    /// <summary>Kennungen aller Aufgaben mit einer nicht geloeschten Notiz.</summary>
-    Task<IReadOnlySet<Guid>> ListTaskIdsWithNoteAsync(CancellationToken cancellationToken);
+    /// <summary>Kennungen der Aufgaben einer Liste mit einer nicht geloeschten Notiz.</summary>
+    Task<IReadOnlySet<Guid>> ListTaskIdsWithNoteAsync(Guid listId, CancellationToken cancellationToken);
 }

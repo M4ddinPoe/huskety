@@ -101,6 +101,38 @@ public sealed class NoteServiceTests
         await Assert.ThrowsAsync<KeyNotFoundException>(() => fixture.NoteService.SaveAsync(Guid.NewGuid(), "x", _none));
     }
 
+    [Fact]
+    public async Task FindByTaskAsync_MehrereAktiveNotizen_LiefertDieZuletztGeaenderte()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var task = await AddTaskAsync(fixture);
+        var older = Huskety.Domain.Todos.Note.Create(task.Id, "alt", fixture.Clock);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
+        var newer = Huskety.Domain.Todos.Note.Create(task.Id, "neu", fixture.Clock);
+        await fixture.Notes.SaveAsync(newer, _none);
+        await fixture.Notes.SaveAsync(older.Edit("alt", fixture.Clock.GetUtcNow().AddMinutes(-5)), _none);
+
+        var found = await fixture.Notes.FindByTaskAsync(task.Id, _none);
+
+        Assert.Equal(newer.Id, found!.Id);
+    }
+
+    [Fact]
+    public async Task GetTasksAsync_NotizEinerAnderenListe_ZaehltNichtMit()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var first = await fixture.Service.CreateAsync("Eins", _none);
+        var second = await fixture.Service.CreateAsync("Zwei", _none);
+        var other = await fixture.TaskService.AddAsync(second.Id, "Andere", _none);
+        var own = await fixture.TaskService.AddAsync(first.Id, "Eigene", _none);
+        await fixture.NoteService.SaveAsync(other.Id, "Text", _none);
+
+        var tasks = await fixture.TaskService.GetTasksAsync(first.Id, _none);
+
+        Assert.Equal(own.Id, Assert.Single(tasks).Id);
+        Assert.False(tasks[0].HasNote);
+    }
+
     private static async Task<Huskety.App.Application.Tasks.TaskDto> AddTaskAsync(ListFixture fixture)
     {
         var list = await fixture.Service.CreateAsync("Liste", _none);
