@@ -29,11 +29,11 @@ public sealed class App : Avalonia.Application
                     activatable.Activated += (_, _) => viewModel.Today?.Refresh();
                 }
 
+                viewModel.Today?.Refresh();
                 break;
         }
 
         viewModel.Lists.LoadCommand.Execute(null);
-        viewModel.Today?.Refresh();
         base.OnFrameworkInitializationCompleted();
     }
 }
