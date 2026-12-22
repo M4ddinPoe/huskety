@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Abstractions;
@@ -37,7 +38,19 @@ public sealed partial class DateHintViewModel(IDateRecognizer? recognizer) : Obs
             _dismissed = false;
         }
 
-        Current = _dismissed || recognizer is null ? null : recognizer.Recognize(text);
+        Current = _dismissed || recognizer is null ? null : Recognize(recognizer, text);
+    }
+
+    private static DateRecognition? Recognize(IDateRecognizer recognizer, string text)
+    {
+        try
+        {
+            return recognizer.Recognize(text);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return null;
+        }
     }
 
     [RelayCommand]

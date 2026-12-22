@@ -71,15 +71,16 @@ public sealed class DateRecognizerTests
     }
 
     [Theory]
-    [InlineData("Zahnarzt am 9:30 Montag")]
-    [InlineData("Dentist on 9:30 Monday")]
-    [InlineData("Geschenk am 9:30 24.12.")]
-    public void Recognize_UhrzeitZwischenPraefixUndTag_WirftNichtUndErkenntBeides(string text)
+    [InlineData("Zahnarzt am 9:30 Montag", "Zahnarzt")]
+    [InlineData("Dentist on 9:30 Monday", "Dentist")]
+    [InlineData("Geschenk am 9:30 24.12.", "Geschenk")]
+    public void Recognize_UhrzeitZwischenPraefixUndTag_EntferntPraefixAusTitel(string text, string title)
     {
         var result = _recognizer.Recognize(text);
 
         Assert.NotNull(result);
         Assert.Equal(new TimeOnly(9, 30), result.Time);
+        Assert.Equal(title, result.Title);
     }
 
     [Theory]

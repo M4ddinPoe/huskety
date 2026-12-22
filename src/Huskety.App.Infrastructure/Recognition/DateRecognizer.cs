@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Tasks;
 
@@ -10,6 +11,9 @@ namespace Huskety.App.Infrastructure.Recognition;
 internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
 {
     private static readonly char[] _edge = [' ', ',', ';', ':', '-'];
+
+    private static readonly Regex _prefix = new(
+        @"(?<!\w)(?:am|on)\s+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
 
     public DateRecognition? Recognize(string text)
     {
@@ -37,12 +41,22 @@ internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
     private static string Mask(string text, int index, int length) =>
         string.Concat(text.AsSpan(0, index), new string('\u0001', length), text.AsSpan(index + length));
 
+    /// <summary>Beginn eines unmittelbar vor der Uhrzeit stehenden "am"/"on", das zum Tag dahinter gehoert ("am 9:30 Montag").</summary>
+    private static int PrefixStart(string text, int index)
+    {
+        var match = _prefix.Match(text[..index]);
+        return match.Success ? match.Index : index;
+    }
+
     private static string Remove(string text, int dayIndex, int dayLength, Hit<TimeOnly>? clock)
     {
         var cuts = new List<(int Index, int Length)> { (dayIndex, dayLength) };
         if (clock is not null)
         {
-            cuts.Add((clock.Index, clock.Length));
+            var start = clock.Index + clock.Length <= dayIndex && string.IsNullOrWhiteSpace(text[(clock.Index + clock.Length)..dayIndex])
+                ? PrefixStart(text, clock.Index)
+                : clock.Index;
+            cuts.Add((start, clock.Index + clock.Length - start));
         }
 
         var rest = text;
