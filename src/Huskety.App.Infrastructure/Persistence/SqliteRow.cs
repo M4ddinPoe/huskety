@@ -24,6 +24,19 @@ internal sealed class SqliteRow(SqliteDataReader reader)
     public DateTimeOffset? NullableTime(string name) =>
         reader.IsDBNull(reader.GetOrdinal(name)) ? null : Time(name);
 
+    public DateOnly? NullableDate(string name) =>
+        reader.IsDBNull(reader.GetOrdinal(name))
+            ? null
+            : DateOnly.ParseExact(String(name), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    public TimeOnly? NullableClock(string name) =>
+        reader.IsDBNull(reader.GetOrdinal(name))
+            ? null
+            : TimeOnly.ParseExact(String(name), "HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+
+    public int? NullableInt(string name) =>
+        reader.IsDBNull(reader.GetOrdinal(name)) ? null : Int(name);
+
     public TEnum Enum<TEnum>(string name)
         where TEnum : struct, Enum => (TEnum)System.Enum.ToObject(typeof(TEnum), Long(name));
 

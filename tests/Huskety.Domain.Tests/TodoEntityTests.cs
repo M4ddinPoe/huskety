@@ -43,7 +43,8 @@ public sealed class TodoEntityTests
         var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));
 
         Assert.Equal(_t0, task.Title.UpdatedAt);
-        Assert.Equal(_t0, task.DueAt.UpdatedAt);
+        Assert.Equal(_t0, task.DueDate.UpdatedAt);
+        Assert.Equal(_t0, task.DueTime.UpdatedAt);
         Assert.Equal(_t0, task.Repeat.UpdatedAt);
         Assert.False(task.Deleted.Value);
     }
@@ -59,7 +60,44 @@ public sealed class TodoEntityTests
         Assert.Equal("B", renamed.Title.Value);
         Assert.Equal(later, renamed.Title.UpdatedAt);
         Assert.Equal(_t0, renamed.Completed.UpdatedAt);
-        Assert.Equal(_t0, renamed.DueAt.UpdatedAt);
+        Assert.Equal(_t0, renamed.DueDate.UpdatedAt);
+    }
+
+    [Fact]
+    public void SetDue_NurUhrzeitGeaendert_StempeltNurDieUhrzeit()
+    {
+        var day = new DateOnly(2026, 3, 14);
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0)).SetDue(day, null, _t0.AddMinutes(1));
+        var later = _t0.AddMinutes(5);
+
+        var changed = task.SetDue(day, new TimeOnly(9, 0), later);
+
+        Assert.Equal(_t0.AddMinutes(1), changed.DueDate.UpdatedAt);
+        Assert.Equal(later, changed.DueTime.UpdatedAt);
+        Assert.Equal(new TimeOnly(9, 0), changed.DueTime.Value);
+    }
+
+    [Fact]
+    public void SetDue_OhneTagMitUhrzeit_VerwirftDieUhrzeit()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));
+
+        var changed = task.SetDue(null, new TimeOnly(9, 0), _t0.AddMinutes(1));
+
+        Assert.Null(changed.DueDate.Value);
+        Assert.Null(changed.DueTime.Value);
+    }
+
+    [Fact]
+    public void Reschedule_GeloeschteErinnerung_WirdWiederhergestellt()
+    {
+        var reminder = Reminder.Create(Guid.NewGuid(), ReminderTrigger.Before(5), new ClockStub(_t0))
+            .MarkDeleted(_t0.AddMinutes(1));
+
+        var changed = reminder.Reschedule(ReminderTrigger.Before(10), _t0.AddMinutes(2));
+
+        Assert.False(changed.Deleted.Value);
+        Assert.Equal(10, changed.Trigger.Value.MinutesBefore);
     }
 
     [Fact]

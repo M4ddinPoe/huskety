@@ -7,7 +7,30 @@ namespace Huskety.App.Infrastructure.Persistence;
 /// </summary>
 internal static class SchemaScripts
 {
-    public static IReadOnlyList<string> All { get; } = [_initial, _listAppearance, _folders, _inbox];
+    public static IReadOnlyList<string> All { get; } = [_initial, _listAppearance, _folders, _inbox, _due];
+
+    /// <summary>
+    /// US-308: Faelligkeit als Tag und freiwillige Uhrzeit (Wanduhrzeit ohne Zeitzone, Text "yyyy-MM-dd" und "HH:mm:ss"),
+    /// Erinnerung als fester Tag mit Uhrzeit oder Minuten vor der Faelligkeit; hoechstens eine aktive Erinnerung je Aufgabe.
+    /// Es gab noch keine Nutzerdaten, die alten Spalten entfallen ohne Uebernahme.
+    /// </summary>
+    private const string _due = """
+        ALTER TABLE TodoTasks DROP COLUMN DueAt;
+        ALTER TABLE TodoTasks DROP COLUMN DueAtUpdatedAt;
+        ALTER TABLE TodoTasks ADD COLUMN DueDate TEXT NULL;
+        ALTER TABLE TodoTasks ADD COLUMN DueDateUpdatedAt INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE TodoTasks ADD COLUMN DueTime TEXT NULL;
+        ALTER TABLE TodoTasks ADD COLUMN DueTimeUpdatedAt INTEGER NOT NULL DEFAULT 0;
+        UPDATE TodoTasks SET DueDateUpdatedAt = CreatedAt, DueTimeUpdatedAt = CreatedAt;
+        DELETE FROM Reminders;
+        ALTER TABLE Reminders DROP COLUMN RemindAt;
+        ALTER TABLE Reminders DROP COLUMN RemindAtUpdatedAt;
+        ALTER TABLE Reminders ADD COLUMN TriggerDate TEXT NULL;
+        ALTER TABLE Reminders ADD COLUMN TriggerTime TEXT NULL;
+        ALTER TABLE Reminders ADD COLUMN TriggerMinutesBefore INTEGER NULL;
+        ALTER TABLE Reminders ADD COLUMN TriggerUpdatedAt INTEGER NOT NULL DEFAULT 0;
+        CREATE UNIQUE INDEX UX_Reminders_TaskId_Active ON Reminders (TaskId) WHERE Deleted = 0;
+        """;
 
     /// <summary>US-306: Eingang (feste Liste) und die Listenzuordnung einer Aufgabe als Feld mit eigenem Zeitstempel.</summary>
     private const string _inbox = """

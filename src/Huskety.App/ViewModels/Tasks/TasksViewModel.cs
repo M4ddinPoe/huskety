@@ -2,12 +2,14 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Notes;
+using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
 
 namespace Huskety.App.ViewModels.Tasks;
 
 /// <summary>Die Aufgaben der gewaehlten Liste. Das Eingabefeld bleibt nach dem Anlegen leer und bereit.</summary>
-public sealed partial class TasksViewModel(ITaskService service, INoteService? notes = null) : ObservableObject
+public sealed partial class TasksViewModel(
+    ITaskService service, INoteService? notes = null, IReminderService? reminders = null) : ObservableObject
 {
     private const int _maxLoadAttempts = 5;
 
@@ -261,17 +263,20 @@ public sealed partial class TasksViewModel(ITaskService service, INoteService? n
 
     private TaskItemViewModel Create(TaskDto task, Guid listId)
     {
+        void Mutation(bool started) => OnMutation(started, listId);
         var item = new TaskItemViewModel(
             task,
             service,
             row => RemoveAsync(row, listId),
-            started => OnMutation(started, listId),
+            Mutation,
             (row, target) => MovedAsync(row, listId, target));
         if (notes is not null)
         {
             item.AttachNote(new NoteViewModel(task.Id, notes, hasNote => item.HasNote = hasNote));
         }
 
+        var reminder = reminders is null ? null : new ReminderViewModel(task.Id, reminders, task.DueDate is not null);
+        item.AttachSchedule(new ScheduleViewModel(new DueViewModel(task, service, Mutation), reminder));
         return item;
     }
 

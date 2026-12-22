@@ -23,13 +23,42 @@ public sealed class TaskPersistenceTests : IDisposable
         var due = _clock.GetUtcNow().AddDays(3);
         var repeat = new Recurrence(2, RecurrenceUnit.Week, 0b0101010, due.AddYears(1));
         var task = TodoTask.Create(Guid.NewGuid(), "Milch", 7, _clock)
-            .SetDueAt(due, _clock.GetUtcNow().AddMinutes(1))
+            .SetDue(new DateOnly(2026, 3, 14), new TimeOnly(9, 0), _clock.GetUtcNow().AddMinutes(1))
             .SetRepeat(repeat, _clock.GetUtcNow().AddMinutes(2));
 
         await repository.SaveAsync(task, CancellationToken.None);
         var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
 
         Assert.Equal(task, loaded);
+    }
+
+    [Fact]
+    public async Task SaveAsync_FaelligkeitNurMitTag_BleibtOhneUhrzeit()
+    {
+        var repository = await OpenRepositoryAsync();
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock)
+            .SetDue(new DateOnly(2026, 3, 14), null, _clock.GetUtcNow().AddMinutes(1));
+
+        await repository.SaveAsync(task, CancellationToken.None);
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(new DateOnly(2026, 3, 14), loaded.DueDate.Value);
+        Assert.Null(loaded.DueTime.Value);
+    }
+
+    [Fact]
+    public async Task SaveAsync_FaelligkeitMitUhrzeit_SpeichertWanduhrzeitOhneZeitzone()
+    {
+        var repository = await OpenRepositoryAsync();
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock)
+            .SetDue(new DateOnly(2026, 3, 14), new TimeOnly(9, 0), _clock.GetUtcNow().AddMinutes(1));
+
+        await repository.SaveAsync(task, CancellationToken.None);
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(new TimeOnly(9, 0), loaded.DueTime.Value);
     }
 
     [Fact]

@@ -65,11 +65,36 @@ public sealed class OtherEntityPersistenceTests : IDisposable
     {
         await MigrateAsync();
         var repository = new SqliteReminderRepository(_database.Connections);
-        var reminder = Reminder.Create(Guid.NewGuid(), _clock.GetUtcNow().AddDays(1), _clock);
+        var reminder = Reminder.Create(Guid.NewGuid(), ReminderTrigger.At(new DateOnly(2026, 3, 14), new TimeOnly(9, 0)), _clock);
 
         await repository.SaveAsync(reminder, CancellationToken.None);
 
         Assert.Equal(reminder, await repository.FindAsync(reminder.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_ErinnerungVorFaelligkeit_WirdUnveraendertGelesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteReminderRepository(_database.Connections);
+        var reminder = Reminder.Create(Guid.NewGuid(), ReminderTrigger.Before(15), _clock);
+
+        await repository.SaveAsync(reminder, CancellationToken.None);
+
+        Assert.Equal(reminder, await repository.FindAsync(reminder.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_ZweiAktiveErinnerungenZurSelbenAufgabe_WirdAbgewiesen()
+    {
+        await MigrateAsync();
+        var repository = new SqliteReminderRepository(_database.Connections);
+        var taskId = Guid.NewGuid();
+        await repository.SaveAsync(Reminder.Create(taskId, ReminderTrigger.Before(5), _clock), CancellationToken.None);
+
+        var second = Reminder.Create(taskId, ReminderTrigger.Before(10), _clock);
+
+        await Assert.ThrowsAnyAsync<Exception>(() => repository.SaveAsync(second, CancellationToken.None));
     }
 
     [Fact]

@@ -153,4 +153,55 @@
   <data name="NoteLoadFailed" xml:space="preserve">
     <value>The note could not be loaded.</value>
   </data>
+  <data name="DueToggle" xml:space="preserve">
+    <value>Due date and reminder</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="DueTime" xml:space="preserve">
+    <value>Time (optional)</value>
+  </data>
+  <data name="DueClear" xml:space="preserve">
+    <value>Remove due date</value>
+  </data>
+  <data name="DueOverdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="DueSaveFailed" xml:space="preserve">
+    <value>The due date could not be saved.</value>
+  </data>
+  <data name="ReminderTitle" xml:space="preserve">
+    <value>Reminder</value>
+  </data>
+  <data name="ReminderBefore" xml:space="preserve">
+    <value>Before the due date</value>
+  </data>
+  <data name="ReminderFixed" xml:space="preserve">
+    <value>Or at a fixed time</value>
+  </data>
+  <data name="ReminderClear" xml:space="preserve">
+    <value>Remove reminder</value>
+  </data>
+  <data name="ReminderNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ReminderAtDue" xml:space="preserve">
+    <value>At the due time</value>
+  </data>
+  <data name="ReminderHourBefore" xml:space="preserve">
+    <value>1 hour before</value>
+  </data>
+  <data name="ReminderDayBefore" xml:space="preserve">
+    <value>1 day before</value>
+  </data>
+  <data name="ReminderMinutesBefore" xml:space="preserve">
+    <value>{0} minutes before</value>
+  </data>
+  <data name="ReminderSaveFailed" xml:space="preserve">
+    <value>The reminder could not be saved.</value>
+  </data>
+  <data name="ReminderLoadFailed" xml:space="preserve">
+    <value>The reminder could not be loaded.</value>
+  </data>
 </root>

@@ -11,7 +11,8 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
     [
         "Id", "CreatedAt", "ListId", "ListIdUpdatedAt",
         "Title", "TitleUpdatedAt",
-        "DueAt", "DueAtUpdatedAt",
+        "DueDate", "DueDateUpdatedAt",
+        "DueTime", "DueTimeUpdatedAt",
         "Completed", "CompletedUpdatedAt",
         "RepeatInterval", "RepeatUnit", "RepeatWeekdays", "RepeatEndsAt", "RepeatUpdatedAt",
         "SortOrder", "SortOrderUpdatedAt",
@@ -57,7 +58,8 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
         parameters.Add("CreatedAt", entity.CreatedAt);
         parameters.AddStamped("ListId", entity.ListId);
         parameters.AddStamped("Title", entity.Title);
-        parameters.AddStamped("DueAt", entity.DueAt);
+        parameters.AddStamped("DueDate", entity.DueDate);
+        parameters.AddStamped("DueTime", entity.DueTime);
         parameters.AddStamped("Completed", entity.Completed);
         BindRepeat(parameters, entity.Repeat);
         parameters.AddStamped("SortOrder", entity.SortOrder);
@@ -69,7 +71,8 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
         row.Time("CreatedAt"),
         row.Stamped("ListId", row.Guid),
         row.Stamped("Title", row.String),
-        row.Stamped("DueAt", row.NullableTime),
+        row.Stamped("DueDate", row.NullableDate),
+        row.Stamped("DueTime", row.NullableClock),
         row.Stamped("Completed", row.Bool),
         ReadRepeat(row),
         row.Stamped("SortOrder", row.Long),

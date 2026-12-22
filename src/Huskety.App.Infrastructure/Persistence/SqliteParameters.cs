@@ -22,6 +22,8 @@ internal sealed class SqliteParameters(SqliteCommand command)
         Guid guid => guid.ToString(),
         bool flag => flag ? 1L : 0L,
         DateTimeOffset time => time.UtcTicks,
+        DateOnly day => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+        TimeOnly clock => clock.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture),
         Enum option => System.Convert.ToInt64(option, System.Globalization.CultureInfo.InvariantCulture),
         int number => (long)number,
         _ => value,

@@ -1,6 +1,7 @@
 using Huskety.App.Application;
 using Huskety.App.Application.Lists;
 using Huskety.App.Application.Notes;
+using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
 using Huskety.App.Infrastructure.Persistence;
 using Huskety.App.Tests.Persistence;
@@ -21,8 +22,10 @@ internal sealed class ListFixture : IDisposable
         Tasks = new SqliteTaskRepository(_database.Connections);
         Service = new ListService(Lists, Tasks, _gate, Clock);
         Notes = new SqliteNoteRepository(_database.Connections);
-        TaskService = new TaskService(Tasks, Lists, Notes, _gate, Clock);
+        Reminders = new SqliteReminderRepository(_database.Connections);
+        TaskService = new TaskService(Tasks, Lists, Notes, Reminders, _gate, Clock);
         NoteService = new NoteService(Notes, Tasks, _gate, Clock);
+        ReminderService = new ReminderService(Reminders, Tasks, _gate, Clock);
         FolderRepository = new SqliteFolderRepository(_database.Connections);
         Folders = new FolderService(FolderRepository, Lists, Clock);
     }
@@ -40,6 +43,10 @@ internal sealed class ListFixture : IDisposable
     public SqliteNoteRepository Notes { get; }
 
     public NoteService NoteService { get; }
+
+    public SqliteReminderRepository Reminders { get; }
+
+    public ReminderService ReminderService { get; }
 
     public SqliteFolderRepository FolderRepository { get; }
 
