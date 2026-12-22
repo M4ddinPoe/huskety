@@ -136,6 +136,12 @@ public static class Strings
 
     public static string ReminderLoadFailed => Get(nameof(ReminderLoadFailed));
 
+    public static string DateHintDue => Get(nameof(DateHintDue));
+
+    public static string DateHintDueTime => Get(nameof(DateHintDueTime));
+
+    public static string DateHintDismiss => Get(nameof(DateHintDismiss));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

@@ -275,7 +275,28 @@
         <Grid
             Grid.Row="2"
             ColumnDefinitions="*,Auto"
-            RowDefinitions="Auto,Auto">
+            RowDefinitions="Auto,Auto,Auto">
+            <Grid
+                Grid.Row="2"
+                Grid.ColumnSpan="2"
+                x:DataType="vm:DateHintViewModel"
+                ColumnDefinitions="*,Auto"
+                DataContext="{Binding Hint}"
+                IsVisible="{Binding IsVisible}">
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Classes="meta"
+                    Text="{Binding Summary}"
+                    TextWrapping="Wrap" />
+                <Button
+                    Grid.Column="1"
+                    Classes="iconButton"
+                    Command="{Binding DismissCommand}"
+                    ToolTip.Tip="{x:Static res:Strings.DateHintDismiss}">
+                    <lucide:LucideIcon Classes="glyph" Kind="X" />
+                </Button>
+            </Grid>
             <TextBlock
                 Grid.Row="1"
                 Grid.ColumnSpan="2"

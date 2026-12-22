@@ -1,5 +1,6 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Infrastructure.Persistence;
+using Huskety.App.Infrastructure.Recognition;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -28,6 +29,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<INoteRepository, SqliteNoteRepository>();
         services.AddSingleton<IReminderRepository, SqliteReminderRepository>();
         services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<IDateRecognizer, DateRecognizer>();
         return services;
     }
 }
