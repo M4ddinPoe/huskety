@@ -54,11 +54,26 @@ internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
         var clockEnd = clock.Index + clock.Length;
         if (clockEnd <= day.Index)
         {
-            return string.IsNullOrWhiteSpace(text[clockEnd..day.Index]);
+            return IsSeparator(text[clockEnd..day.Index]);
         }
 
         var dayEnd = day.Index + day.Length;
-        return dayEnd <= clockStart && string.IsNullOrWhiteSpace(text[dayEnd..clockStart]);
+        return dayEnd <= clockStart && IsSeparator(text[dayEnd..clockStart]);
+    }
+
+    /// <summary>Nur Leerraum und Satzzeichen ("9:30, Montag").</summary>
+    private static bool IsSeparator(string gap) => gap.Trim(_edge).Length == 0;
+
+    /// <summary>Ende der Uhrzeit samt direkt folgender Trennzeichen, damit kein einzelnes Komma uebrig bleibt.</summary>
+    private static int CutEnd(string text, Hit<TimeOnly> clock)
+    {
+        var end = clock.Index + clock.Length;
+        while (end < text.Length && Array.IndexOf(_edge, text[end]) >= 0)
+        {
+            end++;
+        }
+
+        return end;
     }
 
     private static string Remove(string text, int dayIndex, int dayLength, Hit<TimeOnly>? clock)
@@ -67,8 +82,10 @@ internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
         if (clock is not null)
         {
             var prefixed = PrefixStart(text, clock.Index);
-            var start = IsAdjacent(text, clock, prefixed, (dayIndex, dayLength)) ? prefixed : clock.Index;
-            cuts.Add((start, clock.Index + clock.Length - start));
+            var adjacent = IsAdjacent(text, clock, prefixed, (dayIndex, dayLength));
+            var start = adjacent ? prefixed : clock.Index;
+            var end = adjacent ? CutEnd(text, clock) : clock.Index + clock.Length;
+            cuts.Add((start, end - start));
         }
 
         var rest = text;

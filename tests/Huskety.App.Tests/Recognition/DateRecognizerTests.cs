@@ -74,6 +74,9 @@ public sealed class DateRecognizerTests
     [InlineData("Zahnarzt am 9:30 Montag", "Zahnarzt")]
     [InlineData("Dentist on 9:30 Monday", "Dentist")]
     [InlineData("Geschenk am 9:30 24.12.", "Geschenk")]
+    [InlineData("Zahnarzt am 9:30, Montag", "Zahnarzt")]
+    [InlineData("Zahnarzt am 9:30, Montag Termin", "Zahnarzt Termin")]
+    [InlineData("Dentist on 9:30; Monday", "Dentist")]
     public void Recognize_UhrzeitZwischenPraefixUndTag_EntferntPraefixAusTitel(string text, string title)
     {
         var result = _recognizer.Recognize(text);
