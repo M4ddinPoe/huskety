@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
@@ -9,11 +10,13 @@ namespace Huskety.App.ViewModels.Tasks;
 
 /// <summary>Die Aufgaben der gewaehlten Liste. Das Eingabefeld bleibt nach dem Anlegen leer und bereit.</summary>
 public sealed partial class TasksViewModel(
-    ITaskService service, INoteService? notes = null, IReminderService? reminders = null) : ObservableObject
+    ITaskService service, INoteService? notes = null, IReminderService? reminders = null, IDateRecognizer? recognizer = null)
+    : ObservableObject
 {
     private const int _maxLoadAttempts = 5;
 
     private readonly TaskMutationTracker _mutations = new();
+    private readonly TaskCreator _creator = new(service, reminders);
     private Guid? _listId;
     private int _generation;
     private bool _adding;
@@ -33,6 +36,9 @@ public sealed partial class TasksViewModel(
     /// <summary>Wahr, wenn das Anlegen scheiterte; der eingetippte Titel bleibt im Eingabefeld erhalten.</summary>
     [ObservableProperty]
     private bool _addFailed;
+
+    /// <summary>Die erkannte Faelligkeit im eingetippten Titel, sichtbar vor dem Speichern.</summary>
+    public DateHintViewModel Hint { get; } = new(recognizer);
 
     public ObservableCollection<TaskItemViewModel> Items { get; } = [];
 
@@ -199,9 +205,10 @@ public sealed partial class TasksViewModel(
     private async Task AddCoreAsync(Guid listId)
     {
         var title = NewTitle;
+        var recognition = Hint.Current;
         AddFailed = false;
         OnMutation(true, listId);
-        var task = await TryAddAsync(listId, title);
+        var task = await TryAddAsync(listId, title, recognition);
         OnMutation(false, listId);
         if (task is null)
         {
@@ -228,11 +235,13 @@ public sealed partial class TasksViewModel(
         Changed();
     }
 
-    private async Task<TaskDto?> TryAddAsync(Guid listId, string title)
+    partial void OnNewTitleChanged(string value) => Hint.Update(value);
+
+    private async Task<TaskDto?> TryAddAsync(Guid listId, string title, DateRecognition? recognition)
     {
         try
         {
-            return await service.AddAsync(listId, title, CancellationToken.None);
+            return await _creator.CreateAsync(listId, title, recognition);
         }
         catch (Exception)
         {

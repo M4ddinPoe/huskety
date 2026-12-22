@@ -1,0 +1,53 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Tasks;
+
+namespace Huskety.App.Infrastructure.Recognition;
+
+/// <summary>
+/// Erkennt Tag und Uhrzeit im Titel ("Morgen 9 Uhr Zahnarzt" ergibt "Zahnarzt", morgen, 9:00).
+/// Eine Uhrzeit ohne Tag wird nicht erkannt; bleibt kein Titel uebrig, gibt es keine Erkennung.
+/// </summary>
+internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
+{
+    private static readonly char[] _edge = [' ', ',', ';', ':', '-'];
+
+    public DateRecognition? Recognize(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var today = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
+        var clock = TimeRules.Find(text);
+        var day = DateRules.Find(clock is null ? text : Mask(text, clock.Index, clock.Length), today);
+        if (day is null)
+        {
+            return null;
+        }
+
+        var title = Remove(text, day.Index, day.Length, clock);
+        return title.Length == 0 ? null : new DateRecognition(title, day.Value, clock?.Value);
+    }
+
+    /// <summary>Blendet die Uhrzeit aus, damit z. B. das "am" in "9 am Montag" nicht zum Datum gezaehlt wird. Positionen bleiben gleich.</summary>
+    private static string Mask(string text, int index, int length) =>
+        string.Concat(text.AsSpan(0, index), new string(' ', length), text.AsSpan(index + length));
+
+    private static string Remove(string text, int dayIndex, int dayLength, Hit<TimeOnly>? clock)
+    {
+        var cuts = new List<(int Index, int Length)> { (dayIndex, dayLength) };
+        if (clock is not null)
+        {
+            cuts.Add((clock.Index, clock.Length));
+        }
+
+        var rest = text;
+        foreach (var (index, length) in cuts.OrderByDescending(cut => cut.Index))
+        {
+            rest = rest.Remove(index, length);
+        }
+
+        return string.Join(' ', rest.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Trim(_edge);
+    }
+}

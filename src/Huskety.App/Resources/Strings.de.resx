@@ -201,6 +201,15 @@
   <data name="ReminderSaveFailed" xml:space="preserve">
     <value>Die Erinnerung konnte nicht gespeichert werden.</value>
   </data>
+  <data name="DateHintDue" xml:space="preserve">
+    <value>Fällig: {0}</value>
+  </data>
+  <data name="DateHintDueTime" xml:space="preserve">
+    <value>Fällig: {0}, {1} · Erinnerung um {1}</value>
+  </data>
+  <data name="DateHintDismiss" xml:space="preserve">
+    <value>Erkanntes Datum verwerfen</value>
+  </data>
   <data name="ReminderLoadFailed" xml:space="preserve">
     <value>Die Erinnerung konnte nicht geladen werden.</value>
   </data>
