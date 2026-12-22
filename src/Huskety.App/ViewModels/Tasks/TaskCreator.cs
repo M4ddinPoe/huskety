@@ -41,8 +41,9 @@ internal sealed class TaskCreator(ITaskService service, IReminderService? remind
     private async Task<TaskDto> FallbackAsync(TaskDto task, string text)
     {
         await TryAsync(() => service.SetDueAsync(task.Id, null, null, CancellationToken.None));
-        var renamed = await TryAsync(() => service.RenameAsync(task.Id, text, CancellationToken.None));
-        return renamed ? task with { Title = text.Trim() } : task;
+        var title = text.Trim();
+        var renamed = await TryAsync(() => service.RenameAsync(task.Id, title, CancellationToken.None));
+        return renamed ? task with { Title = title } : task;
     }
 
     private static async Task<bool> TryAsync(Func<Task> action)

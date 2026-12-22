@@ -51,7 +51,7 @@ internal static class DateRules
         @"(?<!\w)in\s+(\d{1,3})\s+(tage|tagen|tag|wochen|woche|days|day|weeks|week)(?!\w)", _options, _timeout);
 
     private static readonly Regex _weekday = new(
-        @"(?<!\w)(?:(?:am|on|next|nächsten|naechsten)\s+)?(" + string.Join('|', _weekdays.Keys) + @")(?!\w)", _options, _timeout);
+        @"(?<!\w)(?:(am|on|next|nächsten|naechsten)\s+)?(" + string.Join('|', _weekdays.Keys) + @")(?!\w)", _options, _timeout);
 
     private static readonly Regex _numeric = new(
         @"(?<![\w.])" + _on + @"(\d{1,2})\.(\d{1,2})\.(\d{4})?(?!\w)", _options, _timeout);
@@ -92,8 +92,25 @@ internal static class DateRules
             return null;
         }
 
-        var distance = (((int)_weekdays[match.Groups[1].Value] - (int)today.DayOfWeek) + 7) % 7;
+        var target = _weekdays[match.Groups[2].Value];
+        if (match.Groups[1].Success && !IsOn(match.Groups[1].Value))
+        {
+            return Of(match, InNextWeek(today, target));
+        }
+
+        var distance = (((int)target - (int)today.DayOfWeek) + 7) % 7;
         return Of(match, today.AddDays(distance == 0 ? 7 : distance));
+    }
+
+    private static bool IsOn(string prefix) =>
+        prefix.Equals("am", StringComparison.OrdinalIgnoreCase) || prefix.Equals("on", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>"next monday" / "naechsten Montag": der Wochentag in der Kalenderwoche (Montag bis Sonntag) nach der heutigen.</summary>
+    private static DateOnly InNextWeek(DateOnly today, DayOfWeek target)
+    {
+        var sinceMonday = ((int)today.DayOfWeek + 6) % 7;
+        var targetOffset = ((int)target + 6) % 7;
+        return today.AddDays(7 - sinceMonday + targetOffset);
     }
 
     private static Hit<DateOnly>? Numeric(string text, DateOnly today)

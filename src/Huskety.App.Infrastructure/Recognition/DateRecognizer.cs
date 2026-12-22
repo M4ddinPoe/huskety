@@ -48,14 +48,26 @@ internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
         return match.Success ? match.Index : index;
     }
 
+    /// <summary>Uhrzeit (samt Praefix ab <paramref name="clockStart"/>) und Tag stehen nur durch Leerraum getrennt nebeneinander.</summary>
+    private static bool IsAdjacent(string text, Hit<TimeOnly> clock, int clockStart, (int Index, int Length) day)
+    {
+        var clockEnd = clock.Index + clock.Length;
+        if (clockEnd <= day.Index)
+        {
+            return string.IsNullOrWhiteSpace(text[clockEnd..day.Index]);
+        }
+
+        var dayEnd = day.Index + day.Length;
+        return dayEnd <= clockStart && string.IsNullOrWhiteSpace(text[dayEnd..clockStart]);
+    }
+
     private static string Remove(string text, int dayIndex, int dayLength, Hit<TimeOnly>? clock)
     {
         var cuts = new List<(int Index, int Length)> { (dayIndex, dayLength) };
         if (clock is not null)
         {
-            var start = clock.Index + clock.Length <= dayIndex && string.IsNullOrWhiteSpace(text[(clock.Index + clock.Length)..dayIndex])
-                ? PrefixStart(text, clock.Index)
-                : clock.Index;
+            var prefixed = PrefixStart(text, clock.Index);
+            var start = IsAdjacent(text, clock, prefixed, (dayIndex, dayLength)) ? prefixed : clock.Index;
             cuts.Add((start, clock.Index + clock.Length - start));
         }
 

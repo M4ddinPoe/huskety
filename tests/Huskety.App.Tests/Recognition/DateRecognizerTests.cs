@@ -84,6 +84,36 @@ public sealed class DateRecognizerTests
     }
 
     [Theory]
+    [InlineData("Zahnarzt morgen am 9:30", "Zahnarzt")]
+    [InlineData("Dentist tomorrow on 9:30", "Dentist")]
+    [InlineData("Zahnarzt am Montag am 9:30", "Zahnarzt")]
+    public void Recognize_PraefixVorUhrzeitNachTag_EntferntPraefixAusTitel(string text, string title)
+    {
+        var result = _recognizer.Recognize(text);
+
+        Assert.NotNull(result);
+        Assert.Equal(new TimeOnly(9, 30), result.Time);
+        Assert.Equal(title, result.Title);
+    }
+
+    /// <summary>Die Uhr steht hier auf Dienstag, 3. Maerz 2026.</summary>
+    [Theory]
+    [InlineData("Sport next friday", 2026, 3, 13)]
+    [InlineData("Sport nächsten Freitag", 2026, 3, 13)]
+    [InlineData("Sport friday", 2026, 3, 6)]
+    [InlineData("Sport next sunday", 2026, 3, 15)]
+    public void Recognize_NaechsterWochentag_LiegtInDerFolgewoche(string text, int year, int month, int day)
+    {
+        var clock = new TestClock();
+        clock.Advance(TimeSpan.FromDays(2));
+        var result = new DateRecognizer(clock).Recognize(text);
+
+        Assert.NotNull(result);
+        Assert.Equal("Sport", result.Title);
+        Assert.Equal(new DateOnly(year, month, day), result.Date);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("Milch kaufen")]
     [InlineData("Um 9 Uhr Zahnarzt")]
