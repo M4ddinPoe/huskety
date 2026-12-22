@@ -39,7 +39,8 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     public ObservableCollection<FolderItemViewModel> Folders { get; } = [];
 
     /// <summary>Die Kachel "Heute" ueber dem Eingang; wird vom Hauptfenster gesetzt.</summary>
-    public TodayViewModel? Today { get; set; }
+    [ObservableProperty]
+    private TodayViewModel? _today;
 
     public bool IsEmpty => Inbox is null && Items.Count == 0 && Folders.Count == 0;
 

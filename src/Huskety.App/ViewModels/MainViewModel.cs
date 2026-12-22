@@ -111,7 +111,10 @@ public sealed partial class MainViewModel : ObservableObject
 
         NotifyShown();
         _ = ShowSelectedAsync();
-        _ = Today?.ReloadAsync();
+        if (Today is not { IsSelected: true })
+        {
+            _ = Today?.ReloadAsync();
+        }
     }
 
     private void NotifyShown()
