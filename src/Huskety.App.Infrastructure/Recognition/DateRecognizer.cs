@@ -30,9 +30,12 @@ internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
         return title.Length == 0 ? null : new DateRecognition(title, day.Value, clock?.Value);
     }
 
-    /// <summary>Blendet die Uhrzeit aus, damit z. B. das "am" in "9 am Montag" nicht zum Datum gezaehlt wird. Positionen bleiben gleich.</summary>
+    /// <summary>
+    /// Blendet die Uhrzeit aus, damit z. B. das "am" in "9 am Montag" nicht zum Datum gezaehlt wird. Positionen bleiben gleich.
+    /// Statt Leerzeichen dient ein Steuerzeichen, damit kein Datumstreffer ueber die Uhrzeit hinweg ("am 9:30 Montag") laufen kann.
+    /// </summary>
     private static string Mask(string text, int index, int length) =>
-        string.Concat(text.AsSpan(0, index), new string(' ', length), text.AsSpan(index + length));
+        string.Concat(text.AsSpan(0, index), new string('\u0001', length), text.AsSpan(index + length));
 
     private static string Remove(string text, int dayIndex, int dayLength, Hit<TimeOnly>? clock)
     {

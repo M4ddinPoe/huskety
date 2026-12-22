@@ -71,12 +71,25 @@ public sealed class DateRecognizerTests
     }
 
     [Theory]
+    [InlineData("Zahnarzt am 9:30 Montag")]
+    [InlineData("Dentist on 9:30 Monday")]
+    [InlineData("Geschenk am 9:30 24.12.")]
+    public void Recognize_UhrzeitZwischenPraefixUndTag_WirftNichtUndErkenntBeides(string text)
+    {
+        var result = _recognizer.Recognize(text);
+
+        Assert.NotNull(result);
+        Assert.Equal(new TimeOnly(9, 30), result.Time);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("Milch kaufen")]
     [InlineData("Um 9 Uhr Zahnarzt")]
     [InlineData("morgen")]
     [InlineData("31.2. Termin")]
     [InlineData("Preis 3.50 Euro")]
+    [InlineData("Zahnarzt in 9:30 3 Tagen")]
     public void Recognize_KeinDatumOderKeinTitel_GibtNullZurueck(string text)
     {
         Assert.Null(_recognizer.Recognize(text));
