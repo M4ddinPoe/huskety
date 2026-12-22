@@ -213,4 +213,13 @@
   <data name="ReminderLoadFailed" xml:space="preserve">
     <value>Die Erinnerung konnte nicht geladen werden.</value>
   </data>
+  <data name="TodayTitle" xml:space="preserve">
+    <value>Heute</value>
+  </data>
+  <data name="TodayEmpty" xml:space="preserve">
+    <value>Heute ist nichts fällig. Genieße den Tag.</value>
+  </data>
+  <data name="TodayLoadFailed" xml:space="preserve">
+    <value>Die Aufgaben für heute konnten nicht geladen werden.</value>
+  </data>
 </root>

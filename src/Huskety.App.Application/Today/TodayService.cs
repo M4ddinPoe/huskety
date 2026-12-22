@@ -1,0 +1,39 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.Domain.Todos;
+
+namespace Huskety.App.Application.Today;
+
+internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository lists, TimeProvider time) : ITodayService
+{
+    public async Task<IReadOnlyList<TodayTaskDto>> GetTodayAsync(CancellationToken cancellationToken)
+    {
+        var now = time.GetLocalNow().DateTime;
+        var today = DateOnly.FromDateTime(now);
+        var visibleLists = (await lists.ListAsync(cancellationToken))
+            .Where(list => !list.Deleted.Value)
+            .ToDictionary(list => list.Id);
+        return (await tasks.ListAsync(cancellationToken))
+            .Where(task => IsDue(task, today) && visibleLists.ContainsKey(task.ListId.Value))
+            .Select(task => (Task: task, List: visibleLists[task.ListId.Value], Overdue: task.IsOverdue(now)))
+            .OrderByDescending(entry => entry.Overdue)
+            .ThenBy(entry => entry.Task.DueDate.Value)
+            .ThenBy(entry => entry.Task.DueTime.Value ?? TimeOnly.MaxValue)
+            .ThenBy(entry => entry.Task.CreatedAt)
+            .ThenBy(entry => entry.Task.Id)
+            .Select(entry => ToDto(entry.Task, entry.List, entry.Overdue))
+            .ToList();
+    }
+
+    private static bool IsDue(TodoTask task, DateOnly today) =>
+        !task.Deleted.Value && !task.Completed.Value && task.DueDate.Value is { } day && day <= today;
+
+    private static TodayTaskDto ToDto(TodoTask task, TodoList list, bool overdue) => new(
+        task.Id,
+        task.Title.Value,
+        list.Id,
+        list.Title.Value,
+        list.IsInbox,
+        task.DueDate.Value.GetValueOrDefault(),
+        task.DueTime.Value,
+        overdue);
+}

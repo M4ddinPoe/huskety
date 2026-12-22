@@ -142,6 +142,12 @@ public static class Strings
 
     public static string DateHintDismiss => Get(nameof(DateHintDismiss));
 
+    public static string TodayTitle => Get(nameof(TodayTitle));
+
+    public static string TodayEmpty => Get(nameof(TodayEmpty));
+
+    public static string TodayLoadFailed => Get(nameof(TodayLoadFailed));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

@@ -55,6 +55,25 @@
         <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
     </Style>
+    <Style Selector="Border.smartTile">
+        <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+    </Style>
+    <Style Selector="Border.smartTile.selectedRow">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+    </Style>
+    <Style Selector="Border.tileIcon">
+        <Setter Property="Width" Value="{StaticResource SizeTileIcon}" />
+        <Setter Property="Height" Value="{StaticResource SizeTileIcon}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusTileIcon}" />
+        <Setter Property="Background" Value="{DynamicResource TodaySubtleBrush}" />
+    </Style>
+    <Style Selector="Border.tileIcon lucide|LucideIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIcon}" />
+        <Setter Property="Foreground" Value="{DynamicResource TodayTextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="StackPanel.stack">
         <Setter Property="Spacing" Value="{StaticResource Space12}" />
     </Style>

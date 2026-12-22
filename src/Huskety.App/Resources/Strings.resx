@@ -213,4 +213,13 @@
   <data name="DateHintDismiss" xml:space="preserve">
     <value>Dismiss detected date</value>
   </data>
+  <data name="TodayTitle" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="TodayEmpty" xml:space="preserve">
+    <value>Nothing due today. Enjoy the day.</value>
+  </data>
+  <data name="TodayLoadFailed" xml:space="preserve">
+    <value>The tasks for today could not be loaded.</value>
+  </data>
 </root>

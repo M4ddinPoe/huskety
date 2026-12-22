@@ -18,14 +18,22 @@ public sealed class App : Avalonia.Application
         switch (ApplicationLifetime)
         {
             case IClassicDesktopStyleApplicationLifetime desktop:
-                desktop.MainWindow = new MainWindow { DataContext = viewModel };
+                var window = new MainWindow { DataContext = viewModel };
+                window.Activated += (_, _) => viewModel.Today?.Refresh();
+                desktop.MainWindow = window;
                 break;
             case ISingleViewApplicationLifetime singleView:
                 singleView.MainView = new MainView { DataContext = viewModel };
+                if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+                {
+                    activatable.Activated += (_, _) => viewModel.Today?.Refresh();
+                }
+
                 break;
         }
 
         viewModel.Lists.LoadCommand.Execute(null);
+        viewModel.Today?.Refresh();
         base.OnFrameworkInitializationCompleted();
     }
 }

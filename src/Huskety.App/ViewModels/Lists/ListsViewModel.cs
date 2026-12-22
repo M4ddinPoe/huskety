@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Lists;
 using Huskety.App.Resources;
+using Huskety.App.ViewModels.Today;
 
 namespace Huskety.App.ViewModels.Lists;
 
@@ -36,6 +37,9 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     public ObservableCollection<ListItemViewModel> Items { get; } = [];
 
     public ObservableCollection<FolderItemViewModel> Folders { get; } = [];
+
+    /// <summary>Die Kachel "Heute" ueber dem Eingang; wird vom Hauptfenster gesetzt.</summary>
+    public TodayViewModel? Today { get; set; }
 
     public bool IsEmpty => Inbox is null && Items.Count == 0 && Folders.Count == 0;
 
@@ -164,10 +168,7 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     }
 
     private void Rebuild(
-        IReadOnlyList<ListDto> lists,
-        IReadOnlyList<FolderDto> folders,
-        Dictionary<Guid, int> newer,
-        Guid? select)
+        IReadOnlyList<ListDto> lists, IReadOnlyList<FolderDto> folders, Dictionary<Guid, int> newer, Guid? select)
     {
         Selected = null;
         Inbox = null;

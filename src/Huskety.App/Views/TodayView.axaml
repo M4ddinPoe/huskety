@@ -1,0 +1,76 @@
+<UserControl
+    x:Class="Huskety.App.Views.TodayView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Today"
+    x:DataType="vm:TodayViewModel">
+    <Grid RowDefinitions="Auto,*">
+        <TextBlock
+            Grid.Row="0"
+            Classes="headline"
+            Text="{Binding Title}" />
+        <ScrollViewer Grid.Row="1">
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TodayItemViewModel">
+                        <Border Classes="taskRow">
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                                <CheckBox
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Command="{Binding ToggleCommand}"
+                                    IsChecked="{Binding IsCompleted}"
+                                    ToolTip.Tip="{x:Static res:Strings.ToggleTask}" />
+                                <TextBlock
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Classes="itemTitle"
+                                    Text="{Binding Title}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <StackPanel
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Classes="inline">
+                                    <TextBlock Classes="meta" Text="{Binding ListName}" />
+                                    <TextBlock Classes="meta" Text="{Binding DueText}" />
+                                    <lucide:LucideIcon
+                                        Classes="glyph"
+                                        IsVisible="{Binding IsOverdue}"
+                                        Kind="Clock" />
+                                    <TextBlock
+                                        Classes="overdue"
+                                        IsVisible="{Binding IsOverdue}"
+                                        Text="{x:Static res:Strings.DueOverdue}" />
+                                    <TextBlock
+                                        Classes="meta"
+                                        IsVisible="{Binding SaveFailed}"
+                                        Text="{x:Static res:Strings.TaskSaveFailed}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <TextBlock
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="meta"
+            IsVisible="{Binding IsEmpty}"
+            Text="{x:Static res:Strings.TodayEmpty}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="meta"
+            IsVisible="{Binding LoadFailed}"
+            Text="{x:Static res:Strings.TodayLoadFailed}"
+            TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

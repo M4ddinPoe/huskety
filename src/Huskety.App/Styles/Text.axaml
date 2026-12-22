@@ -7,6 +7,10 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
         <Setter Property="FontWeight" Value="{StaticResource FontWeightExtraBold}" />
     </Style>
+    <Style Selector="TextBlock.tileNumber">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTileNumber}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightExtraBold}" />
+    </Style>
     <Style Selector="TextBlock.title">
         <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
         <Setter Property="FontWeight" Value="{StaticResource FontWeightExtraBold}" />
