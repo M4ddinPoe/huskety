@@ -122,6 +122,39 @@ public sealed class TodayViewModelTests
     }
 
     [Fact]
+    public async Task ReloadAsync_LadenScheitert_ZeigtFehlerStattLeerzustand()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var viewModel = new TodayViewModel(new FailingTodayService(), fixture.TaskService, new ManualTimeProvider());
+
+        await viewModel.ReloadAsync();
+
+        Assert.True(viewModel.LoadFailed);
+        Assert.False(viewModel.IsEmpty);
+        Assert.Empty(viewModel.Items);
+    }
+
+    [Fact]
+    public async Task ToggleCommand_SpeichernScheitert_SetztHaekchenZurueckUndMeldetFehler()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var completedCalls = 0;
+        var dto = new TodayTaskDto(Guid.NewGuid(), "Milch", Guid.NewGuid(), "Einkauf", false, _today, null, false);
+        var item = new TodayItemViewModel(dto, new FailingTaskService(), _ =>
+        {
+            completedCalls++;
+            return Task.CompletedTask;
+        });
+
+        item.IsCompleted = true;
+        await item.ToggleCommand.ExecuteAsync(null);
+
+        Assert.False(item.IsCompleted);
+        Assert.True(item.SaveFailed);
+        Assert.Equal(0, completedCalls);
+    }
+
+    [Fact]
     public async Task Dispose_ZeitgeberLaeuft_StopptIhn()
     {
         using var fixture = await ListFixture.CreateAsync();

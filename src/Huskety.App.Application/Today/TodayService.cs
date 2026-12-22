@@ -12,7 +12,7 @@ internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository li
         var visibleLists = (await lists.ListAsync(cancellationToken))
             .Where(list => !list.Deleted.Value)
             .ToDictionary(list => list.Id);
-        return (await tasks.ListAsync(cancellationToken))
+        return (await tasks.ListOpenDueUntilAsync(today, cancellationToken))
             .Where(task => IsDue(task, today) && visibleLists.ContainsKey(task.ListId.Value))
             .Select(task => (Task: task, List: visibleLists[task.ListId.Value], Overdue: task.IsOverdue(now)))
             .OrderByDescending(entry => entry.Overdue)

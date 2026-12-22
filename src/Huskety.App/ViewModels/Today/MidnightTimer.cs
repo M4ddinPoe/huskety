@@ -39,8 +39,14 @@ internal sealed class MidnightTimer(TimeProvider time, Action elapsed) : IDispos
 
     private void OnElapsed()
     {
-        elapsed();
-        Restart();
+        try
+        {
+            elapsed();
+        }
+        finally
+        {
+            Restart();
+        }
     }
 
     private TimeSpan UntilNextMidnight()
@@ -53,7 +59,19 @@ internal sealed class MidnightTimer(TimeProvider time, Action elapsed) : IDispos
             next = next.AddHours(1);
         }
 
-        var delay = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(next, zone), TimeSpan.Zero) - now;
+        var delay = new DateTimeOffset(ToUtc(next, zone), TimeSpan.Zero) - now;
         return delay < _minimumDelay ? _minimumDelay : delay;
+    }
+
+    /// <summary>Bei doppelter Mitternacht (Zeitumstellung im Herbst) zaehlt das erste Auftreten, also der groesste UTC-Offset.</summary>
+    private static DateTime ToUtc(DateTime local, TimeZoneInfo zone)
+    {
+        if (!zone.IsAmbiguousTime(local))
+        {
+            return TimeZoneInfo.ConvertTimeToUtc(local, zone);
+        }
+
+        var offset = zone.GetAmbiguousTimeOffsets(local).Max();
+        return DateTime.SpecifyKind(local - offset, DateTimeKind.Utc);
     }
 }
