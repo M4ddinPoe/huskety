@@ -61,6 +61,9 @@ public sealed partial class TasksView : UserControl
         }
 
         _armed = true;
+
+        // Auch Maus und Stift behalten den Zeiger, damit ein Loslassen ausserhalb der View nicht verloren geht.
+        e.Pointer.Capture(this);
     }
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)

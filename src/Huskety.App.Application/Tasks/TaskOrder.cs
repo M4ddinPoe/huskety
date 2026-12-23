@@ -14,7 +14,8 @@ internal static class TaskOrder
 
     /// <summary>
     /// Aufsteigend nach Faelligkeitstag, am selben Tag Aufgaben ohne Uhrzeit zuerst, dann nach Uhrzeit.
-    /// Aufgaben ohne Datum folgen am Ende in eigener Reihenfolge. Erledigte Aufgaben bleiben an ihrer Stelle.
+    /// Aufgaben ohne Datum folgen am Ende in eigener Reihenfolge. Erledigte Aufgaben werden wie offene
+    /// nach ihrem Datum einsortiert.
     /// </summary>
     public static List<TodoTask> ByDate(IEnumerable<TodoTask> tasks) =>
         Manual(tasks)

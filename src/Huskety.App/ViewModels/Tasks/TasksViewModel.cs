@@ -76,8 +76,14 @@ public sealed partial class TasksViewModel(
         LoadFailed = false;
         AddFailed = false;
         SortFailed = false;
-        SortByDate = await ReadSortAsync(listId);
-        return generation != _generation ? ShowResult.Superseded : await ApplyLoadAsync(listId, generation);
+        var sortByDate = await ReadSortAsync(listId);
+        if (generation != _generation)
+        {
+            return ShowResult.Superseded;
+        }
+
+        SortByDate = sortByDate;
+        return await ApplyLoadAsync(listId, generation);
     }
 
     /// <summary>

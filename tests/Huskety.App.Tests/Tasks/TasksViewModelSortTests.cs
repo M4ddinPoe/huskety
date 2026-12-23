@@ -81,6 +81,28 @@ public sealed class TasksViewModelSortTests
     }
 
     [Fact]
+    public async Task ShowAsync_SortLesenUeberholt_UebernimmtSortierDerAelterenListeNicht()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var first = await fixture.Service.CreateAsync("Eins", _none);
+        var second = await fixture.Service.CreateAsync("Zwei", _none);
+        await fixture.TaskService.SetSortByDateAsync(first.Id, true, _none);
+        var gated = new GatedTaskService(fixture.TaskService);
+        var viewModel = new TasksViewModel(gated);
+        var gate = gated.HoldSortRead(first.Id);
+
+        var slow = viewModel.ShowAsync(first.Id, first.Name);
+        var result = await viewModel.ShowAsync(second.Id, second.Name);
+        gate.SetResult();
+        var slowResult = await slow;
+
+        Assert.Equal(ShowResult.Shown, result);
+        Assert.Equal(ShowResult.Superseded, slowResult);
+        Assert.False(viewModel.SortByDate);
+        Assert.True(viewModel.CanReorder);
+    }
+
+    [Fact]
     public async Task ResortAsync_FaelligkeitGeaendert_SortiertZeilenNeuOhneNeuaufbau()
     {
         using var fixture = await ListFixture.CreateAsync();

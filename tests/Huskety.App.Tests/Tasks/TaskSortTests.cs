@@ -55,6 +55,22 @@ public sealed class TaskSortTests
     }
 
     [Fact]
+    public async Task GetTasksAsync_NachDatumMitErledigten_SortiertErledigteWieOffene()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        var done = await fixture.TaskService.AddAsync(list.Id, "Erledigt", _none);
+        var open = await fixture.TaskService.AddAsync(list.Id, "Offen", _none);
+        await fixture.TaskService.SetDueAsync(done.Id, new DateOnly(2027, 1, 9), null, _none);
+        await fixture.TaskService.SetDueAsync(open.Id, new DateOnly(2027, 1, 3), null, _none);
+        await fixture.TaskService.SetCompletedAsync(done.Id, true, _none);
+
+        await fixture.TaskService.SetSortByDateAsync(list.Id, true, _none);
+
+        Assert.Equal(["Offen", "Erledigt"], (await fixture.TaskService.GetTasksAsync(list.Id, _none)).Select(task => task.Title));
+    }
+
+    [Fact]
     public async Task SetSortByDateAsync_ZurueckGeschaltet_EigeneReihenfolgeUnveraendert()
     {
         using var fixture = await ListFixture.CreateAsync();

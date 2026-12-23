@@ -131,7 +131,8 @@ zum ueberlagerten Bereich.
 
 ## Sortierung der Aufgaben
 
-Im Listenkopf sitzt rechts neben dem Titel ein `iconButton` mit der Beschriftung der aktuellen
-Sortierung ("Eigene Reihenfolge" oder "Nach Datum", Text statt nur Symbol). Ein Klick schaltet um.
+Im Listenkopf sitzt rechts neben dem Titel ein `meta`-Text mit der aktuellen Sortierung
+("Eigene Reihenfolge" oder "Nach Datum") und daneben ein symbolhafter `iconButton` (Pfeile bzw.
+Kalender, mit Tooltip). Ein Klick auf den Button schaltet um.
 In der eigenen Reihenfolge lassen sich Zeilen ziehen (Maus und Stift sofort, Finger nach langem Druck).
 Nach Datum ist das Ziehen gesperrt. Die Wahl gilt je Liste.
