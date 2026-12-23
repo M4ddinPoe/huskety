@@ -280,13 +280,13 @@ public sealed partial class TasksViewModel(
     [RelayCommand]
     private void Select(TaskItemViewModel item) => Selected = item;
 
-    /// <summary>Beim Verlassen der Details wird ein Notizentwurf gespeichert; scheitert das, bleibt er in der Zeile erhalten.</summary>
+    /// <summary>Beim Verlassen der Details wird ein Notizentwurf gespeichert; scheitert das, oeffnen sich die Details wieder.</summary>
     partial void OnSelectedChanged(TaskItemViewModel? oldValue, TaskItemViewModel? newValue)
     {
         if (oldValue is not null)
         {
             oldValue.IsSelected = false;
-            _ = oldValue.Note?.FlushAsync();
+            _ = FlushOnLeaveAsync(oldValue);
         }
 
         if (newValue is not null)
@@ -294,6 +294,19 @@ public sealed partial class TasksViewModel(
             newValue.IsSelected = true;
             _ = newValue.OpenDetailsAsync();
         }
+    }
+
+    /// <summary>
+    /// Scheitert das Speichern, zeigt die Auswahl wieder die Aufgabe; die Notiz meldet den Fehler und behaelt den Entwurf.
+    /// </summary>
+    private async Task FlushOnLeaveAsync(TaskItemViewModel left)
+    {
+        if (left.Note is not { } note || await note.FlushAsync() || !Contains(left.Id))
+        {
+            return;
+        }
+
+        Selected = left;
     }
 
     partial void OnNewTitleChanged(string value) => Hint.Update(value);
