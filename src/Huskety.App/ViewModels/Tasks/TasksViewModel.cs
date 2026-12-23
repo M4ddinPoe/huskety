@@ -75,6 +75,16 @@ public sealed partial class TasksViewModel(
         NewTitle = string.Empty;
         LoadFailed = false;
         AddFailed = false;
+        SortFailed = false;
+        var sortByDate = await ReadSortAsync(listId);
+        if (generation != _generation)
+        {
+            return ShowResult.Superseded;
+        }
+
+        _sortUnknown = sortByDate is null;
+        SortByDate = sortByDate ?? false;
+        OnPropertyChanged(nameof(CanReorder));
         return await ApplyLoadAsync(listId, generation);
     }
 
@@ -181,6 +191,10 @@ public sealed partial class TasksViewModel(
             _mutations.ReloadNeeded = false;
             _ = ApplyLoadAsync(listId, ++_generation);
         }
+        else if (_mutations.Pending == 0 && _listId == listId)
+        {
+            _ = ResortAsync();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanAdd), AllowConcurrentExecutions = false)]
@@ -233,6 +247,7 @@ public sealed partial class TasksViewModel(
         }
 
         Changed();
+        await ResortAsync();
     }
 
     partial void OnNewTitleChanged(string value) => Hint.Update(value);

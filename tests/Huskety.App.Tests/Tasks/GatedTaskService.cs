@@ -137,4 +137,36 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     public Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken) =>
         inner.SetDueAsync(id, day, clock, cancellationToken);
+
+    private readonly Dictionary<Guid, TaskCompletionSource> _sortGates = [];
+
+    public TaskCompletionSource HoldSortRead(Guid listId) => _sortGates[listId] = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public bool FailSortRead { get; set; }
+
+    public async Task<bool> GetSortByDateAsync(Guid listId, CancellationToken cancellationToken)
+    {
+        if (FailSortRead)
+        {
+            throw new InvalidOperationException("Lesen fehlgeschlagen");
+        }
+
+        var byDate = await inner.GetSortByDateAsync(listId, cancellationToken);
+        if (_sortGates.TryGetValue(listId, out var gate))
+        {
+            await gate.Task;
+        }
+
+        return byDate;
+    }
+
+    public Task SetSortByDateAsync(Guid listId, bool byDate, CancellationToken cancellationToken) =>
+        inner.SetSortByDateAsync(listId, byDate, cancellationToken);
+
+    public bool FailReorder { get; set; }
+
+    public Task ReorderAsync(Guid id, int newIndex, CancellationToken cancellationToken) =>
+        FailReorder
+            ? throw new InvalidOperationException("Speichern fehlgeschlagen")
+            : inner.ReorderAsync(id, newIndex, cancellationToken);
 }

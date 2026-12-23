@@ -222,4 +222,16 @@
   <data name="TodayLoadFailed" xml:space="preserve">
     <value>The tasks for today could not be loaded.</value>
   </data>
+  <data name="SortToggle" xml:space="preserve">
+    <value>Switch between custom order and date</value>
+  </data>
+  <data name="SortManual" xml:space="preserve">
+    <value>Custom order</value>
+  </data>
+  <data name="SortByDate" xml:space="preserve">
+    <value>By date</value>
+  </data>
+  <data name="SortSaveFailed" xml:space="preserve">
+    <value>The sorting could not be saved.</value>
+  </data>
 </root>

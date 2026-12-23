@@ -16,6 +16,18 @@ public interface ITaskService
     /// <summary>Verschiebt eine Aufgabe ans Ende einer anderen Liste, auch vom oder zum Eingang.</summary>
     Task MoveAsync(Guid id, Guid targetListId, CancellationToken cancellationToken);
 
+    /// <summary>Ob die Liste nach Datum statt in eigener Reihenfolge angezeigt wird.</summary>
+    Task<bool> GetSortByDateAsync(Guid listId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Schaltet die Liste zwischen Datum und eigener Reihenfolge um. Die eigene Reihenfolge der Aufgaben
+    /// bleibt dabei unveraendert und gilt beim Zurueckschalten wieder.
+    /// </summary>
+    Task SetSortByDateAsync(Guid listId, bool byDate, CancellationToken cancellationToken);
+
+    /// <summary>Setzt eine Aufgabe in der eigenen Reihenfolge an die Stelle <paramref name="newIndex"/> (0-basiert) unter den Aufgaben der Liste.</summary>
+    Task ReorderAsync(Guid id, int newIndex, CancellationToken cancellationToken);
+
     /// <summary>
     /// Setzt die Faelligkeit: Tag mit freiwilliger Uhrzeit; ohne Tag entfaellt die Faelligkeit.
     /// Eine Uhrzeit ohne Tag ist ungueltig (<see cref="ArgumentException"/>). Liefert den gespeicherten Stand.
