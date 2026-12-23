@@ -122,7 +122,8 @@ public sealed partial class TasksView : UserControl
     {
         for (var visual = source; visual is not null; visual = visual.GetVisualParent())
         {
-            if (visual is Button or TextBox or ComboBox or CheckBox or DatePicker or TimePicker)
+            // ContentControl = Notiz-/Zeitplan-Vorlagen (Links, Vorschau, Erinnerung): kein Ziehen daraus.
+            if (visual is Button or TextBox or ComboBox or CheckBox or DatePicker or TimePicker or ContentControl)
             {
                 return null;
             }

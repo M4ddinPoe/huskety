@@ -16,11 +16,14 @@ public sealed partial class TasksViewModel
     private bool _sortFailed;
 
     /// <summary>Ziehen ist nur in der eigenen Reihenfolge moeglich; nach Datum sind die Ziehgriffe gesperrt.</summary>
-    public bool CanReorder => !SortByDate && !LoadFailed;
+    public bool CanReorder => !SortByDate && !LoadFailed && !_sortUnknown;
+
+    // Konnte die Sortierung nicht gelesen werden, sortiert der Service evtl. nach Datum: Ziehen bleibt gesperrt.
+    private bool _sortUnknown;
 
     partial void OnLoadFailedChanged(bool value) => OnPropertyChanged(nameof(CanReorder));
 
-    private async Task<bool> ReadSortAsync(Guid? listId)
+    private async Task<bool?> ReadSortAsync(Guid? listId)
     {
         if (listId is not { } id)
         {
@@ -34,7 +37,7 @@ public sealed partial class TasksViewModel
         catch (Exception)
         {
             SortFailed = _listId == id;
-            return false;
+            return null;
         }
     }
 
@@ -52,7 +55,7 @@ public sealed partial class TasksViewModel
         var generation = _generation;
         if (!await FlushNotesAsync())
         {
-            SortFailed = true;
+            SortFailed = generation == _generation && _listId == listId;
             return;
         }
 
@@ -74,6 +77,8 @@ public sealed partial class TasksViewModel
         {
             // Bei Superseded nur, solange dieselbe Liste noch angezeigt wird; eine andere Liste liest ihren Stand selbst.
             SortByDate = byDate;
+            _sortUnknown = false;
+            OnPropertyChanged(nameof(CanReorder));
         }
     }
 

@@ -142,8 +142,15 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     public TaskCompletionSource HoldSortRead(Guid listId) => _sortGates[listId] = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    public bool FailSortRead { get; set; }
+
     public async Task<bool> GetSortByDateAsync(Guid listId, CancellationToken cancellationToken)
     {
+        if (FailSortRead)
+        {
+            throw new InvalidOperationException("Lesen fehlgeschlagen");
+        }
+
         var byDate = await inner.GetSortByDateAsync(listId, cancellationToken);
         if (_sortGates.TryGetValue(listId, out var gate))
         {

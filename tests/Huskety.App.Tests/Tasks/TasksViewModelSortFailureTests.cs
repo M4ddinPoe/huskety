@@ -78,6 +78,21 @@ public sealed class TasksViewModelSortFailureTests
         Assert.Equal(["A", "B"], viewModel.Items.Select(item => item.Title));
     }
 
+    [Fact]
+    public async Task ShowAsync_SortierungLesenScheitert_SperrtZiehenUndMeldetSortFailed()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        await fixture.TaskService.AddAsync(list.Id, "A", _none);
+        var gated = new GatedTaskService(fixture.TaskService) { FailSortRead = true };
+        var viewModel = new TasksViewModel(gated);
+
+        await viewModel.ShowAsync(list.Id, list.Name);
+
+        Assert.True(viewModel.SortFailed);
+        Assert.False(viewModel.CanReorder);
+    }
+
     private sealed class FailingNoteService : INoteService
     {
         public bool FailSave { get; set; }

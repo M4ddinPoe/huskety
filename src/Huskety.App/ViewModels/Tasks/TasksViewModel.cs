@@ -82,7 +82,9 @@ public sealed partial class TasksViewModel(
             return ShowResult.Superseded;
         }
 
-        SortByDate = sortByDate;
+        _sortUnknown = sortByDate is null;
+        SortByDate = sortByDate ?? false;
+        OnPropertyChanged(nameof(CanReorder));
         return await ApplyLoadAsync(listId, generation);
     }
 
