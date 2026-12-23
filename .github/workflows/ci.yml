@@ -39,9 +39,6 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
-      - name: Android SDK einrichten (nur ohne vorinstalliertes SDK, z. B. homeserver)
-        if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
-        run: bash .github/scripts/install-android-sdk.sh
       - name: ./build.sh
         if: hashFiles('Huskety.sln') != ''
         run: ./build.sh
@@ -67,9 +64,6 @@ jobs:
       - name: Android-Workload installieren
         if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
         run: dotnet workload install android
-      - name: Android SDK einrichten (nur ohne vorinstalliertes SDK, z. B. homeserver)
-        if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
-        run: bash .github/scripts/install-android-sdk.sh
       - name: ./build.sh android
         if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
         run: ./build.sh android
