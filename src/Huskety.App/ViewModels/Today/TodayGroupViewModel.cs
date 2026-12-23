@@ -12,7 +12,7 @@ public sealed class TodayGroupViewModel(TodayTaskDto first, IReadOnlyList<TodayI
 {
     public string Name { get; } = items[0].ListName;
 
-    public IBrush ColorBrush { get; } = Brush.Parse(first.ListColor);
+    public IBrush ColorBrush { get; } = Brush.Parse(ListPalette.IsValidColor(first.ListColor) ? first.ListColor : ListPalette.Colors[0]);
 
     public bool UseDarkIcon { get; } = ListPalette.PrefersDarkIcon(first.ListColor);
 

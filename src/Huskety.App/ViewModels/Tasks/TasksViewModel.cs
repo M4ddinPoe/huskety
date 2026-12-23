@@ -306,7 +306,11 @@ public sealed partial class TasksViewModel(
             return;
         }
 
-        Selected = left;
+        // Nur wiederherstellen, wenn der Nutzer inzwischen nichts anderes gewaehlt hat.
+        if (Selected is null)
+        {
+            Selected = left;
+        }
     }
 
     partial void OnNewTitleChanged(string value) => Hint.Update(value);
