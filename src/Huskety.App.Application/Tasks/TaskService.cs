@@ -3,7 +3,7 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Application.Tasks;
 
-internal sealed class TaskService(
+internal sealed partial class TaskService(
     ITaskRepository tasks, ITodoListRepository lists, INoteRepository notes, IReminderRepository reminders, WriteGate gate, TimeProvider time)
     : ITaskService
 {
@@ -139,12 +139,11 @@ internal sealed class TaskService(
         return string.IsNullOrEmpty(trimmed) ? throw new ArgumentException("Der Titel darf nicht leer sein.", nameof(title)) : trimmed;
     }
 
-    private async Task<List<TodoTask>> OrderedAsync(Guid listId, CancellationToken cancellationToken) =>
-        (await tasks.ListActiveByListAsync(listId, cancellationToken))
-            .OrderBy(task => task.SortOrder.Value)
-            .ThenBy(task => task.CreatedAt)
-            .ThenBy(task => task.Id)
-            .ToList();
+    private async Task<List<TodoTask>> OrderedAsync(Guid listId, CancellationToken cancellationToken)
+    {
+        var active = await tasks.ListActiveByListAsync(listId, cancellationToken);
+        return await GetSortByDateAsync(listId, cancellationToken) ? TaskOrder.ByDate(active) : TaskOrder.Manual(active);
+    }
 
     private async Task<TodoTask> RequireAsync(Guid id, CancellationToken cancellationToken)
     {

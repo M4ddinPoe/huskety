@@ -4,6 +4,7 @@ using Huskety.App.Resources;
 using Huskety.App.ViewModels.Lists;
 using Huskety.App.ViewModels.Tasks;
 using Huskety.App.ViewModels.Today;
+using Huskety.App.ViewModels.Trash;
 
 namespace Huskety.App.ViewModels;
 
@@ -24,12 +25,13 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isNarrow;
 
-    public MainViewModel(ListsViewModel lists, TasksViewModel tasks, TodayViewModel? today = null)
+    public MainViewModel(ListsViewModel lists, TasksViewModel tasks, TodayViewModel? today = null, TrashViewModel? trash = null)
     {
         Lists = lists;
         Tasks = tasks;
         Today = today;
         _loader = new TaskPageLoader(lists, tasks, today);
+        Trash = trash;
         Lists.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(ListsViewModel.Selected))
@@ -48,6 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
         Lists.Reloaded += UpdateTargets;
         UpdateTargets();
         AttachToday();
+        AttachTrash();
     }
 
     public string Title { get; } = Strings.AppTitle;
@@ -61,24 +64,31 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Die Ansicht "Heute"; null, wenn die App ohne sie zusammengesetzt wurde.</summary>
     public TodayViewModel? Today { get; }
 
+    /// <summary>Der Papierkorb; null, wenn die App ohne ihn zusammengesetzt wurde.</summary>
+    public TrashViewModel? Trash { get; }
+
     public bool IsWide => !IsNarrow;
 
     private bool IsTodayShown => Today is { IsSelected: true };
+
+    private bool IsTrashShown => Trash is { IsSelected: true };
 
     /// <summary>Schmal belegt die Seitenleiste beide Spalten, breit nur die erste.</summary>
     public int SidebarColumnSpan => IsNarrow ? 2 : 1;
 
     /// <summary>Schmal (Smartphone): immer nur eine Seite, entweder Listen oder Inhalt.</summary>
-    public bool ShowSidebar => !IsNarrow || (Lists.Selected is null && !IsTodayShown);
+    public bool ShowSidebar => !IsNarrow || (Lists.Selected is null && !IsTodayShown && !IsTrashShown);
 
     public bool ShowEditor => Lists.Selected is not null;
 
     public bool ShowToday => IsTodayShown;
 
+    public bool ShowTrash => IsTrashShown;
+
     /// <summary>Der Eingang hat keine Listeneinstellungen.</summary>
     public bool ShowSettings => Lists.Selected is { IsInbox: false };
 
-    public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null && !IsTodayShown;
+    public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null && !IsTodayShown && !IsTrashShown;
 
     /// <summary>Die Einstellungen der gewaehlten Liste im Detailbereich.</summary>
     public bool ShowSettingsPanel => IsSettingsOpen && ShowSettings;
@@ -98,7 +108,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Der aktive Tab der schmalen Ansicht: "Heute" oder "Listen".</summary>
     public bool IsListsTab => !IsTodayShown;
 
-    public bool ShowBack => IsNarrow && (Lists.Selected is not null || IsTodayShown);
+    public bool ShowBack => IsNarrow && (Lists.Selected is not null || IsTodayShown || IsTrashShown);
 
     partial void OnIsCompactChanged(bool value) => NotifyShown();
 
@@ -123,9 +133,9 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Eine Liste und "Heute" schliessen sich aus; beim Verlassen einer Liste stimmt der Zaehler von "Heute" evtl. nicht mehr.</summary>
     private void OnListSelected()
     {
-        if (Lists.Selected is not null && Today is { IsSelected: true } today)
+        if (Lists.Selected is not null)
         {
-            today.IsSelected = false;
+            DeselectSmartViews();
         }
 
         var sameList = Lists.Selected is { } list && list.Id == _lastSelectedId;
@@ -205,6 +215,17 @@ public sealed partial class MainViewModel : ObservableObject
     private void ShowLists() => LeavePage();
 
     /// <summary>Eine Ebene zurueck: erst die Details, dann die Liste oder "Heute".</summary>
+    private void NotifyShown()
+    {
+        OnPropertyChanged(nameof(ShowSidebar));
+        OnPropertyChanged(nameof(ShowEditor));
+        OnPropertyChanged(nameof(ShowToday));
+        OnPropertyChanged(nameof(ShowTrash));
+        OnPropertyChanged(nameof(ShowSettings));
+        OnPropertyChanged(nameof(ShowPlaceholder));
+        OnPropertyChanged(nameof(ShowBack));
+    }
+
     [RelayCommand]
     private void Back()
     {
@@ -221,9 +242,6 @@ public sealed partial class MainViewModel : ObservableObject
     {
         CloseDetails();
         Lists.Selected = null;
-        if (Today is { } today)
-        {
-            today.IsSelected = false;
-        }
+        DeselectSmartViews();
     }
 }

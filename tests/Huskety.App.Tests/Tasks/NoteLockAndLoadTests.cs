@@ -125,5 +125,20 @@ public sealed class NoteLockAndLoadTests
 
         public Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken) =>
             inner.SetDueAsync(id, day, clock, cancellationToken);
+
+        public Task<bool> GetSortByDateAsync(Guid listId, CancellationToken cancellationToken) =>
+            inner.GetSortByDateAsync(listId, cancellationToken);
+
+        public Task SetSortByDateAsync(Guid listId, bool byDate, CancellationToken cancellationToken) =>
+            inner.SetSortByDateAsync(listId, byDate, cancellationToken);
+
+        public Task<bool> GetCompletedExpandedAsync(Guid listId, CancellationToken cancellationToken) =>
+            inner.GetCompletedExpandedAsync(listId, cancellationToken);
+
+        public Task SetCompletedExpandedAsync(Guid listId, bool expanded, CancellationToken cancellationToken) =>
+            inner.SetCompletedExpandedAsync(listId, expanded, cancellationToken);
+
+        public Task ReorderAsync(Guid id, int newIndex, CancellationToken cancellationToken) =>
+            inner.ReorderAsync(id, newIndex, cancellationToken);
     }
 }

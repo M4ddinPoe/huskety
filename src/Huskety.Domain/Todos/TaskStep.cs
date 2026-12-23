@@ -21,4 +21,7 @@ public sealed record TaskStep(
     public TaskStep SetCompleted(bool completed, DateTimeOffset now) => this with { Completed = Completed.Set(completed, now) };
 
     public TaskStep MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
+
+    /// <summary>Loescht den Titel endgueltig; der Schritt bleibt nur als Loeschmarkierung bestehen.</summary>
+    public TaskStep Purge(DateTimeOffset now) => this with { Title = Title.Set(string.Empty, now), Deleted = Deleted.Set(true, now) };
 }

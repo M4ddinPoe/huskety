@@ -3,6 +3,7 @@ using Huskety.App.Application.Notes;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
 using Huskety.App.Application.Today;
+using Huskety.App.Application.Trash;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -21,6 +22,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<INoteService, NoteService>();
         services.AddSingleton<IReminderService, ReminderService>();
         services.AddSingleton<ITodayService, TodayService>();
+        services.AddSingleton<TrashPurger>();
+        services.AddSingleton<ITrashService, TrashService>();
         return services;
     }
 }

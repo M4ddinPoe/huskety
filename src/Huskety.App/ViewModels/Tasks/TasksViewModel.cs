@@ -87,6 +87,24 @@ public sealed partial class TasksViewModel(
         NewTitle = string.Empty;
         LoadFailed = false;
         AddFailed = false;
+        SortFailed = false;
+        var sortByDate = await ReadSortAsync(listId);
+        if (generation != _generation)
+        {
+            return ShowResult.Superseded;
+        }
+
+        var expanded = await ReadCompletedExpandedAsync(listId);
+        if (generation != _generation)
+        {
+            return ShowResult.Superseded;
+        }
+
+        CompletedExpanded = expanded ?? false;
+        CompletedFailed = expanded is null;
+        _sortUnknown = sortByDate is null;
+        SortByDate = sortByDate ?? false;
+        OnPropertyChanged(nameof(CanReorder));
         return await ApplyLoadAsync(listId, generation);
     }
 
@@ -197,6 +215,10 @@ public sealed partial class TasksViewModel(
             _mutations.ReloadNeeded = false;
             _ = ApplyLoadAsync(listId, ++_generation);
         }
+        else if (_mutations.Pending == 0 && _listId == listId)
+        {
+            _ = ResortAsync();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanAdd), AllowConcurrentExecutions = false)]
@@ -249,6 +271,7 @@ public sealed partial class TasksViewModel(
         }
 
         Changed();
+        await ResortAsync();
     }
 
     /// <summary>Zeigt die Details einer geladenen Aufgabe, z. B. aus der Ansicht "Heute".</summary>

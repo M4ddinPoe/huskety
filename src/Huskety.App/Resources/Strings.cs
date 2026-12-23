@@ -177,6 +177,47 @@ public static class Strings
     public static string AddListOrFolder => Get(nameof(AddListOrFolder));
 
     public static string ListOrder => Get(nameof(ListOrder));
+    public static string SortToggle => Get(nameof(SortToggle));
+
+    public static string SortManual => Get(nameof(SortManual));
+
+    public static string SortByDate => Get(nameof(SortByDate));
+
+    public static string SortSaveFailed => Get(nameof(SortSaveFailed));
+
+    public static string CompletedTitle => Get(nameof(CompletedTitle));
+
+    public static string CompletedToggle => Get(nameof(CompletedToggle));
+
+    public static string CompletedSaveFailed => Get(nameof(CompletedSaveFailed));
+
+    public static string TrashTitle => Get(nameof(TrashTitle));
+
+    public static string TrashTasksSection => Get(nameof(TrashTasksSection));
+
+    public static string TrashListsSection => Get(nameof(TrashListsSection));
+
+    public static string TrashEmpty => Get(nameof(TrashEmpty));
+
+    public static string TrashLoadFailed => Get(nameof(TrashLoadFailed));
+
+    public static string TrashActionFailed => Get(nameof(TrashActionFailed));
+
+    public static string TrashRestore => Get(nameof(TrashRestore));
+
+    public static string TrashDeleteForever => Get(nameof(TrashDeleteForever));
+
+    public static string TrashEmptyAction => Get(nameof(TrashEmptyAction));
+
+    public static string TrashConfirmEmpty => Get(nameof(TrashConfirmEmpty));
+
+    public static string TrashConfirmDelete => Get(nameof(TrashConfirmDelete));
+
+    public static string TrashConfirmButton => Get(nameof(TrashConfirmButton));
+
+    public static string TrashDeletedOn => Get(nameof(TrashDeletedOn));
+
+    public static string TrashListTaskCount => Get(nameof(TrashListTaskCount));
 
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);

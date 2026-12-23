@@ -25,4 +25,19 @@ internal sealed class FailingTaskService : ITaskService
 
     public Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
+
+    public Task<bool> GetSortByDateAsync(Guid listId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task SetSortByDateAsync(Guid listId, bool byDate, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<bool> GetCompletedExpandedAsync(Guid listId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task SetCompletedExpandedAsync(Guid listId, bool expanded, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task ReorderAsync(Guid id, int newIndex, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 }

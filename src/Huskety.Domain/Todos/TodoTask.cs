@@ -69,7 +69,16 @@ public sealed record TodoTask(
     public TodoTask MoveToList(Guid listId, long sortOrder, DateTimeOffset now) =>
         this with { ListId = ListId.Set(listId, now), SortOrder = SortOrder.Set(sortOrder, now) };
 
+    /// <summary>Setzt die Aufgabe an eine andere Stelle der eigenen Reihenfolge derselben Liste.</summary>
+    public TodoTask MoveTo(long sortOrder, DateTimeOffset now) => this with { SortOrder = SortOrder.Set(sortOrder, now) };
+
     public TodoTask MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
 
     public TodoTask Restore(DateTimeOffset now) => this with { Deleted = Deleted.Set(false, now) };
+
+    /// <summary>Endgueltig geloescht: nur die Markierung bleibt fuer den Sync, der Titel ist leer.</summary>
+    public bool IsPurged => Deleted.Value && Title.Value.Length == 0;
+
+    /// <summary>Loescht den Inhalt endgueltig und behaelt die Loeschmarkierung, damit andere Geraete das Loeschen erfahren.</summary>
+    public TodoTask Purge(DateTimeOffset now) => this with { Title = Title.Set(string.Empty, now) };
 }

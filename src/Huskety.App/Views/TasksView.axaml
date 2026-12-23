@@ -35,6 +35,338 @@
                 IsVisible="{Binding AddFailed}"
                 Text="{x:Static res:Strings.TaskSaveFailed}"
                 TextWrapping="Wrap" />
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid
+            Grid.Row="0"
+            ColumnDefinitions="*,Auto,Auto"
+            RowDefinitions="Auto,Auto">
+            <TextBlock
+                Grid.Column="0"
+                Classes="headline"
+                Text="{Binding ListName}"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Classes="meta"
+                IsVisible="{Binding !SortByDate}"
+                Text="{x:Static res:Strings.SortManual}" />
+            <TextBlock
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Classes="meta"
+                IsVisible="{Binding SortByDate}"
+                Text="{x:Static res:Strings.SortByDate}" />
+            <Button
+                Grid.Column="2"
+                Classes="iconButton"
+                Command="{Binding ToggleSortCommand}"
+                ToolTip.Tip="{x:Static res:Strings.SortToggle}">
+                <Grid>
+                    <lucide:LucideIcon
+                        Classes="glyph"
+                        IsVisible="{Binding !SortByDate}"
+                        Kind="ArrowUpDown" />
+                    <lucide:LucideIcon
+                        Classes="glyph"
+                        IsVisible="{Binding SortByDate}"
+                        Kind="CalendarDays" />
+                </Grid>
+            </Button>
+            <TextBlock
+                Grid.Row="1"
+                Grid.ColumnSpan="3"
+                Classes="meta"
+                IsVisible="{Binding SortFailed}"
+                Text="{x:Static res:Strings.SortSaveFailed}" />
+        </Grid>
+        <ScrollViewer x:Name="TaskScroll" Grid.Row="1">
+            <StackPanel Classes="stack">
+                <StackPanel.DataTemplates>
+                    <DataTemplate x:DataType="vm:TaskItemViewModel" DataType="vm:TaskItemViewModel">
+                        <Border Classes="taskRow">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                                <CheckBox
+                                    Grid.Column="0"
+                                    Command="{Binding ToggleCommand}"
+                                    IsChecked="{Binding IsCompleted}"
+                                    ToolTip.Tip="{x:Static res:Strings.ToggleTask}" />
+                                <StackPanel
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Classes="inline">
+                                    <TextBlock
+                                        Classes="meta"
+                                        IsVisible="{Binding Schedule.Due.HasDate}"
+                                        Text="{Binding Schedule.Due.SummaryText}" />
+                                    <lucide:LucideIcon
+                                        Classes="glyph"
+                                        IsVisible="{Binding Schedule.Due.IsOverdue}"
+                                        Kind="Clock" />
+                                    <TextBlock
+                                        Classes="overdue"
+                                        IsVisible="{Binding Schedule.Due.IsOverdue}"
+                                        Text="{x:Static res:Strings.DueOverdue}" />
+                                    <TextBlock
+                                        Classes="meta"
+                                        IsVisible="{Binding SaveFailed}"
+                                        Text="{x:Static res:Strings.TaskSaveFailed}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Classes="itemTitle"
+                                    Classes.completed="{Binding IsCompleted}"
+                                    IsVisible="{Binding !IsEditing}"
+                                    Text="{Binding Title}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBox
+                                    Grid.Column="1"
+                                    IsVisible="{Binding IsEditing}"
+                                    Text="{Binding EditTitle}">
+                                    <TextBox.KeyBindings>
+                                        <KeyBinding Command="{Binding CommitRenameCommand}" Gesture="Enter" />
+                                        <KeyBinding Command="{Binding CancelRenameCommand}" Gesture="Escape" />
+                                    </TextBox.KeyBindings>
+                                </TextBox>
+                                <Button
+                                    Grid.Column="2"
+                                    Classes="iconButton"
+                                    Command="{Binding BeginRenameCommand}"
+                                    IsVisible="{Binding !IsEditing}"
+                                    ToolTip.Tip="{x:Static res:Strings.RenameTask}">
+                                    <lucide:LucideIcon Classes="glyph" Kind="Pencil" />
+                                </Button>
+                                <Button
+                                    Grid.Column="2"
+                                    Classes="iconButton"
+                                    Command="{Binding CommitRenameCommand}"
+                                    IsVisible="{Binding IsEditing}"
+                                    ToolTip.Tip="{x:Static res:Strings.ConfirmRename}">
+                                    <lucide:LucideIcon Classes="glyph" Kind="Check" />
+                                </Button>
+                                <Button
+                                    Grid.Column="3"
+                                    Classes="iconButton"
+                                    Command="{Binding Schedule.ToggleOpenCommand}"
+                                    IsVisible="{Binding Schedule, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    ToolTip.Tip="{x:Static res:Strings.DueToggle}">
+                                    <lucide:LucideIcon Classes="glyph" Kind="Calendar" />
+                                </Button>
+                                <Button
+                                    Grid.Column="4"
+                                    Classes="iconButton"
+                                    Command="{Binding Note.ToggleOpenCommand}"
+                                    IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    ToolTip.Tip="{x:Static res:Strings.NoteToggle}">
+                                    <Grid>
+                                        <lucide:LucideIcon
+                                            Classes="glyph"
+                                            IsVisible="{Binding !HasNote}"
+                                            Kind="FileText" />
+                                        <lucide:LucideIcon
+                                            Classes="glyph"
+                                            IsVisible="{Binding HasNote}"
+                                            Kind="StickyNote" />
+                                    </Grid>
+                                </Button>
+                                <ComboBox
+                                    Grid.Column="5"
+                                    ItemsSource="{Binding $parent[UserControl].((vm:TasksViewModel)DataContext).Targets}"
+                                    PlaceholderText="{x:Static res:Strings.MoveTaskPlaceholder}"
+                                    SelectedItem="{Binding SelectedTarget}"
+                                    ToolTip.Tip="{x:Static res:Strings.MoveTask}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MoveTarget">
+                                            <TextBlock Classes="body" Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button
+                                    Grid.Column="6"
+                                    Classes="iconButton"
+                                    Command="{Binding DeleteCommand}"
+                                    ToolTip.Tip="{x:Static res:Strings.DeleteTask}">
+                                    <lucide:LucideIcon Classes="glyph" Kind="Trash" />
+                                </Button>
+                                <ContentControl
+                                    Grid.Row="2"
+                                    Grid.ColumnSpan="7"
+                                    Content="{Binding Note}">
+                                    <ContentControl.ContentTemplate>
+                                        <DataTemplate x:DataType="vm:NoteViewModel">
+                                            <StackPanel Classes="stack">
+                                                <TextBlock
+                                                    Classes="meta"
+                                                    IsVisible="{Binding LoadFailed}"
+                                                    Text="{x:Static res:Strings.NoteLoadFailed}" />
+                                                <StackPanel Classes="stack" IsVisible="{Binding IsOpen}">
+                                                    <TextBox
+                                                        AcceptsReturn="True"
+                                                        IsReadOnly="{Binding IsLocked}"
+                                                        IsVisible="{Binding IsEditing}"
+                                                        MaxLength="{Binding MaxLength}"
+                                                        PlaceholderText="{x:Static res:Strings.NotePlaceholder}"
+                                                        Text="{Binding Text}"
+                                                        TextWrapping="Wrap" />
+                                                    <md:MarkdownScrollViewer IsVisible="{Binding IsPreview}" Markdown="{Binding Text}">
+                                                        <md:MarkdownScrollViewer.Plugins>
+                                                            <md:MdAvPlugins HyperlinkCommand="{x:Static vm:NoteLinks.OpenCommand}" />
+                                                        </md:MarkdownScrollViewer.Plugins>
+                                                    </md:MarkdownScrollViewer>
+                                                    <TextBlock
+                                                        Classes="meta"
+                                                        IsVisible="{Binding Failed}"
+                                                        Text="{x:Static res:Strings.NoteSaveFailed}" />
+                                                    <StackPanel Classes="inline">
+                                                        <Button Classes="secondary" Command="{Binding TogglePreviewCommand}">
+                                                            <Grid>
+                                                                <TextBlock
+                                                                    Classes="body"
+                                                                    IsVisible="{Binding IsEditing}"
+                                                                    Text="{x:Static res:Strings.NotePreview}" />
+                                                                <TextBlock
+                                                                    Classes="body"
+                                                                    IsVisible="{Binding IsPreview}"
+                                                                    Text="{x:Static res:Strings.NoteEdit}" />
+                                                            </Grid>
+                                                        </Button>
+                                                        <Button
+                                                            Classes="primary"
+                                                            Command="{Binding SaveCommand}"
+                                                            IsVisible="{Binding IsEditing}">
+                                                            <TextBlock Classes="body" Text="{x:Static res:Strings.Save}" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ContentControl.ContentTemplate>
+                                </ContentControl>
+                                <ContentControl
+                                    Grid.Row="3"
+                                    Grid.ColumnSpan="7"
+                                    Content="{Binding Schedule}">
+                                    <ContentControl.ContentTemplate>
+                                        <DataTemplate x:DataType="vm:ScheduleViewModel">
+                                            <StackPanel Classes="stack" IsVisible="{Binding IsOpen}">
+                                                <StackPanel
+                                                    x:DataType="vm:DueViewModel"
+                                                    Classes="inline"
+                                                    DataContext="{Binding Due}">
+                                                    <TextBlock Classes="body" Text="{x:Static res:Strings.DueDate}" />
+                                                    <DatePicker SelectedDate="{Binding Date}" />
+                                                    <TextBlock Classes="body" Text="{x:Static res:Strings.DueTime}" />
+                                                    <TimePicker
+                                                        ClockIdentifier="24HourClock"
+                                                        IsEnabled="{Binding HasDate}"
+                                                        SelectedTime="{Binding Time}" />
+                                                    <Button
+                                                        Classes="secondary"
+                                                        Command="{Binding ClearCommand}"
+                                                        IsEnabled="{Binding HasDate}">
+                                                        <TextBlock Classes="body" Text="{x:Static res:Strings.DueClear}" />
+                                                    </Button>
+                                                </StackPanel>
+                                                <TextBlock
+                                                    x:DataType="vm:DueViewModel"
+                                                    Classes="meta"
+                                                    DataContext="{Binding Due}"
+                                                    IsVisible="{Binding Failed}"
+                                                    Text="{x:Static res:Strings.DueSaveFailed}" />
+                                                <ContentControl Content="{Binding Reminder}">
+                                                    <ContentControl.ContentTemplate>
+                                                        <DataTemplate x:DataType="vm:ReminderViewModel">
+                                                            <StackPanel Classes="stack">
+                                                                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.ReminderTitle}" />
+                                                                <StackPanel Classes="inline">
+                                                                    <TextBlock Classes="body" Text="{x:Static res:Strings.ReminderBefore}" />
+                                                                    <ComboBox
+                                                                        IsEnabled="{Binding HasDueDate}"
+                                                                        ItemsSource="{Binding Offsets}"
+                                                                        SelectedItem="{Binding SelectedOffset}">
+                                                                        <ComboBox.ItemTemplate>
+                                                                            <DataTemplate x:DataType="vm:OffsetChoice">
+                                                                                <TextBlock Classes="body" Text="{Binding Name}" />
+                                                                            </DataTemplate>
+                                                                        </ComboBox.ItemTemplate>
+                                                                    </ComboBox>
+                                                                </StackPanel>
+                                                                <StackPanel Classes="inline">
+                                                                    <TextBlock Classes="body" Text="{x:Static res:Strings.ReminderFixed}" />
+                                                                    <DatePicker SelectedDate="{Binding RemindDate}" />
+                                                                    <TimePicker ClockIdentifier="24HourClock" SelectedTime="{Binding RemindTime}" />
+                                                                    <Button Classes="secondary" Command="{Binding ClearCommand}">
+                                                                        <TextBlock Classes="body" Text="{x:Static res:Strings.ReminderClear}" />
+                                                                    </Button>
+                                                                </StackPanel>
+                                                                <TextBlock
+                                                                    Classes="meta"
+                                                                    IsVisible="{Binding Failed}"
+                                                                    Text="{x:Static res:Strings.ReminderSaveFailed}" />
+                                                                <TextBlock
+                                                                    Classes="meta"
+                                                                    IsVisible="{Binding LoadFailed}"
+                                                                    Text="{x:Static res:Strings.ReminderLoadFailed}" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ContentControl.ContentTemplate>
+                                                </ContentControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ContentControl.ContentTemplate>
+                                </ContentControl>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </StackPanel.DataTemplates>
+                <ItemsControl x:Name="TaskItems" ItemsSource="{Binding Sections.Open}" />
+                <Button
+                    Classes="secondary"
+                    Command="{Binding ToggleCompletedCommand}"
+                    IsVisible="{Binding Sections.HasDone}"
+                    ToolTip.Tip="{x:Static res:Strings.CompletedToggle}">
+                    <StackPanel Classes="inline">
+                        <lucide:LucideIcon
+                            Classes="glyph"
+                            IsVisible="{Binding !CompletedExpanded}"
+                            Kind="ChevronRight" />
+                        <lucide:LucideIcon
+                            Classes="glyph"
+                            IsVisible="{Binding CompletedExpanded}"
+                            Kind="ChevronDown" />
+                        <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.CompletedTitle}" />
+                        <TextBlock Classes="meta" Text="{Binding Sections.DoneCount}" />
+                    </StackPanel>
+                </Button>
+                <TextBlock
+                    Classes="meta"
+                    IsVisible="{Binding CompletedFailed}"
+                    Text="{x:Static res:Strings.CompletedSaveFailed}" />
+                <ItemsControl IsVisible="{Binding CompletedExpanded}" ItemsSource="{Binding Sections.Done}" />
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="meta"
+            IsVisible="{Binding IsEmpty}"
+            Text="{x:Static res:Strings.TasksEmpty}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="meta"
+            IsVisible="{Binding LoadFailed}"
+            Text="{x:Static res:Strings.TasksLoadFailed}"
+            TextWrapping="Wrap" />
+        <Grid
+            Grid.Row="2"
+            ColumnDefinitions="*,Auto"
+            RowDefinitions="Auto,Auto,Auto">
             <Grid
                 x:DataType="vm:DateHintViewModel"
                 ColumnDefinitions="*,Auto"
