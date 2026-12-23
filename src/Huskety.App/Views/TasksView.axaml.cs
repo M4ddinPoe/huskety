@@ -66,14 +66,19 @@ public sealed partial class TasksView : UserControl
             return;
         }
 
+        // Maus und Stift sind sofort bereit; der Zeiger wird erst bei Erreichen der Ziehschwelle gehalten,
+        // damit Klicks auf Links oder andere Bedienelemente nicht verloren gehen.
         _armed = true;
-
-        // Auch Maus und Stift behalten den Zeiger, damit ein Loslassen ausserhalb der View nicht verloren geht.
-        e.Pointer.Capture(this);
     }
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
+        if (_armed && _pointer == e.Pointer && e.Pointer.Type != PointerType.Touch && e.Pointer.Captured is null
+            && Math.Abs(e.GetPosition(TaskItems).Y - _dragStart.Y) >= _dragThreshold)
+        {
+            e.Pointer.Capture(this);
+        }
+
         if (!_armed && _pressTimer.IsEnabled && Math.Abs(e.GetPosition(TaskItems).Y - _dragStart.Y) >= _dragThreshold)
         {
             CancelPending();
@@ -82,6 +87,11 @@ public sealed partial class TasksView : UserControl
 
     private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (e.Pointer != _pointer)
+        {
+            return;
+        }
+
         var dragged = _dragged;
         var armed = _armed;
         var end = e.GetPosition(TaskItems);

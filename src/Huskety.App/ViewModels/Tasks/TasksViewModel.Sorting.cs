@@ -39,7 +39,7 @@ public sealed partial class TasksViewModel
     }
 
     /// <summary>Schaltet zwischen eigener Reihenfolge und Datum um. Die eigene Reihenfolge bleibt dabei unveraendert.</summary>
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task ToggleSortAsync()
     {
         if (_listId is not { } listId || LoadFailed)
@@ -49,25 +49,44 @@ public sealed partial class TasksViewModel
 
         var byDate = !SortByDate;
         SortFailed = false;
+        if (!await FlushNotesAsync())
+        {
+            SortFailed = true;
+            return;
+        }
+
+        if (!await PersistSortAsync(listId, byDate) || _listId != listId)
+        {
+            return;
+        }
+
+        if (await ApplyLoadAsync(listId, ++_generation) == ShowResult.FlushFailed)
+        {
+            // Anzeige und Speicherstand muessen uebereinstimmen: Umschalten zuruecknehmen.
+            await PersistSortAsync(listId, !byDate);
+            SortFailed = true;
+            return;
+        }
+
+        SortByDate = byDate;
+    }
+
+    private async Task<bool> PersistSortAsync(Guid listId, bool byDate)
+    {
         OnMutation(true, listId);
         try
         {
             await service.SetSortByDateAsync(listId, byDate, CancellationToken.None);
+            return true;
         }
         catch (Exception)
         {
             SortFailed = _listId == listId;
-            return;
+            return false;
         }
         finally
         {
             OnMutation(false, listId);
-        }
-
-        if (_listId == listId)
-        {
-            SortByDate = byDate;
-            await ApplyLoadAsync(listId, ++_generation);
         }
     }
 
