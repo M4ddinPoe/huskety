@@ -5,8 +5,8 @@ Listen mit farbigen Symbolen im Mittelpunkt, Eisblau als einzige Akzentfarbe.
 
 Referenzbilder in diesem Ordner:
 
-- `C-Smartphone.png`: Listenuebersicht (Kacheln, Ordner, Scan-Karte, Tab-Leiste, Plus-Knopf)
-- `C-Desktop.png`: "Heute" nach Listen gruppiert, Details einer ueberfaelligen Aufgabe
+- `C · Smartphone.png`: Listenuebersicht (Kacheln, Ordner, Scan-Karte, Tab-Leiste, Plus-Knopf)
+- `C · Desktop@2x.png`: "Heute" nach Listen gruppiert, Details einer ueberfaelligen Aufgabe
 
 Bei Abweichungen zwischen Bild und diesem Text gilt der Text.
 
@@ -69,7 +69,8 @@ Alle Textkombinationen muessen in beiden Themen mindestens 4,5 : 1 Kontrast habe
 ## Schrift
 
 Nunito (SIL Open Font License), als eingebettete Schrift in der App mitgeliefert, nicht aus dem Netz geladen.
-Werte nach `App/Styles/Typography.axaml`.
+Werte nach `App/Styles/Typography.axaml`. Die Dateien liegen in `App/Assets/Fonts` als feste Schnitte
+(400, 600, 700, 800), erzeugt aus der variablen Schrift: Avalonia zeichnet aus der variablen Datei nur das duennste Gewicht.
 
 | Klasse         | Groesse | Gewicht | Verwendung                                   |
 |----------------|---------|---------|----------------------------------------------|
@@ -77,8 +78,11 @@ Werte nach `App/Styles/Typography.axaml`.
 | `headlinePhone`| 28      | 800     | Seitentitel Smartphone                       |
 | `title`        | 22      | 800     | Aufgabentitel in den Details                 |
 | `tileNumber`   | 26      | 800     | Zahl in den Kacheln                          |
-| `itemTitle`    | 16      | 700     | Aufgabe, Liste, Kachel                       |
+| `brandName`    | 20      | 800     | "Huskety" in der Seitenleiste                |
+| `itemTitle`    | 16      | 700     | Aufgabe, Liste, Kachel (Seitenleiste 15)     |
 | `body`         | 15      | 400     | Notiz, Eingabefeld, Feldwerte (600)          |
+| `subtitle`     | 15      | 400     | Datum unter dem Seitentitel, `TextSecondary` |
+| `counter`      | 14      | 700     | Zaehler der Listen, `TextSecondary`          |
 | `sectionTitle` | 14      | 800     | Ordner und Gruppen, Farbe `TextSecondary`    |
 | `meta`         | 13      | 400     | Uhrzeit, Notiz-Symbol, "Erstellt am"         |
 | `overdue`      | 13      | 700     | "Seit gestern", Farbe `Danger`               |
@@ -94,7 +98,8 @@ Werte nach `App/Styles/Spacing.axaml`. Raster in 4er-Schritten, dazu 14 fuer Zei
 - Mindestgroesse fuer alles Antippbare: 44 × 44
 - Eingabefeld 50 hoch, Tab-Leiste 56, Plus-Knopf 58, Checkbox 24 (Rand 2)
 - Listensymbole: 32 in Listen, 26 in der Seitenleiste, 24 in Gruppenkoepfen
-- Symbole: Linien, Strichstaerke 2, runde Enden, 20 Standard, 14 in Metadaten
+- Symbole: Linien, Strichstaerke 2, runde Enden, 20 Standard, 18 in Listen und Menues, 14 in Metadaten
+- Schatten (`#16263D` mit 20 % Deckkraft, in `Colors.axaml`) nur fuer `fab`, die gezogene Zeile und den ueberlagerten Detailbereich
 
 ## Bausteine
 
@@ -106,18 +111,25 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `scanCard`: dunkle Karte (`TextPrimary`) mit Kamera-Symbol auf `Accent`, Titel und Untertitel.
   Am Desktop als dunkler Knopf unten in der Seitenleiste.
 - `listRow`: Listensymbol, Name, Zaehler, Pfeil. Mindesthoehe 52, Trennlinie ausser bei der letzten Zeile.
+  Die Zeile fuellt immer die ganze Breite, das Symbol steht links, der Zaehler rechts. In der Seitenleiste 44 hoch,
+  ohne Pfeil und Trennlinie.
+- `listRow` beim Ziehen: Die Zeile hebt sich mit Schatten ab und folgt dem Zeiger, die Nachbarn ruecken in 160 ms
+  zur Seite, beim Loslassen gleitet sie an ihren Platz. Escape bricht ab.
+- Ordnerkopf: Name mit Pfeil klappt auf und zu, rechts ein Menue (umbenennen, loeschen).
 - `taskRow`: Checkbox, Titel, darunter Metadaten. Ausgewaehlt: Hintergrund `AccentSubtle`, Radius 14.
-- `taskRow` (Stand US-305): Checkbox, Titel, Stift (umbenennen) und Papierkorb (loeschen) als `iconButton`.
+  Ein Klick oeffnet die Details; Umbenennen, Notiz, Termine, Verschieben und Loeschen liegen dort.
   Erledigte Aufgaben: Titel in `TextSecondary` und durchgestrichen, nie nur ueber Farbe gekennzeichnet.
-  Beim Umbenennen wird der Titel zum Eingabefeld (Enter = uebernehmen, Escape = abbrechen).
-- Eingabefeld am Ende der Aufgabenliste mit Plus-Knopf (`primary`): nutzt die Standard-TextBox ohne eigene Klasse; Enter legt an.
-- `settings`: Listeneinstellungen (Name, Farbe, Symbol, Ordner, Loeschen) als eingeklappter Bereich
-  unter den Aufgaben, hoechstens 360 hoch (`SizeEditorMax`), bis die Details-Spalte der Aufgaben folgt.
+  Beim Umbenennen (Klick auf den Titel in den Details) wird der Titel zum Eingabefeld (Enter = uebernehmen, Escape = abbrechen).
+- Eingabefeld ueber der Aufgabenliste (`entry`): Plus-Symbol links im Feld; Enter oder Plus legt an.
+  Neue Listen und Ordner genauso, untereinander mit Abstand 8: am Desktop unten in der Seitenleiste, am Smartphone hinter dem `fab`.
+- `settings`: Listeneinstellungen (Reihenfolge, Name, Farbe, Symbol, Ordner, Loeschen) im Detailbereich,
+  geoeffnet ueber den Reglerknopf neben dem Listennamen.
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.
 - `fab`: Plus-Knopf 58 × 58, Radius 20, `Accent`, leichter Schatten. Nur Smartphone.
-- `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen"; aktiver Tab mit `AccentSubtle`, Radius 16.
+- `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen" ("Scannen" folgt mit der Scan-Funktion,
+  ebenso `scanCard`); aktiver Tab mit `AccentSubtle`, Radius 16.
 - Keine Verlaeufe, keine farbigen Seitenstreifen an Karten, keine Emojis.
 
 ## Aufbau
@@ -127,4 +139,4 @@ die Tab-Leiste, darueber rechts der Plus-Knopf. Listen, Aufgaben und Details oef
 
 **Desktop:** Hintergrund `Background`, Abstand 20 rundum und zwischen drei Paneelen:
 Seitenleiste (ca. 230), Aufgaben (fuellt), Details (ca. 300). Unter 900 Breite werden die Details
-zum ueberlagerten Bereich.
+zum ueberlagerten Bereich, unter 720 gilt der Smartphone-Aufbau.

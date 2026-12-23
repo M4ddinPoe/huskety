@@ -1,0 +1,63 @@
+﻿<UserControl
+    x:Class="Huskety.App.Views.NoteView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:md="clr-namespace:Markdown.Avalonia;assembly=Markdown.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Tasks"
+    x:DataType="vm:NoteViewModel">
+    <StackPanel>
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Classes="sectionTitle"
+                Text="{x:Static res:Strings.NoteTitle}" />
+            <Button
+                Grid.Column="1"
+                Classes="iconButton"
+                Command="{Binding TogglePreviewCommand}"
+                IsVisible="{Binding IsPreview}"
+                ToolTip.Tip="{x:Static res:Strings.NoteEdit}">
+                <lucide:LucideIcon Classes="glyph" Kind="Pencil" />
+            </Button>
+            <Button
+                Grid.Column="1"
+                Classes="iconButton"
+                Command="{Binding TogglePreviewCommand}"
+                IsVisible="{Binding IsEditing}"
+                ToolTip.Tip="{x:Static res:Strings.Save}">
+                <lucide:LucideIcon Classes="glyph" Kind="Check" />
+            </Button>
+        </Grid>
+        <StackPanel IsVisible="{Binding IsOpen}">
+            <TextBox
+                AcceptsReturn="True"
+                Classes="note"
+                IsReadOnly="{Binding IsLocked}"
+                IsVisible="{Binding IsEditing}"
+                MaxLength="{Binding MaxLength}"
+                PlaceholderText="{x:Static res:Strings.NotePlaceholder}"
+                Text="{Binding Text}"
+                TextWrapping="Wrap" />
+            <Border Classes="noteCard" IsVisible="{Binding IsPreview}">
+                <md:MarkdownScrollViewer Markdown="{Binding Text}">
+                    <md:MarkdownScrollViewer.Plugins>
+                        <md:MdAvPlugins HyperlinkCommand="{x:Static vm:NoteLinks.OpenCommand}" />
+                    </md:MarkdownScrollViewer.Plugins>
+                </md:MarkdownScrollViewer>
+            </Border>
+        </StackPanel>
+        <TextBlock
+            Classes="error"
+            IsVisible="{Binding LoadFailed}"
+            Text="{x:Static res:Strings.NoteLoadFailed}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Classes="error"
+            IsVisible="{Binding Failed}"
+            Text="{x:Static res:Strings.NoteSaveFailed}"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

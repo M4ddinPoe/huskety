@@ -1,0 +1,36 @@
+<UserControl
+    x:Class="Huskety.App.Views.ListRowView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:v="using:Huskety.App.Views"
+    xmlns:vm="using:Huskety.App.ViewModels.Lists"
+    x:DataType="vm:ListItemViewModel">
+    <Border Classes="listRow" Classes.selectedRow="{Binding IsSelected}">
+        <Button
+            Classes="rowSelect"
+            Command="{Binding $parent[v:ListsView].((vm:ListsViewModel)DataContext).SelectCommand}"
+            CommandParameter="{Binding}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border
+                    Grid.Column="0"
+                    Background="{Binding ColorBrush}"
+                    Classes="listIcon"
+                    Classes.darkIcon="{Binding UseDarkIcon}">
+                    <lucide:LucideIcon Kind="{Binding IconKind}" />
+                </Border>
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="itemTitle rowText"
+                    Text="{Binding Name}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTip.Tip="{Binding Name}" />
+                <StackPanel Grid.Column="2" Classes="rowEnd">
+                    <TextBlock Classes="counter" Text="{Binding TaskCount}" />
+                    <lucide:LucideIcon Classes="chevron phoneOnly" Kind="ChevronRight" />
+                </StackPanel>
+            </Grid>
+        </Button>
+    </Border>
+</UserControl>

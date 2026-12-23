@@ -10,7 +10,11 @@ namespace Huskety.App.ViewModels.Tasks;
 
 /// <summary>Die Aufgaben der gewaehlten Liste. Das Eingabefeld bleibt nach dem Anlegen leer und bereit.</summary>
 public sealed partial class TasksViewModel(
-    ITaskService service, INoteService? notes = null, IReminderService? reminders = null, IDateRecognizer? recognizer = null)
+    ITaskService service,
+    INoteService? notes = null,
+    IReminderService? reminders = null,
+    IDateRecognizer? recognizer = null,
+    TimeProvider? clock = null)
     : ObservableObject
 {
     private const int _maxLoadAttempts = 5;
@@ -27,6 +31,10 @@ public sealed partial class TasksViewModel(
 
     [ObservableProperty]
     private string _listName = string.Empty;
+
+    /// <summary>Die Aufgabe, deren Details angezeigt werden.</summary>
+    [ObservableProperty]
+    private TaskItemViewModel? _selected;
 
     /// <summary>Wahr, wenn das Laden der Aufgaben scheiterte; die View zeigt dann einen Fehler statt des Leerzustands.</summary>
     [ObservableProperty]
@@ -50,6 +58,9 @@ public sealed partial class TasksViewModel(
     /// <summary>Wird nach jeder Aenderung mit der neuen Aufgabenzahl der Liste aufgerufen.</summary>
     public event Action<Guid, int>? CountChanged;
 
+    /// <summary>Wird nach jeder abgeschlossenen Aenderung an einer Aufgabe oder ihrer Notiz ausgeloest.</summary>
+    public event Action? Mutated;
+
     /// <summary>
     /// Zeigt die Liste. <see cref="ShowResult.FlushFailed"/>, wenn das Speichern offener Notizen scheiterte
     /// (alte Liste bleibt stehen), <see cref="ShowResult.Superseded"/>, wenn eine neuere Anfrage sie abloeste.
@@ -71,6 +82,7 @@ public sealed partial class TasksViewModel(
 
         _listId = listId;
         ListName = listName;
+        Selected = null;
         Items.Clear();
         NewTitle = string.Empty;
         LoadFailed = false;
@@ -103,11 +115,14 @@ public sealed partial class TasksViewModel(
         }
 
         LoadFailed = failed;
+        var selectedId = Selected?.Id;
         Items.Clear();
         foreach (var task in tasks)
         {
             Items.Add(Create(task, listId.GetValueOrDefault()));
         }
+
+        Selected = Items.FirstOrDefault(item => item.Id == selectedId);
 
         _mutations.ReloadNeeded = _mutations.Pending > 0;
         if (failed)
@@ -176,6 +191,7 @@ public sealed partial class TasksViewModel(
         }
 
         _mutations.Finished();
+        Mutated?.Invoke();
         if (_mutations.Pending == 0 && _mutations.ReloadNeeded && _listId == listId)
         {
             _mutations.ReloadNeeded = false;
@@ -235,6 +251,28 @@ public sealed partial class TasksViewModel(
         Changed();
     }
 
+    /// <summary>Zeigt die Details einer geladenen Aufgabe, z. B. aus der Ansicht "Heute".</summary>
+    public void SelectTask(Guid id) => Selected = Items.FirstOrDefault(item => item.Id == id);
+
+    [RelayCommand]
+    private void Select(TaskItemViewModel item) => Selected = item;
+
+    /// <summary>Beim Verlassen der Details wird ein Notizentwurf gespeichert; scheitert das, bleibt er in der Zeile erhalten.</summary>
+    partial void OnSelectedChanged(TaskItemViewModel? oldValue, TaskItemViewModel? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsSelected = false;
+            _ = oldValue.Note?.FlushAsync();
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+            _ = newValue.OpenDetailsAsync();
+        }
+    }
+
     partial void OnNewTitleChanged(string value) => Hint.Update(value);
 
     private async Task<TaskDto?> TryAddAsync(Guid listId, string title, DateRecognition? recognition)
@@ -279,13 +317,19 @@ public sealed partial class TasksViewModel(
             row => RemoveAsync(row, listId),
             Mutation,
             (row, target) => MovedAsync(row, listId, target));
-        if (notes is not null)
+        void NoteChanged(bool hasNote)
         {
-            item.AttachNote(new NoteViewModel(task.Id, notes, hasNote => item.HasNote = hasNote));
+            item.HasNote = hasNote;
+            Mutated?.Invoke();
         }
 
-        var reminder = reminders is null ? null : new ReminderViewModel(task.Id, reminders, task.DueDate is not null);
-        item.AttachSchedule(new ScheduleViewModel(new DueViewModel(task, service, Mutation), reminder));
+        if (notes is not null)
+        {
+            item.AttachNote(new NoteViewModel(task.Id, notes, NoteChanged));
+        }
+
+        var reminder = reminders is null ? null : new ReminderViewModel(task.Id, reminders, task.DueDate is not null, clock);
+        item.AttachSchedule(new ScheduleViewModel(new DueViewModel(task, service, Mutation, clock), reminder));
         return item;
     }
 
@@ -338,6 +382,10 @@ public sealed partial class TasksViewModel(
         if (shown is not null)
         {
             Items.Remove(shown);
+            if (Selected == shown)
+            {
+                Selected = null;
+            }
         }
 
         Changed();

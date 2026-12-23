@@ -16,6 +16,7 @@ public sealed partial class ReminderViewModel : ObservableObject
 
     private readonly Guid _taskId;
     private readonly IReminderService _service;
+    private readonly TimeProvider _clock;
     private readonly OffsetChoice _none = new(null, Strings.ReminderNone);
     private ReminderDto? _saved;
     private bool _loaded;
@@ -24,12 +25,15 @@ public sealed partial class ReminderViewModel : ObservableObject
     private bool _dirty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private OffsetChoice _selectedOffset;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private DateTimeOffset? _remindDate;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private TimeSpan? _remindTime;
 
     /// <summary>Wahr, wenn die Aufgabe einen Faelligkeitstag hat; nur dann gibt es "vor der Faelligkeit".</summary>
@@ -42,16 +46,34 @@ public sealed partial class ReminderViewModel : ObservableObject
     [ObservableProperty]
     private bool _loadFailed;
 
-    public ReminderViewModel(Guid taskId, IReminderService service, bool hasDueDate)
+    public ReminderViewModel(Guid taskId, IReminderService service, bool hasDueDate, TimeProvider? clock = null)
     {
         _taskId = taskId;
         _service = service;
         _hasDueDate = hasDueDate;
+        _clock = clock ?? TimeProvider.System;
         Offsets = [_none, .. _presetMinutes.Select(Choice)];
         _selectedOffset = _none;
     }
 
     public ObservableCollection<OffsetChoice> Offsets { get; }
+
+    /// <summary>Die Erinnerung als Text fuer die Details; ohne vollstaendige Erinnerung "Nicht gesetzt".</summary>
+    public string SummaryText
+    {
+        get
+        {
+            // Das Auswahlfeld meldet beim Austausch seiner Eintraege kurz null.
+            if (SelectedOffset is { Minutes: not null } offset)
+            {
+                return offset.Name;
+            }
+
+            return RemindDate is { } date && RemindTime is { } time
+                ? DueTexts.Summary(DateOnly.FromDateTime(date.DateTime), TimeOnly.FromTimeSpan(time), DueTexts.Today(_clock))
+                : Strings.NotSet;
+        }
+    }
 
     /// <summary>Laedt die gespeicherte Erinnerung beim ersten Aufklappen; bei einem Fehler wird beim naechsten Mal erneut versucht.</summary>
     public async Task LoadAsync()

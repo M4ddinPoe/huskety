@@ -71,6 +71,9 @@ public sealed partial class NoteViewModel : ObservableObject
         }
     }
 
+    /// <summary>Laedt und oeffnet die Notiz fuer die Details; ist sie schon offen, bleibt der Entwurf unveraendert.</summary>
+    public Task OpenAsync() => IsOpen ? Task.CompletedTask : ToggleOpenAsync();
+
     private async Task ToggleOpenCoreAsync()
     {
         if (IsOpen)

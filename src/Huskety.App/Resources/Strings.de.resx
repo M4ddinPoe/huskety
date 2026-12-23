@@ -25,7 +25,7 @@
     <value>Noch keine Listen. Lege unten deine erste Liste an.</value>
   </data>
   <data name="NewListPlaceholder" xml:space="preserve">
-    <value>Name der neuen Liste</value>
+    <value>Neue Liste</value>
   </data>
   <data name="AddList" xml:space="preserve">
     <value>Liste hinzufügen</value>
@@ -73,7 +73,7 @@
     <value>Abbrechen</value>
   </data>
   <data name="DragHint" xml:space="preserve">
-    <value>Ziehe Listen, um sie umzusortieren, oder nutze die Pfeil-Knöpfe.</value>
+    <value>Listen lassen sich auch in der Übersicht mit der Maus ziehen.</value>
   </data>
   <data name="NoFolder" xml:space="preserve">
     <value>Kein Ordner</value>
@@ -109,7 +109,7 @@
     <value>Aufgabe löschen</value>
   </data>
   <data name="TasksEmpty" xml:space="preserve">
-    <value>Noch keine Aufgaben. Unten eintippen und Enter drücken.</value>
+    <value>Noch keine Aufgaben. Tippe oben eine ein und drücke Enter.</value>
   </data>
   <data name="TasksLoadFailed" xml:space="preserve">
     <value>Aufgaben konnten nicht geladen werden.</value>
@@ -132,17 +132,8 @@
   <data name="MoveTask" xml:space="preserve">
     <value>Aufgabe verschieben</value>
   </data>
-  <data name="MoveTaskPlaceholder" xml:space="preserve">
-    <value>Verschieben nach …</value>
-  </data>
-  <data name="NoteToggle" xml:space="preserve">
-    <value>Notiz</value>
-  </data>
   <data name="NotePlaceholder" xml:space="preserve">
     <value>Notiz schreiben (Markdown)</value>
-  </data>
-  <data name="NotePreview" xml:space="preserve">
-    <value>Vorschau</value>
   </data>
   <data name="NoteEdit" xml:space="preserve">
     <value>Bearbeiten</value>
@@ -153,9 +144,6 @@
   <data name="NoteLoadFailed" xml:space="preserve">
     <value>Die Notiz konnte nicht geladen werden.</value>
   </data>
-  <data name="DueToggle" xml:space="preserve">
-    <value>Fälligkeit und Erinnerung</value>
-  </data>
   <data name="DueDate" xml:space="preserve">
     <value>Fällig am</value>
   </data>
@@ -164,9 +152,6 @@
   </data>
   <data name="DueClear" xml:space="preserve">
     <value>Fälligkeit entfernen</value>
-  </data>
-  <data name="DueOverdue" xml:space="preserve">
-    <value>Überfällig</value>
   </data>
   <data name="DueSaveFailed" xml:space="preserve">
     <value>Die Fälligkeit konnte nicht gespeichert werden.</value>
@@ -221,5 +206,65 @@
   </data>
   <data name="TodayLoadFailed" xml:space="preserve">
     <value>Die Aufgaben für heute konnten nicht geladen werden.</value>
+  </data>
+  <data name="YourLists" xml:space="preserve">
+    <value>Deine Listen</value>
+  </data>
+  <data name="TaskCountOne" xml:space="preserve">
+    <value>1 Aufgabe</value>
+  </data>
+  <data name="TaskCountMany" xml:space="preserve">
+    <value>{0} Aufgaben</value>
+  </data>
+  <data name="LongDayFormat" xml:space="preserve">
+    <value>dddd, d. MMMM</value>
+  </data>
+  <data name="DayMonthFormat" xml:space="preserve">
+    <value>d. MMMM</value>
+  </data>
+  <data name="DayToday" xml:space="preserve">
+    <value>Heute</value>
+  </data>
+  <data name="DayYesterday" xml:space="preserve">
+    <value>Gestern</value>
+  </data>
+  <data name="DayTomorrow" xml:space="preserve">
+    <value>Morgen</value>
+  </data>
+  <data name="YesterdayInline" xml:space="preserve">
+    <value>gestern</value>
+  </data>
+  <data name="OverdueShort" xml:space="preserve">
+    <value>Seit {0}</value>
+  </data>
+  <data name="OverdueLong" xml:space="preserve">
+    <value>Überfällig seit {0}</value>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>Nicht gesetzt</value>
+  </data>
+  <data name="CreatedOn" xml:space="preserve">
+    <value>Erstellt am {0}</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>Fällig</value>
+  </data>
+  <data name="DetailList" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="NoteTitle" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="CloseDetails" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="FolderMenu" xml:space="preserve">
+    <value>Ordner bearbeiten</value>
+  </data>
+  <data name="AddListOrFolder" xml:space="preserve">
+    <value>Liste oder Ordner anlegen</value>
+  </data>
+  <data name="ListOrder" xml:space="preserve">
+    <value>Reihenfolge</value>
   </data>
 </root>

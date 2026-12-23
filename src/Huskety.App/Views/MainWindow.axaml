@@ -5,8 +5,10 @@
     xmlns:v="using:Huskety.App.Views"
     xmlns:vm="using:Huskety.App.ViewModels"
     Title="{Binding Title}"
-    Width="900"
-    Height="600"
+    Width="1280"
+    Height="800"
+    MinWidth="360"
+    MinHeight="480"
     x:DataType="vm:MainViewModel">
     <v:MainView />
 </Window>

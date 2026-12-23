@@ -1,0 +1,138 @@
+﻿<UserControl
+    x:Class="Huskety.App.Views.TaskDetailsView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:Huskety.App.ViewModels"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:v="using:Huskety.App.Views"
+    xmlns:vm="using:Huskety.App.ViewModels.Tasks"
+    x:DataType="vm:TaskItemViewModel">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid
+            Grid.Row="0"
+            Classes="detailHeader"
+            ColumnDefinitions="Auto,*,Auto">
+            <CheckBox
+                Grid.Column="0"
+                Command="{Binding ToggleCommand}"
+                IsChecked="{Binding IsCompleted}"
+                ToolTip.Tip="{x:Static res:Strings.ToggleTask}" />
+            <Button
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Classes="rowSelect"
+                Command="{Binding BeginRenameCommand}"
+                IsVisible="{Binding !IsEditing}"
+                ToolTip.Tip="{x:Static res:Strings.RenameTask}">
+                <TextBlock
+                    Classes="title"
+                    Classes.completed="{Binding IsCompleted}"
+                    Text="{Binding Title}"
+                    TextWrapping="Wrap" />
+            </Button>
+            <TextBox
+                Grid.Column="1"
+                IsVisible="{Binding IsEditing}"
+                Text="{Binding EditTitle}"
+                TextWrapping="Wrap">
+                <TextBox.KeyBindings>
+                    <KeyBinding Command="{Binding CommitRenameCommand}" Gesture="Enter" />
+                    <KeyBinding Command="{Binding CancelRenameCommand}" Gesture="Escape" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Button
+                Grid.Column="2"
+                Classes="iconButton"
+                Command="{Binding CommitRenameCommand}"
+                IsVisible="{Binding IsEditing}"
+                ToolTip.Tip="{x:Static res:Strings.ConfirmRename}">
+                <lucide:LucideIcon Classes="glyph" Kind="Check" />
+            </Button>
+        </Grid>
+        <ScrollViewer Grid.Row="1">
+            <StackPanel>
+                <Border Classes="overdueBanner" IsVisible="{Binding Schedule.Due.IsOverdue}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <lucide:LucideIcon
+                            Grid.Column="0"
+                            Classes="bannerIcon"
+                            Kind="CircleExclamationPoint" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Classes="bannerText"
+                            Text="{Binding Schedule.Due.OverdueLongText}"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+                <TextBlock
+                    Classes="error"
+                    IsVisible="{Binding SaveFailed}"
+                    Text="{x:Static res:Strings.TaskSaveFailed}"
+                    TextWrapping="Wrap" />
+                <v:DueFieldView DataContext="{Binding Schedule.Due}" />
+                <TextBlock
+                    Classes="error"
+                    IsVisible="{Binding Schedule.Due.Failed}"
+                    Text="{x:Static res:Strings.DueSaveFailed}"
+                    TextWrapping="Wrap" />
+                <v:ReminderFieldView DataContext="{Binding Schedule.Reminder}" />
+                <TextBlock
+                    Classes="error"
+                    IsVisible="{Binding Schedule.Reminder.Failed}"
+                    Text="{x:Static res:Strings.ReminderSaveFailed}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    Classes="error"
+                    IsVisible="{Binding Schedule.Reminder.LoadFailed}"
+                    Text="{x:Static res:Strings.ReminderLoadFailed}"
+                    TextWrapping="Wrap" />
+                <Grid Classes="listField" ColumnDefinitions="Auto,Auto,*">
+                    <lucide:LucideIcon
+                        Grid.Column="0"
+                        Classes="fieldIcon"
+                        Kind="List" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Classes="fieldLabel"
+                        Text="{x:Static res:Strings.DetailList}" />
+                    <ComboBox
+                        Grid.Column="2"
+                        Classes="plain"
+                        ItemsSource="{Binding $parent[v:MainView].((app:MainViewModel)DataContext).Tasks.Targets}"
+                        PlaceholderText="{Binding $parent[v:MainView].((app:MainViewModel)DataContext).Tasks.ListName}"
+                        SelectedItem="{Binding SelectedTarget}"
+                        ToolTip.Tip="{x:Static res:Strings.MoveTask}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MoveTarget">
+                                <TextBlock
+                                    Classes="body"
+                                    Text="{Binding Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+                <v:NoteView Classes="noteSection" DataContext="{Binding Note}" />
+            </StackPanel>
+        </ScrollViewer>
+        <Grid
+            Grid.Row="2"
+            Classes="detailFooter"
+            ColumnDefinitions="*,Auto">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Classes="meta"
+                Text="{Binding CreatedText}"
+                TextWrapping="Wrap" />
+            <Button
+                Grid.Column="1"
+                Classes="iconButton"
+                Command="{Binding DeleteCommand}"
+                ToolTip.Tip="{x:Static res:Strings.DeleteTask}">
+                <lucide:LucideIcon Classes="glyph" Kind="Trash" />
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

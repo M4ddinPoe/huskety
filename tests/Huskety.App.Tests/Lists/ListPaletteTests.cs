@@ -21,7 +21,9 @@ public sealed class ListPaletteTests
 
     [Theory]
     [InlineData("#FFFFFF", true)]
-    [InlineData("#E07B39", true)]
+    [InlineData("#E07B39", false)]
+    [InlineData("#e07b39", false)]
+    [InlineData("#FFCC00", true)]
     [InlineData("#000000", false)]
     [InlineData("#3B7DD8", false)]
     [InlineData("nope", false)]

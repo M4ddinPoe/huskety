@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="Huskety.App.Views.TodayRowView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:v="using:Huskety.App.Views"
+    xmlns:vm="using:Huskety.App.ViewModels.Today"
+    x:DataType="vm:TodayItemViewModel">
+    <Border Classes="taskRow" Classes.selectedRow="{Binding IsSelected}">
+        <Grid ColumnDefinitions="Auto,*">
+            <CheckBox
+                Grid.Column="0"
+                Command="{Binding ToggleCommand}"
+                IsChecked="{Binding IsCompleted}"
+                ToolTip.Tip="{x:Static res:Strings.ToggleTask}" />
+            <Button
+                Grid.Column="1"
+                Classes="rowSelect taskSelect"
+                Command="{Binding $parent[v:TodayView].((vm:TodayViewModel)DataContext).OpenCommand}"
+                CommandParameter="{Binding}">
+                <StackPanel>
+                    <TextBlock
+                        Classes="itemTitle"
+                        Classes.completed="{Binding IsCompleted}"
+                        Text="{Binding Title}"
+                        TextTrimming="CharacterEllipsis" />
+                    <WrapPanel Classes="metaRow">
+                        <StackPanel Classes="metaItem" IsVisible="{Binding IsOverdue}">
+                            <lucide:LucideIcon Classes="metaIcon danger" Kind="CircleExclamationPoint" />
+                            <TextBlock Classes="overdue" Text="{Binding OverdueText}" />
+                        </StackPanel>
+                        <StackPanel Classes="metaItem" IsVisible="{Binding TimeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <lucide:LucideIcon Classes="metaIcon" Kind="Clock" />
+                            <TextBlock Classes="meta" Text="{Binding TimeText}" />
+                        </StackPanel>
+                        <lucide:LucideIcon
+                            Classes="metaIcon"
+                            IsVisible="{Binding HasNote}"
+                            Kind="FileText" />
+                        <TextBlock
+                            Classes="error"
+                            IsVisible="{Binding SaveFailed}"
+                            Text="{x:Static res:Strings.TaskSaveFailed}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

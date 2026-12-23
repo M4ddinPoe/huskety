@@ -1,62 +1,119 @@
-﻿<UserControl
+<UserControl
     x:Class="Huskety.App.Views.MainView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
     xmlns:res="using:Huskety.App.Resources"
     xmlns:v="using:Huskety.App.Views"
     xmlns:vm="using:Huskety.App.ViewModels"
     x:DataType="vm:MainViewModel">
-    <Grid Classes="page" ColumnDefinitions="Auto,*">
-        <v:ListsView
-            Grid.Column="0"
-            Grid.ColumnSpan="{Binding $parent[Grid].((vm:MainViewModel)DataContext).SidebarColumnSpan}"
-            Classes.sidebar="{Binding $parent[Grid].((vm:MainViewModel)DataContext).IsWide}"
-            DataContext="{Binding Lists}"
-            IsVisible="{Binding $parent[Grid].((vm:MainViewModel)DataContext).ShowSidebar}" />
+    <Grid
+        Classes="page"
+        Classes.narrow="{Binding IsNarrow}"
+        RowDefinitions="*,Auto">
         <Grid
-            Grid.Column="1"
-            IsVisible="{Binding ShowEditor}"
-            RowDefinitions="Auto,*,Auto">
-            <Button
-                Grid.Row="0"
-                Classes="secondary"
-                Command="{Binding BackCommand}"
-                Content="{x:Static res:Strings.Back}"
-                IsVisible="{Binding ShowBack}" />
-            <Border Grid.Row="1" Classes="panel">
-                <v:TasksView DataContext="{Binding Tasks}" />
+            Grid.Row="0"
+            Classes="columns"
+            ColumnDefinitions="Auto,*,Auto">
+            <v:ListsView
+                Grid.Column="0"
+                Grid.ColumnSpan="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).SidebarColumnSpan}"
+                Classes.phone="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).IsNarrow}"
+                Classes.sidebar="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).IsWide}"
+                DataContext="{Binding Lists}"
+                IsVisible="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ShowSidebar}" />
+            <Border
+                Grid.Column="1"
+                Classes="panel"
+                IsVisible="{Binding ShowTasksPage}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,*">
+                    <Button
+                        Grid.Row="0"
+                        Classes="secondary back"
+                        Command="{Binding BackCommand}"
+                        IsVisible="{Binding ShowBack}"
+                        ToolTip.Tip="{x:Static res:Strings.Back}">
+                        <lucide:LucideIcon Classes="glyph" Kind="ArrowLeft" />
+                    </Button>
+                    <v:TasksView
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        DataContext="{Binding Tasks}" />
+                    <Button
+                        Grid.Row="0"
+                        Grid.RowSpan="2"
+                        Grid.Column="1"
+                        Classes="secondary settingsButton"
+                        Command="{Binding ToggleSettingsCommand}"
+                        IsVisible="{Binding ShowSettings}"
+                        ToolTip.Tip="{x:Static res:Strings.ListSettings}">
+                        <lucide:LucideIcon Classes="glyph" Kind="SlidersHorizontal" />
+                    </Button>
+                </Grid>
             </Border>
-            <Expander
-                Grid.Row="2"
-                Classes="settings"
-                Header="{x:Static res:Strings.ListSettings}"
-                IsVisible="{Binding ShowSettings}">
-                <v:ListEditorView Classes="limited" DataContext="{Binding Lists.Editor}" />
-            </Expander>
-        </Grid>
-        <Grid
-            Grid.Column="1"
-            IsVisible="{Binding ShowToday}"
-            RowDefinitions="Auto,*">
-            <Button
-                Grid.Row="0"
-                Classes="secondary"
-                Command="{Binding BackCommand}"
-                Content="{x:Static res:Strings.Back}"
-                IsVisible="{Binding ShowBack}" />
-            <Border Grid.Row="1" Classes="panel">
+            <Border
+                Grid.Column="1"
+                Classes="panel"
+                IsVisible="{Binding ShowTodayPage}">
                 <v:TodayView DataContext="{Binding Today}" />
             </Border>
+            <Border
+                Grid.Column="1"
+                Classes="panel"
+                IsVisible="{Binding ShowPlaceholder}">
+                <TextBlock Classes="meta emptyHint" Text="{x:Static res:Strings.NoListSelected}" />
+            </Border>
+            <Border
+                Grid.Column="{Binding DetailsColumn}"
+                Classes="panel details"
+                Classes.overlay="{Binding IsCompact}"
+                IsVisible="{Binding ShowDetails}">
+                <Grid RowDefinitions="Auto,*">
+                    <Button
+                        Grid.Row="0"
+                        Classes="secondary back"
+                        Command="{Binding CloseDetailsCommand}"
+                        IsVisible="{Binding IsCompact}"
+                        ToolTip.Tip="{x:Static res:Strings.CloseDetails}">
+                        <lucide:LucideIcon Classes="glyph" Kind="ArrowLeft" />
+                    </Button>
+                    <v:TaskDetailsView
+                        Grid.Row="1"
+                        DataContext="{Binding Tasks.Selected}"
+                        IsVisible="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ShowTaskDetails}" />
+                    <Grid
+                        Grid.Row="1"
+                        IsVisible="{Binding ShowSettingsPanel}"
+                        RowDefinitions="Auto,*">
+                        <StackPanel Grid.Row="0" Classes="fields settingsOrder">
+                            <TextBlock Classes="title" Text="{x:Static res:Strings.ListSettings}" />
+                            <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.ListOrder}" />
+                            <StackPanel Classes="inline">
+                                <Button
+                                    Classes="secondary"
+                                    Command="{Binding Lists.MoveUpCommand}"
+                                    CommandParameter="{Binding Lists.Selected}"
+                                    ToolTip.Tip="{x:Static res:Strings.MoveUp}">
+                                    <lucide:LucideIcon Classes="glyph" Kind="ChevronUp" />
+                                </Button>
+                                <Button
+                                    Classes="secondary"
+                                    Command="{Binding Lists.MoveDownCommand}"
+                                    CommandParameter="{Binding Lists.Selected}"
+                                    ToolTip.Tip="{x:Static res:Strings.MoveDown}">
+                                    <lucide:LucideIcon Classes="glyph" Kind="ChevronDown" />
+                                </Button>
+                            </StackPanel>
+                            <TextBlock
+                                Classes="meta"
+                                Text="{x:Static res:Strings.DragHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <v:ListEditorView Grid.Row="1" DataContext="{Binding Lists.Editor}" />
+                    </Grid>
+                </Grid>
+            </Border>
         </Grid>
-        <Border
-            Grid.Column="1"
-            Classes="panel"
-            IsVisible="{Binding ShowPlaceholder}">
-            <TextBlock
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Classes="meta"
-                Text="{x:Static res:Strings.NoListSelected}" />
-        </Border>
+        <v:TabBarView Grid.Row="1" IsVisible="{Binding IsNarrow}" />
     </Grid>
 </UserControl>

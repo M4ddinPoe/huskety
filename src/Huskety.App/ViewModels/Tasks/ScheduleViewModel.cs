@@ -24,6 +24,9 @@ public sealed partial class ScheduleViewModel : ObservableObject
     /// <summary>Null, wenn die Zeile ohne Erinnerungsdienst erzeugt wurde.</summary>
     public ReminderViewModel? Reminder { get; }
 
+    /// <summary>Laedt die Erinnerung fuer die Details.</summary>
+    public Task OpenAsync() => IsOpen ? Task.CompletedTask : ToggleOpenAsync();
+
     [RelayCommand]
     private async Task ToggleOpenAsync()
     {

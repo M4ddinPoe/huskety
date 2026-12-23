@@ -10,16 +10,18 @@ namespace Huskety.App.ViewModels;
 /// <summary>Hauptfenster der App. Weitere Bereiche folgen mit den naechsten Stories.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
-    private ListItemViewModel? _shown;
-    private bool _reverting;
+    private readonly TaskPageLoader _loader;
+    private Guid? _lastSelectedId;
+
+    /// <summary>Unter 900 Breite liegen die Details ueber den Aufgaben statt daneben.</summary>
+    [ObservableProperty]
+    private bool _isCompact;
+
+    /// <summary>Wahr, solange der Detailbereich die Einstellungen der Liste statt einer Aufgabe zeigt.</summary>
+    [ObservableProperty]
+    private bool _isSettingsOpen;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsWide))]
-    [NotifyPropertyChangedFor(nameof(SidebarColumnSpan))]
-    [NotifyPropertyChangedFor(nameof(ShowSidebar))]
-    [NotifyPropertyChangedFor(nameof(ShowEditor))]
-    [NotifyPropertyChangedFor(nameof(ShowPlaceholder))]
-    [NotifyPropertyChangedFor(nameof(ShowBack))]
     private bool _isNarrow;
 
     public MainViewModel(ListsViewModel lists, TasksViewModel tasks, TodayViewModel? today = null)
@@ -27,11 +29,19 @@ public sealed partial class MainViewModel : ObservableObject
         Lists = lists;
         Tasks = tasks;
         Today = today;
+        _loader = new TaskPageLoader(lists, tasks, today);
         Lists.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(ListsViewModel.Selected))
             {
                 OnListSelected();
+            }
+        };
+        Tasks.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(TasksViewModel.Selected))
+            {
+                OnTaskSelected();
             }
         };
         Tasks.CountChanged += Lists.ApplyCount;
@@ -70,32 +80,41 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null && !IsTodayShown;
 
+    /// <summary>Die Einstellungen der gewaehlten Liste im Detailbereich.</summary>
+    public bool ShowSettingsPanel => IsSettingsOpen && ShowSettings;
+
+    public bool ShowTaskDetails => Tasks.Selected is not null && !ShowSettingsPanel;
+
+    public bool ShowDetails => ShowTaskDetails || ShowSettingsPanel;
+
+    /// <summary>Breit bekommen die Details eine eigene Spalte, sonst liegen sie ueber den Aufgaben.</summary>
+    public int DetailsColumn => IsCompact ? 1 : 2;
+
+    /// <summary>Schmal verdecken die Details die Aufgaben ganz.</summary>
+    public bool ShowTasksPage => ShowEditor && !(IsNarrow && ShowDetails);
+
+    public bool ShowTodayPage => ShowToday && !(IsNarrow && ShowDetails);
+
+    /// <summary>Der aktive Tab der schmalen Ansicht: "Heute" oder "Listen".</summary>
+    public bool IsListsTab => !IsTodayShown;
+
     public bool ShowBack => IsNarrow && (Lists.Selected is not null || IsTodayShown);
 
-    /// <summary>Zeigt die gewaehlte Liste; scheitert das Speichern offener Notizen, wird die Auswahl auf die noch angezeigte Liste zurueckgesetzt.</summary>
-    private async Task ShowSelectedAsync()
+    partial void OnIsCompactChanged(bool value) => NotifyShown();
+
+    partial void OnIsNarrowChanged(bool value) => NotifyShown();
+
+    partial void OnIsSettingsOpenChanged(bool value) => NotifyShown();
+
+    private void OnTaskSelected()
     {
-        if (_reverting)
+        if (Tasks.Selected is not null)
         {
-            return;
+            IsSettingsOpen = false;
         }
 
-        var selected = Lists.Selected;
-        var result = await Tasks.ShowAsync(selected?.Id, selected?.Name ?? string.Empty);
-        if (result == ShowResult.Superseded || Lists.Selected != selected)
-        {
-            return;
-        }
-
-        if (result == ShowResult.Shown)
-        {
-            _shown = selected;
-            return;
-        }
-
-        _reverting = true;
-        Lists.Selected = _shown;
-        _reverting = false;
+        Today?.MarkOpen(Tasks.Selected?.Id);
+        NotifyShown();
     }
 
     private void UpdateTargets() =>
@@ -109,23 +128,27 @@ public sealed partial class MainViewModel : ObservableObject
             today.IsSelected = false;
         }
 
+        var sameList = Lists.Selected is { } list && list.Id == _lastSelectedId;
+        _lastSelectedId = Lists.Selected?.Id;
+        if (sameList && Lists.Selected is { } renamed)
+        {
+            // Nur die Uebersicht wurde neu aufgebaut (Umsortieren, Umbenennen); offene Details bleiben stehen.
+            Tasks.ListName = renamed.Name;
+            NotifyShown();
+            return;
+        }
+
+        IsSettingsOpen = false;
         NotifyShown();
-        _ = ShowSelectedAsync();
+        _ = _loader.ShowSelectedAsync();
         if (Today is not { IsSelected: true })
         {
             _ = Today?.ReloadAsync();
         }
     }
 
-    private void NotifyShown()
-    {
-        OnPropertyChanged(nameof(ShowSidebar));
-        OnPropertyChanged(nameof(ShowEditor));
-        OnPropertyChanged(nameof(ShowToday));
-        OnPropertyChanged(nameof(ShowSettings));
-        OnPropertyChanged(nameof(ShowPlaceholder));
-        OnPropertyChanged(nameof(ShowBack));
-    }
+    /// <summary>Welche Bereiche sichtbar sind, haengt voneinander ab; der leere Name aktualisiert alle Bindungen.</summary>
+    private void NotifyShown() => OnPropertyChanged(string.Empty);
 
     private void AttachToday()
     {
@@ -136,6 +159,15 @@ public sealed partial class MainViewModel : ObservableObject
 
         Lists.Today = today;
         Tasks.CountChanged += (_, _) => _ = today.ReloadAsync();
+        Tasks.Mutated += () => _ = today.ReloadAsync();
+        today.OpenRequested += item => _ = _loader.OpenFromTodayAsync(item);
+        today.Completed += id =>
+        {
+            if (Tasks.Selected?.Id == id)
+            {
+                Tasks.Selected = null;
+            }
+        };
         today.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(TodayViewModel.IsSelected))
@@ -145,15 +177,49 @@ public sealed partial class MainViewModel : ObservableObject
         };
         today.SelectRequested += () =>
         {
+            CloseDetails();
             today.IsSelected = true;
             Lists.Selected = null;
             _ = today.ReloadAsync();
         };
     }
 
+    /// <summary>Oeffnet oder schliesst die Einstellungen der gewaehlten Liste im Detailbereich.</summary>
+    [RelayCommand]
+    private void ToggleSettings()
+    {
+        var open = !IsSettingsOpen;
+        Tasks.Selected = null;
+        IsSettingsOpen = open;
+    }
+
+    [RelayCommand]
+    private void CloseDetails()
+    {
+        IsSettingsOpen = false;
+        Tasks.Selected = null;
+    }
+
+    /// <summary>Schmal: der Tab "Listen" fuehrt aus jeder Ebene zur Uebersicht.</summary>
+    [RelayCommand]
+    private void ShowLists() => LeavePage();
+
+    /// <summary>Eine Ebene zurueck: erst die Details, dann die Liste oder "Heute".</summary>
     [RelayCommand]
     private void Back()
     {
+        if (ShowDetails)
+        {
+            CloseDetails();
+            return;
+        }
+
+        LeavePage();
+    }
+
+    private void LeavePage()
+    {
+        CloseDetails();
         Lists.Selected = null;
         if (Today is { } today)
         {

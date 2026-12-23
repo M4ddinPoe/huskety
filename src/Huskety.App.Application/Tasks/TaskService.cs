@@ -127,7 +127,8 @@ internal sealed class TaskService(
         hasNote,
         task.DueDate.Value,
         task.DueTime.Value,
-        task.IsOverdue(time.GetLocalNow().DateTime));
+        task.IsOverdue(time.GetLocalNow().DateTime),
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(task.CreatedAt, time.LocalTimeZone).DateTime));
 
     private DueDto ToDue(TodoTask task) =>
         new(task.DueDate.Value, task.DueTime.Value, task.IsOverdue(time.GetLocalNow().DateTime));

@@ -21,7 +21,7 @@ public static partial class ListPalette
     [
         "List", "House", "ShoppingCart", "Briefcase", "Star", "Heart", "Plane", "Book",
         "Dumbbell", "Gift", "Camera", "Palette", "Utensils", "Car", "GraduationCap", "Wallet",
-        "Wrench", "Lightbulb", "PawPrint", "Sun", "Calendar", "Inbox", "Folder", "Flag",
+        "Wrench", "Lightbulb", "PawPrint", "Sun", "Calendar", "Inbox", "Folder", "Flag", "Leaf",
     ];
 
     public static string RandomColor() => Colors[RandomNumberGenerator.GetInt32(Colors.Count)];
@@ -30,10 +30,13 @@ public static partial class ListPalette
 
     public static bool IsValidIcon(string? icon) => icon is not null && Icons.Contains(icon);
 
-    /// <summary>True, wenn auf dieser Hintergrundfarbe ein dunkles Symbol besser lesbar ist als ein weisses.</summary>
+    /// <summary>
+    /// True, wenn auf dieser Hintergrundfarbe ein dunkles Symbol besser lesbar ist als ein weisses.
+    /// Auf den Listenfarben des Designs ist das Symbol immer weiss (docs/design/README.md).
+    /// </summary>
     public static bool PrefersDarkIcon(string? color)
     {
-        if (!IsValidColor(color))
+        if (!IsValidColor(color) || Colors.Contains(color, StringComparer.OrdinalIgnoreCase))
         {
             return false;
         }

@@ -24,9 +24,6 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     private ListItemViewModel? _selected;
 
     [ObservableProperty]
-    private ListItemViewModel? _rootSelected;
-
-    [ObservableProperty]
     private ListEditorViewModel? _editor;
 
     /// <summary>Der Eingang: immer vorhanden, steht ueber den Ordnern und laesst sich nicht aendern.</summary>
@@ -59,11 +56,11 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     /// <summary>Wird nach jedem Neuaufbau der Listen ausgeloest.</summary>
     public event Action? Reloaded;
 
-    /// <summary>Verschiebt <paramref name="item"/> an die Position <paramref name="index"/> innerhalb seiner Gruppe.</summary>
+    /// <summary>Verschiebt <paramref name="item"/> an die Position <paramref name="index"/> innerhalb seiner Gruppe; die Auswahl bleibt.</summary>
     public async Task MoveToAsync(ListItemViewModel item, int index)
     {
         await service.MoveAsync(item.Id, index, CancellationToken.None);
-        await ReloadAsync(item.Id);
+        await ReloadAsync(Selected?.Id);
     }
 
     [RelayCommand]
@@ -106,24 +103,11 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
             newValue.IsSelected = true;
         }
 
-        RootSelected = newValue is not null && Items.Contains(newValue) ? newValue : null;
         Editor = newValue is null or { IsInbox: true } ? null : new ListEditorViewModel(newValue, service, FolderChoices(), MoveToFolderAsync, ReloadAsync);
         OnPropertyChanged(nameof(HasNoSelection));
     }
 
     partial void OnEditorChanged(ListEditorViewModel? oldValue, ListEditorViewModel? newValue) => oldValue?.Dispose();
-
-    partial void OnRootSelectedChanged(ListItemViewModel? value)
-    {
-        if (value is not null)
-        {
-            Selected = value;
-        }
-        else if (Selected is not null && Items.Contains(Selected))
-        {
-            Selected = null;
-        }
-    }
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(NewName);
 
@@ -171,7 +155,6 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     private void Rebuild(
         IReadOnlyList<ListDto> lists, IReadOnlyList<FolderDto> folders, Dictionary<Guid, int> newer, Guid? select)
     {
-        Selected = null;
         Inbox = null;
         Items.Clear();
         Folders.Clear();
