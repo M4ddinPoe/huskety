@@ -15,6 +15,7 @@ internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connecti
         "Id", "CreatedAt", "Title", "TitleUpdatedAt", "SortOrder", "SortOrderUpdatedAt", "Deleted", "DeletedUpdatedAt",
         "Color", "ColorUpdatedAt", "Icon", "IconUpdatedAt",
         "FolderId", "FolderIdUpdatedAt", "Sort", "SortUpdatedAt",
+        "CompletedExpanded", "CompletedExpandedUpdatedAt",
     ];
 
     protected override string Table => "TodoLists";
@@ -45,6 +46,7 @@ internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connecti
         parameters.AddStamped("Icon", entity.Icon);
         parameters.AddStamped("FolderId", entity.FolderId);
         parameters.AddStamped("Sort", entity.Sort);
+        parameters.AddStamped("CompletedExpanded", entity.CompletedExpanded);
     }
 
     protected override TodoList Read(SqliteRow row) => new(
@@ -56,5 +58,6 @@ internal sealed class SqliteTodoListRepository(ISqliteConnectionFactory connecti
         row.Stamped("Color", row.String),
         row.Stamped("Icon", row.String),
         row.Stamped("FolderId", row.NullableGuid),
-        row.Stamped("Sort", row.Enum<TaskSort>));
+        row.Stamped("Sort", row.Enum<TaskSort>),
+        row.Stamped("CompletedExpanded", row.Bool));
 }

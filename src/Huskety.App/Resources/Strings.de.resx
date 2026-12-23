@@ -234,4 +234,13 @@
   <data name="SortSaveFailed" xml:space="preserve">
     <value>Die Sortierung konnte nicht gespeichert werden.</value>
   </data>
+  <data name="CompletedTitle" xml:space="preserve">
+    <value>Erledigt</value>
+  </data>
+  <data name="CompletedToggle" xml:space="preserve">
+    <value>Erledigte Aufgaben ein- oder ausklappen</value>
+  </data>
+  <data name="CompletedSaveFailed" xml:space="preserve">
+    <value>Der Zustand des Bereichs konnte nicht gespeichert werden.</value>
+  </data>
 </root>

@@ -52,7 +52,7 @@ public sealed partial class TasksView : UserControl
         CancelPending();
         if (DataContext is not TasksViewModel { CanReorder: true }
             || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
-            || FindRow(e.Source as Visual) is not { } row)
+            || FindRow(e.Source as Visual) is not { IsCompleted: false } row)
         {
             return;
         }
@@ -104,8 +104,9 @@ public sealed partial class TasksView : UserControl
 
         if (Math.Abs(end.Y - start.Y) >= _dragThreshold)
         {
-            var index = DropIndex.Compute(RowCenters.Of(TaskItems, tasks.Items.Count), tasks.Items.IndexOf(dragged), end.Y);
-            await tasks.ReorderAsync(dragged, index);
+            var open = tasks.Sections.Open;
+            var index = DropIndex.Compute(RowCenters.Of(TaskItems, open.Count), open.IndexOf(dragged), end.Y);
+            await tasks.ReorderOpenAsync(dragged, index);
         }
     }
 

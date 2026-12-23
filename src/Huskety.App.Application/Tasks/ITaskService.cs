@@ -25,6 +25,12 @@ public interface ITaskService
     /// </summary>
     Task SetSortByDateAsync(Guid listId, bool byDate, CancellationToken cancellationToken);
 
+    /// <summary>Ob der Bereich der erledigten Aufgaben dieser Liste aufgeklappt ist (Standard: eingeklappt).</summary>
+    Task<bool> GetCompletedExpandedAsync(Guid listId, CancellationToken cancellationToken);
+
+    /// <summary>Merkt je Liste, ob der Bereich der erledigten Aufgaben aufgeklappt ist.</summary>
+    Task SetCompletedExpandedAsync(Guid listId, bool expanded, CancellationToken cancellationToken);
+
     /// <summary>Setzt eine Aufgabe in der eigenen Reihenfolge an die Stelle <paramref name="newIndex"/> (0-basiert) unter den Aufgaben der Liste.</summary>
     Task ReorderAsync(Guid id, int newIndex, CancellationToken cancellationToken);
 

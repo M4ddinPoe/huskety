@@ -82,6 +82,14 @@ public sealed partial class TasksViewModel(
             return ShowResult.Superseded;
         }
 
+        var expanded = await ReadCompletedExpandedAsync(listId);
+        if (generation != _generation)
+        {
+            return ShowResult.Superseded;
+        }
+
+        CompletedExpanded = expanded ?? false;
+        CompletedFailed = expanded is null;
         _sortUnknown = sortByDate is null;
         SortByDate = sortByDate ?? false;
         OnPropertyChanged(nameof(CanReorder));

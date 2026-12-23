@@ -7,7 +7,13 @@ namespace Huskety.App.Infrastructure.Persistence;
 /// </summary>
 internal static class SchemaScripts
 {
-    public static IReadOnlyList<string> All { get; } = [_initial, _listAppearance, _folders, _inbox, _due, _taskSort];
+    public static IReadOnlyList<string> All { get; } = [_initial, _listAppearance, _folders, _inbox, _due, _taskSort, _completedSection];
+
+    /// <summary>US-312: Ob der Bereich der erledigten Aufgaben je Liste aufgeklappt ist (0 = eingeklappt) mit eigenem Zeitstempel.</summary>
+    private const string _completedSection = """
+        ALTER TABLE TodoLists ADD COLUMN CompletedExpanded INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE TodoLists ADD COLUMN CompletedExpandedUpdatedAt INTEGER NOT NULL DEFAULT 0;
+        """;
 
     /// <summary>US-311: Anzeigereihenfolge der Aufgaben je Liste (0 = eigene Reihenfolge, 1 = nach Datum) mit eigenem Zeitstempel.</summary>
     private const string _taskSort = """

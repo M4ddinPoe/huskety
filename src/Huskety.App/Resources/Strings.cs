@@ -156,6 +156,12 @@ public static class Strings
 
     public static string SortSaveFailed => Get(nameof(SortSaveFailed));
 
+    public static string CompletedTitle => Get(nameof(CompletedTitle));
+
+    public static string CompletedToggle => Get(nameof(CompletedToggle));
+
+    public static string CompletedSaveFailed => Get(nameof(CompletedSaveFailed));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 
