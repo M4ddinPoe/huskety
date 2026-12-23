@@ -5,8 +5,9 @@
 # - Linux:   ./build.sh komplett (Style, Build, alle Tests). Nur hier laufen die Integrationstests,
 #            weil Testcontainers Linux-Container braucht (macOS-Runner haben kein Docker, Windows nur
 #            Windows-Container).
-# - Windows, macOS: Desktop-App bauen.
 # - Android: APK bauen.
+# Windows und macOS baut desktop.yml nur woechentlich, von Hand und bei Release-Tags: Die Runner sind
+# teuer (macOS kostet je Minute rund das Zehnfache von Linux).
 # Solange es die Projekte noch nicht gibt (vor US-301), wird uebersprungen statt rot zu werden.
 name: CI
 
@@ -38,36 +39,15 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
+      - name: Android SDK einrichten (nur ohne vorinstalliertes SDK, z. B. homeserver)
+        if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
+        run: bash .github/scripts/install-android-sdk.sh
       - name: ./build.sh
         if: hashFiles('Huskety.sln') != ''
         run: ./build.sh
       - name: Noch keine Solution
         if: hashFiles('Huskety.sln') == ''
         run: echo "::notice::Noch keine Huskety.sln, Build und Tests werden uebersprungen."
-
-  desktop:
-    name: Desktop (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: "10.0.x"
-      - name: Desktop-App bauen
-        if: hashFiles('src/Huskety.App.Desktop/Huskety.App.Desktop.csproj') != ''
-        shell: bash
-        run: dotnet build src/Huskety.App.Desktop --configuration Release
-      - name: Noch keine Desktop-App
-        if: hashFiles('src/Huskety.App.Desktop/Huskety.App.Desktop.csproj') == ''
-        shell: bash
-        run: echo "::notice::Noch kein src/Huskety.App.Desktop, Build wird uebersprungen."
 
   android:
     name: Android
@@ -87,6 +67,9 @@ jobs:
       - name: Android-Workload installieren
         if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
         run: dotnet workload install android
+      - name: Android SDK einrichten (nur ohne vorinstalliertes SDK, z. B. homeserver)
+        if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
+        run: bash .github/scripts/install-android-sdk.sh
       - name: ./build.sh android
         if: hashFiles('src/Huskety.App.Android/Huskety.App.Android.csproj') != ''
         run: ./build.sh android

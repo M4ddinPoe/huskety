@@ -1,0 +1,44 @@
+# Baut die Desktop-App auf Windows und macOS. Bewusst nicht je Pull Request (Kosten der Runner), sondern:
+# - woechentlich auf main
+# - von Hand: Actions -> Desktop -> Run workflow (Branch waehlbar)
+# - bei Release-Tags (v*)
+# Vibe Review wartet nur auf ci.yml, nicht auf diesen Workflow.
+name: Desktop
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # montags 04:17 UTC
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - name: Desktop-App bauen
+        shell: bash
+        run: dotnet build src/Huskety.App.Desktop --configuration Release

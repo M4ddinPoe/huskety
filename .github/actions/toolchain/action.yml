@@ -25,6 +25,7 @@ runs:
       run: |
         if [ -f src/Huskety.App.Android/Huskety.App.Android.csproj ]; then
           dotnet workload install android
+          bash .github/scripts/install-android-sdk.sh
         else
           echo "Noch kein Android-Projekt, Android-Workload wird nicht installiert."
         fi
