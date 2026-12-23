@@ -20,6 +20,7 @@ public sealed partial class TodayViewModel : ObservableObject, IDisposable
     private readonly MidnightTimer _midnight;
     private readonly SynchronizationContext? _context = SynchronizationContext.Current;
     private int _generation;
+    private bool _reloadQueued;
     private Guid? _openId;
 
     [ObservableProperty]
@@ -77,6 +78,20 @@ public sealed partial class TodayViewModel : ObservableObject, IDisposable
     {
         _midnight.Restart();
         _ = ReloadAsync();
+    }
+
+    /// <summary>Fasst mehrere Anforderungen in kurzer Folge (z. B. Aenderung und Zaehler) zu einem Neuladen zusammen.</summary>
+    public async Task RequestReloadAsync()
+    {
+        if (_reloadQueued)
+        {
+            return;
+        }
+
+        _reloadQueued = true;
+        await Task.Yield();
+        _reloadQueued = false;
+        await ReloadAsync();
     }
 
     public async Task ReloadAsync()

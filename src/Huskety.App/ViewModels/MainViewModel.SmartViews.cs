@@ -34,8 +34,8 @@ public sealed partial class MainViewModel
         }
 
         Lists.Today = today;
-        Tasks.CountChanged += (_, _) => _ = today.ReloadAsync();
-        Tasks.Mutated += () => _ = today.ReloadAsync();
+        Tasks.CountChanged += (_, _) => _ = today.RequestReloadAsync();
+        Tasks.Mutated += () => _ = today.RequestReloadAsync();
         today.OpenRequested += item => _ = _loader.OpenFromTodayAsync(item);
         today.Completed += id =>
         {

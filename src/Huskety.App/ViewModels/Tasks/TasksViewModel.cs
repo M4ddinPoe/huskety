@@ -301,15 +301,16 @@ public sealed partial class TasksViewModel(
     /// </summary>
     private async Task FlushOnLeaveAsync(TaskItemViewModel left)
     {
-        if (left.Note is not { } note || await note.FlushAsync() || !Contains(left.Id))
+        if (left.Note is not { } note || await note.FlushAsync())
         {
             return;
         }
 
+        // Ein Neuladen waehrend des Speicherns hat Items ersetzt: die aktuelle Instanz waehlen, nicht die veraltete.
         // Nur wiederherstellen, wenn der Nutzer inzwischen nichts anderes gewaehlt hat.
-        if (Selected is null)
+        if (Selected is null && Items.FirstOrDefault(item => item.Id == left.Id) is { } current)
         {
-            Selected = left;
+            Selected = current;
         }
     }
 
