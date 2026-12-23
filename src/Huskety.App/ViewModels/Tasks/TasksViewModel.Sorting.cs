@@ -49,26 +49,32 @@ public sealed partial class TasksViewModel
 
         var byDate = !SortByDate;
         SortFailed = false;
+        var generation = _generation;
         if (!await FlushNotesAsync())
         {
             SortFailed = true;
             return;
         }
 
-        if (!await PersistSortAsync(listId, byDate) || _listId != listId)
+        if (!await PersistSortAsync(listId, byDate) || generation != _generation || _listId != listId)
         {
             return;
         }
 
-        if (await ApplyLoadAsync(listId, ++_generation) == ShowResult.FlushFailed)
+        // Die Generation wird erst hier und nur erhoeht, wenn niemand sonst sie bewegt hat:
+        // ein neueres ShowAsync (anderes Listenziel) darf nie von diesem Umschalten abgeloest werden.
+        var result = await ApplyLoadAsync(listId, ++_generation);
+        if (result == ShowResult.FlushFailed)
         {
             // Anzeige und Speicherstand muessen uebereinstimmen: Umschalten zuruecknehmen.
             await PersistSortAsync(listId, !byDate);
             SortFailed = true;
-            return;
         }
-
-        SortByDate = byDate;
+        else if (result == ShowResult.Shown || _listId == listId)
+        {
+            // Bei Superseded nur, solange dieselbe Liste noch angezeigt wird; eine andere Liste liest ihren Stand selbst.
+            SortByDate = byDate;
+        }
     }
 
     private async Task<bool> PersistSortAsync(Guid listId, bool byDate)
@@ -147,18 +153,18 @@ public sealed partial class TasksViewModel
             return;
         }
 
+        var rows = Items.ToDictionary(item => item.Id);
         var position = 0;
         foreach (var task in tasks)
         {
-            var index = Items.ToList().FindIndex(item => item.Id == task.Id);
-            if (index < 0)
+            if (!rows.TryGetValue(task.Id, out var row))
             {
                 continue;
             }
 
-            if (index != position)
+            if (!ReferenceEquals(Items[position], row))
             {
-                Items.Move(index, position);
+                Items.Move(Items.IndexOf(row), position);
             }
 
             position++;

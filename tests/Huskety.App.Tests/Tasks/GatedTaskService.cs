@@ -156,6 +156,10 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
     public Task SetSortByDateAsync(Guid listId, bool byDate, CancellationToken cancellationToken) =>
         inner.SetSortByDateAsync(listId, byDate, cancellationToken);
 
+    public bool FailReorder { get; set; }
+
     public Task ReorderAsync(Guid id, int newIndex, CancellationToken cancellationToken) =>
-        inner.ReorderAsync(id, newIndex, cancellationToken);
+        FailReorder
+            ? throw new InvalidOperationException("Speichern fehlgeschlagen")
+            : inner.ReorderAsync(id, newIndex, cancellationToken);
 }
