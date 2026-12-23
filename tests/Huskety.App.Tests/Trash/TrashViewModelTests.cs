@@ -73,6 +73,22 @@ public sealed class TrashViewModelTests
     }
 
     [Fact]
+    public async Task RestoreCommand_AufgabeSchonZurueckgeholt_LoestRestoredNichtAus()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var trash = await CreateWithDeletedTaskAsync(fixture);
+        var stale = trash.Tasks[0];
+        await trash.RestoreCommand.ExecuteAsync(stale);
+        var restored = false;
+        trash.Restored += () => restored = true;
+
+        await trash.RestoreCommand.ExecuteAsync(stale);
+
+        Assert.True(trash.ActionFailed);
+        Assert.False(restored);
+    }
+
+    [Fact]
     public async Task InitializeAsync_AbgelaufenerEintrag_RaeumtBeimStartAuf()
     {
         using var fixture = await ListFixture.CreateAsync();

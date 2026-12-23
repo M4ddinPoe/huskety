@@ -13,16 +13,15 @@ internal sealed partial class TrashService(
     {
         var allLists = await lists.ListAsync(cancellationToken);
         var allTasks = await tasks.ListAsync(cancellationToken);
-        var trashLists = allLists.Where(TrashRules.ListInTrash).ToList();
-        var listDtos = trashLists
+        var trashLists = allLists.Where(TrashRules.ListInTrash).ToDictionary(list => list.Id);
+        var (cascadedCounts, singles) = SplitCascaded(allTasks, trashLists);
+        var listDtos = trashLists.Values
             .OrderByDescending(list => list.Deleted.UpdatedAt)
             .ThenBy(list => list.Id)
-            .Select(list => new TrashListDto(
-                list.Id, list.Title.Value, allTasks.Count(task => TrashRules.IsCascadedWith(task, list)), list.Deleted.UpdatedAt))
+            .Select(list => new TrashListDto(list.Id, list.Title.Value, cascadedCounts.GetValueOrDefault(list.Id), list.Deleted.UpdatedAt))
             .ToList();
         var byId = allLists.ToDictionary(list => list.Id);
-        var taskDtos = allTasks
-            .Where(task => task.Deleted.Value && !task.IsPurged && !trashLists.Any(list => TrashRules.IsCascadedWith(task, list)))
+        var taskDtos = singles
             .OrderByDescending(task => task.Deleted.UpdatedAt)
             .ThenBy(task => task.Id)
             .Select(task => ToDto(task, byId.GetValueOrDefault(task.ListId.Value)))
@@ -75,6 +74,26 @@ internal sealed partial class TrashService(
             await purger.PurgeTasksAsync(expiredTasks, cancellationToken);
             return expiredLists.Count + expiredTasks.Count;
         }, cancellationToken);
+
+    private static (Dictionary<Guid, int> Counts, List<TodoTask> Singles) SplitCascaded(
+        IEnumerable<TodoTask> allTasks, Dictionary<Guid, TodoList> trashLists)
+    {
+        var counts = new Dictionary<Guid, int>();
+        var singles = new List<TodoTask>();
+        foreach (var task in allTasks.Where(task => task.Deleted.Value && !task.IsPurged))
+        {
+            if (trashLists.TryGetValue(task.ListId.Value, out var owner) && TrashRules.IsCascadedWith(task, owner))
+            {
+                counts[owner.Id] = counts.GetValueOrDefault(owner.Id) + 1;
+            }
+            else
+            {
+                singles.Add(task);
+            }
+        }
+
+        return (counts, singles);
+    }
 
     private static TrashTaskDto ToDto(TodoTask task, TodoList? list)
     {

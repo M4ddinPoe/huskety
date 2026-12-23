@@ -70,20 +70,21 @@ public sealed partial class TrashViewModel(ITrashService service) : ObservableOb
     public async Task ReloadAsync()
     {
         var generation = ++_generation;
+        var failed = false;
         TrashDto trash;
         try
         {
             trash = await service.GetTrashAsync(CancellationToken.None);
-            LoadFailed = false;
         }
         catch (Exception)
         {
             trash = new TrashDto([], []);
-            LoadFailed = true;
+            failed = true;
         }
 
         if (generation == _generation)
         {
+            LoadFailed = failed;
             Replace(Tasks, trash.Tasks.Select(task => new TrashItemViewModel(task)));
             Replace(Lists, trash.Lists.Select(list => new TrashItemViewModel(list)));
             OnPropertyChanged(nameof(Count));
@@ -149,7 +150,7 @@ public sealed partial class TrashViewModel(ITrashService service) : ObservableOb
         }
 
         await ReloadAsync();
-        if (restores)
+        if (restores && !ActionFailed)
         {
             Restored?.Invoke();
         }
