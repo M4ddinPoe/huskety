@@ -33,6 +33,7 @@ public sealed partial class TasksViewModel
         }
         catch (Exception)
         {
+            SortFailed = _listId == id;
             return false;
         }
     }

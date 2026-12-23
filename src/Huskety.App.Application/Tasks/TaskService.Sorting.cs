@@ -32,6 +32,11 @@ internal sealed partial class TaskService
         gate.RunAsync(async () =>
         {
             var moving = await RequireAsync(id, cancellationToken);
+            if (moving.Deleted.Value)
+            {
+                throw new KeyNotFoundException("Aufgabe nicht gefunden.");
+            }
+
             await RequireListAsync(moving.ListId.Value, cancellationToken);
             var ordered = TaskOrder.Manual(await tasks.ListActiveByListAsync(moving.ListId.Value, cancellationToken));
             ordered.RemoveAll(task => task.Id == id);

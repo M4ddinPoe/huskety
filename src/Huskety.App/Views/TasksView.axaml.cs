@@ -41,6 +41,12 @@ public sealed partial class TasksView : UserControl
         AddHandler(PointerCaptureLostEvent, (_, _) => CancelPending(), handledEventsToo: true);
     }
 
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        CancelPending();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         CancelPending();
