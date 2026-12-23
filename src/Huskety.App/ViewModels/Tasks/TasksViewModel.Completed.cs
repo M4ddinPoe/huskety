@@ -19,25 +19,29 @@ public sealed partial class TasksViewModel
     [ObservableProperty]
     private bool _completedFailed;
 
-    private async Task<bool> ReadCompletedExpandedAsync(Guid? listId)
+    // Laufendes Speichern: ShowAsync wartet darauf, damit es nie den alten Stand liest.
+    private Task _completedSave = Task.CompletedTask;
+
+    private async Task<bool?> ReadCompletedExpandedAsync(Guid? listId)
     {
         if (listId is not { } id)
         {
             return false;
         }
 
+        await _completedSave;
         try
         {
             return await service.GetCompletedExpandedAsync(id, CancellationToken.None);
         }
         catch (Exception)
         {
-            return false;
+            return null;
         }
     }
 
     /// <summary>Klappt den Bereich der erledigten Aufgaben auf oder zu und merkt sich den Zustand fuer diese Liste.</summary>
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task ToggleCompletedAsync()
     {
         if (_listId is not { } listId)
@@ -48,6 +52,13 @@ public sealed partial class TasksViewModel
         var expanded = !CompletedExpanded;
         CompletedFailed = false;
         CompletedExpanded = expanded;
+        var save = PersistCompletedAsync(listId, expanded);
+        _completedSave = save;
+        await save;
+    }
+
+    private async Task PersistCompletedAsync(Guid listId, bool expanded)
+    {
         try
         {
             await service.SetCompletedExpandedAsync(listId, expanded, CancellationToken.None);

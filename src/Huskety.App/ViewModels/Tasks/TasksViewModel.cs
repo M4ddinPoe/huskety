@@ -88,8 +88,8 @@ public sealed partial class TasksViewModel(
             return ShowResult.Superseded;
         }
 
-        CompletedExpanded = expanded;
-        CompletedFailed = false;
+        CompletedExpanded = expanded ?? false;
+        CompletedFailed = expanded is null;
         _sortUnknown = sortByDate is null;
         SortByDate = sortByDate ?? false;
         OnPropertyChanged(nameof(CanReorder));

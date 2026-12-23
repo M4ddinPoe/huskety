@@ -62,15 +62,31 @@ public sealed partial class TaskSections : ObservableObject
 
     private static void Apply(ObservableCollection<TaskItemViewModel> target, List<TaskItemViewModel> wanted)
     {
-        if (target.SequenceEqual(wanted))
+        var keep = wanted.ToHashSet();
+        for (var i = target.Count - 1; i >= 0; i--)
         {
-            return;
+            if (!keep.Contains(target[i]))
+            {
+                target.RemoveAt(i);
+            }
         }
 
-        target.Clear();
-        foreach (var item in wanted)
+        for (var i = 0; i < wanted.Count; i++)
         {
-            target.Add(item);
+            if (i < target.Count && ReferenceEquals(target[i], wanted[i]))
+            {
+                continue;
+            }
+
+            var current = target.IndexOf(wanted[i]);
+            if (current < 0)
+            {
+                target.Insert(i, wanted[i]);
+            }
+            else
+            {
+                target.Move(current, i);
+            }
         }
     }
 }
