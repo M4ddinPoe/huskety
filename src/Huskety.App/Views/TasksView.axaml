@@ -53,9 +53,9 @@
                 Text="{x:Static res:Strings.SortSaveFailed}" />
         </Grid>
         <ScrollViewer x:Name="TaskScroll" Grid.Row="1">
-            <ItemsControl x:Name="TaskItems" ItemsSource="{Binding Items}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:TaskItemViewModel">
+            <StackPanel Classes="stack">
+                <StackPanel.DataTemplates>
+                    <DataTemplate x:DataType="vm:TaskItemViewModel" DataType="vm:TaskItemViewModel">
                         <Border Classes="taskRow">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
                                 <CheckBox
@@ -292,8 +292,32 @@
                             </Grid>
                         </Border>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </StackPanel.DataTemplates>
+                <ItemsControl x:Name="TaskItems" ItemsSource="{Binding Sections.Open}" />
+                <Button
+                    Classes="secondary"
+                    Command="{Binding ToggleCompletedCommand}"
+                    IsVisible="{Binding Sections.HasDone}"
+                    ToolTip.Tip="{x:Static res:Strings.CompletedToggle}">
+                    <StackPanel Classes="inline">
+                        <lucide:LucideIcon
+                            Classes="glyph"
+                            IsVisible="{Binding !CompletedExpanded}"
+                            Kind="ChevronRight" />
+                        <lucide:LucideIcon
+                            Classes="glyph"
+                            IsVisible="{Binding CompletedExpanded}"
+                            Kind="ChevronDown" />
+                        <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.CompletedTitle}" />
+                        <TextBlock Classes="meta" Text="{Binding Sections.DoneCount}" />
+                    </StackPanel>
+                </Button>
+                <TextBlock
+                    Classes="meta"
+                    IsVisible="{Binding CompletedFailed}"
+                    Text="{x:Static res:Strings.CompletedSaveFailed}" />
+                <ItemsControl IsVisible="{Binding CompletedExpanded}" ItemsSource="{Binding Sections.Done}" />
+            </StackPanel>
         </ScrollViewer>
         <TextBlock
             Grid.Row="1"
