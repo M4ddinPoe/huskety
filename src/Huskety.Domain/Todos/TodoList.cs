@@ -82,4 +82,10 @@ public sealed record TodoList(
     public TodoList MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
 
     public TodoList Restore(DateTimeOffset now) => this with { Deleted = Deleted.Set(false, now) };
+
+    /// <summary>Endgueltig geloescht: nur die Markierung bleibt fuer den Sync, der Name ist leer.</summary>
+    public bool IsPurged => Deleted.Value && Title.Value.Length == 0;
+
+    /// <summary>Loescht den Inhalt endgueltig und behaelt die Loeschmarkierung, damit andere Geraete das Loeschen erfahren.</summary>
+    public TodoList Purge(DateTimeOffset now) => this with { Title = Title.Set(string.Empty, now) };
 }

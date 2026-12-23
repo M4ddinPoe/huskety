@@ -22,4 +22,7 @@ public sealed record Note(
     };
 
     public Note MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
+
+    /// <summary>Loescht den Text endgueltig; die Notiz bleibt nur als Loeschmarkierung bestehen.</summary>
+    public Note Purge(DateTimeOffset now) => this with { Text = Text.Set(string.Empty, now), Deleted = Deleted.Set(true, now) };
 }

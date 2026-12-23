@@ -3,6 +3,7 @@ using Huskety.App.Application.Lists;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
+using Huskety.App.Application.Trash;
 using Huskety.App.Infrastructure.Persistence;
 using Huskety.App.Tests.Persistence;
 using Huskety.Domain.Todos;
@@ -28,7 +29,14 @@ internal sealed class ListFixture : IDisposable
         ReminderService = new ReminderService(Reminders, Tasks, _gate, Clock);
         FolderRepository = new SqliteFolderRepository(_database.Connections);
         Folders = new FolderService(FolderRepository, Lists, Clock);
+        Steps = new SqliteStepRepository(_database.Connections);
+        Trash = new TrashService(
+            Tasks, Lists, FolderRepository, new TrashPurger(Tasks, Lists, Notes, Steps, Reminders, Clock), _gate, Clock);
     }
+
+    public SqliteStepRepository Steps { get; }
+
+    public TrashService Trash { get; }
 
     public TestClock Clock { get; }
 
