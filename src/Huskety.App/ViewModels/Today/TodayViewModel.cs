@@ -138,8 +138,24 @@ public sealed partial class TodayViewModel : ObservableObject, IDisposable
     {
         Completed?.Invoke(item.Id);
         Items.Remove(item);
+        RemoveFromGroups(item);
         Changed();
         await ReloadAsync();
+    }
+
+    private void RemoveFromGroups(TodayItemViewModel item)
+    {
+        var group = Groups.FirstOrDefault(candidate => candidate.Items.Contains(item));
+        if (group is null)
+        {
+            return;
+        }
+
+        group.Items.Remove(item);
+        if (group.Items.Count == 0)
+        {
+            Groups.Remove(group);
+        }
     }
 
     private void Changed()

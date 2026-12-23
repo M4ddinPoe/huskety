@@ -108,6 +108,11 @@ internal sealed class ListDragController
                 await _move(drag.Item, drag.Target);
             }
         }
+        catch (Exception)
+        {
+            // Speichern fehlgeschlagen: die Zeile springt zurueck, die App laeuft weiter.
+            drag.Reset();
+        }
         finally
         {
             drag.Reset();

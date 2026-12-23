@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Huskety.App.Application.Lists;
 using Huskety.App.Application.Today;
@@ -17,5 +18,5 @@ public sealed class TodayGroupViewModel(TodayTaskDto first, IReadOnlyList<TodayI
 
     public LucideIconKind IconKind { get; } = IconKinds.Parse(first.ListIcon);
 
-    public IReadOnlyList<TodayItemViewModel> Items { get; } = items;
+    public ObservableCollection<TodayItemViewModel> Items { get; } = new(items);
 }

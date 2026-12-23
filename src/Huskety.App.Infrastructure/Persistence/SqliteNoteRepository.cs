@@ -43,6 +43,19 @@ internal sealed class SqliteNoteRepository(ISqliteConnectionFactory connections)
             WHERE n.Deleted = 0 AND t.ListId = @ListId
             """;
         command.Parameters.AddWithValue("@ListId", listId.ToString());
+        return await ReadIdsAsync(command, cancellationToken);
+    }
+
+    public async Task<IReadOnlySet<Guid>> ListAllTaskIdsWithNoteAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await Connections.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT DISTINCT TaskId FROM Notes WHERE Deleted = 0";
+        return await ReadIdsAsync(command, cancellationToken);
+    }
+
+    private static async Task<IReadOnlySet<Guid>> ReadIdsAsync(SqliteCommand command, CancellationToken cancellationToken)
+    {
         var ids = new HashSet<Guid>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))

@@ -61,7 +61,8 @@ public sealed class TodayServiceTests
 
         var result = await Create(fixture).GetTodayAsync(_none);
 
-        Assert.Equal([true, false], result.Select(task => task.HasNote));
+        Assert.True(result.Single(task => task.Id == noted).HasNote);
+        Assert.False(result.Single(task => task.Id != noted).HasNote);
         Assert.All(result, task => Assert.Equal(("#2E9E6A", "Leaf"), (task.ListColor, task.ListIcon)));
     }
 

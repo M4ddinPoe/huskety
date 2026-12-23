@@ -15,7 +15,7 @@ internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository li
         var due = (await tasks.ListOpenDueUntilAsync(today, cancellationToken))
             .Where(task => IsDue(task, today) && visibleLists.ContainsKey(task.ListId.Value))
             .ToList();
-        var withNote = await WithNoteAsync(due.Select(task => task.ListId.Value).Distinct(), cancellationToken);
+        var withNote = await notes.ListAllTaskIdsWithNoteAsync(cancellationToken);
         return due
             .Select(task => (Task: task, List: visibleLists[task.ListId.Value], Overdue: task.IsOverdue(now)))
             .OrderByDescending(entry => entry.Overdue)
@@ -25,17 +25,6 @@ internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository li
             .ThenBy(entry => entry.Task.Id)
             .Select(entry => ToDto(entry.Task, entry.List, entry.Overdue, withNote.Contains(entry.Task.Id)))
             .ToList();
-    }
-
-    private async Task<HashSet<Guid>> WithNoteAsync(IEnumerable<Guid> listIds, CancellationToken cancellationToken)
-    {
-        var result = new HashSet<Guid>();
-        foreach (var listId in listIds)
-        {
-            result.UnionWith(await notes.ListTaskIdsWithNoteAsync(listId, cancellationToken));
-        }
-
-        return result;
     }
 
     private static bool IsDue(TodoTask task, DateOnly today) =>
