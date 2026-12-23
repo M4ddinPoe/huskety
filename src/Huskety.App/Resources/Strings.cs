@@ -144,10 +144,6 @@ public static class Strings
 
     public static string TaskCountMany => Get(nameof(TaskCountMany));
 
-    public static string LongDayFormat => Get(nameof(LongDayFormat));
-
-    public static string DayMonthFormat => Get(nameof(DayMonthFormat));
-
     public static string DayToday => Get(nameof(DayToday));
 
     public static string DayYesterday => Get(nameof(DayYesterday));

@@ -46,11 +46,17 @@ internal sealed class SqliteNoteRepository(ISqliteConnectionFactory connections)
         return await ReadIdsAsync(command, cancellationToken);
     }
 
-    public async Task<IReadOnlySet<Guid>> ListAllTaskIdsWithNoteAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlySet<Guid>> ListOpenDueTaskIdsWithNoteAsync(DateOnly day, CancellationToken cancellationToken)
     {
         await using var connection = await Connections.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT DISTINCT TaskId FROM Notes WHERE Deleted = 0";
+        command.CommandText = """
+            SELECT DISTINCT n.TaskId FROM Notes n
+            JOIN TodoTasks t ON t.Id = n.TaskId
+            WHERE n.Deleted = 0 AND t.Deleted = 0 AND t.Completed = 0
+              AND t.DueDate IS NOT NULL AND t.DueDate <= @Day
+            """;
+        command.Parameters.AddWithValue("@Day", day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         return await ReadIdsAsync(command, cancellationToken);
     }
 

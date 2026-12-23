@@ -63,7 +63,7 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _savedCompleted = task.Completed;
         _hasNote = task.HasNote;
         CreatedText = task.CreatedOn is { } day
-            ? Strings.Format(nameof(Strings.CreatedOn), day.ToString(Strings.DayMonthFormat, CultureInfo.CurrentCulture))
+            ? Strings.Format(nameof(Strings.CreatedOn), day.ToString("m", CultureInfo.CurrentCulture))
             : string.Empty;
     }
 

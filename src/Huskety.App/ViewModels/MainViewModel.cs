@@ -157,9 +157,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>Welche Bereiche sichtbar sind, haengt voneinander ab; der leere Name aktualisiert alle Bindungen.</summary>
-    private void NotifyShown() => OnPropertyChanged(string.Empty);
-
     /// <summary>Oeffnet oder schliesst die Einstellungen der gewaehlten Liste im Detailbereich.</summary>
     [RelayCommand]
     private void ToggleSettings()

@@ -84,7 +84,11 @@ internal sealed class ListDragController
         }
     }
 
-    private async void Finish(bool cancel)
+    // Die Ereignisse sind synchron; FinishAsync faengt jede Ausnahme selbst, die Aufgabe kann also nicht unbeobachtet scheitern.
+    private void Finish(bool cancel) => _ = FinishAsync(cancel);
+
+    /// <summary>Beendet den Zug und speichert die neue Position; wirft nie, auch nicht beim Aufraeumen.</summary>
+    private async Task FinishAsync(bool cancel)
     {
         if (_isFinishing)
         {
@@ -99,9 +103,9 @@ internal sealed class ListDragController
         }
 
         _isFinishing = true;
-        _view.Cursor = null;
         try
         {
+            _view.Cursor = null;
             var moved = await drag.SettleAsync(cancel);
             if (moved)
             {
@@ -110,14 +114,25 @@ internal sealed class ListDragController
         }
         catch (Exception)
         {
-            // Speichern fehlgeschlagen: die Zeile springt zurueck, die App laeuft weiter.
-            drag.Reset();
+            // Speichern fehlgeschlagen: die Zeile springt zurueck (Reset unten), die App laeuft weiter.
         }
         finally
         {
-            drag.Reset();
             _isActive = false;
             _isFinishing = false;
+            ResetQuietly(drag);
+        }
+    }
+
+    private static void ResetQuietly(ListDrag drag)
+    {
+        try
+        {
+            drag.Reset();
+        }
+        catch (Exception)
+        {
+            // Aufraeumen darf die App nie beenden; die Zeilen werden beim naechsten Neuaufbau ohnehin ersetzt.
         }
     }
 

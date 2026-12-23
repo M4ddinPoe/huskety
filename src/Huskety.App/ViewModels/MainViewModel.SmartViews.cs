@@ -5,6 +5,27 @@ namespace Huskety.App.ViewModels;
 
 public sealed partial class MainViewModel
 {
+    /// <summary>Welche Bereiche sichtbar sind, haengt voneinander ab; gemeldet werden genau die davon abgeleiteten Eigenschaften.</summary>
+    private void NotifyShown()
+    {
+        OnPropertyChanged(nameof(IsWide));
+        OnPropertyChanged(nameof(SidebarColumnSpan));
+        OnPropertyChanged(nameof(ShowSidebar));
+        OnPropertyChanged(nameof(ShowEditor));
+        OnPropertyChanged(nameof(ShowToday));
+        OnPropertyChanged(nameof(ShowTrash));
+        OnPropertyChanged(nameof(ShowSettings));
+        OnPropertyChanged(nameof(ShowPlaceholder));
+        OnPropertyChanged(nameof(ShowSettingsPanel));
+        OnPropertyChanged(nameof(ShowTaskDetails));
+        OnPropertyChanged(nameof(ShowDetails));
+        OnPropertyChanged(nameof(DetailsColumn));
+        OnPropertyChanged(nameof(ShowTasksPage));
+        OnPropertyChanged(nameof(ShowTodayPage));
+        OnPropertyChanged(nameof(IsListsTab));
+        OnPropertyChanged(nameof(ShowBack));
+    }
+
     private void AttachToday()
     {
         if (Today is not { } today)

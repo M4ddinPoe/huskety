@@ -216,12 +216,6 @@
   <data name="TaskCountMany" xml:space="preserve">
     <value>{0} Aufgaben</value>
   </data>
-  <data name="LongDayFormat" xml:space="preserve">
-    <value>dddd, d. MMMM</value>
-  </data>
-  <data name="DayMonthFormat" xml:space="preserve">
-    <value>d. MMMM</value>
-  </data>
   <data name="DayToday" xml:space="preserve">
     <value>Heute</value>
   </data>

@@ -13,7 +13,7 @@ internal sealed class ListDrag
     private static readonly TimeSpan _settleTime = TimeSpan.FromMilliseconds(180);
 
     private readonly List<Control?> _rows;
-    private readonly List<Rect> _slots;
+    private readonly DragGeometry _geometry;
     private readonly int _index;
 
     public ListDrag(ItemsControl group, IList<ListItemViewModel> items, ListItemViewModel item)
@@ -22,7 +22,7 @@ internal sealed class ListDrag
         _index = items.IndexOf(item);
         Target = _index;
         _rows = Enumerable.Range(0, items.Count).Select(group.ContainerFromIndex).ToList();
-        _slots = _rows.Select(row => row?.Bounds ?? default).ToList();
+        _geometry = new DragGeometry(_rows.Select(row => row?.Bounds ?? default).ToList(), _index);
     }
 
     public ListItemViewModel Item { get; }
@@ -41,13 +41,9 @@ internal sealed class ListDrag
     /// <summary>Folgt dem Zeiger, bleibt dabei aber innerhalb der Gruppe.</summary>
     public void MoveBy(double offset)
     {
-        var slot = _slots[_index];
-        var clamped = Math.Clamp(offset, _slots[0].Top - slot.Top, _slots[^1].Bottom - slot.Bottom);
+        var clamped = _geometry.Clamp(offset);
         Shift(_rows[_index], clamped);
-
-        // Mit der vorderen Kante gerechnet weicht eine Nachbarzeile, sobald sie zur Haelfte verdeckt ist.
-        var edge = clamped < 0 ? slot.Top + clamped : slot.Bottom + clamped;
-        Target = DropIndex.Compute(_slots.Select(rect => (double?)rect.Center.Y).ToList(), _index, edge);
+        Target = _geometry.TargetFor(clamped);
         MakeRoom();
     }
 
@@ -60,9 +56,8 @@ internal sealed class ListDrag
             MakeRoom();
         }
 
-        var slot = _slots[_index];
         _rows[_index]?.Classes.Add("dragShift");
-        Shift(_rows[_index], Target > _index ? _slots[Target].Bottom - slot.Bottom : _slots[Target].Top - slot.Top);
+        Shift(_rows[_index], _geometry.SettleOffset(Target));
         await Task.Delay(_settleTime);
         return Target != _index;
     }
@@ -80,24 +75,13 @@ internal sealed class ListDrag
 
     private void MakeRoom()
     {
-        var height = _slots[_index].Height;
         for (var i = 0; i < _rows.Count; i++)
         {
             if (i != _index)
             {
-                Shift(_rows[i], ShiftOf(i, height));
+                Shift(_rows[i], _geometry.ShiftOf(i, Target));
             }
         }
-    }
-
-    private double ShiftOf(int i, double height)
-    {
-        if (i > _index && i <= Target)
-        {
-            return -height;
-        }
-
-        return i < _index && i >= Target ? height : 0;
     }
 
     private static void Shift(Control? row, double offset)

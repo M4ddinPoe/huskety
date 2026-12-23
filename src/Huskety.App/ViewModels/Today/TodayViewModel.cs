@@ -48,7 +48,14 @@ public sealed partial class TodayViewModel : ObservableObject, IDisposable
     public int Count => Items.Count;
 
     /// <summary>Der heutige Tag, z. B. "Samstag, 19. Dezember".</summary>
-    public string DateText => _time.GetLocalNow().ToString(Strings.LongDayFormat, CultureInfo.CurrentCulture);
+    public string DateText
+    {
+        get
+        {
+            var now = _time.GetLocalNow();
+            return $"{now.ToString("dddd", CultureInfo.CurrentCulture)}, {now.ToString("m", CultureInfo.CurrentCulture)}";
+        }
+    }
 
     /// <summary>Z. B. "5 Aufgaben · Samstag, 19. Dezember".</summary>
     public string Subtitle =>
