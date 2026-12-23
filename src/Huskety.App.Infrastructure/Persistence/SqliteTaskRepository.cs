@@ -49,7 +49,7 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
     }
 
     public async Task<IReadOnlyList<TodoTask>> ListDeletedAsync(CancellationToken cancellationToken) =>
-        await QueryAsync("WHERE Deleted = 1", null, cancellationToken);
+        await QueryAsync("WHERE Deleted = 1 AND Title <> ''", null, cancellationToken);
 
     public async Task<IReadOnlyList<TodoTask>> ListByListAsync(Guid listId, CancellationToken cancellationToken) =>
         await QueryAsync("WHERE ListId = @ListId", new SqliteParameter("@ListId", listId.ToString()), cancellationToken);

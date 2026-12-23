@@ -38,8 +38,8 @@ public sealed partial class MainViewModel
         }
 
         Lists.Trash = trash;
-        Lists.Reloaded += () => _ = trash.ReloadAsync();
-        Tasks.CountChanged += (_, _) => _ = trash.ReloadAsync();
+        Lists.Reloaded += () => ReloadTrashIfShown(trash);
+        Tasks.CountChanged += (_, _) => ReloadTrashIfShown(trash);
         trash.Restored += () =>
         {
             Lists.LoadCommand.Execute(null);
@@ -59,6 +59,15 @@ public sealed partial class MainViewModel
             Lists.Selected = null;
             _ = trash.ReloadAsync();
         };
+    }
+
+    /// <summary>Der Papierkorb laedt beim Oeffnen neu; solange er nicht gezeigt wird, kostet eine Aenderung nichts.</summary>
+    private static void ReloadTrashIfShown(TrashViewModel trash)
+    {
+        if (trash.IsSelected)
+        {
+            _ = trash.ReloadAsync();
+        }
     }
 
     /// <summary>Liste, "Heute" und Papierkorb schliessen sich aus.</summary>
