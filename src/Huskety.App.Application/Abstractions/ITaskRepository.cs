@@ -10,6 +10,12 @@ public interface ITaskRepository : ISyncRepository<TodoTask>
     /// <summary>Hoechster SortOrder der nicht geloeschten Aufgaben einer Liste; null, wenn die Liste keine hat.</summary>
     Task<long?> GetMaxSortOrderAsync(Guid listId, CancellationToken cancellationToken);
 
+    /// <summary>Alle geloeschten Aufgaben (Papierkorb und endgueltig geloeschte Markierungen); aktive werden nicht geladen.</summary>
+    Task<IReadOnlyList<TodoTask>> ListDeletedAsync(CancellationToken cancellationToken);
+
+    /// <summary>Alle Aufgaben einer Liste, auch geloeschte.</summary>
+    Task<IReadOnlyList<TodoTask>> ListByListAsync(Guid listId, CancellationToken cancellationToken);
+
     /// <summary>Alle nicht geloeschten Aufgaben einer Liste.</summary>
     Task<IReadOnlyList<TodoTask>> ListActiveByListAsync(Guid listId, CancellationToken cancellationToken);
 

@@ -122,6 +122,18 @@ public sealed class TrashViewModelTests
     }
 
     [Fact]
+    public async Task ReloadAsync_LadenScheitert_ZeigtFehlerStattLeeremPapierkorb()
+    {
+        var trash = new TrashViewModel(new FailingTrashService());
+
+        await trash.ReloadAsync();
+
+        Assert.True(trash.LoadFailed);
+        Assert.False(trash.IsEmpty);
+        Assert.Equal(0, trash.Count);
+    }
+
+    [Fact]
     public async Task InitializeAsync_AbgelaufenerEintrag_RaeumtBeimStartAuf()
     {
         using var fixture = await ListFixture.CreateAsync();

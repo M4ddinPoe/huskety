@@ -12,7 +12,7 @@ internal sealed partial class TrashService(
     public async Task<TrashDto> GetTrashAsync(CancellationToken cancellationToken)
     {
         var allLists = await lists.ListAsync(cancellationToken);
-        var allTasks = await tasks.ListAsync(cancellationToken);
+        var allTasks = await tasks.ListDeletedAsync(cancellationToken);
         var trashLists = allLists.Where(TrashRules.ListInTrash).ToDictionary(list => list.Id);
         var (cascadedCounts, singles) = SplitCascaded(allTasks, trashLists);
         var listDtos = trashLists.Values
@@ -49,7 +49,7 @@ internal sealed partial class TrashService(
             var trashLists = (await lists.ListAsync(cancellationToken)).Where(TrashRules.ListInTrash).ToList();
             await purger.PurgeListsAsync(trashLists, cancellationToken);
 
-            var rest = (await tasks.ListAsync(cancellationToken)).Where(task => task.Deleted.Value && !task.IsPurged).ToList();
+            var rest = (await tasks.ListDeletedAsync(cancellationToken)).Where(task => task.Deleted.Value && !task.IsPurged).ToList();
             await purger.PurgeTasksAsync(rest, cancellationToken);
             return true;
         }, cancellationToken);
@@ -63,7 +63,7 @@ internal sealed partial class TrashService(
                 .ToList();
             await purger.PurgeListsAsync(expiredLists, cancellationToken);
 
-            var expiredTasks = (await tasks.ListAsync(cancellationToken))
+            var expiredTasks = (await tasks.ListDeletedAsync(cancellationToken))
                 .Where(task => task.Deleted.Value && !task.IsPurged && TrashRules.IsExpired(task.Deleted, now))
                 .ToList();
             await purger.PurgeTasksAsync(expiredTasks, cancellationToken);

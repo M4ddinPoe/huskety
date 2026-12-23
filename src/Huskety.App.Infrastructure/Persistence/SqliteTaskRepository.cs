@@ -48,6 +48,12 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
         return result is null or DBNull ? null : Convert.ToInt64(result, System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    public async Task<IReadOnlyList<TodoTask>> ListDeletedAsync(CancellationToken cancellationToken) =>
+        await QueryAsync("WHERE Deleted = 1", null, cancellationToken);
+
+    public async Task<IReadOnlyList<TodoTask>> ListByListAsync(Guid listId, CancellationToken cancellationToken) =>
+        await QueryAsync("WHERE ListId = @ListId", new SqliteParameter("@ListId", listId.ToString()), cancellationToken);
+
     public async Task<IReadOnlyList<TodoTask>> ListActiveByListAsync(Guid listId, CancellationToken cancellationToken) =>
         await QueryAsync(
             "WHERE ListId = @ListId AND Deleted = 0", new SqliteParameter("@ListId", listId.ToString()), cancellationToken);

@@ -44,7 +44,7 @@ internal sealed partial class TrashService
     private async Task RestoreListCoreAsync(TodoList list, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
-        var cascaded = (await tasks.ListAsync(cancellationToken))
+        var cascaded = (await tasks.ListByListAsync(list.Id, cancellationToken))
             .Where(task => TrashRules.IsCascadedWith(task, list))
             .Select(task => task.Restore(now))
             .ToList();
@@ -80,7 +80,7 @@ internal sealed partial class TrashService
         }
         else if (inbox.Deleted.Value)
         {
-            await lists.SaveAsync(inbox.Restore(time.GetUtcNow()), cancellationToken);
+            await RestoreListCoreAsync(inbox, cancellationToken);
         }
 
         return id;

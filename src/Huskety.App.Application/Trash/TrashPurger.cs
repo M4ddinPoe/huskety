@@ -6,7 +6,7 @@ namespace Huskety.App.Application.Trash;
 /// <summary>
 /// Loescht endgueltig: Titel, Notizen und Schritte werden geleert, die Datensaetze bleiben als Loeschmarkierung
 /// bestehen, damit andere Geraete das Loeschen erfahren. Laeuft immer unter der Schreibsperre des Aufrufers.
-/// Notizen, Schritte und Erinnerungen werden je Aufruf nur einmal gebuendelt geladen.
+/// Notizen, Schritte und Erinnerungen werden je Aufgabe abgefragt, nie als ganze Tabelle geladen.
 /// </summary>
 internal sealed class TrashPurger(
     ITaskRepository tasks, ITodoListRepository lists, INoteRepository notes, IStepRepository steps, IReminderRepository reminders, TimeProvider time)
@@ -19,10 +19,9 @@ internal sealed class TrashPurger(
         }
 
         var now = time.GetUtcNow();
-        var ids = victims.Select(task => task.Id).ToHashSet();
-        await PurgeNotesAsync(ids, now, cancellationToken);
-        await PurgeStepsAsync(ids, now, cancellationToken);
-        await PurgeRemindersAsync(ids, now, cancellationToken);
+        await PurgeNotesAsync(victims, now, cancellationToken);
+        await PurgeStepsAsync(victims, now, cancellationToken);
+        await PurgeRemindersAsync(victims, now, cancellationToken);
         await tasks.SaveAllAsync(victims.Select(task => PurgeTask(task, now)).ToList(), cancellationToken);
     }
 
@@ -37,11 +36,13 @@ internal sealed class TrashPurger(
             return;
         }
 
-        var byId = victims.ToDictionary(list => list.Id);
-        var owned = (await tasks.ListAsync(cancellationToken))
-            .Where(task => byId.TryGetValue(task.ListId.Value, out var owner) && !task.IsPurged
-                && (!task.Deleted.Value || TrashRules.IsCascadedWith(task, owner)))
-            .ToList();
+        var owned = new List<TodoTask>();
+        foreach (var list in victims)
+        {
+            owned.AddRange((await tasks.ListByListAsync(list.Id, cancellationToken))
+                .Where(task => !task.IsPurged && (!task.Deleted.Value || TrashRules.IsCascadedWith(task, list))));
+        }
+
         await PurgeTasksAsync(owned, cancellationToken);
         var now = time.GetUtcNow();
         foreach (var list in victims)
@@ -53,30 +54,37 @@ internal sealed class TrashPurger(
     private static TodoTask PurgeTask(TodoTask task, DateTimeOffset now) =>
         (task.Deleted.Value ? task : task.MarkDeleted(now)).Purge(now);
 
-    private async Task PurgeNotesAsync(HashSet<Guid> taskIds, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task PurgeNotesAsync(IReadOnlyList<TodoTask> victims, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var purged = (await notes.ListAsync(cancellationToken))
-            .Where(note => taskIds.Contains(note.TaskId))
-            .Select(note => note.Purge(now))
-            .ToList();
+        var purged = new List<Note>();
+        foreach (var task in victims)
+        {
+            purged.AddRange((await notes.ListByTaskAsync(task.Id, cancellationToken)).Select(note => note.Purge(now)));
+        }
+
         await notes.SaveAllAsync(purged, cancellationToken);
     }
 
-    private async Task PurgeStepsAsync(HashSet<Guid> taskIds, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task PurgeStepsAsync(IReadOnlyList<TodoTask> victims, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var purged = (await steps.ListAsync(cancellationToken))
-            .Where(step => taskIds.Contains(step.TaskId))
-            .Select(step => step.Purge(now))
-            .ToList();
+        var purged = new List<TaskStep>();
+        foreach (var task in victims)
+        {
+            purged.AddRange((await steps.ListByTaskAsync(task.Id, cancellationToken)).Select(step => step.Purge(now)));
+        }
+
         await steps.SaveAllAsync(purged, cancellationToken);
     }
 
-    private async Task PurgeRemindersAsync(HashSet<Guid> taskIds, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task PurgeRemindersAsync(IReadOnlyList<TodoTask> victims, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var deleted = (await reminders.ListAsync(cancellationToken))
-            .Where(reminder => taskIds.Contains(reminder.TaskId) && !reminder.Deleted.Value)
-            .Select(reminder => reminder.MarkDeleted(now))
-            .ToList();
+        var deleted = new List<Reminder>();
+        foreach (var task in victims)
+        {
+            var open = (await reminders.ListByTaskAsync(task.Id, cancellationToken)).Where(reminder => !reminder.Deleted.Value);
+            deleted.AddRange(open.Select(reminder => reminder.MarkDeleted(now)));
+        }
+
         await reminders.SaveAllAsync(deleted, cancellationToken);
     }
 }
