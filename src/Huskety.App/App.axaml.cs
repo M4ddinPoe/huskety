@@ -34,6 +34,7 @@ public sealed class App : Avalonia.Application
         }
 
         viewModel.Lists.LoadCommand.Execute(null);
+        _ = viewModel.Trash?.InitializeAsync();
         base.OnFrameworkInitializationCompleted();
     }
 }

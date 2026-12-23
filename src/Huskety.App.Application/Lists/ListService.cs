@@ -50,8 +50,8 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
     private async Task<TodoList> RestoreInboxAsync(TodoList deleted, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
-        var cascaded = (await tasks.ListAsync(cancellationToken))
-            .Where(t => t.ListId.Value == deleted.Id && t.Deleted.Value && t.Deleted.UpdatedAt == deleted.Deleted.UpdatedAt)
+        var cascaded = (await tasks.ListByListAsync(deleted.Id, cancellationToken))
+            .Where(t => t.Deleted.Value && !t.IsPurged && t.Deleted.UpdatedAt == deleted.Deleted.UpdatedAt)
             .Select(t => t.Restore(now))
             .ToList();
         var inbox = deleted.Restore(now);

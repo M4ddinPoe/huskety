@@ -222,6 +222,48 @@
   <data name="TodayLoadFailed" xml:space="preserve">
     <value>Die Aufgaben für heute konnten nicht geladen werden.</value>
   </data>
+  <data name="TrashTitle" xml:space="preserve">
+    <value>Papierkorb</value>
+  </data>
+  <data name="TrashTasksSection" xml:space="preserve">
+    <value>Aufgaben</value>
+  </data>
+  <data name="TrashListsSection" xml:space="preserve">
+    <value>Listen</value>
+  </data>
+  <data name="TrashEmpty" xml:space="preserve">
+    <value>Der Papierkorb ist leer. Gelöschtes bleibt hier 30 Tage.</value>
+  </data>
+  <data name="TrashLoadFailed" xml:space="preserve">
+    <value>Der Papierkorb konnte nicht geladen werden.</value>
+  </data>
+  <data name="TrashActionFailed" xml:space="preserve">
+    <value>Das hat nicht geklappt. Bitte versuche es erneut.</value>
+  </data>
+  <data name="TrashRestore" xml:space="preserve">
+    <value>Wiederherstellen</value>
+  </data>
+  <data name="TrashDeleteForever" xml:space="preserve">
+    <value>Endgültig löschen</value>
+  </data>
+  <data name="TrashEmptyAction" xml:space="preserve">
+    <value>Papierkorb leeren</value>
+  </data>
+  <data name="TrashConfirmEmpty" xml:space="preserve">
+    <value>Alles im Papierkorb endgültig löschen? Das lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="TrashConfirmDelete" xml:space="preserve">
+    <value>„{0}“ endgültig löschen? Das lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="TrashConfirmButton" xml:space="preserve">
+    <value>Endgültig löschen</value>
+  </data>
+  <data name="TrashDeletedOn" xml:space="preserve">
+    <value>Gelöscht am {0}</value>
+  </data>
+  <data name="TrashListTaskCount" xml:space="preserve">
+    <value>{0} Aufgaben</value>
+  </data>
   <data name="SortToggle" xml:space="preserve">
     <value>Zwischen eigener Reihenfolge und Datum wechseln</value>
   </data>

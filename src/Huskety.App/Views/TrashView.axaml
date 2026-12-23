@@ -1,0 +1,150 @@
+﻿<UserControl
+    x:Class="Huskety.App.Views.TrashView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Trash"
+    x:DataType="vm:TrashViewModel">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <TextBlock
+                Grid.Column="0"
+                Classes="headline"
+                Text="{Binding Title}" />
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Classes="secondary"
+                Command="{Binding EmptyTrashCommand}"
+                Content="{x:Static res:Strings.TrashEmptyAction}" />
+        </Grid>
+        <Border
+            Grid.Row="1"
+            Classes="confirmBanner"
+            IsVisible="{Binding IsConfirming}">
+            <StackPanel Classes="stack">
+                <TextBlock
+                    Classes="itemTitle"
+                    Text="{Binding ConfirmText}"
+                    TextWrapping="Wrap" />
+                <StackPanel Classes="inline">
+                    <Button
+                        Classes="danger"
+                        Command="{Binding ConfirmCommand}"
+                        Content="{x:Static res:Strings.TrashConfirmButton}" />
+                    <Button
+                        Classes="secondary"
+                        Command="{Binding CancelConfirmCommand}"
+                        Content="{x:Static res:Strings.Cancel}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <TextBlock
+            Grid.Row="2"
+            Classes="meta"
+            IsVisible="{Binding ActionFailed}"
+            Text="{x:Static res:Strings.TrashActionFailed}"
+            TextWrapping="Wrap" />
+        <ScrollViewer Grid.Row="3">
+            <StackPanel>
+                <TextBlock
+                    Classes="sectionTitle"
+                    IsVisible="{Binding HasTasks}"
+                    Text="{x:Static res:Strings.TrashTasksSection}" />
+                <ItemsControl ItemsSource="{Binding Tasks}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TrashItemViewModel">
+                            <Border Classes="taskRow">
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock
+                                            Classes="itemTitle"
+                                            Text="{Binding Title}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Classes="meta"
+                                            Text="{Binding Detail}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button
+                                        Grid.Column="1"
+                                        Classes="iconButton"
+                                        Command="{Binding $parent[UserControl].((vm:TrashViewModel)DataContext).RestoreCommand}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{x:Static res:Strings.TrashRestore}">
+                                        <lucide:LucideIcon Classes="glyph" Kind="Undo2" />
+                                    </Button>
+                                    <Button
+                                        Grid.Column="2"
+                                        Classes="iconButton"
+                                        Command="{Binding $parent[UserControl].((vm:TrashViewModel)DataContext).DeleteForeverCommand}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{x:Static res:Strings.TrashDeleteForever}">
+                                        <lucide:LucideIcon Classes="glyph" Kind="Trash" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock
+                    Classes="sectionTitle"
+                    IsVisible="{Binding HasLists}"
+                    Text="{x:Static res:Strings.TrashListsSection}" />
+                <ItemsControl ItemsSource="{Binding Lists}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TrashItemViewModel">
+                            <Border Classes="taskRow">
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock
+                                            Classes="itemTitle"
+                                            Text="{Binding Title}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Classes="meta"
+                                            Text="{Binding Detail}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button
+                                        Grid.Column="1"
+                                        Classes="iconButton"
+                                        Command="{Binding $parent[UserControl].((vm:TrashViewModel)DataContext).RestoreCommand}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{x:Static res:Strings.TrashRestore}">
+                                        <lucide:LucideIcon Classes="glyph" Kind="Undo2" />
+                                    </Button>
+                                    <Button
+                                        Grid.Column="2"
+                                        Classes="iconButton"
+                                        Command="{Binding $parent[UserControl].((vm:TrashViewModel)DataContext).DeleteForeverCommand}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{x:Static res:Strings.TrashDeleteForever}">
+                                        <lucide:LucideIcon Classes="glyph" Kind="Trash" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock
+            Grid.Row="3"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="meta"
+            IsVisible="{Binding IsEmpty}"
+            Text="{x:Static res:Strings.TrashEmpty}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="3"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Classes="meta"
+            IsVisible="{Binding LoadFailed}"
+            Text="{x:Static res:Strings.TrashLoadFailed}"
+            TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

@@ -1,5 +1,6 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.Domain.Todos;
+using Microsoft.Data.Sqlite;
 
 namespace Huskety.App.Infrastructure.Persistence;
 
@@ -18,6 +19,9 @@ internal sealed class SqliteStepRepository(ISqliteConnectionFactory connections)
     protected override string Table => "Steps";
 
     protected override IReadOnlyList<string> Columns => _columns;
+
+    public async Task<IReadOnlyList<TaskStep>> ListByTaskAsync(Guid taskId, CancellationToken cancellationToken) =>
+        await QueryAsync("WHERE TaskId = @TaskId", new SqliteParameter("@TaskId", taskId.ToString()), cancellationToken);
 
     protected override void Bind(SqliteParameters parameters, TaskStep entity)
     {

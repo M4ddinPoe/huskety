@@ -5,10 +5,11 @@
     xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
     xmlns:res="using:Huskety.App.Resources"
     xmlns:today="using:Huskety.App.ViewModels.Today"
+    xmlns:trash="using:Huskety.App.ViewModels.Trash"
     xmlns:vm="using:Huskety.App.ViewModels.Lists"
     x:DataType="vm:ListsViewModel">
     <Border Classes="panel">
-        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
             <TextBlock
                 Grid.Row="0"
                 Classes="headline"
@@ -285,6 +286,34 @@
                     <lucide:LucideIcon Classes="glyph" Kind="FolderPlus" />
                 </Button>
             </Grid>
+            <ContentControl Grid.Row="5" Content="{Binding Trash}">
+                <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="trash:TrashViewModel">
+                        <Border Classes="smartTile" Classes.selectedRow="{Binding IsSelected}">
+                            <Button
+                                HorizontalAlignment="Stretch"
+                                Classes="iconButton rowSelect"
+                                Command="{Binding SelectCommand}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border Grid.Column="0" Classes="tileIcon">
+                                        <lucide:LucideIcon Kind="Trash" />
+                                    </Border>
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Classes="itemTitle"
+                                        Text="{Binding Title}" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Classes="tileNumber"
+                                        Text="{Binding Count}" />
+                                </Grid>
+                            </Button>
+                        </Border>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
         </Grid>
     </Border>
 </UserControl>

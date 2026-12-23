@@ -48,6 +48,20 @@
                 <v:TodayView DataContext="{Binding Today}" />
             </Border>
         </Grid>
+        <Grid
+            Grid.Column="1"
+            IsVisible="{Binding ShowTrash}"
+            RowDefinitions="Auto,*">
+            <Button
+                Grid.Row="0"
+                Classes="secondary"
+                Command="{Binding BackCommand}"
+                Content="{x:Static res:Strings.Back}"
+                IsVisible="{Binding ShowBack}" />
+            <Border Grid.Row="1" Classes="panel">
+                <v:TrashView DataContext="{Binding Trash}" />
+            </Border>
+        </Grid>
         <Border
             Grid.Column="1"
             Classes="panel"
