@@ -55,16 +55,21 @@ public sealed partial class TrashViewModel(ITrashService service) : ObservableOb
     /// <summary>Raeumt beim App-Start auf, was laenger als 30 Tage im Papierkorb liegt, und laedt den Inhalt.</summary>
     public async Task InitializeAsync()
     {
+        var purgeFailed = false;
         try
         {
             await service.PurgeExpiredAsync(CancellationToken.None);
         }
         catch (Exception)
         {
-            LoadFailed = true;
+            purgeFailed = true;
         }
 
         await ReloadAsync();
+        if (purgeFailed)
+        {
+            ActionFailed = true;
+        }
     }
 
     public async Task ReloadAsync()

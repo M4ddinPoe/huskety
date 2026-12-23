@@ -39,17 +39,15 @@ internal sealed partial class TrashService(
     public Task DeleteListPermanentlyAsync(Guid id, CancellationToken cancellationToken) =>
         gate.RunAsync(async () =>
         {
-            await purger.PurgeListAsync(await RequireListAsync(id, cancellationToken), cancellationToken);
+            await purger.PurgeListsAsync([await RequireListAsync(id, cancellationToken)], cancellationToken);
             return true;
         }, cancellationToken);
 
     public Task EmptyAsync(CancellationToken cancellationToken) =>
         gate.RunAsync(async () =>
         {
-            foreach (var list in (await lists.ListAsync(cancellationToken)).Where(TrashRules.ListInTrash))
-            {
-                await purger.PurgeListAsync(list, cancellationToken);
-            }
+            var trashLists = (await lists.ListAsync(cancellationToken)).Where(TrashRules.ListInTrash).ToList();
+            await purger.PurgeListsAsync(trashLists, cancellationToken);
 
             var rest = (await tasks.ListAsync(cancellationToken)).Where(task => task.Deleted.Value && !task.IsPurged).ToList();
             await purger.PurgeTasksAsync(rest, cancellationToken);
@@ -63,10 +61,7 @@ internal sealed partial class TrashService(
             var expiredLists = (await lists.ListAsync(cancellationToken))
                 .Where(list => TrashRules.ListInTrash(list) && TrashRules.IsExpired(list.Deleted, now))
                 .ToList();
-            foreach (var list in expiredLists)
-            {
-                await purger.PurgeListAsync(list, cancellationToken);
-            }
+            await purger.PurgeListsAsync(expiredLists, cancellationToken);
 
             var expiredTasks = (await tasks.ListAsync(cancellationToken))
                 .Where(task => task.Deleted.Value && !task.IsPurged && TrashRules.IsExpired(task.Deleted, now))

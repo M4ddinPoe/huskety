@@ -59,6 +59,39 @@ public sealed class TrashViewModelTests
     }
 
     [Fact]
+    public async Task DeleteForeverCommand_Aufgabe_FragtNachUndLoeschtNachBestaetigung()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var trash = await CreateWithDeletedTaskAsync(fixture);
+        var id = trash.Tasks[0].Id;
+
+        trash.DeleteForeverCommand.Execute(trash.Tasks[0]);
+        Assert.True(trash.IsConfirming);
+        Assert.Equal(1, trash.Count);
+        await trash.ConfirmCommand.ExecuteAsync(null);
+
+        Assert.False(trash.IsConfirming);
+        Assert.Equal(0, trash.Count);
+        Assert.True((await fixture.Tasks.FindAsync(id, _ct))!.IsPurged);
+    }
+
+    [Fact]
+    public async Task DeleteForeverCommand_Liste_LoeschtDieListeEndgueltig()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Einkauf", _ct);
+        await fixture.Service.DeleteAsync(list.Id, _ct);
+        var trash = new TrashViewModel(fixture.Trash);
+        await trash.ReloadAsync();
+
+        trash.DeleteForeverCommand.Execute(trash.Lists[0]);
+        await trash.ConfirmCommand.ExecuteAsync(null);
+
+        Assert.Equal(0, trash.Count);
+        Assert.True((await fixture.Lists.FindAsync(list.Id, _ct))!.IsPurged);
+    }
+
+    [Fact]
     public async Task RestoreCommand_Aufgabe_ZeigtSieNichtMehrImPapierkorb()
     {
         using var fixture = await ListFixture.CreateAsync();

@@ -176,6 +176,38 @@ public sealed class TrashServiceTests
     }
 
     [Fact]
+    public async Task GetTrashAsync_MehrereGeloescht_NeuesteLoeschungZuerst()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Einkauf", _ct);
+        var first = await fixture.TaskService.AddAsync(list.Id, "Alt", _ct);
+        var second = await fixture.TaskService.AddAsync(list.Id, "Neu", _ct);
+        await fixture.TaskService.DeleteAsync(first.Id, _ct);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(5));
+        await fixture.TaskService.DeleteAsync(second.Id, _ct);
+
+        var trash = await fixture.Trash.GetTrashAsync(_ct);
+
+        Assert.Equal(["Neu", "Alt"], trash.Tasks.Select(task => task.Title));
+    }
+
+    [Fact]
+    public async Task DeleteListPermanentlyAsync_AktiveAufgabeInListe_WirdMitgeloescht()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Einkauf", _ct);
+        await fixture.Service.DeleteAsync(list.Id, _ct);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(5));
+        var synced = TodoTask.Create(list.Id, "Per Sync", 1000, fixture.Clock);
+        await fixture.Tasks.SaveAsync(synced, _ct);
+
+        await fixture.Trash.DeleteListPermanentlyAsync(list.Id, _ct);
+
+        Assert.True((await fixture.Tasks.FindAsync(synced.Id, _ct))!.IsPurged);
+        Assert.Empty((await fixture.Trash.GetTrashAsync(_ct)).Tasks);
+    }
+
+    [Fact]
     public async Task PurgeExpiredAsync_Nach30Tagen_LoeschtEndgueltig()
     {
         using var fixture = await ListFixture.CreateAsync();
