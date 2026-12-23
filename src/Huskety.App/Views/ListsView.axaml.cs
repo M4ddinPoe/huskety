@@ -58,7 +58,7 @@ public sealed partial class ListsView : UserControl
         var end = e.GetPosition(group);
         if (Math.Abs(end.Y - _dragStart.Y) >= _dragThreshold && group.ItemsSource is IList<ListItemViewModel> items)
         {
-            await lists.MoveToAsync(dragged, DropIndex.Compute(RowCenters(group, items.Count), items.IndexOf(dragged), end.Y));
+            await lists.MoveToAsync(dragged, DropIndex.Compute(RowCenters.Of(group, items.Count), items.IndexOf(dragged), end.Y));
         }
     }
 
@@ -75,19 +75,5 @@ public sealed partial class ListsView : UserControl
         }
 
         return (null, null);
-    }
-
-    /// <summary>Zeilenmitten je Eintrag, auch bei gescrollter (virtualisierter) Liste.</summary>
-    private static List<double?> RowCenters(ItemsControl group, int count)
-    {
-        var centers = new List<double?>(count);
-        for (var i = 0; i < count; i++)
-        {
-            centers.Add(group.ContainerFromIndex(i) is Control row
-                ? row.TranslatePoint(new Point(0, row.Bounds.Height / 2), group)?.Y
-                : null);
-        }
-
-        return centers;
     }
 }

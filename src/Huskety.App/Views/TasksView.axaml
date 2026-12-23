@@ -8,13 +8,52 @@
     xmlns:vm="using:Huskety.App.ViewModels.Tasks"
     x:DataType="vm:TasksViewModel">
     <Grid RowDefinitions="Auto,*,Auto">
-        <TextBlock
+        <Grid
             Grid.Row="0"
-            Classes="headline"
-            Text="{Binding ListName}"
-            TextTrimming="CharacterEllipsis" />
-        <ScrollViewer Grid.Row="1">
-            <ItemsControl ItemsSource="{Binding Items}">
+            ColumnDefinitions="*,Auto,Auto"
+            RowDefinitions="Auto,Auto">
+            <TextBlock
+                Grid.Column="0"
+                Classes="headline"
+                Text="{Binding ListName}"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Classes="meta"
+                IsVisible="{Binding !SortByDate}"
+                Text="{x:Static res:Strings.SortManual}" />
+            <TextBlock
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Classes="meta"
+                IsVisible="{Binding SortByDate}"
+                Text="{x:Static res:Strings.SortByDate}" />
+            <Button
+                Grid.Column="2"
+                Classes="iconButton"
+                Command="{Binding ToggleSortCommand}"
+                ToolTip.Tip="{x:Static res:Strings.SortToggle}">
+                <Grid>
+                    <lucide:LucideIcon
+                        Classes="glyph"
+                        IsVisible="{Binding !SortByDate}"
+                        Kind="ArrowUpDown" />
+                    <lucide:LucideIcon
+                        Classes="glyph"
+                        IsVisible="{Binding SortByDate}"
+                        Kind="CalendarDays" />
+                </Grid>
+            </Button>
+            <TextBlock
+                Grid.Row="1"
+                Grid.ColumnSpan="3"
+                Classes="meta"
+                IsVisible="{Binding SortFailed}"
+                Text="{x:Static res:Strings.SortSaveFailed}" />
+        </Grid>
+        <ScrollViewer x:Name="TaskScroll" Grid.Row="1">
+            <ItemsControl x:Name="TaskItems" ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TaskItemViewModel">
                         <Border Classes="taskRow">

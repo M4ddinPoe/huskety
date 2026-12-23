@@ -148,6 +148,14 @@ public static class Strings
 
     public static string TodayLoadFailed => Get(nameof(TodayLoadFailed));
 
+    public static string SortToggle => Get(nameof(SortToggle));
+
+    public static string SortManual => Get(nameof(SortManual));
+
+    public static string SortByDate => Get(nameof(SortByDate));
+
+    public static string SortSaveFailed => Get(nameof(SortSaveFailed));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

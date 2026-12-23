@@ -12,7 +12,8 @@ public sealed record TodoList(
     Stamped<bool> Deleted,
     Stamped<string> Color,
     Stamped<string> Icon,
-    Stamped<Guid?> FolderId)
+    Stamped<Guid?> FolderId,
+    Stamped<TaskSort> Sort)
 {
     private static readonly Guid _inboxId = InboxIdFor(LocalUser.Id);
 
@@ -32,7 +33,8 @@ public sealed record TodoList(
     {
         var now = time.GetUtcNow();
         return new(
-            EntityId.New(time), now, new(title, now), new(sortOrder, now), new(false, now), new(color, now), new(icon, now), new(null, now));
+            EntityId.New(time), now, new(title, now), new(sortOrder, now), new(false, now), new(color, now), new(icon, now), new(null, now),
+            new(TaskSort.Manual, now));
     }
 
     public static TodoList Create(string title, long sortOrder, TimeProvider time) =>
@@ -54,7 +56,7 @@ public sealed record TodoList(
         var now = time.GetUtcNow();
         return new(
             InboxIdFor(userId), now, new("Inbox", now), new(0, now), new(false, now),
-            new(DefaultColor, now), new("Inbox", now), new(null, now));
+            new(DefaultColor, now), new("Inbox", now), new(null, now), new(TaskSort.Manual, now));
     }
 
     public TodoList Rename(string title, DateTimeOffset now) => this with { Title = Title.Set(title, now) };
@@ -67,6 +69,9 @@ public sealed record TodoList(
 
     /// <summary>Legt die Liste in einen Ordner oder (mit <c>null</c>) auf die oberste Ebene.</summary>
     public TodoList MoveToFolder(Guid? folderId, DateTimeOffset now) => this with { FolderId = FolderId.Set(folderId, now) };
+
+    /// <summary>Stellt die Anzeigereihenfolge der Aufgaben um; die eigene Reihenfolge der Aufgaben bleibt erhalten.</summary>
+    public TodoList SetSort(TaskSort sort, DateTimeOffset now) => this with { Sort = Sort.Set(sort, now) };
 
     public TodoList MarkDeleted(DateTimeOffset now) => this with { Deleted = Deleted.Set(true, now) };
 

@@ -137,4 +137,13 @@ internal sealed class GatedTaskService(ITaskService inner) : ITaskService
 
     public Task<DueDto> SetDueAsync(Guid id, DateOnly? day, TimeOnly? clock, CancellationToken cancellationToken) =>
         inner.SetDueAsync(id, day, clock, cancellationToken);
+
+    public Task<bool> GetSortByDateAsync(Guid listId, CancellationToken cancellationToken) =>
+        inner.GetSortByDateAsync(listId, cancellationToken);
+
+    public Task SetSortByDateAsync(Guid listId, bool byDate, CancellationToken cancellationToken) =>
+        inner.SetSortByDateAsync(listId, byDate, cancellationToken);
+
+    public Task ReorderAsync(Guid id, int newIndex, CancellationToken cancellationToken) =>
+        inner.ReorderAsync(id, newIndex, cancellationToken);
 }

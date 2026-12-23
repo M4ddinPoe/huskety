@@ -128,3 +128,10 @@ die Tab-Leiste, darueber rechts der Plus-Knopf. Listen, Aufgaben und Details oef
 **Desktop:** Hintergrund `Background`, Abstand 20 rundum und zwischen drei Paneelen:
 Seitenleiste (ca. 230), Aufgaben (fuellt), Details (ca. 300). Unter 900 Breite werden die Details
 zum ueberlagerten Bereich.
+
+## Sortierung der Aufgaben
+
+Im Listenkopf sitzt rechts neben dem Titel ein `iconButton` mit der Beschriftung der aktuellen
+Sortierung ("Eigene Reihenfolge" oder "Nach Datum", Text statt nur Symbol). Ein Klick schaltet um.
+In der eigenen Reihenfolge lassen sich Zeilen ziehen (Maus und Stift sofort, Finger nach langem Druck).
+Nach Datum ist das Ziehen gesperrt. Die Wahl gilt je Liste.
