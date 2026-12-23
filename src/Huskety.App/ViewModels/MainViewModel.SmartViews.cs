@@ -14,6 +14,15 @@ public sealed partial class MainViewModel
 
         Lists.Today = today;
         Tasks.CountChanged += (_, _) => _ = today.ReloadAsync();
+        Tasks.Mutated += () => _ = today.ReloadAsync();
+        today.OpenRequested += item => _ = _loader.OpenFromTodayAsync(item);
+        today.Completed += id =>
+        {
+            if (Tasks.Selected?.Id == id)
+            {
+                Tasks.Selected = null;
+            }
+        };
         today.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(TodayViewModel.IsSelected))
@@ -23,6 +32,7 @@ public sealed partial class MainViewModel
         };
         today.SelectRequested += () =>
         {
+            CloseDetails();
             DeselectSmartViews();
             today.IsSelected = true;
             Lists.Selected = null;
@@ -54,6 +64,7 @@ public sealed partial class MainViewModel
         };
         trash.SelectRequested += () =>
         {
+            CloseDetails();
             DeselectSmartViews();
             trash.IsSelected = true;
             Lists.Selected = null;

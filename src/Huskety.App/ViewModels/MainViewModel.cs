@@ -160,40 +160,6 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Welche Bereiche sichtbar sind, haengt voneinander ab; der leere Name aktualisiert alle Bindungen.</summary>
     private void NotifyShown() => OnPropertyChanged(string.Empty);
 
-    private void AttachToday()
-    {
-        if (Today is not { } today)
-        {
-            return;
-        }
-
-        Lists.Today = today;
-        Tasks.CountChanged += (_, _) => _ = today.ReloadAsync();
-        Tasks.Mutated += () => _ = today.ReloadAsync();
-        today.OpenRequested += item => _ = _loader.OpenFromTodayAsync(item);
-        today.Completed += id =>
-        {
-            if (Tasks.Selected?.Id == id)
-            {
-                Tasks.Selected = null;
-            }
-        };
-        today.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(TodayViewModel.IsSelected))
-            {
-                NotifyShown();
-            }
-        };
-        today.SelectRequested += () =>
-        {
-            CloseDetails();
-            today.IsSelected = true;
-            Lists.Selected = null;
-            _ = today.ReloadAsync();
-        };
-    }
-
     /// <summary>Oeffnet oder schliesst die Einstellungen der gewaehlten Liste im Detailbereich.</summary>
     [RelayCommand]
     private void ToggleSettings()
@@ -214,18 +180,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ShowLists() => LeavePage();
 
-    /// <summary>Eine Ebene zurueck: erst die Details, dann die Liste oder "Heute".</summary>
-    private void NotifyShown()
-    {
-        OnPropertyChanged(nameof(ShowSidebar));
-        OnPropertyChanged(nameof(ShowEditor));
-        OnPropertyChanged(nameof(ShowToday));
-        OnPropertyChanged(nameof(ShowTrash));
-        OnPropertyChanged(nameof(ShowSettings));
-        OnPropertyChanged(nameof(ShowPlaceholder));
-        OnPropertyChanged(nameof(ShowBack));
-    }
-
+    /// <summary>Eine Ebene zurueck: erst die Details, dann die Liste, "Heute" oder der Papierkorb.</summary>
     [RelayCommand]
     private void Back()
     {

@@ -108,8 +108,8 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `panel`: weisse Karte, Radius 24 (Desktop) bzw. 20 (Smartphone), kein Schatten, kein Rand.
 - `smartTile`: Kachel fuer "Heute" und "Eingang". Farbiges Symbol 40 × 40 (Radius 12) oben,
   darunter Name links und Zahl rechts.
-- Papierkorb (US-313): Eintrag unten in der Seitenleiste, gebaut aus `smartTile` mit Papierkorb-Symbol
-  (Symbol links, Name, Zahl rechts). Die Ansicht hat Titel und "Papierkorb leeren" (`secondary`) oben,
+- Papierkorb (US-313): Eintrag unten in der Seitenleiste, am Smartphone unter der Listenuebersicht, gebaut wie
+  "Heute" und "Eingang" als `listRow` mit Papierkorb-Symbol (Symbol links, Name, Zahl rechts). Die Ansicht hat Titel und "Papierkorb leeren" (`secondary`) oben,
   darunter die Abschnitte "Aufgaben" und "Listen" aus `taskRow`-Zeilen: Titel, darunter Herkunft und
   Loeschdatum (`meta`), rechts zwei `iconButton`: Wiederherstellen und Endgueltig loeschen.
   Endgueltiges Loeschen und Leeren fragen ueber `confirmBanner` mit `danger`-Knopf nach.
@@ -145,12 +145,12 @@ die Tab-Leiste, darueber rechts der Plus-Knopf. Listen, Aufgaben und Details oef
 **Desktop:** Hintergrund `Background`, Abstand 20 rundum und zwischen drei Paneelen:
 Seitenleiste (ca. 230), Aufgaben (fuellt), Details (ca. 300). Unter 900 Breite werden die Details
 zum ueberlagerten Bereich, unter 720 gilt der Smartphone-Aufbau.
-zum ueberlagerten Bereich.
 
 ## Sortierung der Aufgaben
 
 Im Listenkopf sitzt rechts neben dem Titel ein `meta`-Text mit der aktuellen Sortierung
 ("Eigene Reihenfolge" oder "Nach Datum") und daneben ein symbolhafter `iconButton` (Pfeile bzw.
 Kalender, mit Tooltip). Ein Klick auf den Button schaltet um.
+Am Smartphone entfaellt der Text zugunsten des Listennamens, der Button bleibt.
 In der eigenen Reihenfolge lassen sich Zeilen ziehen (Maus und Stift sofort, Finger nach langem Druck).
 Nach Datum ist das Ziehen gesperrt. Die Wahl gilt je Liste.

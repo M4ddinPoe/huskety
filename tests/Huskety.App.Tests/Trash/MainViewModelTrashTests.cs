@@ -14,7 +14,7 @@ public sealed class MainViewModelTrashTests
     {
         var lists = new ListsViewModel(fixture.Service, fixture.Folders);
         await lists.LoadCommand.ExecuteAsync(null);
-        var today = new TodayViewModel(new TodayService(fixture.Tasks, fixture.Lists, fixture.Clock), fixture.TaskService, fixture.Clock);
+        var today = new TodayViewModel(new TodayService(fixture.Tasks, fixture.Lists, fixture.Notes, fixture.Clock), fixture.TaskService, fixture.Clock);
         var trash = new TrashViewModel(fixture.Trash);
         var main = new MainViewModel(lists, new TasksViewModel(fixture.TaskService), today, trash);
         return (main, trash, today, lists);
@@ -43,6 +43,22 @@ public sealed class MainViewModelTrashTests
         Assert.False(main.ShowEditor);
         Assert.False(main.ShowPlaceholder);
         Assert.Null(lists.Selected);
+    }
+
+    [Fact]
+    public async Task SelectCommand_PapierkorbBeiOffenenEinstellungen_SchliesstDenDetailbereich()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        await fixture.Service.CreateAsync("Einkauf", CancellationToken.None);
+        var (main, trash, _, lists) = await CreateAsync(fixture);
+        lists.Selected = lists.Items[0];
+        main.ToggleSettingsCommand.Execute(null);
+        Assert.True(main.ShowDetails);
+
+        trash.SelectCommand.Execute(null);
+
+        Assert.False(main.IsSettingsOpen);
+        Assert.False(main.ShowDetails);
     }
 
     [Fact]

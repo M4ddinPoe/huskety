@@ -60,6 +60,22 @@
             <Border
                 Grid.Column="1"
                 Classes="panel"
+                IsVisible="{Binding ShowTrash}">
+                <Grid RowDefinitions="Auto,*">
+                    <Button
+                        Grid.Row="0"
+                        Classes="secondary back"
+                        Command="{Binding BackCommand}"
+                        IsVisible="{Binding ShowBack}"
+                        ToolTip.Tip="{x:Static res:Strings.Back}">
+                        <lucide:LucideIcon Classes="glyph" Kind="ArrowLeft" />
+                    </Button>
+                    <v:TrashView Grid.Row="1" DataContext="{Binding Trash}" />
+                </Grid>
+            </Border>
+            <Border
+                Grid.Column="1"
+                Classes="panel"
                 IsVisible="{Binding ShowPlaceholder}">
                 <TextBlock Classes="meta emptyHint" Text="{x:Static res:Strings.NoListSelected}" />
             </Border>
@@ -115,29 +131,5 @@
             </Border>
         </Grid>
         <v:TabBarView Grid.Row="1" IsVisible="{Binding IsNarrow}" />
-        <Grid
-            Grid.Column="1"
-            IsVisible="{Binding ShowTrash}"
-            RowDefinitions="Auto,*">
-            <Button
-                Grid.Row="0"
-                Classes="secondary"
-                Command="{Binding BackCommand}"
-                Content="{x:Static res:Strings.Back}"
-                IsVisible="{Binding ShowBack}" />
-            <Border Grid.Row="1" Classes="panel">
-                <v:TrashView DataContext="{Binding Trash}" />
-            </Border>
-        </Grid>
-        <Border
-            Grid.Column="1"
-            Classes="panel"
-            IsVisible="{Binding ShowPlaceholder}">
-            <TextBlock
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Classes="meta"
-                Text="{x:Static res:Strings.NoListSelected}" />
-        </Border>
     </Grid>
 </UserControl>

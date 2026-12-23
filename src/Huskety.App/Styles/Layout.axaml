@@ -301,6 +301,13 @@
     <Style Selector="TextBlock.pageHeader">
         <Setter Property="Margin" Value="{StaticResource MarginPageHeaderList}" />
     </Style>
+    <Style Selector="Grid.pageHeader">
+        <Setter Property="Margin" Value="{StaticResource MarginPageHeaderList}" />
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="Grid.page.narrow Panel.sortLabel">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
     <Style Selector="StackPanel.taskInput">
         <Setter Property="Margin" Value="{StaticResource MarginTaskInput}" />
         <Setter Property="Spacing" Value="{StaticResource Space4}" />
