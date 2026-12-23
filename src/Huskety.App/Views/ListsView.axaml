@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
     xmlns:res="using:Huskety.App.Resources"
+    xmlns:today="using:Huskety.App.ViewModels.Today"
     xmlns:vm="using:Huskety.App.ViewModels.Lists"
     x:DataType="vm:ListsViewModel">
     <Border Classes="panel">
@@ -19,6 +20,40 @@
                 TextWrapping="Wrap" />
             <ScrollViewer Grid.Row="2">
                 <StackPanel>
+                    <ContentControl Content="{Binding Today}">
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate x:DataType="today:TodayViewModel">
+                                <Border Classes="smartTile" Classes.selectedRow="{Binding IsSelected}">
+                                    <Button
+                                        HorizontalAlignment="Stretch"
+                                        Classes="iconButton rowSelect"
+                                        Command="{Binding SelectCommand}">
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                            <Border
+                                                Grid.Row="0"
+                                                Grid.ColumnSpan="2"
+                                                HorizontalAlignment="Left"
+                                                Classes="tileIcon">
+                                                <lucide:LucideIcon Kind="Calendar" />
+                                            </Border>
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Grid.Column="0"
+                                                VerticalAlignment="Center"
+                                                Classes="itemTitle"
+                                                Text="{Binding Title}" />
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Classes="tileNumber"
+                                                Text="{Binding Count}" />
+                                        </Grid>
+                                    </Button>
+                                </Border>
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
                     <ContentControl Content="{Binding Inbox}">
                         <ContentControl.ContentTemplate>
                             <DataTemplate x:DataType="vm:ListItemViewModel">
