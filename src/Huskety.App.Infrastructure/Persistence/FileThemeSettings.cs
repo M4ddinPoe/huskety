@@ -29,7 +29,11 @@ internal sealed class FileThemeSettings(IDatabasePathProvider paths) : IThemeSet
     {
         if (theme == ThemeMode.System)
         {
-            File.Delete(FilePath);
+            if (File.Exists(FilePath))
+            {
+                File.Delete(FilePath);
+            }
+
             return;
         }
 
