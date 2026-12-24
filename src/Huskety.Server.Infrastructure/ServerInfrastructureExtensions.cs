@@ -1,9 +1,11 @@
 using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Configuration;
+using Huskety.Server.Application.Startup;
 using Huskety.Server.Infrastructure.Persistence;
 using Huskety.Server.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Huskety.Server.Infrastructure;
 
@@ -13,11 +15,24 @@ public static class ServerInfrastructureExtensions
     public static IServiceCollection AddServerInfrastructure(this IServiceCollection services)
     {
         services.AddDbContext<HusketyDbContext>((provider, options) =>
-            options.UseNpgsql(provider.GetRequiredService<HusketySettings>().ConnectionString));
+            options.UseNpgsql(Validated(provider.GetRequiredService<HusketySettings>().ConnectionString)));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
         services.AddScoped<IDatabaseMigrator, PostgresMigrator>();
         services.AddSingleton<IPasswordService, PasswordService>();
         return services;
+    }
+
+    // Ohne die urspruengliche Meldung: Sie kann Teile des Connection-Strings und damit des Passworts enthalten.
+    private static string Validated(string connectionString)
+    {
+        try
+        {
+            return new NpgsqlConnectionStringBuilder(connectionString).ConnectionString;
+        }
+        catch (Exception exception) when (exception is ArgumentException or FormatException)
+        {
+            throw new StartupException("HUSKETY_DB ist kein gueltiger Npgsql-Connection-String.");
+        }
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Huskety.Contracts;
 using Huskety.Server.Application.Auth;
 
@@ -15,15 +16,23 @@ internal static class AuthEndpoints
     private static async Task<IResult> LoginAsync(
         LoginRequest request,
         ILoginUseCase useCase,
+        HttpResponse response,
         CancellationToken cancellationToken)
     {
-        var result = await useCase.LoginAsync(
+        var outcome = await useCase.LoginAsync(
             request.UserName ?? string.Empty,
             request.Password ?? string.Empty,
             cancellationToken);
-        return result is null
-            ? ProblemResults.Create(
-                StatusCodes.Status401Unauthorized, ProblemTypes.InvalidCredentials, "User name or password is wrong.")
-            : Results.Ok(new LoginResponse(result.Token, result.ExpiresAt));
+        if (outcome.RetryAfter is { } retryAfter)
+        {
+            response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+            return ProblemResults.Create(
+                StatusCodes.Status429TooManyRequests, ProblemTypes.LoginLocked, "Too many failed logins, try again later.");
+        }
+
+        return outcome.Result is { } result
+            ? Results.Ok(new LoginResponse(result.Token, result.ExpiresAt))
+            : ProblemResults.Create(
+                StatusCodes.Status401Unauthorized, ProblemTypes.InvalidCredentials, "User name or password is wrong.");
     }
 }

@@ -37,7 +37,17 @@ internal sealed class AccountSetupUseCase(
         }
 
         var admin = User.Create(userName, passwords.Hash(password), UserRole.Admin, time.GetUtcNow());
-        await users.AddAsync(admin, cancellationToken);
+        try
+        {
+            await users.AddAsync(admin, cancellationToken);
+        }
+        catch
+        {
+            // Der Code bleibt waehrend des Speicherns verbraucht, damit parallele Anfragen keinen zweiten Admin anlegen.
+            gate.Restore();
+            throw;
+        }
+
         return SetupOutcome.Created;
     }
 }

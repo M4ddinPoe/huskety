@@ -8,4 +8,7 @@ public interface ISetupCodeGate
 
     /// <summary>Prueft den Code. Bei Erfolg ist er verbraucht, nach 5 Fehlversuchen ist er bis zum Neustart gesperrt.</summary>
     SetupCodeCheck Redeem(string code);
+
+    /// <summary>Macht den zuletzt verbrauchten Code wieder gueltig, wenn das Konto nicht gespeichert werden konnte.</summary>
+    void Restore();
 }

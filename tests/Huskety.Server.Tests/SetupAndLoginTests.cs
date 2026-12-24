@@ -111,6 +111,27 @@ public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Login_NachFuenfFehlversuchen_IstAuchMitRichtigemPasswortGesperrt()
+    {
+        var (factory, log, _) = await StartAsync();
+        await using var _ = factory;
+        using var client = factory.CreateClient();
+        var ct = TestContext.Current.CancellationToken;
+        await SetupAsync(client, SetupCodeFrom(log));
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var failed = await client.PostAsJsonAsync(ApiRoutes.Login, new LoginRequest("admin", "falsches-passwort"), ct);
+            Assert.Equal(HttpStatusCode.Unauthorized, failed.StatusCode);
+        }
+
+        var locked = await client.PostAsJsonAsync(ApiRoutes.Login, new LoginRequest(" ADMIN ", _password), ct);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, locked.StatusCode);
+        Assert.NotNull(locked.Headers.RetryAfter?.Delta);
+        Assert.Contains(ProblemTypes.LoginLocked, await locked.Content.ReadAsStringAsync(ct), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Start_ZweiServerGleichzeitigAufDerselbenDatenbank_MigrierenOhneFehler()
     {
         var database = await postgres.CreateDatabaseAsync();

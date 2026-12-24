@@ -45,19 +45,26 @@ internal sealed partial class PostgresMigrator(
                 await db.Database.CloseConnectionAsync();
                 return;
             }
-            catch (NpgsqlException exception) when (exception.IsTransient && time.GetUtcNow() < deadline)
+            catch (Exception exception) when (IsTransient(exception) && time.GetUtcNow() < deadline)
             {
-                LogDatabaseNotReady(exception.Message);
+                LogDatabaseNotReady(Unwrap(exception).Message);
                 await Task.Delay(_retryDelay, time, cancellationToken);
             }
-            catch (NpgsqlException exception)
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
+                var cause = Unwrap(exception);
                 throw new StartupException(
-                    $"Die Datenbank ist nicht erreichbar ({exception.GetType().Name}): {exception.Message}",
+                    $"Die Datenbank ist nicht erreichbar ({cause.GetType().Name}): {cause.Message}",
                     exception);
             }
         }
     }
+
+    private static bool IsTransient(Exception exception) => Unwrap(exception) is NpgsqlException { IsTransient: true };
+
+    /// <summary>EF Core verpackt voruebergehende Verbindungsfehler in eine InvalidOperationException.</summary>
+    private static Exception Unwrap(Exception exception) =>
+        exception is InvalidOperationException { InnerException: NpgsqlException inner } ? inner : exception;
 
     private async Task MigrateUnderLockAsync(CancellationToken cancellationToken)
     {

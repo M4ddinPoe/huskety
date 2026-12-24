@@ -7,7 +7,7 @@ namespace Huskety.Server.Api.Composition;
 /// <summary>Startet den Server: Einstellungen pruefen, Datenbank migrieren, Einrichtungscode ausgeben, laufen.</summary>
 internal static partial class HusketyHost
 {
-    /// <returns>0 nach regulaerem Ende, 1 wenn der Server nicht starten konnte.</returns>
+    /// <returns>0 nach regulaerem Ende, 1 wenn der Server nicht starten konnte oder unerwartet endet.</returns>
     public static async Task<int> RunHusketyAsync(this WebApplication app)
     {
         try
@@ -24,6 +24,11 @@ internal static partial class HusketyHost
         catch (StartupException exception)
         {
             LogStartupFailed(app.Logger, exception.Message);
+            return 1;
+        }
+        catch (Exception exception)
+        {
+            LogUnexpectedFailure(app.Logger, exception);
             return 1;
         }
     }
@@ -46,4 +51,7 @@ internal static partial class HusketyHost
 
     [LoggerMessage(Level = LogLevel.Critical, Message = "Huskety kann nicht starten: {Reason}")]
     private static partial void LogStartupFailed(ILogger logger, string reason);
+
+    [LoggerMessage(Level = LogLevel.Critical, Message = "Huskety wurde durch einen unerwarteten Fehler beendet")]
+    private static partial void LogUnexpectedFailure(ILogger logger, Exception exception);
 }

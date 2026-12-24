@@ -11,6 +11,7 @@ public static class ServerApplicationExtensions
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ISetupCodeGate, SetupCodeGate>();
+        services.AddSingleton<ILoginThrottle, LoginThrottle>();
         services.AddScoped<IAccountSetupUseCase, AccountSetupUseCase>();
         services.AddScoped<ILoginUseCase, LoginUseCase>();
         services.AddScoped<IServerBootstrap, ServerBootstrap>();

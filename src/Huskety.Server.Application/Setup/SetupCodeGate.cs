@@ -12,6 +12,7 @@ internal sealed class SetupCodeGate : ISetupCodeGate
 
     private readonly Lock _lock = new();
     private string? _code;
+    private string? _redeemedCode;
     private int _failures;
 
     public string Issue()
@@ -20,6 +21,7 @@ internal sealed class SetupCodeGate : ISetupCodeGate
         lock (_lock)
         {
             _code = code;
+            _redeemedCode = null;
             _failures = 0;
         }
 
@@ -42,8 +44,18 @@ internal sealed class SetupCodeGate : ISetupCodeGate
                 return SetupCodeCheck.Wrong;
             }
 
+            _redeemedCode = _code;
             _code = null;
             return SetupCodeCheck.Accepted;
+        }
+    }
+
+    public void Restore()
+    {
+        lock (_lock)
+        {
+            _code ??= _redeemedCode;
+            _redeemedCode = null;
         }
     }
 
