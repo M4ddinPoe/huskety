@@ -166,7 +166,7 @@ internal sealed class ListDragController
     }
 
     /// <summary>Findet die Listenzeile samt ihrer Gruppe; der Eingang gehoert zu keiner und laesst sich nicht ziehen.</summary>
-    private static ListDrag? FindRow(Visual? source)
+    internal static ListDrag? FindRow(Visual? source)
     {
         for (var visual = source; visual is not null; visual = visual.GetVisualParent())
         {

@@ -139,6 +139,25 @@ public sealed class ListDragTests
     });
 
     [Fact]
+    public Task PointerCaptureLost_DuringDrag_CancelsWithoutSaving() => UiThread.RunAsync(async () =>
+    {
+        var rows = Rows();
+        var saved = 0;
+        var view = new Border();
+        var controller = new ListDragController(view, (_, _) => { saved++; return Task.CompletedTask; });
+        var drag = new ListDrag(rows, 0, Item("A"));
+        controller.StartDrag(drag);
+        drag.MoveBy(40);
+
+        var pointer = new Avalonia.Input.Pointer(Avalonia.Input.Pointer.GetNextFreeId(), Avalonia.Input.PointerType.Mouse, true);
+        view.RaiseEvent(new Avalonia.Input.PointerCaptureLostEventArgs(view, pointer));
+        await Task.Delay(400);
+
+        Assert.Equal(0, saved);
+        Assert.All(rows, row => Assert.Empty(row!.Classes));
+    });
+
+    [Fact]
     public Task FinishAsync_SaveFails_ReportsErrorAndResetsRows() => UiThread.RunAsync(async () =>
     {
         var rows = Rows();
