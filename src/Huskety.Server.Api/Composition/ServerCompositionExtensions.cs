@@ -18,6 +18,7 @@ internal static class ServerCompositionExtensions
         services.AddSingleton<IConfigureOptions<ForwardedHeadersOptions>, ForwardedHeadersSetup>();
         services.AddServerApplication();
         services.AddServerInfrastructure();
+        services.AddHusketySecurity();
         return builder;
     }
 }

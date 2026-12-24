@@ -14,4 +14,6 @@ public static class ProblemTypes
     public const string InvalidCredentials = "https://huskety.app/problems/invalid-credentials";
 
     public const string LoginLocked = "https://huskety.app/problems/login-locked";
+
+    public const string PasswordChangeRequired = "https://huskety.app/problems/password-change-required";
 }

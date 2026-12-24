@@ -1,0 +1,22 @@
+@page
+@model DeleteModel
+@if (Model.Account is null)
+{
+    <p class="message" role="alert">@T["Outcome_NotFound"]</p>
+    <p><a class="button" asp-page="Index">@T["Cancel"]</a></p>
+    return;
+}
+<h2>@string.Format(System.Globalization.CultureInfo.CurrentCulture, T["DeleteTitle"].Value, Model.Account.UserName)</h2>
+<p class="message" role="alert">@T["DeleteWarning"]</p>
+@if (Model.Error is not null)
+{
+    <p class="message" role="alert">@Model.Error</p>
+}
+<form method="post" asp-route-id="@Model.Account.Id">
+    <label for="Confirmation">@string.Format(System.Globalization.CultureInfo.CurrentCulture, T["DeleteConfirmLabel"].Value, Model.Account.UserName)</label>
+    <input type="text" id="Confirmation" name="Confirmation" autocomplete="off" autocapitalize="none" required>
+    <p>
+        <button type="submit">@T["Delete"]</button>
+        <a class="button" asp-page="Index">@T["Cancel"]</a>
+    </p>
+</form>

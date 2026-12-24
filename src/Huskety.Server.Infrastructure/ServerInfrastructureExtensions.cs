@@ -18,6 +18,8 @@ public static class ServerInfrastructureExtensions
             options.UseNpgsql(Validated(provider.GetRequiredService<HusketySettings>().ConnectionString)));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<IAccountTransaction, AccountTransaction>();
+        services.AddScoped<IAccountDataEraser, AccountDataEraser>();
         services.AddScoped<IDatabaseMigrator, PostgresMigrator>();
         services.AddSingleton<IPasswordService, PasswordService>();
         return services;

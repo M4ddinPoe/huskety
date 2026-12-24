@@ -1,3 +1,4 @@
+using Huskety.Server.Application.Accounts;
 using Huskety.Server.Application.Auth;
 using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
@@ -12,8 +13,12 @@ public static class ServerApplicationExtensions
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ISetupCodeGate, SetupCodeGate>();
         services.AddSingleton<ILoginThrottle, LoginThrottle>();
+        services.AddScoped<CredentialVerifier>();
         services.AddScoped<IAccountSetupUseCase, AccountSetupUseCase>();
         services.AddScoped<ILoginUseCase, LoginUseCase>();
+        services.AddScoped<IAuthenticationUseCase, AuthenticationUseCase>();
+        services.AddScoped<IPasswordChangeUseCase, PasswordChangeUseCase>();
+        services.AddScoped<IAccountAdminUseCase, AccountAdminUseCase>();
         services.AddScoped<IServerBootstrap, ServerBootstrap>();
         return services;
     }

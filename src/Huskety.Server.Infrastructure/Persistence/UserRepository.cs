@@ -11,8 +11,43 @@ internal sealed class UserRepository(HusketyDbContext db) : IUserRepository
     public Task<bool> AnyAdminAsync(CancellationToken cancellationToken) =>
         db.Users.AnyAsync(user => user.Role == UserRole.Admin, cancellationToken);
 
+    public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken) =>
+        db.Users.CountAsync(user => user.Role == UserRole.Admin && user.LockedAt == null, cancellationToken);
+
     public Task<User?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken) =>
         db.Users.FirstOrDefaultAsync(user => user.NormalizedUserName == normalizedUserName, cancellationToken);
+
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Users.FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken) =>
+        await db.Users.AsNoTracking().OrderBy(user => user.NormalizedUserName).ToListAsync(cancellationToken);
+
+    public async Task<bool> TryAddAsync(User user, CancellationToken cancellationToken)
+    {
+        if (await db.Users.AnyAsync(existing => existing.NormalizedUserName == user.NormalizedUserName, cancellationToken))
+        {
+            return false;
+        }
+
+        db.Users.Add(user);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            if (await NameExistsAfterFailureAsync(user, cancellationToken))
+            {
+                return false;
+            }
+
+            throw;
+        }
+    }
+
+    public Task SaveAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
 
     /// <summary>
     /// Pruefen und Anlegen laufen unter einer Advisory Lock der Datenbank. So entsteht auch dann nur ein
@@ -31,5 +66,12 @@ internal sealed class UserRepository(HusketyDbContext db) : IUserRepository
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
+    }
+
+    // Zwei Admins legen gleichzeitig denselben Namen an: der Unique-Index meldet es, der Eintrag wird verworfen.
+    private async Task<bool> NameExistsAfterFailureAsync(User user, CancellationToken cancellationToken)
+    {
+        db.Entry(user).State = EntityState.Detached;
+        return await db.Users.AnyAsync(existing => existing.NormalizedUserName == user.NormalizedUserName, cancellationToken);
     }
 }
