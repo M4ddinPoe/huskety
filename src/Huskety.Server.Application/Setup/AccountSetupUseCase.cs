@@ -39,7 +39,9 @@ internal sealed class AccountSetupUseCase(
         var admin = User.Create(userName, passwords.Hash(password), UserRole.Admin, time.GetUtcNow());
         try
         {
-            await users.AddAsync(admin, cancellationToken);
+            return await users.TryAddFirstAdminAsync(admin, cancellationToken)
+                ? SetupOutcome.Created
+                : SetupOutcome.AlreadyCompleted;
         }
         catch
         {
@@ -47,7 +49,5 @@ internal sealed class AccountSetupUseCase(
             gate.Restore();
             throw;
         }
-
-        return SetupOutcome.Created;
     }
 }

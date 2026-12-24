@@ -9,5 +9,6 @@ public interface IUserRepository
 
     Task<User?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken);
 
-    Task AddAsync(User user, CancellationToken cancellationToken);
+    /// <summary>Legt den ersten Admin an. Gibt false zurueck, wenn es schon einen Admin gibt (auch bei gleichzeitigen Aufrufen).</summary>
+    Task<bool> TryAddFirstAdminAsync(User admin, CancellationToken cancellationToken);
 }

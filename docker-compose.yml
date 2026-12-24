@@ -5,7 +5,8 @@
 #
 # Der Server lauscht nur auf 127.0.0.1:8080 per HTTP. HTTPS und Zertifikate uebernimmt ein
 # Reverse Proxy auf dem Host, ein Beispiel liegt in deploy/nginx/huskety.conf.
-# Den Einrichtungscode fuer das Admin-Konto zeigt: docker compose logs server | grep Einrichtungscode
+# Den Einrichtungscode fuer das Admin-Konto zeigt: docker compose exec server cat /tmp/huskety-setup-code
+# (Der Code steht bewusst nicht im Log.)
 
 services:
   db:

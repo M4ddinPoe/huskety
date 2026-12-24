@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 using Huskety.Contracts;
 using Npgsql;
 
@@ -11,22 +10,18 @@ namespace Huskety.Server.Tests;
 /// <summary>Startet den Server gegen echtes PostgreSQL, richtet ihn ein und meldet sich an.</summary>
 [Collection(PostgresGroup.Name)]
 [Trait("Category", "Integration")]
-public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
+public sealed class SetupAndLoginTests(PostgresFixture postgres)
 {
     private const string _password = "ein-langes-passwort";
 
-    [GeneratedRegex("[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}")]
-    private static partial Regex SetupCodePattern();
-
-    private async Task<(TestServerFactory Factory, CapturingLoggerProvider Log, string Database)> StartAsync()
+    private async Task<(TestServerFactory Factory, string CodeFile, string Database)> StartAsync()
     {
         var database = await postgres.CreateDatabaseAsync();
-        var log = new CapturingLoggerProvider();
-        return (new TestServerFactory(database, useRealBootstrap: true, log), log, database);
+        var factory = new TestServerFactory(database, useRealBootstrap: true);
+        return (factory, factory.SetupCodeFile, database);
     }
 
-    private static string SetupCodeFrom(CapturingLoggerProvider log) =>
-        log.Messages.Select(message => SetupCodePattern().Match(message)).First(match => match.Success).Value;
+    private static string SetupCodeFrom(string codeFile) => File.ReadAllText(codeFile).Trim();
 
     private static Task<HttpResponseMessage> SetupAsync(HttpClient client, string code, string password = _password) =>
         client.PostAsJsonAsync(ApiRoutes.Setup, new SetupRequest(code, "Admin", password), TestContext.Current.CancellationToken);
@@ -34,13 +29,13 @@ public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
     [Fact]
     public async Task Setup_MitCodeAusDemLog_LegtAdminAnUndLoginFunktioniert()
     {
-        var (factory, log, database) = await StartAsync();
+        var (factory, codeFile, database) = await StartAsync();
         await using var _ = factory;
         using var client = factory.CreateClient();
         var ct = TestContext.Current.CancellationToken;
 
         var before = await client.GetFromJsonAsync<SetupStatusResponse>(ApiRoutes.SetupStatus, ct);
-        var setup = await SetupAsync(client, SetupCodeFrom(log).ToLowerInvariant());
+        var setup = await SetupAsync(client, SetupCodeFrom(codeFile).ToLowerInvariant());
         var after = await client.GetFromJsonAsync<SetupStatusResponse>(ApiRoutes.SetupStatus, ct);
         var login = await client.PostAsJsonAsync(ApiRoutes.Login, new LoginRequest("admin", _password), ct);
 
@@ -54,14 +49,28 @@ public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Start_OhneAdmin_SchreibtEinrichtungscodeNichtImLog()
+    {
+        var database = await postgres.CreateDatabaseAsync();
+        var log = new CapturingLoggerProvider();
+        await using var factory = new TestServerFactory(database, useRealBootstrap: true, log);
+        using var client = factory.CreateClient();
+
+        var code = SetupCodeFrom(factory.SetupCodeFile);
+
+        Assert.NotEmpty(log.Messages);
+        Assert.DoesNotContain(log.Messages, message => message.Contains(code, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public async Task Setup_NachEinrichtung_LiefertConflictMitProblemType()
     {
-        var (factory, log, _) = await StartAsync();
+        var (factory, codeFile, _) = await StartAsync();
         await using var _ = factory;
         using var client = factory.CreateClient();
-        await SetupAsync(client, SetupCodeFrom(log));
+        await SetupAsync(client, SetupCodeFrom(codeFile));
 
-        var second = await SetupAsync(client, SetupCodeFrom(log));
+        var second = await SetupAsync(client, SetupCodeFrom(codeFile));
 
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
         var problem = await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
@@ -71,7 +80,7 @@ public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
     [Fact]
     public async Task Setup_MitFalschemCode_WirdAbgewiesenUndNachFuenfVersuchenGesperrt()
     {
-        var (factory, log, _) = await StartAsync();
+        var (factory, codeFile, _) = await StartAsync();
         await using var _ = factory;
         using var client = factory.CreateClient();
 
@@ -80,18 +89,18 @@ public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
             Assert.Equal(HttpStatusCode.Forbidden, (await SetupAsync(client, "AAAA-AAAA-AAAA")).StatusCode);
         }
 
-        var locked = await SetupAsync(client, SetupCodeFrom(log));
+        var locked = await SetupAsync(client, SetupCodeFrom(codeFile));
         Assert.Equal(HttpStatusCode.TooManyRequests, locked.StatusCode);
     }
 
     [Fact]
     public async Task Setup_MitZuKurzemPasswort_LiefertValidierungsfehler()
     {
-        var (factory, log, _) = await StartAsync();
+        var (factory, codeFile, _) = await StartAsync();
         await using var _ = factory;
         using var client = factory.CreateClient();
 
-        var response = await SetupAsync(client, SetupCodeFrom(log), "kurz");
+        var response = await SetupAsync(client, SetupCodeFrom(codeFile), "kurz");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -99,10 +108,10 @@ public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
     [Fact]
     public async Task Login_MitFalschemPasswort_LiefertUnauthorized()
     {
-        var (factory, log, _) = await StartAsync();
+        var (factory, codeFile, _) = await StartAsync();
         await using var _ = factory;
         using var client = factory.CreateClient();
-        await SetupAsync(client, SetupCodeFrom(log));
+        await SetupAsync(client, SetupCodeFrom(codeFile));
 
         var login = await client.PostAsJsonAsync(
             ApiRoutes.Login, new LoginRequest("admin", "falsches-passwort"), TestContext.Current.CancellationToken);
@@ -113,11 +122,11 @@ public sealed partial class SetupAndLoginTests(PostgresFixture postgres)
     [Fact]
     public async Task Login_NachFuenfFehlversuchen_IstAuchMitRichtigemPasswortGesperrt()
     {
-        var (factory, log, _) = await StartAsync();
+        var (factory, codeFile, _) = await StartAsync();
         await using var _ = factory;
         using var client = factory.CreateClient();
         var ct = TestContext.Current.CancellationToken;
-        await SetupAsync(client, SetupCodeFrom(log));
+        await SetupAsync(client, SetupCodeFrom(codeFile));
         for (var attempt = 0; attempt < 5; attempt++)
         {
             var failed = await client.PostAsJsonAsync(ApiRoutes.Login, new LoginRequest("admin", "falsches-passwort"), ct);

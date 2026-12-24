@@ -74,6 +74,17 @@ public sealed class AccountSetupUseCaseTests
     }
 
     [Fact]
+    public async Task CompleteAsync_AdminEntstehtWaehrendDesSpeicherns_LiefertAlreadyCompleted()
+    {
+        var code = _gate.Issue();
+        _users.Users.Add(User.Create("Anderer", "hash", UserRole.Admin, DateTimeOffset.UnixEpoch));
+        _users.HideExistingAdmins = true;
+
+        Assert.Equal(SetupOutcome.AlreadyCompleted, await CompleteAsync(code));
+        Assert.Single(_users.Users);
+    }
+
+    [Fact]
     public async Task CompleteAsync_AdminVorhanden_LiefertAlreadyCompleted()
     {
         await CompleteAsync(_gate.Issue());

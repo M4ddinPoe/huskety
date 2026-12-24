@@ -17,6 +17,7 @@ internal sealed partial class PostgresMigrator(
 {
     private const long _advisoryLockKey = 0x4855534B45545931; // "HUSKETY1"
     private static readonly TimeSpan _waitLimit = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan _lockWaitLimit = TimeSpan.FromSeconds(120);
     private static readonly TimeSpan _retryDelay = TimeSpan.FromSeconds(2);
 
     public async Task MigrateAsync(CancellationToken cancellationToken)
@@ -26,7 +27,7 @@ internal sealed partial class PostgresMigrator(
         {
             await MigrateUnderLockAsync(cancellationToken);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception) when (exception is not (OperationCanceledException or StartupException))
         {
             throw new StartupException(
                 $"Die Datenbankmigration ist fehlgeschlagen ({exception.GetType().Name}): {exception.Message}",
@@ -71,15 +72,43 @@ internal sealed partial class PostgresMigrator(
         await db.Database.OpenConnectionAsync(cancellationToken);
         try
         {
-            await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_lock({_advisoryLockKey})", cancellationToken);
-            await db.Database.MigrateAsync(cancellationToken);
+            await AcquireLockAsync(cancellationToken);
+            try
+            {
+                await db.Database.MigrateAsync(cancellationToken);
+            }
+            finally
+            {
+                await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_unlock({_advisoryLockKey})", CancellationToken.None);
+            }
         }
         finally
         {
-            await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_unlock({_advisoryLockKey})", CancellationToken.None);
             await db.Database.CloseConnectionAsync();
         }
     }
+
+    /// <summary>Versucht die Lock wiederholt, statt endlos zu blockieren, falls eine andere Instanz haengt.</summary>
+    private async Task AcquireLockAsync(CancellationToken cancellationToken)
+    {
+        var deadline = time.GetUtcNow() + _lockWaitLimit;
+        while (!await TryLockAsync(cancellationToken))
+        {
+            if (time.GetUtcNow() >= deadline)
+            {
+                throw new StartupException(
+                    "Eine andere Huskety-Instanz haelt die Migrations-Sperre der Datenbank seit mehr als "
+                    + $"{_lockWaitLimit.TotalSeconds:0} Sekunden. Bitte pruefen, ob sie haengt, und neu starten.");
+            }
+
+            await Task.Delay(_retryDelay, time, cancellationToken);
+        }
+    }
+
+    private Task<bool> TryLockAsync(CancellationToken cancellationToken) =>
+        db.Database
+            .SqlQuery<bool>($"SELECT pg_try_advisory_lock({_advisoryLockKey}) AS \"Value\"")
+            .SingleAsync(cancellationToken);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Datenbank noch nicht bereit, neuer Versuch folgt: {Reason}")]
     private partial void LogDatabaseNotReady(string reason);

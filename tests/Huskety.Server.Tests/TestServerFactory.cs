@@ -12,10 +12,17 @@ namespace Huskety.Server.Tests;
 internal sealed class TestServerFactory(string connectionString, bool useRealBootstrap = false, params ILoggerProvider[] loggers)
     : WebApplicationFactory<Program>
 {
+    /// <summary>Ablage des Einrichtungscodes. Jeder Test-Server braucht eine eigene Datei.</summary>
+    public string SetupCodeFile { get; } = Path.Combine(Path.GetTempPath(), $"huskety-setup-code-{Guid.NewGuid():N}");
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration((_, configuration) =>
-            configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["HUSKETY_DB"] = connectionString }));
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["HUSKETY_DB"] = connectionString,
+                ["HUSKETY_SETUP_CODE_FILE"] = SetupCodeFile,
+            }));
         builder.ConfigureLogging(logging =>
         {
             foreach (var provider in loggers)

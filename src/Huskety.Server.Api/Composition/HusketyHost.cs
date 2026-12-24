@@ -38,16 +38,21 @@ internal static partial class HusketyHost
         await using var scope = app.Services.CreateAsyncScope();
         var bootstrap = scope.ServiceProvider.GetRequiredService<IServerBootstrap>();
         var setupCode = await bootstrap.RunAsync(app.Lifetime.ApplicationStopping);
-        if (setupCode is not null)
+        var path = SetupCodeFile.PathFor(app.Configuration);
+        if (setupCode is null)
         {
-            LogSetupCode(app.Logger, setupCode);
+            SetupCodeFile.Delete(path);
+            return;
         }
+
+        SetupCodeFile.Write(path, setupCode);
+        LogSetupCodeIssued(app.Logger, path);
     }
 
     [LoggerMessage(
         Level = LogLevel.Warning,
-        Message = "Es gibt noch keinen Admin. Einrichtungscode: {SetupCode} (gilt einmal und nur bis zum Neustart)")]
-    private static partial void LogSetupCode(ILogger logger, string setupCode);
+        Message = "Es gibt noch keinen Admin. Der Einrichtungscode steht in der Datei {Path} (gilt einmal und nur bis zum Neustart)")]
+    private static partial void LogSetupCodeIssued(ILogger logger, string path);
 
     [LoggerMessage(Level = LogLevel.Critical, Message = "Huskety kann nicht starten: {Reason}")]
     private static partial void LogStartupFailed(ILogger logger, string reason);
