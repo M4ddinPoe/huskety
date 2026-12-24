@@ -1,0 +1,86 @@
+name: User Story
+description: Eine Story aus dem Umsetzungsplan (US-xxx)
+title: "US-xxx: "
+labels: ["story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Vor der Umsetzung lesen:** [`docs/festlegungen.md`](../blob/main/docs/festlegungen.md) gilt fuer alle Stories ab US-401 und geht im Zweifel vor.
+        Fuer Oberflaechen zusaetzlich [`docs/design/README.md`](../blob/main/docs/design/README.md).
+        Widerspricht diese Story den Festlegungen: im Issue nachfragen, nicht raten.
+
+  - type: input
+    id: etappe
+    attributes:
+      label: Etappe
+      placeholder: "4 Backend, Konten und Sync"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: aufwand
+    attributes:
+      label: Aufwand
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+
+  - type: input
+    id: voraussetzungen
+    attributes:
+      label: Setzt voraus
+      description: Story-Nummern mit Issue-Verweis, z. B. "US-404 (#12)". Leer lassen, wenn keine.
+      placeholder: "US-404 (#12)"
+
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: Ein Satz nach dem Muster "Als … moechte ich …, damit …".
+      placeholder: "Als Nutzer moechte ich …, damit …"
+    validations:
+      required: true
+
+  - type: textarea
+    id: kriterien
+    attributes:
+      label: Abnahmekriterien
+      description: Aus dem Plan uebernehmen. Jedes Kriterium braucht einen Test.
+      value: |
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Abschnitt "Details" aus dem Plan, unveraendert.
+      value: |
+        - **Technik:**
+        - **Randfaelle:**
+        - **Nicht enthalten:**
+        - **Tests:**
+    validations:
+      required: true
+
+  - type: textarea
+    id: offen
+    attributes:
+      label: Offene Fragen
+      description: Was vor Beginn geklaert sein muss. Leer lassen, wenn nichts offen ist.
+
+  - type: checkboxes
+    id: fertig
+    attributes:
+      label: Fertig, wenn
+      options:
+        - label: Alle Abnahmekriterien erfuellt und durch Tests abgedeckt
+        - label: "`./build.sh` ist gruen"
+        - label: Texte auf Deutsch und Englisch vorhanden
+        - label: Neue Abhaengigkeiten in `THIRD_PARTY_NOTICES.md` eingetragen
+        - label: Review durch Mistral Vibe abgeschlossen
