@@ -93,7 +93,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 ## Export und Import
 
-- **Format:** `huskety-export`, Version 1, beschrieben in `docs/export-format.md` mit JSON-Schema.
+- **Format:** `huskety-export`, Version 1, das Format samt JSON-Schema wird mit der Export-Story beschrieben.
 - **Import ueberschreibt nichts (vorlaeufig):** Vorhandene IDs werden uebersprungen.
   Der Import laeuft ganz oder gar nicht.
 
