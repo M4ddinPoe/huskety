@@ -28,6 +28,7 @@ internal static class SecurityComposition
                 .AddAuthenticationSchemes(AdminCookie.Scheme)
                 .RequireAuthenticatedUser()
                 .RequireRole(AccountClaims.AdminRole));
+        services.AddSingleton<IAuthorizationHandler, PasswordChangedRequirement>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
         services.AddLocalization();
         services.AddRazorPages(options =>
