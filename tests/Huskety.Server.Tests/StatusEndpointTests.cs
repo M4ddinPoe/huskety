@@ -1,20 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
 using Huskety.Contracts;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Huskety.Server.Tests;
 
-public sealed class StatusEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class StatusEndpointTests
 {
-    private readonly WebApplicationFactory<Program> _factory;
-
-    public StatusEndpointTests(WebApplicationFactory<Program> factory) => _factory = factory;
-
     [Fact]
     public async Task Status_OhneAnmeldung_LiefertOk()
     {
-        using var client = _factory.CreateClient();
+        await using var factory = new TestServerFactory("Host=localhost;Database=unused");
+        using var client = factory.CreateClient();
 
         var response = await client.GetAsync(ApiRoutes.Status, TestContext.Current.CancellationToken);
 
