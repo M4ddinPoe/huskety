@@ -18,8 +18,8 @@ public sealed class AccountSessionTests(PostgresFixture postgres)
     private async Task<TestServerFactory> StartWithAdminAsync()
     {
         var factory = new TestServerFactory(await postgres.CreateDatabaseAsync(), useRealBootstrap: true);
-        var code = (await File.ReadAllTextAsync(factory.SetupCodeFile, _ct)).Trim();
         using var client = factory.CreateClient();
+        var code = (await File.ReadAllTextAsync(factory.SetupCodeFile, _ct)).Trim();
         await client.PostAsJsonAsync(ApiRoutes.Setup, new SetupRequest(code, "admin", _adminPassword), _ct);
         return factory;
     }

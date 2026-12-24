@@ -14,8 +14,8 @@ public sealed class AdminPagesTests(PostgresFixture postgres)
     private async Task<TestServerFactory> StartWithAdminAsync()
     {
         var factory = new TestServerFactory(await postgres.CreateDatabaseAsync(), useRealBootstrap: true);
-        var code = (await File.ReadAllTextAsync(factory.SetupCodeFile, TestContext.Current.CancellationToken)).Trim();
         using var client = factory.CreateClient();
+        var code = (await File.ReadAllTextAsync(factory.SetupCodeFile, TestContext.Current.CancellationToken)).Trim();
         var setup = await client.PostAsJsonAsync(
             ApiRoutes.Setup, new SetupRequest(code, "admin", _adminPassword), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, setup.StatusCode);

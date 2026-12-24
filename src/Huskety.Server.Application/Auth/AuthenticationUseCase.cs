@@ -9,6 +9,8 @@ internal sealed class AuthenticationUseCase(
     ISessionRepository sessions,
     TimeProvider time) : IAuthenticationUseCase
 {
+    private static readonly TimeSpan _extendInterval = TimeSpan.FromMinutes(10);
+
     public async Task<AccountIdentity?> AuthenticateSessionAsync(string token, CancellationToken cancellationToken)
     {
         var session = await sessions.FindByTokenHashAsync(SessionToken.Hash(token), cancellationToken);
@@ -24,8 +26,12 @@ internal sealed class AuthenticationUseCase(
             return null;
         }
 
-        session.Extend(now);
-        await sessions.SaveAsync(cancellationToken);
+        if (now - session.LastUsedAt >= _extendInterval)
+        {
+            session.Extend(now);
+            await sessions.SaveAsync(cancellationToken);
+        }
+
         return ToIdentity(user, session.Id);
     }
 

@@ -10,7 +10,7 @@ internal sealed partial class AdminWebClient : IDisposable
     private readonly HttpClient _client;
 
     public AdminWebClient(TestServerFactory factory) =>
-        _client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        _client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true, BaseAddress = new Uri("https://localhost") });
 
     public Task<HttpResponseMessage> GetAsync(string url) => _client.GetAsync(url, TestContext.Current.CancellationToken);
 
@@ -57,7 +57,9 @@ internal sealed partial class AdminWebClient : IDisposable
 
     public static bool IsRedirectTo(HttpResponseMessage response, string pathPrefix) =>
         response.StatusCode == HttpStatusCode.Redirect
-        && response.Headers.Location?.OriginalString.StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase) == true;
+        && response.Headers.Location is { } location
+        && (location.IsAbsoluteUri ? location.PathAndQuery : location.OriginalString)
+            .StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase);
 
     public void Dispose() => _client.Dispose();
 

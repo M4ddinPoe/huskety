@@ -19,6 +19,6 @@ internal sealed class SessionRepository(HusketyDbContext db) : ISessionRepositor
 
     public Task DeleteForUserAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken) =>
         db.Sessions
-            .Where(session => session.UserId == userId && session.Id != exceptSessionId)
+            .Where(session => session.UserId == userId && (exceptSessionId == null || session.Id != exceptSessionId))
             .ExecuteDeleteAsync(cancellationToken);
 }
