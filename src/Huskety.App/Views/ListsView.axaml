@@ -11,20 +11,10 @@
     x:DataType="vm:ListsViewModel">
     <Border Classes="shell">
         <Grid RowDefinitions="Auto,*,Auto,Auto">
-            <Grid
-                Grid.Row="0"
-                Classes="brand"
-                ColumnDefinitions="Auto,*">
-                <v:LogoView Grid.Column="0" />
-                <TextBlock
-                    Grid.Column="1"
-                    Classes="brandName sidebarOnly"
-                    Text="{x:Static res:Strings.AppTitle}" />
-                <StackPanel Grid.Column="1" Classes="phoneOnly">
-                    <TextBlock Classes="headlinePhone" Text="{x:Static res:Strings.YourLists}" />
-                    <TextBlock Classes="subtitle" Text="{Binding Today.DateText}" />
-                </StackPanel>
-            </Grid>
+            <StackPanel Grid.Row="0" Classes="overviewHeader phoneOnly">
+                <TextBlock Classes="headlinePhone" Text="{x:Static res:Strings.YourLists}" />
+                <TextBlock Classes="subtitle" Text="{Binding Today.DateText}" />
+            </StackPanel>
             <ScrollViewer Grid.Row="1" Classes="overviewScroll">
                 <StackPanel Classes="overview">
                     <StackPanel Classes="sidebarOnly">
@@ -85,22 +75,17 @@
                             <ContentControl.ContentTemplate>
                                 <DataTemplate x:DataType="today:TodayViewModel">
                                     <Button Classes="rowSelect smartTile" Command="{Binding SelectCommand}">
-                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                                            <Border
-                                                Grid.Row="0"
-                                                Grid.ColumnSpan="2"
-                                                Classes="tileIcon today">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Border Grid.Column="0" Classes="tileIcon today">
                                                 <lucide:LucideIcon Kind="Sun" />
                                             </Border>
                                             <TextBlock
-                                                Grid.Row="1"
-                                                Grid.Column="0"
+                                                Grid.Column="1"
                                                 Classes="itemTitle"
                                                 Text="{Binding Title}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <TextBlock
-                                                Grid.Row="1"
-                                                Grid.Column="1"
+                                                Grid.Column="2"
                                                 Classes="tileNumber"
                                                 Text="{Binding Count}" />
                                         </Grid>
@@ -115,22 +100,17 @@
                                         Classes="rowSelect smartTile"
                                         Command="{Binding $parent[v:ListsView].((vm:ListsViewModel)DataContext).SelectCommand}"
                                         CommandParameter="{Binding}">
-                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                                            <Border
-                                                Grid.Row="0"
-                                                Grid.ColumnSpan="2"
-                                                Classes="tileIcon inbox">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Border Grid.Column="0" Classes="tileIcon inbox">
                                                 <lucide:LucideIcon Kind="Inbox" />
                                             </Border>
                                             <TextBlock
-                                                Grid.Row="1"
-                                                Grid.Column="0"
+                                                Grid.Column="1"
                                                 Classes="itemTitle"
                                                 Text="{Binding Name}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <TextBlock
-                                                Grid.Row="1"
-                                                Grid.Column="1"
+                                                Grid.Column="2"
                                                 Classes="tileNumber"
                                                 Text="{Binding TaskCount}" />
                                         </Grid>

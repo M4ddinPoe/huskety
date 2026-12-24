@@ -11,45 +11,32 @@
         <Grid
             Grid.Row="0"
             Classes="pageHeader"
-            ColumnDefinitions="*,Auto,Auto"
+            ColumnDefinitions="*,Auto"
             RowDefinitions="Auto,Auto">
             <TextBlock
                 Grid.Column="0"
                 Classes="headline"
                 Text="{Binding ListName}"
                 TextTrimming="CharacterEllipsis" />
-            <Panel
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                Classes="sortLabel">
-                <TextBlock
-                    Classes="meta"
-                    IsVisible="{Binding !SortByDate}"
-                    Text="{x:Static res:Strings.SortManual}" />
-                <TextBlock
-                    Classes="meta"
-                    IsVisible="{Binding SortByDate}"
-                    Text="{x:Static res:Strings.SortByDate}" />
-            </Panel>
             <Button
-                Grid.Column="2"
-                Classes="iconButton"
+                Grid.Column="1"
+                Classes="sortButton"
                 Command="{Binding ToggleSortCommand}"
                 ToolTip.Tip="{x:Static res:Strings.SortToggle}">
-                <Grid>
-                    <lucide:LucideIcon
-                        Classes="glyph"
-                        IsVisible="{Binding !SortByDate}"
-                        Kind="ArrowUpDown" />
-                    <lucide:LucideIcon
-                        Classes="glyph"
-                        IsVisible="{Binding SortByDate}"
-                        Kind="CalendarDays" />
-                </Grid>
+                <Panel>
+                    <StackPanel Classes="inline" IsVisible="{Binding !SortByDate}">
+                        <lucide:LucideIcon Classes="glyph" Kind="ArrowUpDown" />
+                        <TextBlock Text="{x:Static res:Strings.SortManual}" />
+                    </StackPanel>
+                    <StackPanel Classes="inline" IsVisible="{Binding SortByDate}">
+                        <lucide:LucideIcon Classes="glyph" Kind="CalendarDays" />
+                        <TextBlock Text="{x:Static res:Strings.SortByDate}" />
+                    </StackPanel>
+                </Panel>
             </Button>
             <TextBlock
                 Grid.Row="1"
-                Grid.ColumnSpan="3"
+                Grid.ColumnSpan="2"
                 Classes="error"
                 IsVisible="{Binding SortFailed}"
                 Text="{x:Static res:Strings.SortSaveFailed}" />

@@ -1,14 +1,16 @@
-<UserControl
+﻿<UserControl
     x:Class="Huskety.App.Views.LogoView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Viewbox>
-        <Canvas Width="76" Height="80">
-            <Path Classes="logoHead" Data="M12,0 C13,0 14,1 15,2 L28,16.5 C34,15 42,15 48,16.5 L61,2 C63,0 65,0 65.5,2 C69,14 70.5,25 70.5,36 L75,48 C50,49 42,57 38,59 C34,57 26,49 1,48 L6,36 C6,25 7,14 10.5,2 Z" />
-            <Path Classes="logoMuzzle" Data="M1,48 C7,46 11,47 14,49 L38,59 L62,49 C66,46.5 70,46.5 75,48 C70,63 52,78 38,78 C24,78 6,63 1,48 Z" />
-            <Path Classes="logoHead" Data="M32,60.5 C36,59 40,59 44,60.5 C46,63 42,68 38,69 C34,68 30,63 32,60.5 Z" />
-            <Path Classes="logoEye" Data="M14,39.5 A4,3.6 0 1 1 22,39.5 A4,3.6 0 1 1 14,39.5 Z M54.5,39.5 A4,3.6 0 1 1 62.5,39.5 A4,3.6 0 1 1 54.5,39.5 Z" />
-            <Path Classes="logoCheck" Data="M26,32.5 L36.7,50.5 L58.5,16.5" />
-        </Canvas>
-    </Viewbox>
+    <Border Classes="logoTile">
+        <Viewbox>
+            <Canvas Width="76" Height="80">
+                <Path Classes="logoHead" Data="M12,0 C13,0 14,1 15,2 L28,16.5 C34,15 42,15 48,16.5 L61,2 C63,0 65,0 65.5,2 C69,14 70.5,25 70.5,36 L75,48 C50,49 42,57 38,59 C34,57 26,49 1,48 L6,36 C6,25 7,14 10.5,2 Z" />
+                <Path Classes="logoMuzzle" Data="M1,48 C7,46 11,47 14,49 L38,59 L62,49 C66,46.5 70,46.5 75,48 C70,63 52,78 38,78 C24,78 6,63 1,48 Z" />
+                <Path Classes="logoHead" Data="M32,60.5 C36,59 40,59 44,60.5 C46,63 42,68 38,69 C34,68 30,63 32,60.5 Z" />
+                <Path Classes="logoEye" Data="M14,39.5 A4,3.6 0 1 1 22,39.5 A4,3.6 0 1 1 14,39.5 Z M54.5,39.5 A4,3.6 0 1 1 62.5,39.5 A4,3.6 0 1 1 54.5,39.5 Z" />
+                <Path Classes="logoCheck" Data="M26,32.5 L36.7,50.5 L58.5,16.5" />
+            </Canvas>
+        </Viewbox>
+    </Border>
 </UserControl>

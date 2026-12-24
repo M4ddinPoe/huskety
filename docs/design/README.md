@@ -6,7 +6,7 @@ Listen mit farbigen Symbolen im Mittelpunkt, Eisblau als einzige Akzentfarbe.
 Referenzbilder in diesem Ordner:
 
 - `C · Smartphone.png`: Listenuebersicht (Kacheln, Ordner, Scan-Karte, Tab-Leiste, Plus-Knopf)
-- `C · Desktop@2x.png`: "Heute" nach Listen gruppiert, Details einer ueberfaelligen Aufgabe
+- `C · Desktop.png`: "Heute" nach Listen gruppiert, Details einer ueberfaelligen Aufgabe
 
 Bei Abweichungen zwischen Bild und diesem Text gilt der Text.
 
@@ -25,6 +25,8 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `CheckboxBorder`    | `#7F91A5` | Rand offener Checkboxen                                 |
 | `Accent`            | `#5CC8F2` | Plus-Knopf, Scan-Symbol, erledigte Checkbox (Flaeche)   |
 | `OnAccent`          | `#16263D` | Text auf `Accent` (Primaerbutton), in beiden Themen gleich |
+| `Banner`            | `#16263D` | `appBanner`, in beiden Themen gleich                    |
+| `LogoTile`          | `#7DD3F7` | Kachel hinter dem App-Symbol, in beiden Themen gleich   |
 | `AccentSubtle`      | `#D4EEFA` | Aktiver Menuepunkt, aktiver Tab, ausgewaehlte Aufgabe   |
 | `AccentText`        | `#0E5A80` | Text und Symbole auf `AccentSubtle`                     |
 | `Danger`            | `#B3362F` | Ueberfaellig (immer mit Symbol und Text)                |
@@ -78,11 +80,11 @@ Werte nach `App/Styles/Typography.axaml`. Die Dateien liegen in `App/Assets/Font
 | `headlinePhone`| 28      | 800     | Seitentitel Smartphone                       |
 | `title`        | 22      | 800     | Aufgabentitel in den Details                 |
 | `tileNumber`   | 26      | 800     | Zahl in den Kacheln                          |
-| `brandName`    | 20      | 800     | "Huskety" in der Seitenleiste                |
+| `brandName`    | 20      | 800     | "Huskety" im `appBanner`, `OnDark`           |
 | `itemTitle`    | 16      | 700     | Aufgabe, Liste, Kachel (Seitenleiste 15)     |
 | `body`         | 15      | 400     | Notiz, Eingabefeld, Feldwerte (600)          |
 | `subtitle`     | 15      | 400     | Datum unter dem Seitentitel, `TextSecondary` |
-| `counter`      | 14      | 700     | Zaehler der Listen, `TextSecondary`          |
+| `counter`      | 14      | 700     | Zaehler der Listen, `TextSecondary` (Smartphone 15, 400) |
 | `sectionTitle` | 14      | 800     | Ordner und Gruppen, Farbe `TextSecondary`    |
 | `meta`         | 13      | 400     | Uhrzeit, Notiz-Symbol, "Erstellt am"         |
 | `overdue`      | 13      | 700     | "Seit gestern", Farbe `Danger`               |
@@ -106,8 +108,11 @@ Werte nach `App/Styles/Spacing.axaml`. Raster in 4er-Schritten, dazu 14 fuer Zei
 Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klassen.
 
 - `panel`: weisse Karte, Radius 24 (Desktop) bzw. 20 (Smartphone), kein Schatten, kein Rand.
-- `smartTile`: Kachel fuer "Heute" und "Eingang". Farbiges Symbol 40 × 40 (Radius 12) oben,
-  darunter Name links und Zahl rechts.
+- `appBanner`: Leiste ganz oben ueber die volle Breite, Hintergrund `Banner`, Hoehe 64.
+  Links App-Symbol (36 × 36) und "Huskety" (20, 800, `OnDark`), rechts Zahnrad-Knopf 44 × 44
+  (`bannerButton`, Radius 12, Hintergrund Weiss mit 10 % Deckkraft): oeffnet und schliesst die App-Einstellungen.
+- `smartTile`: Kachel fuer "Heute" und "Eingang" in einer Zeile: farbiges Symbol 36 × 36 (Radius 12),
+  Name, Zahl rechts.
 - Papierkorb (US-313): Eintrag unten in der Seitenleiste, am Smartphone unter der Listenuebersicht, gebaut wie
   "Heute" und "Eingang" als `listRow` mit Papierkorb-Symbol (Symbol links, Name, Zahl rechts). Die Ansicht hat Titel und "Papierkorb leeren" (`secondary`) oben,
   darunter die Abschnitte "Aufgaben" und "Listen" aus `taskRow`-Zeilen: Titel, darunter Herkunft und
@@ -129,8 +134,6 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Neue Listen und Ordner genauso, untereinander mit Abstand 8: am Desktop unten in der Seitenleiste, am Smartphone hinter dem `fab`.
 - `settings`: Listeneinstellungen (Reihenfolge, Name, Farbe, Symbol, Ordner, Loeschen) im Detailbereich,
   geoeffnet ueber den Reglerknopf neben dem Listennamen.
-- `topBar` (US-314): Banner ganz oben ueber allen Paneelen, weiss, Radius 20, Abstand wie die Seite.
-  Links der App-Name (`title`), rechts ein `iconButton` mit Zahnrad, der die App-Einstellungen oeffnet und schliesst.
 - `appSettings` (US-314): App-Einstellungen (nicht die einer Liste) als `panel` ueber der gesamten Inhaltsflaeche, `headline`,
   darunter `sectionTitle` und Auswahlfeld. Aktuell nur die Sprache: "Systemsprache" plus jede vorhandene Sprache
   in ihrem eigenen Namen. Breite 420, am Smartphone volle Breite. Die Wahl wirkt sofort und gilt pro Geraet.
@@ -144,18 +147,18 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 
 ## Aufbau
 
-**Smartphone:** Kopf mit Logo, Titel und Datum, Einstellungen rechts. Inhalt scrollt, unten
+**Smartphone:** `appBanner` oben, darunter Seitentitel und Datum. Inhalt scrollt, unten
 die Tab-Leiste, darueber rechts der Plus-Knopf. Listen, Aufgaben und Details oeffnen sich nacheinander.
 
-**Desktop:** Hintergrund `Background`, Abstand 20 rundum und zwischen drei Paneelen:
-Seitenleiste (ca. 230), Aufgaben (fuellt), Details (ca. 300). Unter 900 Breite werden die Details
+**Desktop:** `appBanner` oben ueber die volle Breite. Darunter auf `Background` mit Abstand 20
+rundum und zwischen drei Paneelen:
+Seitenleiste (ca. 230, ohne Logo), Aufgaben (fuellt), Details (ca. 300). Unter 900 Breite werden die Details
 zum ueberlagerten Bereich, unter 720 gilt der Smartphone-Aufbau.
 
 ## Sortierung der Aufgaben
 
-Im Listenkopf sitzt rechts neben dem Titel ein `meta`-Text mit der aktuellen Sortierung
-("Eigene Reihenfolge" oder "Nach Datum") und daneben ein symbolhafter `iconButton` (Pfeile bzw.
-Kalender, mit Tooltip). Ein Klick auf den Button schaltet um.
-Am Smartphone entfaellt der Text zugunsten des Listennamens, der Button bleibt.
+Im Listenkopf sitzt rechts neben dem Titel der `sortButton` (Hintergrund `SurfaceSubtle`, Radius 12) mit Symbol
+(Pfeile bzw. Kalender, mit Tooltip) und aktueller Sortierung ("Eigene Reihenfolge" oder "Nach Datum", 14, 700).
+Ein Klick schaltet um. Am Smartphone entfaellt der Text zugunsten des Listennamens, das Symbol bleibt.
 In der eigenen Reihenfolge lassen sich Zeilen ziehen (Maus und Stift sofort, Finger nach langem Druck).
 Nach Datum ist das Ziehen gesperrt. Die Wahl gilt je Liste.
