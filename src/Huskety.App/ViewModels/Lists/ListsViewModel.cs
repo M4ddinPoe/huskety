@@ -61,6 +61,9 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
     [RelayCommand]
     private Task LoadAsync() => ReloadAsync(null);
 
+    /// <summary>Laedt die Listen neu und waehlt <paramref name="select"/> wieder aus.</summary>
+    public Task RestoreAsync(Guid? select) => ReloadAsync(select);
+
     [RelayCommand(CanExecute = nameof(CanAdd))]
     private async Task AddAsync()
     {

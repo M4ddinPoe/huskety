@@ -11,4 +11,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Die App-Einstellungen (Sprache); null, wenn die App ohne sie zusammengesetzt wurde.</summary>
     public SettingsViewModel? Settings { get; }
+
+    /// <summary>Wahr, wenn das Zahnrad etwas oeffnen kann.</summary>
+    public bool HasSettings => Settings is not null;
 }

@@ -10,7 +10,8 @@ public static class LanguageCatalog
 {
     private const string _satelliteFile = "Huskety.App.resources.dll";
 
-    private static readonly CultureInfo _system = CultureInfo.CurrentUICulture;
+    /// <summary>Die Systemsprache; beim ersten Zugriff erfasst, bevor <see cref="Apply"/> die Kultur aendert. Datums- und Zahlenformate bleiben unberuehrt.</summary>
+    private static readonly CultureInfo _system = CultureInfo.InstalledUICulture;
 
     /// <summary>Die Standardsprache der Ressourcen (Strings.resx).</summary>
     public static string NeutralLanguage => "en";
@@ -41,9 +42,7 @@ public static class LanguageCatalog
     {
         var culture = code is not null && IsCulture(code) ? CultureInfo.GetCultureInfo(code) : _system;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
-        CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.CurrentUICulture = culture;
-        CultureInfo.CurrentCulture = culture;
     }
 
     private static bool IsCulture(string code)

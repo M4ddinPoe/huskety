@@ -22,6 +22,7 @@
                     Grid.Column="1"
                     Classes="iconButton"
                     Command="{Binding Settings.ToggleCommand}"
+                    IsVisible="{Binding HasSettings}"
                     ToolTip.Tip="{x:Static res:Strings.SettingsOpen}">
                     <lucide:LucideIcon Classes="glyph" Kind="Settings" />
                 </Button>
@@ -148,7 +149,7 @@
             <Panel
                 Grid.Column="0"
                 Grid.ColumnSpan="3"
-                IsVisible="{Binding Settings.IsOpen}">
+                IsVisible="{Binding Settings.IsOpen, FallbackValue=False}">
                 <v:AppSettingsView DataContext="{Binding Settings}" />
             </Panel>
         </Grid>

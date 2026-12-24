@@ -37,7 +37,7 @@ public sealed class App : Avalonia.Application
     }
 
     /// <summary>Zeigt die Oberflaeche neu; die Texte der Ansichten werden beim Laden gelesen, daher werden sie neu gebaut.</summary>
-    private void Present(MainViewModel viewModel)
+    private void Present(MainViewModel viewModel, NavigationState? restore = null)
     {
         _current = viewModel;
         var view = new MainView { DataContext = viewModel };
@@ -55,24 +55,27 @@ public sealed class App : Avalonia.Application
                 break;
             case ISingleViewApplicationLifetime singleView:
                 singleView.MainView = view;
-                viewModel.Today?.Refresh();
                 break;
         }
+
+        viewModel.Today?.Refresh();
 
         if (viewModel.Settings is { } settings)
         {
             settings.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(ChangeLanguage);
         }
 
-        viewModel.Lists.LoadCommand.Execute(null);
+        _ = viewModel.RestoreNavigationAsync(restore);
         _ = viewModel.Trash?.InitializeAsync();
     }
 
+    /// <summary>Baut die Oberflaeche in der neuen Sprache neu auf; die gewaehlte Liste bzw. "Heute"/Papierkorb bleibt erhalten.</summary>
     private void ChangeLanguage()
     {
+        var state = _current?.CaptureNavigation();
         AppServices.Rebuild();
         var viewModel = CreateViewModel();
         viewModel.Settings?.OpenCommand.Execute(null);
-        Present(viewModel);
+        Present(viewModel, state);
     }
 }
