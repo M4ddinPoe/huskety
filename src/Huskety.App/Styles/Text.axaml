@@ -63,6 +63,7 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeHeadlinePhone}" />
     </Style>
     <Style Selector="TextBlock.brandName">
+        <Setter Property="Foreground" Value="{DynamicResource OnDarkBrush}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBrandName}" />
         <Setter Property="FontWeight" Value="{StaticResource FontWeightExtraBold}" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -81,6 +82,16 @@
         <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     </Style>
     <Style Selector="TextBlock.counter">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSectionTitle}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="v|ListsView.phone TextBlock.counter">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightRegular}" />
+    </Style>
+    <Style Selector="Button.sortButton TextBlock">
         <Setter Property="FontSize" Value="{StaticResource FontSizeSectionTitle}" />
         <Setter Property="FontWeight" Value="{StaticResource FontWeightBold}" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -116,9 +127,9 @@
         <Setter Property="TextAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.tileNumber">
-        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.smartTile TextBlock.itemTitle">
-        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 </Styles>

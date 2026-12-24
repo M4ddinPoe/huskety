@@ -8,11 +8,9 @@
     </Style>
     <Style Selector="Grid.columns">
         <Setter Property="Margin" Value="{StaticResource MarginPage}" />
-        <Setter Property="ColumnSpacing" Value="{StaticResource Space20}" />
     </Style>
     <Style Selector="Grid.page.narrow Grid.columns">
         <Setter Property="Margin" Value="{StaticResource MarginPagePhone}" />
-        <Setter Property="ColumnSpacing" Value="0" />
     </Style>
     <Style Selector="Border.panel">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -25,19 +23,23 @@
     </Style>
     <Style Selector="Border.panel.details">
         <Setter Property="Width" Value="{StaticResource SizeDetails}" />
+        <Setter Property="Margin" Value="{StaticResource MarginDetails}" />
         <Setter Property="Padding" Value="{StaticResource PaddingDetails}" />
     </Style>
     <Style Selector="Border.panel.details.overlay">
         <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="0" />
         <Setter Property="BoxShadow" Value="{StaticResource ShadowOverlay}" />
     </Style>
     <Style Selector="Grid.page.narrow Border.panel.details">
         <Setter Property="Width" Value="NaN" />
+        <Setter Property="Margin" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="BoxShadow" Value="none" />
     </Style>
     <Style Selector="v|ListsView.sidebar">
         <Setter Property="Width" Value="{StaticResource SizeSidebar}" />
+        <Setter Property="Margin" Value="{StaticResource MarginSidebar}" />
     </Style>
     <Style Selector="v|ListsView.sidebar Border.shell">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -59,33 +61,32 @@
     <Style Selector="v|ListsView.sidebar StackPanel.overview">
         <Setter Property="Margin" Value="{StaticResource MarginSidebarContent}" />
     </Style>
-    <Style Selector="Grid.brand">
-        <Setter Property="Margin" Value="{StaticResource MarginBrand}" />
-        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
+    <Style Selector="StackPanel.overviewHeader">
+        <Setter Property="Margin" Value="{StaticResource MarginOverviewHeader}" />
     </Style>
-    <Style Selector="v|ListsView.phone Grid.brand">
-        <Setter Property="Margin" Value="{StaticResource MarginBrandPhone}" />
-    </Style>
-    <Style Selector="Grid.brand v|LogoView">
+    <Style Selector="Border.logoTile">
         <Setter Property="Width" Value="{StaticResource SizeLogo}" />
         <Setter Property="Height" Value="{StaticResource SizeLogo}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLogo}" />
+        <Setter Property="Background" Value="{DynamicResource LogoTileBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="v|ListsView.phone Grid.brand v|LogoView">
-        <Setter Property="Width" Value="{StaticResource SizeLogoPhone}" />
-        <Setter Property="Height" Value="{StaticResource SizeLogoPhone}" />
+    <Style Selector="Border.logoTile &gt; Viewbox">
+        <Setter Property="Width" Value="{StaticResource SizeLogoFace}" />
+        <Setter Property="Height" Value="{StaticResource SizeLogoFace}" />
     </Style>
+    <!--  Das App-Symbol liegt immer auf der hellblauen Kachel und ist darum in beiden Themen gleich.  -->
     <Style Selector="Path.logoHead">
-        <Setter Property="Fill" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource OnAccentBrush}" />
     </Style>
     <Style Selector="Path.logoMuzzle">
-        <Setter Property="Fill" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource OnDarkBrush}" />
     </Style>
     <Style Selector="Path.logoEye">
         <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="Path.logoCheck">
-        <Setter Property="Stroke" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Stroke" Value="{DynamicResource OnDarkBrush}" />
         <Setter Property="StrokeThickness" Value="{StaticResource SizeLogoStroke}" />
         <Setter Property="StrokeLineCap" Value="Round" />
         <Setter Property="StrokeJoin" Value="Round" />
@@ -262,7 +263,7 @@
         <Setter Property="Width" Value="{StaticResource SizeTileIcon}" />
         <Setter Property="Height" Value="{StaticResource SizeTileIcon}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusTileIcon}" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{StaticResource MarginTileIcon}" />
     </Style>
     <Style Selector="Border.tileIcon.today">
         <Setter Property="Background" Value="{DynamicResource TodaySubtleBrush}" />
@@ -305,7 +306,7 @@
         <Setter Property="Margin" Value="{StaticResource MarginPageHeaderList}" />
         <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
     </Style>
-    <Style Selector="Grid.page.narrow Panel.sortLabel">
+    <Style Selector="Grid.page.narrow Button.sortButton TextBlock">
         <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="StackPanel.taskInput">
@@ -449,14 +450,16 @@
     <Style Selector="ContentPresenter.dragged Border.listRow.selectedRow">
         <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
     </Style>
-    <Style Selector="Border.topBar">
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}" />
-        <Setter Property="Padding" Value="{StaticResource PaddingTopBar}" />
-        <Setter Property="Margin" Value="{StaticResource MarginTopBar}" />
+    <Style Selector="Border.appBanner">
+        <Setter Property="Height" Value="{StaticResource SizeAppBanner}" />
+        <Setter Property="Background" Value="{DynamicResource BannerBrush}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingAppBanner}" />
     </Style>
-    <Style Selector="Grid.page.narrow Border.topBar">
-        <Setter Property="Margin" Value="{StaticResource MarginTopBarPhone}" />
+    <Style Selector="Grid.page.narrow Border.appBanner">
+        <Setter Property="Padding" Value="{StaticResource PaddingAppBannerPhone}" />
+    </Style>
+    <Style Selector="Border.appBanner Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
     </Style>
     <Style Selector="StackPanel.appSettings">
         <Setter Property="Width" Value="{StaticResource SizeAppSettings}" />
