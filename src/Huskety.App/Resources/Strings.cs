@@ -88,13 +88,7 @@ public static class Strings
 
     public static string MoveTask => Get(nameof(MoveTask));
 
-    public static string MoveTaskPlaceholder => Get(nameof(MoveTaskPlaceholder));
-
-    public static string NoteToggle => Get(nameof(NoteToggle));
-
     public static string NotePlaceholder => Get(nameof(NotePlaceholder));
-
-    public static string NotePreview => Get(nameof(NotePreview));
 
     public static string NoteEdit => Get(nameof(NoteEdit));
 
@@ -102,15 +96,11 @@ public static class Strings
 
     public static string NoteLoadFailed => Get(nameof(NoteLoadFailed));
 
-    public static string DueToggle => Get(nameof(DueToggle));
-
     public static string DueDate => Get(nameof(DueDate));
 
     public static string DueTime => Get(nameof(DueTime));
 
     public static string DueClear => Get(nameof(DueClear));
-
-    public static string DueOverdue => Get(nameof(DueOverdue));
 
     public static string DueSaveFailed => Get(nameof(DueSaveFailed));
 
@@ -148,6 +138,41 @@ public static class Strings
 
     public static string TodayLoadFailed => Get(nameof(TodayLoadFailed));
 
+    public static string YourLists => Get(nameof(YourLists));
+
+    public static string TaskCountOne => Get(nameof(TaskCountOne));
+
+    public static string TaskCountMany => Get(nameof(TaskCountMany));
+
+    public static string DayToday => Get(nameof(DayToday));
+
+    public static string DayYesterday => Get(nameof(DayYesterday));
+
+    public static string DayTomorrow => Get(nameof(DayTomorrow));
+
+    public static string YesterdayInline => Get(nameof(YesterdayInline));
+
+    public static string OverdueShort => Get(nameof(OverdueShort));
+
+    public static string OverdueLong => Get(nameof(OverdueLong));
+
+    public static string NotSet => Get(nameof(NotSet));
+
+    public static string CreatedOn => Get(nameof(CreatedOn));
+
+    public static string DetailDue => Get(nameof(DetailDue));
+
+    public static string DetailList => Get(nameof(DetailList));
+
+    public static string NoteTitle => Get(nameof(NoteTitle));
+
+    public static string CloseDetails => Get(nameof(CloseDetails));
+
+    public static string FolderMenu => Get(nameof(FolderMenu));
+
+    public static string AddListOrFolder => Get(nameof(AddListOrFolder));
+
+    public static string ListOrder => Get(nameof(ListOrder));
     public static string SortToggle => Get(nameof(SortToggle));
 
     public static string SortManual => Get(nameof(SortManual));

@@ -1,0 +1,77 @@
+﻿<UserControl
+    x:Class="Huskety.App.Views.FolderView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:v="using:Huskety.App.Views"
+    xmlns:vm="using:Huskety.App.ViewModels.Lists"
+    x:DataType="vm:FolderItemViewModel">
+    <StackPanel Classes="folder">
+        <Grid Classes="folderHeader" ColumnDefinitions="*,Auto">
+            <Button
+                Grid.Column="0"
+                Classes="rowSelect folderToggle"
+                Command="{Binding ToggleCommand}"
+                IsVisible="{Binding !IsEditing}"
+                ToolTip.Tip="{x:Static res:Strings.ToggleFolder}">
+                <StackPanel Classes="folderTitle">
+                    <lucide:LucideIcon Classes="folderIcon phoneOnly" Kind="Folder" />
+                    <TextBlock
+                        MaxWidth="{StaticResource SizeFolderName}"
+                        Classes="sectionTitle"
+                        Text="{Binding Name}"
+                        TextTrimming="CharacterEllipsis" />
+                    <lucide:LucideIcon Classes="folderChevron" Kind="{Binding ToggleIcon}" />
+                </StackPanel>
+            </Button>
+            <TextBox
+                Grid.Column="0"
+                IsVisible="{Binding IsEditing}"
+                Text="{Binding EditName}">
+                <TextBox.KeyBindings>
+                    <KeyBinding Command="{Binding CommitRenameCommand}" Gesture="Enter" />
+                    <KeyBinding Command="{Binding CancelRenameCommand}" Gesture="Escape" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Button
+                Grid.Column="1"
+                Classes="iconButton"
+                Command="{Binding CommitRenameCommand}"
+                IsVisible="{Binding IsEditing}"
+                ToolTip.Tip="{x:Static res:Strings.ConfirmRename}">
+                <lucide:LucideIcon Classes="glyph" Kind="Check" />
+            </Button>
+            <Button
+                Grid.Column="1"
+                Classes="iconButton"
+                IsVisible="{Binding !IsEditing}"
+                ToolTip.Tip="{x:Static res:Strings.FolderMenu}">
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Command="{Binding BeginRenameCommand}" Header="{x:Static res:Strings.RenameFolder}">
+                            <MenuItem.Icon>
+                                <lucide:LucideIcon Classes="menuIcon" Kind="Pencil" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Command="{Binding DeleteCommand}" Header="{x:Static res:Strings.DeleteFolder}">
+                            <MenuItem.Icon>
+                                <lucide:LucideIcon Classes="menuIcon" Kind="Trash" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuFlyout>
+                </Button.Flyout>
+                <lucide:LucideIcon Classes="glyph" Kind="Ellipsis" />
+            </Button>
+        </Grid>
+        <Border Classes="card" IsVisible="{Binding IsExpanded}">
+            <ItemsControl Classes="rows" ItemsSource="{Binding Lists}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ListItemViewModel">
+                        <v:ListRowView />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+    </StackPanel>
+</UserControl>

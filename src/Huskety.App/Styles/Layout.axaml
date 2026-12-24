@@ -1,78 +1,404 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia">
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:v="using:Huskety.App.Views">
     <Style Selector="Grid.page">
         <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
+    </Style>
+    <Style Selector="Grid.columns">
+        <Setter Property="Margin" Value="{StaticResource MarginPage}" />
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space20}" />
+    </Style>
+    <Style Selector="Grid.page.narrow Grid.columns">
+        <Setter Property="Margin" Value="{StaticResource MarginPagePhone}" />
+        <Setter Property="ColumnSpacing" Value="0" />
     </Style>
     <Style Selector="Border.panel">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusPanel}" />
         <Setter Property="Padding" Value="{StaticResource PaddingPanel}" />
-        <Setter Property="Margin" Value="{StaticResource MarginPage}" />
     </Style>
-    <Style Selector="UserControl.sidebar">
+    <Style Selector="Grid.page.narrow Border.panel">
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingPanelPhone}" />
+    </Style>
+    <Style Selector="Border.panel.details">
+        <Setter Property="Width" Value="{StaticResource SizeDetails}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingDetails}" />
+    </Style>
+    <Style Selector="Border.panel.details.overlay">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="BoxShadow" Value="{StaticResource ShadowOverlay}" />
+    </Style>
+    <Style Selector="Grid.page.narrow Border.panel.details">
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="v|ListsView.sidebar">
         <Setter Property="Width" Value="{StaticResource SizeSidebar}" />
     </Style>
+    <Style Selector="v|ListsView.sidebar Border.shell">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusPanel}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingSidebar}" />
+    </Style>
+    <Style Selector="v|ListsView.sidebar :is(Control).phoneOnly">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|ListsView.phone :is(Control).sidebarOnly">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|ListsView">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="v|ListsView.sidebar ScrollViewer.overviewScroll">
+        <Setter Property="Margin" Value="{StaticResource MarginSidebarScroll}" />
+    </Style>
+    <Style Selector="v|ListsView.sidebar StackPanel.overview">
+        <Setter Property="Margin" Value="{StaticResource MarginSidebarContent}" />
+    </Style>
+    <Style Selector="Grid.brand">
+        <Setter Property="Margin" Value="{StaticResource MarginBrand}" />
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="v|ListsView.phone Grid.brand">
+        <Setter Property="Margin" Value="{StaticResource MarginBrandPhone}" />
+    </Style>
+    <Style Selector="Grid.brand v|LogoView">
+        <Setter Property="Width" Value="{StaticResource SizeLogo}" />
+        <Setter Property="Height" Value="{StaticResource SizeLogo}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="v|ListsView.phone Grid.brand v|LogoView">
+        <Setter Property="Width" Value="{StaticResource SizeLogoPhone}" />
+        <Setter Property="Height" Value="{StaticResource SizeLogoPhone}" />
+    </Style>
+    <Style Selector="Path.logoHead">
+        <Setter Property="Fill" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Path.logoMuzzle">
+        <Setter Property="Fill" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+    <Style Selector="Path.logoEye">
+        <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Path.logoCheck">
+        <Setter Property="Stroke" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource SizeLogoStroke}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="Border.listRow">
+        <Setter Property="Margin" Value="{StaticResource MarginListRow}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.listRow:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+    </Style>
+    <Style Selector="Border.listRow.selectedRow">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+    </Style>
+    <Style Selector="Border.listRow Button.rowSelect">
+        <Setter Property="Padding" Value="{StaticResource PaddingListRow}" />
+    </Style>
+    <Style Selector="Border.listRow Button.rowSelect Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="StackPanel.rowEnd">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="v|ListRowView">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="v|FolderView">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="v|ListsView.sidebar ItemsControl">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="v|ListsView.sidebar ItemsControl &gt; ContentPresenter">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="v|ListsView.phone Border.listRow">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="v|ListsView.phone ItemsControl.rows &gt; ContentPresenter:nth-child(n+2) Border.listRow">
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource BorderRowTop}" />
+    </Style>
+    <Style Selector="v|ListsView.phone Border.listRow Button.rowSelect">
+        <Setter Property="Padding" Value="{StaticResource PaddingListRowPhone}" />
+        <Setter Property="MinHeight" Value="{StaticResource SizeRowMin}" />
+    </Style>
+    <Style Selector="v|ListsView.phone Border.card">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.rootCard">
+        <Setter Property="Margin" Value="{StaticResource MarginSection}" />
+    </Style>
+    <Style Selector="StackPanel.folder">
+        <Setter Property="Margin" Value="{StaticResource MarginSection}" />
+    </Style>
+    <Style Selector="Grid.folderHeader Button.folderToggle">
+        <Setter Property="Padding" Value="{StaticResource PaddingListRow}" />
+    </Style>
+    <Style Selector="StackPanel.folderTitle">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="Grid.tiles">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="v|ListsView.phone StackPanel.overview">
+        <Setter Property="Margin" Value="{StaticResource MarginFabSpace}" />
+    </Style>
     <Style Selector="Border.listIcon">
+        <Setter Property="Width" Value="{StaticResource SizeListIconSmall}" />
+        <Setter Property="Height" Value="{StaticResource SizeListIconSmall}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusListIconSmall}" />
+    </Style>
+    <Style Selector="v|ListsView.phone Border.listIcon">
         <Setter Property="Width" Value="{StaticResource SizeListIcon}" />
         <Setter Property="Height" Value="{StaticResource SizeListIcon}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusListIcon}" />
     </Style>
-    <Style Selector="Border.listIcon.darkIcon lucide|LucideIcon">
-        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    <Style Selector="StackPanel.inline Border.listIcon">
+        <Setter Property="Width" Value="{StaticResource SizeListIcon}" />
+        <Setter Property="Height" Value="{StaticResource SizeListIcon}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusListIcon}" />
+    </Style>
+    <Style Selector="StackPanel.groupHeader Border.listIcon">
+        <Setter Property="Width" Value="{StaticResource SizeListIconGroup}" />
+        <Setter Property="Height" Value="{StaticResource SizeListIconGroup}" />
     </Style>
     <Style Selector="Border.listIcon lucide|LucideIcon">
-        <Setter Property="Size" Value="{StaticResource SizeIcon}" />
+        <Setter Property="Size" Value="{StaticResource SizeIconSmall}" />
+        <Setter Property="StrokeWidth" Value="2" />
         <Setter Property="Foreground" Value="{DynamicResource OnDarkBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <Style Selector="v|ListsView.phone Border.listIcon lucide|LucideIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIconMedium}" />
+    </Style>
+    <Style Selector="StackPanel.inline Border.listIcon lucide|LucideIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIconMedium}" />
+    </Style>
+    <Style Selector="Border.listIcon.darkIcon lucide|LucideIcon">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
     <Style Selector="lucide|LucideIcon.glyph">
         <Setter Property="Size" Value="{StaticResource SizeIcon}" />
+        <Setter Property="StrokeWidth" Value="2" />
         <Setter Property="Foreground" Value="{ReflectionBinding $parent[Button].Foreground}" />
     </Style>
-    <Style Selector="Border.listRow">
-        <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
+    <Style Selector="lucide|LucideIcon.navIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIcon}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Width" Value="{StaticResource SizeListIconSmall}" />
     </Style>
-    <Style Selector="Border.listRow.selectedRow">
-        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+    <Style Selector="Border.nav.selectedRow lucide|LucideIcon.navIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     </Style>
-    <Style Selector="ItemsControl.folderBody">
-        <Setter Property="Margin" Value="{StaticResource MarginFolderBody}" />
+    <Style Selector="Border.nav.selectedRow TextBlock.itemTitle">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     </Style>
-    <Style Selector="Border.confirmBanner">
-        <Setter Property="Background" Value="{DynamicResource DangerSubtleBrush}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
-        <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
+    <Style Selector="lucide|LucideIcon.menuIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIconMedium}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="UserControl.limited">
-        <Setter Property="MaxHeight" Value="{StaticResource SizeEditorMax}" />
+    <Style Selector="lucide|LucideIcon.chevron">
+        <Setter Property="Size" Value="{StaticResource SizeIconMedium}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.taskRow">
-        <Setter Property="MinHeight" Value="{StaticResource SizeRowMin}" />
-        <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+    <Style Selector="lucide|LucideIcon.folderIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIconMedium}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.smartTile">
-        <Setter Property="Padding" Value="{StaticResource PaddingRow}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+    <Style Selector="lucide|LucideIcon.folderChevron">
+        <Setter Property="Size" Value="{StaticResource SizeIconSmall}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style Selector="Border.smartTile.selectedRow">
-        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+    <Style Selector="lucide|LucideIcon.fieldIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIcon}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="lucide|LucideIcon.bannerIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIconMedium}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="lucide|LucideIcon.metaIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIconSmall}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="lucide|LucideIcon.metaIcon.danger">
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="Border.tileIcon">
         <Setter Property="Width" Value="{StaticResource SizeTileIcon}" />
         <Setter Property="Height" Value="{StaticResource SizeTileIcon}" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusTileIcon}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.tileIcon.today">
         <Setter Property="Background" Value="{DynamicResource TodaySubtleBrush}" />
+    </Style>
+    <Style Selector="Border.tileIcon.inbox">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
     </Style>
     <Style Selector="Border.tileIcon lucide|LucideIcon">
         <Setter Property="Size" Value="{StaticResource SizeIcon}" />
-        <Setter Property="Foreground" Value="{DynamicResource TodayTextBrush}" />
+        <Setter Property="StrokeWidth" Value="2" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tileIcon.today lucide|LucideIcon">
+        <Setter Property="Foreground" Value="{DynamicResource TodayTextBrush}" />
+    </Style>
+    <Style Selector="Border.tileIcon.inbox lucide|LucideIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="v|AddListView.sidebarOnly">
+        <Setter Property="Margin" Value="{StaticResource MarginAddList}" />
+    </Style>
+    <Style Selector="v|AddListView.popup">
+        <Setter Property="Width" Value="{StaticResource SizePopup}" />
+    </Style>
+    <Style Selector="Border.tabBar">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource BorderRowTop}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingTabBar}" />
+    </Style>
+    <Style Selector="StackPanel.pageHeader">
+        <Setter Property="Margin" Value="{StaticResource MarginPageHeader}" />
+        <Setter Property="Spacing" Value="{StaticResource Space4}" />
+    </Style>
+    <Style Selector="TextBlock.pageHeader">
+        <Setter Property="Margin" Value="{StaticResource MarginPageHeaderList}" />
+    </Style>
+    <Style Selector="Grid.pageHeader">
+        <Setter Property="Margin" Value="{StaticResource MarginPageHeaderList}" />
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="Grid.page.narrow Panel.sortLabel">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="StackPanel.taskInput">
+        <Setter Property="Margin" Value="{StaticResource MarginTaskInput}" />
+        <Setter Property="Spacing" Value="{StaticResource Space4}" />
+    </Style>
+    <Style Selector="Border.taskRow">
+        <Setter Property="MinHeight" Value="{StaticResource SizeRowMin}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingTaskRow}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.taskRow:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+    </Style>
+    <Style Selector="Border.taskRow.selectedRow">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+    </Style>
+    <Style Selector="Button.taskSelect">
+        <Setter Property="Padding" Value="{StaticResource PaddingTaskText}" />
+    </Style>
+    <Style Selector="WrapPanel.metaRow">
+        <Setter Property="ItemSpacing" Value="{StaticResource Space14}" />
+    </Style>
+    <Style Selector="StackPanel.metaItem">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{StaticResource Space4}" />
+    </Style>
+    <Style Selector="StackPanel.taskGroup">
+        <Setter Property="Margin" Value="{StaticResource MarginTaskGroup}" />
+    </Style>
+    <Style Selector="StackPanel.groupHeader">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{StaticResource Space8}" />
+        <Setter Property="Margin" Value="{StaticResource MarginGroupHeader}" />
+    </Style>
+    <Style Selector="Grid.detailHeader">
+        <Setter Property="Margin" Value="{StaticResource MarginDetailHeader}" />
+    </Style>
+    <Style Selector="Grid.detailHeader Button.rowSelect">
+        <Setter Property="Padding" Value="{StaticResource PaddingDetailTitle}" />
+    </Style>
+    <Style Selector="Border.overdueBanner">
+        <Setter Property="Background" Value="{DynamicResource DangerSubtleBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingBanner}" />
+        <Setter Property="Margin" Value="{StaticResource MarginBanner}" />
+    </Style>
+    <Style Selector="Border.overdueBanner Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="Button.detailField">
+        <Setter Property="MinHeight" Value="{StaticResource SizeRowMin}" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource BorderRowBottom}" />
+    </Style>
+    <Style Selector="Button.detailField Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="Grid.listField">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="Grid.listField">
+        <Setter Property="MinHeight" Value="{StaticResource SizeRowMin}" />
+    </Style>
+    <Style Selector="v|NoteView.noteSection">
+        <Setter Property="Margin" Value="{StaticResource MarginSection}" />
+    </Style>
+    <Style Selector="Border.noteCard">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusField}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingNote}" />
+    </Style>
+    <Style Selector="Grid.detailFooter">
+        <Setter Property="Margin" Value="{StaticResource MarginDetailFooter}" />
+    </Style>
+    <Style Selector="Border.confirmBanner">
+        <Setter Property="Background" Value="{DynamicResource DangerSubtleBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingBanner}" />
+    </Style>
+    <Style Selector="StackPanel.fields">
+        <Setter Property="Spacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="StackPanel.settingsOrder">
+        <Setter Property="Margin" Value="{StaticResource MarginSettingsOrder}" />
+    </Style>
+    <Style Selector="v|ListEditorView StackPanel.fields">
+        <Setter Property="Margin" Value="{StaticResource MarginScrollbar}" />
+    </Style>
+    <Style Selector="StackPanel.fields.popup">
+        <Setter Property="Width" Value="{StaticResource SizePopup}" />
     </Style>
     <Style Selector="StackPanel.stack">
         <Setter Property="Spacing" Value="{StaticResource Space12}" />
@@ -84,8 +410,43 @@
     <Style Selector="ItemsControl.choices">
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <WrapPanel />
+                <WrapPanel ItemSpacing="{StaticResource Space4}" LineSpacing="{StaticResource Space4}" />
             </ItemsPanelTemplate>
         </Setter>
+    </Style>
+    <!--  Ziehen einer Liste: die gezogene Zeile hebt sich ab, die uebrigen ruecken animiert zur Seite.  -->
+    <Style Selector="ContentPresenter.dragShift">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition
+                    Easing="CubicEaseOut"
+                    Property="RenderTransform"
+                    Duration="{StaticResource DurationDrag}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="ContentPresenter.dragged">
+        <Setter Property="ZIndex" Value="1" />
+    </Style>
+    <Style Selector="ContentPresenter Border.listRow">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition
+                    Easing="CubicEaseOut"
+                    Property="RenderTransform"
+                    Duration="{StaticResource DurationDrag}" />
+                <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource DurationDrag}" />
+            </Transitions>
+        </Setter>
+        <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+    <Style Selector="ContentPresenter.dragged Border.listRow, ContentPresenter.dragged Border.listRow:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BoxShadow" Value="{StaticResource ShadowDrag}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+        <Setter Property="RenderTransform" Value="scale(1.02)" />
+    </Style>
+    <Style Selector="ContentPresenter.dragged Border.listRow.selectedRow">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
     </Style>
 </Styles>

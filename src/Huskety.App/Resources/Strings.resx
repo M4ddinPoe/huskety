@@ -25,7 +25,7 @@
     <value>No lists yet. Create your first list below.</value>
   </data>
   <data name="NewListPlaceholder" xml:space="preserve">
-    <value>Name of the new list</value>
+    <value>New list</value>
   </data>
   <data name="AddList" xml:space="preserve">
     <value>Add list</value>
@@ -73,7 +73,7 @@
     <value>Cancel</value>
   </data>
   <data name="DragHint" xml:space="preserve">
-    <value>Drag lists to reorder them, or use the arrow buttons.</value>
+    <value>You can also drag lists with the mouse in the overview.</value>
   </data>
   <data name="NoFolder" xml:space="preserve">
     <value>No folder</value>
@@ -109,7 +109,7 @@
     <value>Delete task</value>
   </data>
   <data name="TasksEmpty" xml:space="preserve">
-    <value>No tasks yet. Type one below and press Enter.</value>
+    <value>No tasks yet. Type one above and press Enter.</value>
   </data>
   <data name="TasksLoadFailed" xml:space="preserve">
     <value>Tasks could not be loaded.</value>
@@ -132,17 +132,8 @@
   <data name="MoveTask" xml:space="preserve">
     <value>Move task</value>
   </data>
-  <data name="MoveTaskPlaceholder" xml:space="preserve">
-    <value>Move to …</value>
-  </data>
-  <data name="NoteToggle" xml:space="preserve">
-    <value>Note</value>
-  </data>
   <data name="NotePlaceholder" xml:space="preserve">
     <value>Write a note (Markdown)</value>
-  </data>
-  <data name="NotePreview" xml:space="preserve">
-    <value>Preview</value>
   </data>
   <data name="NoteEdit" xml:space="preserve">
     <value>Edit</value>
@@ -153,9 +144,6 @@
   <data name="NoteLoadFailed" xml:space="preserve">
     <value>The note could not be loaded.</value>
   </data>
-  <data name="DueToggle" xml:space="preserve">
-    <value>Due date and reminder</value>
-  </data>
   <data name="DueDate" xml:space="preserve">
     <value>Due date</value>
   </data>
@@ -164,9 +152,6 @@
   </data>
   <data name="DueClear" xml:space="preserve">
     <value>Remove due date</value>
-  </data>
-  <data name="DueOverdue" xml:space="preserve">
-    <value>Overdue</value>
   </data>
   <data name="DueSaveFailed" xml:space="preserve">
     <value>The due date could not be saved.</value>
@@ -221,6 +206,60 @@
   </data>
   <data name="TodayLoadFailed" xml:space="preserve">
     <value>The tasks for today could not be loaded.</value>
+  </data>
+  <data name="YourLists" xml:space="preserve">
+    <value>Your lists</value>
+  </data>
+  <data name="TaskCountOne" xml:space="preserve">
+    <value>1 task</value>
+  </data>
+  <data name="TaskCountMany" xml:space="preserve">
+    <value>{0} tasks</value>
+  </data>
+  <data name="DayToday" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="DayYesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="DayTomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
+  <data name="YesterdayInline" xml:space="preserve">
+    <value>yesterday</value>
+  </data>
+  <data name="OverdueShort" xml:space="preserve">
+    <value>Since {0}</value>
+  </data>
+  <data name="OverdueLong" xml:space="preserve">
+    <value>Overdue since {0}</value>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="CreatedOn" xml:space="preserve">
+    <value>Created on {0}</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>Due</value>
+  </data>
+  <data name="DetailList" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="NoteTitle" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="CloseDetails" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="FolderMenu" xml:space="preserve">
+    <value>Edit folder</value>
+  </data>
+  <data name="AddListOrFolder" xml:space="preserve">
+    <value>Add list or folder</value>
+  </data>
+  <data name="ListOrder" xml:space="preserve">
+    <value>Order</value>
   </data>
   <data name="TrashTitle" xml:space="preserve">
     <value>Trash</value>

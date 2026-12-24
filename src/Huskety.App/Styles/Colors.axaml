@@ -73,4 +73,7 @@
             <SolidColorBrush x:Key="OnDarkSecondaryBrush" Color="{StaticResource OnDarkSecondaryColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+    <BoxShadows x:Key="ShadowFab">0 6 16 0 #3316263D</BoxShadows>
+    <BoxShadows x:Key="ShadowDrag">0 6 16 0 #3316263D</BoxShadows>
+    <BoxShadows x:Key="ShadowOverlay">0 8 32 0 #3316263D</BoxShadows>
 </ResourceDictionary>

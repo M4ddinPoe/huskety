@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -67,13 +66,13 @@ public sealed partial class TasksView : UserControl
         }
 
         // Maus und Stift sind sofort bereit; der Zeiger wird erst bei Erreichen der Ziehschwelle gehalten,
-        // damit Klicks auf Links oder andere Bedienelemente nicht verloren gehen.
+        // damit ein einfacher Klick weiterhin die Details oeffnet.
         _armed = true;
     }
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_armed && _pointer == e.Pointer && e.Pointer.Type != PointerType.Touch && e.Pointer.Captured is null
+        if (_armed && _pointer == e.Pointer && e.Pointer.Type != PointerType.Touch && !ReferenceEquals(e.Pointer.Captured, this)
             && Math.Abs(e.GetPosition(TaskItems).Y - _dragStart.Y) >= _dragThreshold)
         {
             e.Pointer.Capture(this);
@@ -118,18 +117,17 @@ public sealed partial class TasksView : UserControl
         _armed = false;
     }
 
-    /// <summary>Die Zeile unter dem Zeiger; Bedienelemente (Haken, Eingabefelder, Schaltflaechen) starten kein Ziehen.</summary>
+    /// <summary>Die Zeile unter dem Zeiger; der Haken startet kein Ziehen.</summary>
     private static TaskItemViewModel? FindRow(Visual? source)
     {
         for (var visual = source; visual is not null; visual = visual.GetVisualParent())
         {
-            // ContentControl = Notiz-/Zeitplan-Vorlagen (Links, Vorschau, Erinnerung): kein Ziehen daraus.
-            if (visual is Button or TextBox or ComboBox or CheckBox or DatePicker or TimePicker or ContentControl)
+            if (visual is CheckBox)
             {
                 return null;
             }
 
-            if (visual is Control { DataContext: TaskItemViewModel item } && visual is ContentPresenter)
+            if (visual is TaskRowView { DataContext: TaskItemViewModel item })
             {
                 return item;
             }

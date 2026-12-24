@@ -1,6 +1,8 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Tasks;
+using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Tasks;
 
@@ -23,6 +25,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isCompleted;
+
+    /// <summary>Wahr, solange die Details dieser Aufgabe angezeigt werden.</summary>
+    [ObservableProperty]
+    private bool _isSelected;
 
     [ObservableProperty]
     private bool _isEditing;
@@ -56,9 +62,15 @@ public sealed partial class TaskItemViewModel : ObservableObject
         _isCompleted = task.Completed;
         _savedCompleted = task.Completed;
         _hasNote = task.HasNote;
+        CreatedText = task.CreatedOn is { } day
+            ? Strings.Format(nameof(Strings.CreatedOn), day.ToString("m", CultureInfo.CurrentCulture))
+            : string.Empty;
     }
 
     public Guid Id { get; }
+
+    /// <summary>Z. B. "Erstellt am 12. Dezember".</summary>
+    public string CreatedText { get; }
 
     /// <summary>Das aufklappbare Notizfeld; null, wenn die Zeile ohne Notizdienst erzeugt wurde.</summary>
     public NoteViewModel? Note { get; private set; }
@@ -69,6 +81,10 @@ public sealed partial class TaskItemViewModel : ObservableObject
     public ScheduleViewModel? Schedule { get; private set; }
 
     public void AttachSchedule(ScheduleViewModel schedule) => Schedule = schedule;
+
+    /// <summary>Laedt Notiz und Erinnerung, sobald die Details gezeigt werden. Fehler melden beide selbst.</summary>
+    public Task OpenDetailsAsync() =>
+        Task.WhenAll(Note?.OpenAsync() ?? Task.CompletedTask, Schedule?.OpenAsync() ?? Task.CompletedTask);
 
     /// <summary>
     /// Wird vom Kontrollkaestchen nach dem Umschalten ausgeloest; <see cref="IsCompleted"/> ist dann schon aktuell.

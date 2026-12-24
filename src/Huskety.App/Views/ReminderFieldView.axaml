@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="Huskety.App.Views.ReminderFieldView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Tasks"
+    x:DataType="vm:ReminderViewModel">
+    <Button Classes="rowSelect detailField">
+        <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Classes="fields popup">
+                    <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.ReminderBefore}" />
+                    <ComboBox
+                        IsEnabled="{Binding HasDueDate}"
+                        ItemsSource="{Binding Offsets}"
+                        SelectedItem="{Binding SelectedOffset}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OffsetChoice">
+                                <TextBlock Classes="body" Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.ReminderFixed}" />
+                    <DatePicker SelectedDate="{Binding RemindDate}" />
+                    <TimePicker ClockIdentifier="24HourClock" SelectedTime="{Binding RemindTime}" />
+                    <Button
+                        Classes="secondary"
+                        Command="{Binding ClearCommand}"
+                        Content="{x:Static res:Strings.ReminderClear}" />
+                </StackPanel>
+            </Flyout>
+        </Button.Flyout>
+        <Grid ColumnDefinitions="Auto,Auto,*">
+            <lucide:LucideIcon
+                Grid.Column="0"
+                Classes="fieldIcon"
+                Kind="Bell" />
+            <TextBlock
+                Grid.Column="1"
+                Classes="fieldLabel"
+                Text="{x:Static res:Strings.ReminderTitle}" />
+            <TextBlock
+                Grid.Column="2"
+                Classes="fieldValue"
+                Text="{Binding SummaryText}"
+                TextWrapping="Wrap" />
+        </Grid>
+    </Button>
+</UserControl>

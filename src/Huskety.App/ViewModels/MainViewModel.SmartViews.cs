@@ -5,6 +5,27 @@ namespace Huskety.App.ViewModels;
 
 public sealed partial class MainViewModel
 {
+    /// <summary>Welche Bereiche sichtbar sind, haengt voneinander ab; gemeldet werden genau die davon abgeleiteten Eigenschaften.</summary>
+    private void NotifyShown()
+    {
+        OnPropertyChanged(nameof(IsWide));
+        OnPropertyChanged(nameof(SidebarColumnSpan));
+        OnPropertyChanged(nameof(ShowSidebar));
+        OnPropertyChanged(nameof(ShowEditor));
+        OnPropertyChanged(nameof(ShowToday));
+        OnPropertyChanged(nameof(ShowTrash));
+        OnPropertyChanged(nameof(ShowSettings));
+        OnPropertyChanged(nameof(ShowPlaceholder));
+        OnPropertyChanged(nameof(ShowSettingsPanel));
+        OnPropertyChanged(nameof(ShowTaskDetails));
+        OnPropertyChanged(nameof(ShowDetails));
+        OnPropertyChanged(nameof(DetailsColumn));
+        OnPropertyChanged(nameof(ShowTasksPage));
+        OnPropertyChanged(nameof(ShowTodayPage));
+        OnPropertyChanged(nameof(IsListsTab));
+        OnPropertyChanged(nameof(ShowBack));
+    }
+
     private void AttachToday()
     {
         if (Today is not { } today)
@@ -13,7 +34,16 @@ public sealed partial class MainViewModel
         }
 
         Lists.Today = today;
-        Tasks.CountChanged += (_, _) => _ = today.ReloadAsync();
+        Tasks.CountChanged += (_, _) => _ = today.RequestReloadAsync();
+        Tasks.Mutated += () => _ = today.RequestReloadAsync();
+        today.OpenRequested += item => _ = _loader.OpenFromTodayAsync(item);
+        today.Completed += id =>
+        {
+            if (Tasks.Selected?.Id == id)
+            {
+                Tasks.Selected = null;
+            }
+        };
         today.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(TodayViewModel.IsSelected))
@@ -23,6 +53,7 @@ public sealed partial class MainViewModel
         };
         today.SelectRequested += () =>
         {
+            CloseDetails();
             DeselectSmartViews();
             today.IsSelected = true;
             Lists.Selected = null;
@@ -54,6 +85,7 @@ public sealed partial class MainViewModel
         };
         trash.SelectRequested += () =>
         {
+            CloseDetails();
             DeselectSmartViews();
             trash.IsSelected = true;
             Lists.Selected = null;

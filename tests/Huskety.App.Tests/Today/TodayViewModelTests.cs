@@ -12,7 +12,7 @@ public sealed class TodayViewModelTests
     private static (TodayViewModel ViewModel, ManualTimeProvider Time) Create(ListFixture fixture)
     {
         var time = new ManualTimeProvider();
-        var service = new TodayService(fixture.Tasks, fixture.Lists, time);
+        var service = new TodayService(fixture.Tasks, fixture.Lists, fixture.Notes, time);
         return (new TodayViewModel(service, fixture.TaskService, time), time);
     }
 
@@ -46,6 +46,34 @@ public sealed class TodayViewModelTests
         Assert.Equal(("Milch", "Einkauf"), (item.Title, item.ListName));
         Assert.Equal(1, viewModel.Count);
         Assert.False(viewModel.IsEmpty);
+    }
+
+    [Fact]
+    public async Task ReloadAsync_AufgabenAusZweiListen_GruppiertNachListe()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        await AddDueAsync(fixture, "Einkauf", "Milch", _today);
+        await AddDueAsync(fixture, "Projekte", "Angebot", _today.AddDays(-1));
+        var (viewModel, _) = Create(fixture);
+
+        await viewModel.ReloadAsync();
+
+        Assert.Equal(["Projekte", "Einkauf"], viewModel.Groups.Select(group => group.Name));
+        Assert.Equal(viewModel.Items, viewModel.Groups.SelectMany(group => group.Items));
+    }
+
+    [Fact]
+    public async Task MarkOpen_NachNeuladen_BleibtDieAufgabeHervorgehoben()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var id = await AddDueAsync(fixture, "Einkauf", "Milch", _today);
+        var (viewModel, _) = Create(fixture);
+        await viewModel.ReloadAsync();
+        viewModel.MarkOpen(id);
+
+        await viewModel.ReloadAsync();
+
+        Assert.True(Assert.Single(viewModel.Items).IsSelected);
     }
 
     [Fact]
@@ -139,7 +167,7 @@ public sealed class TodayViewModelTests
     {
         using var fixture = await ListFixture.CreateAsync();
         var completedCalls = 0;
-        var dto = new TodayTaskDto(Guid.NewGuid(), "Milch", Guid.NewGuid(), "Einkauf", false, _today, null, false);
+        var dto = new TodayTaskDto(Guid.NewGuid(), "Milch", Guid.NewGuid(), "Einkauf", false, "#2E9E6A", "ShoppingCart", _today, null, false);
         var item = new TodayItemViewModel(dto, new FailingTaskService(), _ =>
         {
             completedCalls++;

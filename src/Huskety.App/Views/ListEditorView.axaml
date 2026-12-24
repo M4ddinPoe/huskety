@@ -6,9 +6,9 @@
     xmlns:res="using:Huskety.App.Resources"
     xmlns:vm="using:Huskety.App.ViewModels.Lists"
     x:DataType="vm:ListEditorViewModel">
-    <Border Classes="panel">
+    <Border>
         <ScrollViewer>
-            <StackPanel Classes="stack">
+            <StackPanel Classes="fields">
                 <StackPanel Classes="inline">
                     <Border
                         Background="{Binding PreviewBrush}"

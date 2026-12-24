@@ -1,7 +1,7 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Tasks;
+using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Tasks;
 
@@ -14,6 +14,7 @@ public sealed partial class DueViewModel : ObservableObject
     private readonly Guid _taskId;
     private readonly ITaskService _service;
     private readonly Action<bool> _mutation;
+    private readonly TimeProvider _clock;
     private DateOnly? _savedDate;
     private TimeOnly? _savedTime;
     private bool _syncing;
@@ -21,25 +22,27 @@ public sealed partial class DueViewModel : ObservableObject
     private bool _dirty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDate), nameof(SummaryText))]
+    [NotifyPropertyChangedFor(nameof(HasDate), nameof(IsUpcoming), nameof(SummaryText), nameof(OverdueText), nameof(OverdueLongText))]
     private DateTimeOffset? _date;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SummaryText))]
+    [NotifyPropertyChangedFor(nameof(SummaryText), nameof(OverdueText), nameof(OverdueLongText))]
     private TimeSpan? _time;
 
     /// <summary>Wahr, wenn die Aufgabe offen und ihre Faelligkeit erreicht ist; die Oberflaeche zeigt dann Symbol und Text.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsUpcoming))]
     private bool _isOverdue;
 
     [ObservableProperty]
     private bool _failed;
 
-    public DueViewModel(TaskDto task, ITaskService service, Action<bool>? mutation = null)
+    public DueViewModel(TaskDto task, ITaskService service, Action<bool>? mutation = null, TimeProvider? clock = null)
     {
         _taskId = task.Id;
         _service = service;
         _mutation = mutation ?? (_ => { });
+        _clock = clock ?? TimeProvider.System;
         _savedDate = task.DueDate;
         _savedTime = task.DueTime;
         _date = ToPicker(task.DueDate);
@@ -49,8 +52,17 @@ public sealed partial class DueViewModel : ObservableObject
 
     public bool HasDate => Date is not null;
 
-    /// <summary>Faelligkeit als Text, z. B. "14.03.2026 09:00"; leer ohne Faelligkeit.</summary>
-    public string SummaryText => Format(ToDate(Date), ToTime(Time));
+    /// <summary>Wahr, wenn ein Tag gesetzt und noch nicht ueberfaellig ist.</summary>
+    public bool IsUpcoming => HasDate && !IsOverdue;
+
+    /// <summary>Faelligkeit als Text, z. B. "Morgen, 09:00"; ohne Faelligkeit "Nicht gesetzt".</summary>
+    public string SummaryText => Text(DueTexts.Summary, Strings.NotSet);
+
+    /// <summary>Kurzer Hinweis der Aufgabenzeile, z. B. "Seit gestern".</summary>
+    public string OverdueText => Text(DueTexts.Overdue, string.Empty);
+
+    /// <summary>Hinweis in den Details, z. B. "Ueberfaellig seit gestern, 17:00".</summary>
+    public string OverdueLongText => Text(DueTexts.OverdueLong, string.Empty);
 
     /// <summary>Wird bei einem Wechsel zwischen "mit" und "ohne Faelligkeitstag" aufgerufen.</summary>
     public event Action<bool>? HasDateChanged;
@@ -138,16 +150,8 @@ public sealed partial class DueViewModel : ObservableObject
         }
     }
 
-    private static string Format(DateOnly? date, TimeOnly? time)
-    {
-        if (date is not { } day)
-        {
-            return string.Empty;
-        }
-
-        var text = day.ToString("d", CultureInfo.CurrentCulture);
-        return time is { } clock ? $"{text} {clock.ToString("t", CultureInfo.CurrentCulture)}" : text;
-    }
+    private string Text(Func<DateOnly, TimeOnly?, DateOnly, string> format, string missing) =>
+        ToDate(Date) is { } day ? format(day, ToTime(Time), DueTexts.Today(_clock)) : missing;
 
     /// <summary>Der Tag der Auswahl als Wanduhrzeit: der Versatz des Auswahlfelds spielt keine Rolle.</summary>
     private static DateOnly? ToDate(DateTimeOffset? picked) => picked is { } value ? DateOnly.FromDateTime(value.DateTime) : null;

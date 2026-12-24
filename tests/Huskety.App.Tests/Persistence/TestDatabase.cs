@@ -22,9 +22,21 @@ internal sealed class TestDatabase : IDatabasePathProvider, IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(_directory))
+        // Hintergrundladevorgaenge des ViewModels koennen noch Dateien anlegen oder offen halten; kurz erneut versuchen.
+        for (var attempt = 1; Directory.Exists(_directory); attempt++)
         {
-            Directory.Delete(_directory, recursive: true);
+            try
+            {
+                Directory.Delete(_directory, recursive: true);
+            }
+            catch (IOException) when (attempt < 10)
+            {
+                Thread.Sleep(50 * attempt);
+            }
+            catch (UnauthorizedAccessException) when (attempt < 10)
+            {
+                Thread.Sleep(50 * attempt);
+            }
         }
     }
 }

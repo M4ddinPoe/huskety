@@ -15,7 +15,7 @@ public sealed class TodayServiceTests
         return task.Id;
     }
 
-    private static TodayService Create(ListFixture fixture) => new(fixture.Tasks, fixture.Lists, fixture.Clock);
+    private static TodayService Create(ListFixture fixture) => new(fixture.Tasks, fixture.Lists, fixture.Notes, fixture.Clock);
 
     [Fact]
     public async Task GetTodayAsync_FaelligkeitenAusMehrerenListen_ZeigtHeuteUndUeberfaelligeMitListenname()
@@ -47,6 +47,23 @@ public sealed class TodayServiceTests
         var result = await Create(fixture).GetTodayAsync(_none);
 
         Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task GetTodayAsync_AufgabeMitNotiz_MeldetNotizUndAussehenDerListe()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Liste", _none);
+        await fixture.Service.UpdateAsync(list.Id, "Liste", "#2E9E6A", "Leaf", _none);
+        var noted = await AddDueAsync(fixture, list.Id, "A", _today);
+        await AddDueAsync(fixture, list.Id, "B", _today);
+        await fixture.NoteService.SaveAsync(noted, "Text", _none);
+
+        var result = await Create(fixture).GetTodayAsync(_none);
+
+        Assert.True(result.Single(task => task.Id == noted).HasNote);
+        Assert.False(result.Single(task => task.Id != noted).HasNote);
+        Assert.All(result, task => Assert.Equal(("#2E9E6A", "Leaf"), (task.ListColor, task.ListIcon)));
     }
 
     [Fact]

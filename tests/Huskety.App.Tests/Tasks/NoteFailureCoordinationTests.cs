@@ -53,6 +53,29 @@ public sealed class NoteFailureCoordinationTests
         Assert.Single(tasks.Items);
     }
 
+    [Fact]
+    public async Task Selected_DetailsSchliessenFlushScheitert_OeffnetDetailsWiederMitEntwurf()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var list = await fixture.Service.CreateAsync("Eins", _none);
+        await fixture.TaskService.AddAsync(list.Id, "Aufgabe", _none);
+        var notes = new FakeNoteService();
+        var tasks = new TasksViewModel(fixture.TaskService, notes);
+        await tasks.ShowAsync(list.Id, list.Name);
+        var item = tasks.Items[0];
+        tasks.Selected = item;
+        await item.Note!.OpenAsync();
+        item.Note.Text = "Entwurf";
+        notes.FailSave = true;
+
+        tasks.Selected = null;
+        await WaitForAsync(() => tasks.Selected is not null);
+
+        Assert.Same(item, tasks.Selected);
+        Assert.True(item.Note.Failed);
+        Assert.Equal("Entwurf", item.Note.Text);
+    }
+
     private static async Task WaitForAsync(Func<bool> condition)
     {
         for (var i = 0; i < 200 && !condition(); i++)

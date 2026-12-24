@@ -81,6 +81,22 @@ public sealed class ListsViewModelTests
     }
 
     [Fact]
+    public async Task MoveToAsync_AndereListeGewaehlt_BehaeltDieAuswahl()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        await fixture.Service.CreateAsync("A", _none);
+        await fixture.Service.CreateAsync("B", _none);
+        var viewModel = await LoadedAsync(fixture);
+        viewModel.Selected = viewModel.Items[0];
+
+        await viewModel.MoveToAsync(viewModel.Items[1], 0);
+
+        Assert.Equal(["B", "A"], viewModel.Items.Select(item => item.Name));
+        Assert.Equal("A", viewModel.Selected?.Name);
+        Assert.True(viewModel.Items[1].IsSelected);
+    }
+
+    [Fact]
     public async Task DeleteCommand_ListeMitAufgaben_FragtNachUndLoeschtNochNicht()
     {
         using var fixture = await ListFixture.CreateAsync();

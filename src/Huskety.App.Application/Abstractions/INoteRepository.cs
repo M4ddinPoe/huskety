@@ -12,4 +12,7 @@ public interface INoteRepository : ISyncRepository<Note>
 
     /// <summary>Kennungen der Aufgaben einer Liste mit einer nicht geloeschten Notiz.</summary>
     Task<IReadOnlySet<Guid>> ListTaskIdsWithNoteAsync(Guid listId, CancellationToken cancellationToken);
+
+    /// <summary>Kennungen der offenen, bis zum Tag faelligen Aufgaben mit einer nicht geloeschten Notiz, ueber alle Listen in einer Abfrage.</summary>
+    Task<IReadOnlySet<Guid>> ListOpenDueTaskIdsWithNoteAsync(DateOnly day, CancellationToken cancellationToken);
 }
