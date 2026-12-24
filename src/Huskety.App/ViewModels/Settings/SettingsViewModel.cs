@@ -16,14 +16,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private LanguageChoice _selectedLanguage;
 
-    public SettingsViewModel(ILanguageSettings settings)
-        : this(settings, LanguageCatalog.Available())
+    public SettingsViewModel(ILanguageSettings settings, ThemeSettingsViewModel theme)
+        : this(settings, LanguageCatalog.Available(), theme)
     {
     }
 
-    public SettingsViewModel(ILanguageSettings settings, IReadOnlyList<string> languages)
+    public SettingsViewModel(ILanguageSettings settings, IReadOnlyList<string> languages,
+        ThemeSettingsViewModel? theme = null)
     {
         _settings = settings;
+        Theme = theme;
         Languages =
         [
             new LanguageChoice(null, Strings.LanguageSystem),
@@ -36,6 +38,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     public event EventHandler? LanguageChanged;
 
     public IReadOnlyList<LanguageChoice> Languages { get; }
+
+    /// <summary>Die Themenwahl; null, wenn die App ohne sie zusammengesetzt wurde.</summary>
+    public ThemeSettingsViewModel? Theme { get; }
+
+    public bool HasTheme => Theme is not null;
 
     [RelayCommand]
     private void Toggle() => IsOpen = !IsOpen;

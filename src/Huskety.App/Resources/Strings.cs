@@ -223,6 +223,16 @@ public static class Strings
 
     public static string LanguageSystem => Get(nameof(LanguageSystem));
 
+    public static string SettingsTheme => Get(nameof(SettingsTheme));
+
+    public static string ThemeSystem => Get(nameof(ThemeSystem));
+
+    public static string ThemeLight => Get(nameof(ThemeLight));
+
+    public static string ThemeDark => Get(nameof(ThemeDark));
+
+    public static string SettingsShortcuts => Get(nameof(SettingsShortcuts));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 
