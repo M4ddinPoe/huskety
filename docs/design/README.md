@@ -129,6 +129,11 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Neue Listen und Ordner genauso, untereinander mit Abstand 8: am Desktop unten in der Seitenleiste, am Smartphone hinter dem `fab`.
 - `settings`: Listeneinstellungen (Reihenfolge, Name, Farbe, Symbol, Ordner, Loeschen) im Detailbereich,
   geoeffnet ueber den Reglerknopf neben dem Listennamen.
+- `topBar` (US-314): Banner ganz oben ueber allen Paneelen, weiss, Radius 20, Abstand wie die Seite.
+  Links der App-Name (`title`), rechts ein `iconButton` mit Zahnrad, der die App-Einstellungen oeffnet und schliesst.
+- `appSettings` (US-314): App-Einstellungen (nicht die einer Liste) als `panel` ueber der gesamten Inhaltsflaeche, `headline`,
+  darunter `sectionTitle` und Auswahlfeld. Aktuell nur die Sprache: "Systemsprache" plus jede vorhandene Sprache
+  in ihrem eigenen Namen. Breite 420, am Smartphone volle Breite. Die Wahl wirkt sofort und gilt pro Geraet.
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.

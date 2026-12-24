@@ -1,6 +1,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using Huskety.App.Application.Abstractions;
+using Huskety.App.Resources;
 using Huskety.App.ViewModels;
 using Huskety.App.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,32 +12,70 @@ namespace Huskety.App;
 
 public sealed class App : Avalonia.Application
 {
+    private MainViewModel? _current;
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var viewModel = AppServices.Provider?.GetRequiredService<MainViewModel>()
-            ?? throw new InvalidOperationException("AppServices.Provider wurde vom Kopf nicht gesetzt.");
+        Present(CreateViewModel());
+        if (ApplicationLifetime is ISingleViewApplicationLifetime
+            && TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+        {
+            activatable.Activated += (_, _) => _current?.Today?.Refresh();
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private static MainViewModel CreateViewModel()
+    {
+        var provider = AppServices.Provider
+            ?? throw new InvalidOperationException("AppServices.Configure wurde vom Kopf nicht aufgerufen.");
+        LanguageCatalog.Apply(provider.GetRequiredService<ILanguageSettings>().Language);
+        return provider.GetRequiredService<MainViewModel>();
+    }
+
+    /// <summary>Zeigt die Oberflaeche neu; die Texte der Ansichten werden beim Laden gelesen, daher werden sie neu gebaut.</summary>
+    private void Present(MainViewModel viewModel, NavigationState? restore = null)
+    {
+        _current = viewModel;
+        var view = new MainView { DataContext = viewModel };
         switch (ApplicationLifetime)
         {
             case IClassicDesktopStyleApplicationLifetime desktop:
-                var window = new MainWindow { DataContext = viewModel };
-                window.Activated += (_, _) => viewModel.Today?.Refresh();
-                desktop.MainWindow = window;
-                break;
-            case ISingleViewApplicationLifetime singleView:
-                singleView.MainView = new MainView { DataContext = viewModel };
-                if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+                if (desktop.MainWindow is null)
                 {
-                    activatable.Activated += (_, _) => viewModel.Today?.Refresh();
+                    desktop.MainWindow = new MainWindow();
+                    desktop.MainWindow.Activated += (_, _) => _current?.Today?.Refresh();
                 }
 
-                viewModel.Today?.Refresh();
+                desktop.MainWindow.DataContext = viewModel;
+                desktop.MainWindow.Content = view;
+                break;
+            case ISingleViewApplicationLifetime singleView:
+                singleView.MainView = view;
                 break;
         }
 
-        viewModel.Lists.LoadCommand.Execute(null);
+        viewModel.Today?.Refresh();
+
+        if (viewModel.Settings is { } settings)
+        {
+            settings.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(ChangeLanguage);
+        }
+
+        _ = viewModel.RestoreNavigationAsync(restore);
         _ = viewModel.Trash?.InitializeAsync();
-        base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Baut die Oberflaeche in der neuen Sprache neu auf; die gewaehlte Liste bzw. "Heute"/Papierkorb bleibt erhalten.</summary>
+    private void ChangeLanguage()
+    {
+        var state = _current?.CaptureNavigation();
+        AppServices.Rebuild();
+        var viewModel = CreateViewModel();
+        viewModel.Settings?.OpenCommand.Execute(null);
+        Present(viewModel, state);
     }
 }

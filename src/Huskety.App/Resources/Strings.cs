@@ -215,6 +215,14 @@ public static class Strings
 
     public static string TrashListTaskCount => Get(nameof(TrashListTaskCount));
 
+    public static string SettingsTitle => Get(nameof(SettingsTitle));
+
+    public static string SettingsOpen => Get(nameof(SettingsOpen));
+
+    public static string SettingsLanguage => Get(nameof(SettingsLanguage));
+
+    public static string LanguageSystem => Get(nameof(LanguageSystem));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

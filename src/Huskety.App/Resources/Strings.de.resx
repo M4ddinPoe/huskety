@@ -321,6 +321,18 @@
   <data name="CompletedToggle" xml:space="preserve">
     <value>Erledigte Aufgaben ein- oder ausklappen</value>
   </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="SettingsOpen" xml:space="preserve">
+    <value>Einstellungen öffnen</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Systemsprache</value>
+  </data>
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>Der Zustand des Bereichs konnte nicht gespeichert werden.</value>
   </data>
