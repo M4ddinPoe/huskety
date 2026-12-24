@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TasksViewModel>();
         services.AddSingleton<TodayViewModel>();
         services.AddSingleton<TrashViewModel>();
+        services.AddSingleton<ThemeSettingsViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainViewModel>();
         return services;

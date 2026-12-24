@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="Huskety.App.Views.AppSettingsView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -19,6 +19,25 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
+            <StackPanel Classes="fields" IsVisible="{Binding HasTheme}">
+                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.SettingsTheme}" />
+                <ComboBox
+                    HorizontalAlignment="Stretch"
+                    x:DataType="vm:ThemeSettingsViewModel"
+                    DataContext="{Binding Theme}"
+                    ItemsSource="{Binding Choices}"
+                    SelectedItem="{Binding Selected}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ThemeChoice">
+                            <TextBlock Classes="body" Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <TextBlock
+                Classes="meta"
+                Text="{x:Static res:Strings.SettingsShortcuts}"
+                TextWrapping="Wrap" />
         </StackPanel>
     </Border>
 </UserControl>

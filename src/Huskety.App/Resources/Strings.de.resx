@@ -333,6 +333,21 @@
   <data name="LanguageSystem" xml:space="preserve">
     <value>Systemsprache</value>
   </data>
+  <data name="SettingsTheme" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Dem System folgen</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="SettingsShortcuts" xml:space="preserve">
+    <value>Tastatur: Strg+N neue Aufgabe, Strg+T Heute, Strg+, Einstellungen, Esc Details schließen</value>
+  </data>
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>Der Zustand des Bereichs konnte nicht gespeichert werden.</value>
   </data>
