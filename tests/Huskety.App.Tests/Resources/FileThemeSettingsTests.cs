@@ -76,8 +76,30 @@ public sealed class FileThemeSettingsTests : IDisposable
         Assert.Null(exception);
     }
 
-    private ServiceProvider Build() => new ServiceCollection()
-        .AddSingleton<IDatabasePathProvider>(new FixedPath(Path.Combine(_folder, "huskety.db")))
+    [Fact]
+    public void Save_DatenbankpfadOhneOrdner_WirftNichtUndWirdGelesen()
+    {
+        const string fileName = "theme.txt";
+        try
+        {
+            using var provider = Build("huskety.db");
+            var settings = provider.GetRequiredService<IThemeSettings>();
+
+            var exception = Record.Exception(() => settings.Save(ThemeMode.Dark));
+
+            Assert.Null(exception);
+            Assert.Equal(ThemeMode.Dark, settings.Theme);
+        }
+        finally
+        {
+            File.Delete(fileName);
+        }
+    }
+
+    private ServiceProvider Build() => Build(Path.Combine(_folder, "huskety.db"));
+
+    private static ServiceProvider Build(string databasePath) => new ServiceCollection()
+        .AddSingleton<IDatabasePathProvider>(new FixedPath(databasePath))
         .AddAppInfrastructure()
         .BuildServiceProvider();
 

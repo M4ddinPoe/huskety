@@ -346,7 +346,7 @@
     <value>Dark</value>
   </data>
   <data name="SettingsShortcuts" xml:space="preserve">
-    <value>Keyboard: Ctrl+N new task, Ctrl+T Today, Ctrl+, settings, Esc close details</value>
+    <value>Keyboard: Ctrl+N new task (in a list),Ctrl+T Today, Ctrl+, settings, Esc close details</value>
   </data>
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>The state of this section could not be saved.</value>

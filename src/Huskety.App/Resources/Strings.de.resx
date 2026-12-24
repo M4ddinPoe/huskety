@@ -346,7 +346,7 @@
     <value>Dunkel</value>
   </data>
   <data name="SettingsShortcuts" xml:space="preserve">
-    <value>Tastatur: Strg+N neue Aufgabe, Strg+T Heute, Strg+, Einstellungen, Esc Details schließen</value>
+    <value>Tastatur: Strg+N neue Aufgabe (in einer Liste),Strg+T Heute, Strg+, Einstellungen, Esc Details schließen</value>
   </data>
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>Der Zustand des Bereichs konnte nicht gespeichert werden.</value>

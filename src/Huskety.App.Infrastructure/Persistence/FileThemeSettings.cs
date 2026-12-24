@@ -37,7 +37,12 @@ internal sealed class FileThemeSettings(IDatabasePathProvider paths) : IThemeSet
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath) ?? string.Empty);
+        var folder = Path.GetDirectoryName(FilePath);
+        if (!string.IsNullOrEmpty(folder))
+        {
+            Directory.CreateDirectory(folder);
+        }
+
         File.WriteAllText(FilePath, theme.ToString());
     }
 }
