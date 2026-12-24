@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -17,15 +18,17 @@ internal sealed class ListDragController
 
     private readonly Control _view;
     private readonly Func<ListItemViewModel, int, Task> _move;
+    private readonly Action<Exception> _onFailed;
     private ListDrag? _drag;
     private Point _start;
     private bool _isActive;
     private bool _isFinishing;
 
-    public ListDragController(Control view, Func<ListItemViewModel, int, Task> move)
+    public ListDragController(Control view, Func<ListItemViewModel, int, Task> move, Action<Exception>? onFailed = null)
     {
         _view = view;
         _move = move;
+        _onFailed = onFailed ?? ReportFailure;
         view.AddHandler(InputElement.PointerPressedEvent, OnPressed, handledEventsToo: true);
         view.AddHandler(InputElement.PointerMovedEvent, OnMoved, handledEventsToo: true);
         view.AddHandler(InputElement.PointerReleasedEvent, OnReleased, handledEventsToo: true);
@@ -58,19 +61,28 @@ internal sealed class ListDragController
         var offset = e.GetPosition(_view).Y - _start.Y;
         if (!_isActive)
         {
-            if (Math.Abs(offset) < _dragThreshold)
+            if (!ExceedsThreshold(offset))
             {
                 return;
             }
 
-            _isActive = true;
             // Nimmt der Zeile den Zeiger ab, damit das Loslassen sie nicht auch noch auswaehlt.
             e.Pointer.Capture(_view);
             _view.Cursor = new Cursor(StandardCursorType.DragMove);
-            _drag.Begin();
+            StartDrag(_drag);
         }
 
         _drag.MoveBy(offset);
+    }
+
+    internal static bool ExceedsThreshold(double offset) => Math.Abs(offset) >= _dragThreshold;
+
+    /// <summary>Beginnt den Zug: die Zeile loest sich optisch aus der Liste.</summary>
+    internal void StartDrag(ListDrag drag)
+    {
+        _drag = drag;
+        _isActive = true;
+        drag.Begin();
     }
 
     private void OnReleased(object? sender, PointerReleasedEventArgs e) => Finish(cancel: false);
@@ -88,7 +100,7 @@ internal sealed class ListDragController
     private void Finish(bool cancel) => _ = FinishAsync(cancel);
 
     /// <summary>Beendet den Zug und speichert die neue Position; wirft nie, auch nicht beim Aufraeumen.</summary>
-    private async Task FinishAsync(bool cancel)
+    internal async Task FinishAsync(bool cancel)
     {
         if (_isFinishing)
         {
@@ -112,9 +124,10 @@ internal sealed class ListDragController
                 await _move(drag.Item, drag.Target);
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // Speichern fehlgeschlagen: die Zeile springt zurueck (Reset unten), die App laeuft weiter.
+            ReportQuietly(ex);
         }
         finally
         {
@@ -123,6 +136,22 @@ internal sealed class ListDragController
             ResetQuietly(drag);
         }
     }
+
+    private void ReportQuietly(Exception ex)
+    {
+        try
+        {
+            _onFailed(ex);
+        }
+        catch (Exception)
+        {
+            // Die Meldung darf den Zug nie zusaetzlich scheitern lassen.
+        }
+    }
+
+    // Nur der Typ, nie die Meldung: sie koennte Listennamen enthalten.
+    private static void ReportFailure(Exception ex) =>
+        Trace.TraceError("Listenreihenfolge konnte nicht gespeichert werden: {0}", ex.GetType().Name);
 
     private static void ResetQuietly(ListDrag drag)
     {

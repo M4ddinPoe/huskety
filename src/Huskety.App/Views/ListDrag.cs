@@ -17,11 +17,16 @@ internal sealed class ListDrag
     private readonly int _index;
 
     public ListDrag(ItemsControl group, IList<ListItemViewModel> items, ListItemViewModel item)
+        : this(Enumerable.Range(0, items.Count).Select(group.ContainerFromIndex).ToList(), items.IndexOf(item), item)
+    {
+    }
+
+    internal ListDrag(List<Control?> rows, int index, ListItemViewModel item)
     {
         Item = item;
-        _index = items.IndexOf(item);
-        Target = _index;
-        _rows = Enumerable.Range(0, items.Count).Select(group.ContainerFromIndex).ToList();
+        _index = index;
+        Target = index;
+        _rows = rows;
         _geometry = new DragGeometry(_rows.Select(row => row?.Bounds ?? default).ToList(), _index);
     }
 

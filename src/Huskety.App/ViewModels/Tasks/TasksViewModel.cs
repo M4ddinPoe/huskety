@@ -275,7 +275,12 @@ public sealed partial class TasksViewModel(
     }
 
     /// <summary>Zeigt die Details einer geladenen Aufgabe, z. B. aus der Ansicht "Heute".</summary>
-    public void SelectTask(Guid id) => Selected = Items.FirstOrDefault(item => item.Id == id);
+    /// <summary>Waehlt die Aufgabe; meldet false, wenn sie nicht (mehr) in der Liste ist.</summary>
+    public bool SelectTask(Guid id)
+    {
+        Selected = Items.FirstOrDefault(item => item.Id == id);
+        return Selected is not null;
+    }
 
     [RelayCommand]
     private void Select(TaskItemViewModel item) => Selected = item;

@@ -53,7 +53,11 @@ internal sealed class TaskPageLoader(ListsViewModel lists, TasksViewModel tasks,
         }
 
         (_shownId, _shownFromToday) = (null, true);
-        tasks.SelectTask(item.Id);
+        if (!tasks.SelectTask(item.Id))
+        {
+            // Die Aufgabe wurde inzwischen geloescht oder verschoben: "Heute" neu laden, damit der veraltete Eintrag verschwindet.
+            today.Refresh();
+        }
     }
 
     private void RevertShown()
