@@ -16,6 +16,9 @@ internal sealed class ListDragController
 {
     private const double _dragThreshold = 6;
 
+    // Ein Cursor fuer den ganzen Prozess statt eines neuen je Zug; so bleibt kein Handle liegen.
+    private static readonly Lazy<Cursor> _dragCursor = new(() => new Cursor(StandardCursorType.DragMove));
+
     private readonly Control _view;
     private readonly Func<ListItemViewModel, int, Task> _move;
     private readonly Action<Exception> _onFailed;
@@ -68,7 +71,7 @@ internal sealed class ListDragController
 
             // Nimmt der Zeile den Zeiger ab, damit das Loslassen sie nicht auch noch auswaehlt.
             e.Pointer.Capture(_view);
-            _view.Cursor = new Cursor(StandardCursorType.DragMove);
+            _view.Cursor = _dragCursor.Value;
             StartDrag(_drag);
         }
 

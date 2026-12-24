@@ -274,7 +274,6 @@ public sealed partial class TasksViewModel(
         await ResortAsync();
     }
 
-    /// <summary>Zeigt die Details einer geladenen Aufgabe, z. B. aus der Ansicht "Heute".</summary>
     /// <summary>Waehlt die Aufgabe; meldet false, wenn sie nicht (mehr) in der Liste ist.</summary>
     public bool SelectTask(Guid id)
     {
