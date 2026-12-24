@@ -8,6 +8,7 @@ internal sealed class PasswordChangeUseCase(
     ISessionRepository sessions,
     IPasswordService passwords,
     ILoginThrottle throttle,
+    IAccountTransaction transaction,
     TimeProvider time) : IPasswordChangeUseCase
 {
     public async Task<PasswordChangeOutcome> ChangeAsync(
@@ -40,7 +41,24 @@ internal sealed class PasswordChangeUseCase(
         }
 
         throttle.Reset(key);
-        user.ChangePassword(passwords.Hash(newPassword), time.GetUtcNow());
+        var hash = passwords.Hash(newPassword);
+        return await transaction.RunAsync(
+            () => ApplyAsync(userId, keepSessionId, hash, cancellationToken), cancellationToken);
+    }
+
+    private async Task<PasswordChangeOutcome> ApplyAsync(
+        Guid userId,
+        Guid? keepSessionId,
+        string hash,
+        CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId, cancellationToken);
+        if (user is null || user.IsLocked)
+        {
+            return PasswordChangeOutcome.CurrentPasswordWrong;
+        }
+
+        user.ChangePassword(hash, time.GetUtcNow());
         await users.SaveAsync(cancellationToken);
         await sessions.DeleteForUserAsync(user.Id, keepSessionId, cancellationToken);
         return PasswordChangeOutcome.Changed;

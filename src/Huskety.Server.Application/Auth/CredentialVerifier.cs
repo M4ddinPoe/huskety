@@ -9,14 +9,17 @@ namespace Huskety.Server.Application.Auth;
 /// </summary>
 internal sealed class CredentialVerifier(IUserRepository users, IPasswordService passwords, ILoginThrottle throttle)
 {
+    private const int _maxLoginNameLength = 100;
+
     /// <returns>Das Konto bei Erfolg. Sonst null, bei Drosselung mit der Wartezeit.</returns>
     public async Task<(User? User, TimeSpan? RetryAfter)> VerifyAsync(
         string userName,
         string password,
         CancellationToken cancellationToken)
     {
-        // Solche Namen kann kein Konto haben. Sie sollen auch keinen Platz in der Drosselung belegen.
-        if (!AccountRules.IsValidUserName(userName))
+        // Bewusst nicht die strenge Namensregel: Konten, die vor ihr angelegt wurden, muessen sich weiter anmelden
+        // koennen. Leere oder uebergrosse Namen belegen keinen Platz in der Drosselung.
+        if (string.IsNullOrWhiteSpace(userName) || userName.Length > _maxLoginNameLength)
         {
             return (null, null);
         }

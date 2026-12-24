@@ -13,7 +13,7 @@ internal static class SecurityComposition
     public static IServiceCollection AddHusketySecurity(this IServiceCollection services)
     {
         const string session = SessionAuthenticationHandler.SchemeName;
-        services.AddAuthentication()
+        services.AddAuthentication(options => options.DefaultScheme = AdminCookie.Scheme)
             .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(session, _ => { })
             .AddCookie(AdminCookie.Scheme, AdminCookie.Configure);
         services.AddAuthorizationBuilder()
