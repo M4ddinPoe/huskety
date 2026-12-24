@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<INoteRepository, SqliteNoteRepository>();
         services.AddSingleton<IReminderRepository, SqliteReminderRepository>();
         services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
+        services.AddSingleton<ILanguageSettings, FileLanguageSettings>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IDateRecognizer, DateRecognizer>();
         return services;

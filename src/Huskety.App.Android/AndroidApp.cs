@@ -18,11 +18,11 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<App>
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
-        AppServices.Provider = new ServiceCollection()
+        AppServices.Configure(() => new ServiceCollection()
             .AddAppInfrastructure()
             .AddAppApplication()
             .AddAppViewModels()
-            .BuildServiceProvider();
+            .BuildServiceProvider());
         return base.CustomizeAppBuilder(builder);
     }
 }

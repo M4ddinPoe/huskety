@@ -10,11 +10,11 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        AppServices.Provider = new ServiceCollection()
+        AppServices.Configure(() => new ServiceCollection()
             .AddAppInfrastructure()
             .AddAppApplication()
             .AddAppViewModels()
-            .BuildServiceProvider();
+            .BuildServiceProvider());
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

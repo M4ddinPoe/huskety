@@ -1,5 +1,6 @@
 using Huskety.App.ViewModels;
 using Huskety.App.ViewModels.Lists;
+using Huskety.App.ViewModels.Settings;
 using Huskety.App.ViewModels.Tasks;
 using Huskety.App.ViewModels.Today;
 using Huskety.App.ViewModels.Trash;
@@ -16,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TasksViewModel>();
         services.AddSingleton<TodayViewModel>();
         services.AddSingleton<TrashViewModel>();
+        services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainViewModel>();
         return services;
     }

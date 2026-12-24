@@ -1,0 +1,24 @@
+<UserControl
+    x:Class="Huskety.App.Views.AppSettingsView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Settings"
+    x:DataType="vm:SettingsViewModel">
+    <Border Classes="panel">
+        <StackPanel Classes="fields appSettings">
+            <TextBlock Classes="headline" Text="{x:Static res:Strings.SettingsTitle}" />
+            <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.SettingsLanguage}" />
+            <ComboBox
+                HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Languages}"
+                SelectedItem="{Binding SelectedLanguage}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LanguageChoice">
+                        <TextBlock Classes="body" Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -321,6 +321,18 @@
   <data name="CompletedToggle" xml:space="preserve">
     <value>Expand or collapse completed tasks</value>
   </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsOpen" xml:space="preserve">
+    <value>Open settings</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>System language</value>
+  </data>
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>The state of this section could not be saved.</value>
   </data>
