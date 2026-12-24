@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Resources;
@@ -65,9 +66,22 @@ public sealed class App : Avalonia.Application
             settings.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(ChangeLanguage);
         }
 
+        if (viewModel.Settings?.Theme is { } theme)
+        {
+            ApplyTheme(theme.Mode);
+            theme.ThemeChanged += (_, _) => ApplyTheme(theme.Mode);
+        }
+
         _ = viewModel.RestoreNavigationAsync(restore);
         _ = viewModel.Trash?.InitializeAsync();
     }
+
+    private void ApplyTheme(ThemeMode mode) => RequestedThemeVariant = mode switch
+    {
+        ThemeMode.Light => ThemeVariant.Light,
+        ThemeMode.Dark => ThemeVariant.Dark,
+        _ => ThemeVariant.Default,
+    };
 
     /// <summary>Baut die Oberflaeche in der neuen Sprache neu auf; die gewaehlte Liste bzw. "Heute"/Papierkorb bleibt erhalten.</summary>
     private void ChangeLanguage()

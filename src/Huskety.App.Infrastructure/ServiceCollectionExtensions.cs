@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IReminderRepository, SqliteReminderRepository>();
         services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
         services.AddSingleton<ILanguageSettings, FileLanguageSettings>();
+        services.AddSingleton<IThemeSettings, FileThemeSettings>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IDateRecognizer, DateRecognizer>();
         return services;

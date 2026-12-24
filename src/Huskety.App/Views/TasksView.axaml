@@ -43,7 +43,7 @@
         </Grid>
         <StackPanel Grid.Row="1" Classes="taskInput">
             <TextBox
-                Classes="entry"
+                Classes="entry newTask"
                 PlaceholderText="{x:Static res:Strings.NewTaskPlaceholder}"
                 Text="{Binding NewTitle}">
                 <TextBox.InnerLeftContent>

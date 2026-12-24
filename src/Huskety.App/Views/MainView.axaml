@@ -7,6 +7,11 @@
     xmlns:v="using:Huskety.App.Views"
     xmlns:vm="using:Huskety.App.ViewModels"
     x:DataType="vm:MainViewModel">
+    <UserControl.KeyBindings>
+        <KeyBinding Command="{Binding Settings.ToggleCommand}" Gesture="Ctrl+OemComma" />
+        <KeyBinding Command="{Binding Today.SelectCommand}" Gesture="Ctrl+T" />
+        <KeyBinding Command="{Binding CloseDetailsCommand}" Gesture="Escape" />
+    </UserControl.KeyBindings>
     <Grid
         Classes="page"
         Classes.narrow="{Binding IsNarrow}"
