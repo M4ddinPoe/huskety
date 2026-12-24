@@ -1,0 +1,15 @@
+# Lizenzhinweise Dritter
+
+Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegungen.md, Abschnitt Veroeffentlichung).
+
+## Server (ab US-401)
+
+| Paket                                     | Lizenz             | Verwendung                                  |
+|-------------------------------------------|--------------------|---------------------------------------------|
+| Npgsql.EntityFrameworkCore.PostgreSQL     | PostgreSQL License | EF-Core-Anbindung an PostgreSQL             |
+| Microsoft.EntityFrameworkCore (+ Relational, Design) | MIT | Datenzugriff und Migrationen                |
+| Microsoft.Extensions.Identity.Core        | MIT                | `PasswordHasher` (PBKDF2) fuer Passwoerter  |
+| dotnet-ef (Werkzeug)                      | MIT                | Migrationen erzeugen, nicht im Image        |
+| Testcontainers.PostgreSql (nur Tests)     | MIT                | PostgreSQL fuer Integrationstests           |
+| SSH.NET (nur Tests, Abhaengigkeit von Testcontainers) | MIT    | auf eine Version ohne bekannte Luecke angehoben |
+| Microsoft.AspNetCore.Mvc.Testing (nur Tests) | MIT             | Server in Tests starten                     |

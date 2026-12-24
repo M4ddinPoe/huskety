@@ -1,0 +1,58 @@
+# Huskety-Server mit PostgreSQL.
+#
+#   cp .env.example .env     # und die Werte anpassen
+#   docker compose up -d
+#
+# Der Server lauscht nur auf 127.0.0.1:8080 per HTTP. HTTPS und Zertifikate uebernimmt ein
+# Reverse Proxy auf dem Host, ein Beispiel liegt in deploy/nginx/huskety.conf.
+# Den Einrichtungscode fuer das Admin-Konto zeigt: docker compose exec server cat /tmp/huskety-setup-code
+# (Der Code steht bewusst nicht im Log.)
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: huskety
+      POSTGRES_USER: huskety
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD in .env setzen (siehe .env.example)}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U huskety -d huskety"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - huskety
+
+  server:
+    image: ghcr.io/m4ddinpoe/huskety-server:${HUSKETY_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: deploy/server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HUSKETY_DB: Host=db;Database=huskety;Username=huskety;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD in .env setzen (siehe .env.example)}
+      HUSKETY_PUBLIC_URL: ${HUSKETY_PUBLIC_URL:-}
+      HUSKETY_DEFAULT_TIMEZONE: ${HUSKETY_DEFAULT_TIMEZONE:-UTC}
+      # Nur von diesen Adressen gelten X-Forwarded-*-Header. Das Gateway des Compose-Netzes ist die
+      # Adresse, unter der ein Proxy auf dem Host den Server erreicht.
+      HUSKETY_TRUSTED_PROXIES: ${HUSKETY_TRUSTED_PROXIES:-172.30.0.1}
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - huskety
+
+volumes:
+  db-data:
+
+networks:
+  huskety:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
