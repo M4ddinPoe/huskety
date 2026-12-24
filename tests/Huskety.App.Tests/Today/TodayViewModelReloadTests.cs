@@ -9,10 +9,15 @@ public sealed class TodayViewModelReloadTests
     public async Task RequestReloadAsync_ZweiAufrufeInKurzerFolge_LaedtNurEinmal()
     {
         using var fixture = await ListFixture.CreateAsync();
-        var service = new CountingTodayService();
+        var loading = new TaskCompletionSource();
+        var service = new CountingTodayService { Gate = loading.Task };
         var viewModel = new TodayViewModel(service, fixture.TaskService, new ManualTimeProvider());
 
-        await Task.WhenAll(viewModel.RequestReloadAsync(), viewModel.RequestReloadAsync());
+        // Ohne UI-Thread koennte das erste Laden sonst schon fertig sein, bevor die zweite Anforderung kommt.
+        var first = viewModel.RequestReloadAsync();
+        var second = viewModel.RequestReloadAsync();
+        loading.SetResult();
+        await Task.WhenAll(first, second);
 
         Assert.Equal(1, service.Calls);
     }
