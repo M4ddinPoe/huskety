@@ -23,37 +23,34 @@ internal sealed class PasswordChangeUseCase(
             return PasswordChangeOutcome.NewPasswordInvalid;
         }
 
-        var user = await users.FindByIdAsync(userId, cancellationToken);
-        if (user is null || user.IsLocked)
-        {
-            return PasswordChangeOutcome.CurrentPasswordWrong;
-        }
-
         var key = "password-change:" + userId.ToString("N");
         if (throttle.TryEnter(key) is not null)
         {
             return PasswordChangeOutcome.TooManyAttempts;
         }
 
-        if (!passwords.Verify(user.PasswordHash, currentPassword))
+        // Das Konto wird erst in der Transaktion (nach der Sperre) geladen und dort geprueft, damit ein
+        // paralleler Passwortwechsel oder eine Sperrung nicht ueberschrieben wird.
+        var hash = passwords.Hash(newPassword);
+        var outcome = await transaction.RunAsync(
+            () => ApplyAsync(userId, keepSessionId, currentPassword, hash, cancellationToken), cancellationToken);
+        if (outcome == PasswordChangeOutcome.Changed)
         {
-            return PasswordChangeOutcome.CurrentPasswordWrong;
+            throttle.Reset(key);
         }
 
-        throttle.Reset(key);
-        var hash = passwords.Hash(newPassword);
-        return await transaction.RunAsync(
-            () => ApplyAsync(userId, keepSessionId, hash, cancellationToken), cancellationToken);
+        return outcome;
     }
 
     private async Task<PasswordChangeOutcome> ApplyAsync(
         Guid userId,
         Guid? keepSessionId,
+        string currentPassword,
         string hash,
         CancellationToken cancellationToken)
     {
         var user = await users.FindByIdAsync(userId, cancellationToken);
-        if (user is null || user.IsLocked)
+        if (user is null || user.IsLocked || !passwords.Verify(user.PasswordHash, currentPassword))
         {
             return PasswordChangeOutcome.CurrentPasswordWrong;
         }

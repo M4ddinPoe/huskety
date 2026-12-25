@@ -143,6 +143,43 @@ public sealed class AuthenticationUseCaseTests
     }
 
     [Fact]
+    public async Task LoginAsync_AltkontoMitLeerzeichenImNamen_MeldetAn()
+    {
+        AddUser("anna maria");
+
+        var outcome = await Get<ILoginUseCase>().LoginAsync("anna maria", _password, _ct);
+
+        Assert.NotNull(outcome.Result);
+    }
+
+    [Fact]
+    public async Task ChangeAsync_ZuvieleFalscheVersuche_WirdGedrosselt()
+    {
+        var user = AddUser("anna");
+        var useCase = Get<IPasswordChangeUseCase>();
+        var last = PasswordChangeOutcome.CurrentPasswordWrong;
+
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            last = await useCase.ChangeAsync(user.Id, null, "falsch-falsch", "ein-neues-passwort", _ct);
+        }
+
+        Assert.Equal(PasswordChangeOutcome.TooManyAttempts, last);
+        Assert.Equal(PasswordChangeOutcome.TooManyAttempts, await useCase.ChangeAsync(user.Id, null, _password, "ein-neues-passwort", _ct));
+    }
+
+    [Fact]
+    public async Task ChangeAsync_GesperrtesKonto_WirdAbgewiesen()
+    {
+        var user = AddUser("anna");
+        user.Lock(DateTimeOffset.UtcNow);
+
+        var outcome = await Get<IPasswordChangeUseCase>().ChangeAsync(user.Id, null, _password, "ein-neues-passwort", _ct);
+
+        Assert.Equal(PasswordChangeOutcome.CurrentPasswordWrong, outcome);
+    }
+
+    [Fact]
     public async Task ChangeAsync_FalschesBisherigesPasswort_WirdAbgewiesen()
     {
         var user = AddUser("anna");
