@@ -1,0 +1,77 @@
+using Huskety.Server.Api.Security;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Localization;
+
+namespace Huskety.Server.Api.Composition;
+
+/// <summary>Anmeldung, Richtlinien, Verwaltungsseite (Razor Pages) und Sprachen.</summary>
+internal static class SecurityComposition
+{
+    private static readonly string[] _cultures = ["en", "de"];
+
+    public static IServiceCollection AddHusketySecurity(this IServiceCollection services)
+    {
+        const string session = SessionAuthenticationHandler.SchemeName;
+        services.AddAuthentication(options => options.DefaultScheme = AdminCookie.Scheme)
+            .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(session, _ => { })
+            .AddCookie(AdminCookie.Scheme, AdminCookie.Configure);
+        services.AddAuthorizationBuilder()
+            .AddPolicy(ApiPolicies.Session, policy => policy
+                .AddAuthenticationSchemes(session)
+                .RequireAuthenticatedUser())
+            .AddPolicy(ApiPolicies.User, policy => policy
+                .AddAuthenticationSchemes(session)
+                .RequireAuthenticatedUser()
+                .AddRequirements(new PasswordChangedRequirement()))
+            .AddPolicy(ApiPolicies.Admin, policy => policy
+                .AddAuthenticationSchemes(AdminCookie.Scheme)
+                .RequireAuthenticatedUser()
+                .RequireRole(AccountClaims.AdminRole));
+        services.AddSingleton<IAuthorizationHandler, PasswordChangedRequirement>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
+        services.AddLocalization();
+        services.AddRazorPages(options =>
+        {
+            options.Conventions.AuthorizeFolder("/Admin", ApiPolicies.Admin);
+            options.Conventions.AllowAnonymousToPage("/Admin/Login");
+            options.Conventions.AddFolderApplicationModelConvention(
+                "/Admin", model => model.Filters.Add(new AdminPasswordChangeFilter()));
+        });
+        return services;
+    }
+
+    public static WebApplication UseHusketySecurity(this WebApplication app)
+    {
+        app.UseRequestLocalization(new RequestLocalizationOptions()
+            .SetDefaultCulture(_cultures[0])
+            .AddSupportedCultures(_cultures)
+            .AddSupportedUICultures(_cultures));
+        app.Use(AdminResponseHeaders);
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.UseAntiforgery();
+        app.MapRazorPages();
+        return app;
+    }
+
+    // Kein JavaScript, keine fremden Quellen. Kein Zwischenspeichern, weil Seiten ein Einmal-Passwort zeigen koennen.
+    private static Task AdminResponseHeaders(HttpContext context, RequestDelegate next)
+    {
+        if (context.Request.Path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.OnStarting(() =>
+            {
+                var headers = context.Response.Headers;
+                headers.CacheControl = "no-store";
+                headers.ContentSecurityPolicy =
+                    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+                headers.XContentTypeOptions = "nosniff";
+                headers["Referrer-Policy"] = "no-referrer";
+                return Task.CompletedTask;
+            });
+        }
+
+        return next(context);
+    }
+}

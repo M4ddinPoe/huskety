@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@T["AppTitle"]</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem; color: #1b1b1b; background: #fff; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; margin-bottom: 1rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+        label { display: block; margin-top: .6rem; }
+        input[type=text], input[type=password] { padding: .4rem; width: 20rem; max-width: 100%; }
+        button, .button { padding: .3rem .7rem; margin: .1rem; font: inherit; }
+        .message { padding: .6rem; border: 2px solid #1b1b1b; margin: 1rem 0; }
+        .secret { font-family: monospace; font-size: 1.3rem; letter-spacing: .1em; }
+        form.inline { display: inline; }
+        .hint { color: #444; font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>@T["AppTitle"]</h1>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form method="post" asp-page="/Admin/Logout">
+                <button type="submit">@T["SignOut"] (@User.Identity.Name)</button>
+            </form>
+        }
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+</body>
+</html>

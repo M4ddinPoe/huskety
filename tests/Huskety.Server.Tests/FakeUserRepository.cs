@@ -18,8 +18,30 @@ internal sealed class FakeUserRepository : IUserRepository
     public Task<bool> AnyAdminAsync(CancellationToken cancellationToken) =>
         Task.FromResult(!HideExistingAdmins && Users.Exists(user => user.Role == UserRole.Admin));
 
+    public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Users.Count(user => user.Role == UserRole.Admin && !user.IsLocked));
+
     public Task<User?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken) =>
         Task.FromResult(Users.Find(user => user.NormalizedUserName == normalizedUserName));
+
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Users.Find(user => user.Id == id));
+
+    public Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<User>>([.. Users]);
+
+    public Task<bool> TryAddAsync(User user, CancellationToken cancellationToken)
+    {
+        if (Users.Exists(existing => existing.NormalizedUserName == user.NormalizedUserName))
+        {
+            return Task.FromResult(false);
+        }
+
+        Users.Add(user);
+        return Task.FromResult(true);
+    }
+
+    public Task SaveAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     public async Task<bool> TryAddFirstAdminAsync(User admin, CancellationToken cancellationToken)
     {

@@ -14,6 +14,7 @@ internal static partial class HusketyHost
         {
             _ = app.Services.GetRequiredService<HusketySettings>();
             app.UseForwardedHeaders();
+            app.UseHusketySecurity();
             app.MapStatusEndpoints();
             app.MapSetupEndpoints();
             app.MapAuthEndpoints();
