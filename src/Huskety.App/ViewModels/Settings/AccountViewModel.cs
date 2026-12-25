@@ -1,14 +1,17 @@
+using System.Security.Cryptography;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
 using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Settings;
 
 /// <summary>Bereich "Konto" in den Einstellungen: Anmelden, Abmelden, Passwort aendern, Geraete.</summary>
-public sealed partial class AccountViewModel : ObservableObject
+public sealed partial class AccountViewModel : ObservableObject, IDisposable
 {
     private readonly IAccountService _account;
+    private readonly CancellationTokenSource _cancellation = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSignedIn), nameof(IsSignedOut), nameof(IsExpired), nameof(ShowFileFallback), nameof(SignedInText))]
@@ -43,9 +46,43 @@ public sealed partial class AccountViewModel : ObservableObject
         UserName = account.UserName ?? string.Empty;
         _state = account.State;
         account.StateChanged += (_, _) => State = account.State;
-        if (_state == AccountState.SignedIn)
+        _ = InitializeAsync();
+    }
+
+    /// <summary>Bricht laufende Anfragen ab (App-Ende); sie melden dann keinen Fehler.</summary>
+    public void Dispose() => _cancellation.Cancel();
+
+    /// <summary>Liest den Token-Speicher abseits der Oberflaeche und laedt danach die Geraete.</summary>
+    private async Task InitializeAsync()
+    {
+        await GuardAsync(async token =>
         {
-            _ = LoadDevicesAsync();
+            await _account.InitializeAsync();
+            State = _account.State;
+            if (State == AccountState.SignedIn)
+            {
+                await LoadDevicesAsync(token);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Fuehrt eine Aktion aus und meldet Fehler des Speichers oder der Dateien als Nachricht statt als Absturz.
+    /// Ein Abbruch ist kein Fehler und bleibt still.
+    /// </summary>
+    private async Task GuardAsync(Func<CancellationToken, Task> action)
+    {
+        try
+        {
+            await action(_cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // Die App wird beendet oder die Anfrage wurde abgebrochen: nichts anzeigen.
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecretStoreException or CryptographicException)
+        {
+            Message = Strings.AccountErrorFailed;
         }
     }
 
@@ -73,25 +110,24 @@ public sealed partial class AccountViewModel : ObservableObject
     private void CancelConfirmation() => NeedsConfirmation = false;
 
     [RelayCommand]
-    private async Task SignOutAsync()
+    private Task SignOutAsync() => GuardAsync(async token =>
     {
-        await _account.SignOutAsync(CancellationToken.None);
+        await _account.SignOutAsync(token);
         Devices.Clear();
         Message = string.Empty;
-    }
+    });
 
     private async Task RunSignInAsync(bool confirmed)
     {
         IsBusy = true;
         try
         {
-            var request = new SignInRequest(ServerAddress, UserName, Password, DeviceName, confirmed);
-            var result = await _account.SignInAsync(request, CancellationToken.None);
-            await ApplyAsync(result);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Message = Strings.AccountErrorFailed;
+            await GuardAsync(async token =>
+            {
+                var request = new SignInRequest(ServerAddress, UserName, Password, DeviceName, confirmed);
+                var result = await _account.SignInAsync(request, token);
+                await ApplyAsync(result, token);
+            });
         }
         finally
         {
@@ -99,7 +135,7 @@ public sealed partial class AccountViewModel : ObservableObject
         }
     }
 
-    private async Task ApplyAsync(SignInResult result)
+    private async Task ApplyAsync(SignInResult result, CancellationToken token)
     {
         NeedsConfirmation = result == SignInResult.NeedsConfirmation;
         Message = MessageFor(result);
@@ -111,7 +147,7 @@ public sealed partial class AccountViewModel : ObservableObject
 
         if (result == SignInResult.Success)
         {
-            await LoadDevicesAsync();
+            await LoadDevicesAsync(token);
         }
     }
 

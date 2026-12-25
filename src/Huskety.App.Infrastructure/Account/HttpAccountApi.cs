@@ -61,11 +61,16 @@ internal sealed class HttpAccountApi(HttpClient http) : IAccountApi
                 ? await ReadSuccessAsync<T>(response, cancellationToken)
                 : await ReadFailureAsync<T>(response, cancellationToken);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        catch (Exception exception) when (IsNetworkFailure(exception, cancellationToken))
         {
             return new ApiResult<T>(default, ApiFailure.Network);
         }
     }
+
+    /// <summary>Ein Zeitlimit des HttpClient zaehlt als Netzfehler, ein vom Aufrufer angeforderter Abbruch nicht: er wird weitergereicht.</summary>
+    private static bool IsNetworkFailure(Exception exception, CancellationToken cancellationToken) =>
+        exception is HttpRequestException or JsonException
+        || (exception is TaskCanceledException && !cancellationToken.IsCancellationRequested);
 
     private static async Task<ApiResult<T>> ReadSuccessAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
     {

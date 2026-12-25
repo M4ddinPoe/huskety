@@ -17,9 +17,9 @@ public sealed partial class AccountViewModel
     public ObservableCollection<DeviceItemViewModel> Devices { get; } = [];
 
     [RelayCommand]
-    private async Task ChangePasswordAsync()
+    private Task ChangePasswordAsync() => GuardAsync(async token =>
     {
-        var result = await _account.ChangePasswordAsync(CurrentPassword, NewPassword, CancellationToken.None);
+        var result = await _account.ChangePasswordAsync(CurrentPassword, NewPassword, token);
         if (result == AccountActionResult.Success)
         {
             CurrentPassword = string.Empty;
@@ -29,14 +29,14 @@ public sealed partial class AccountViewModel
         Message = result == AccountActionResult.Success ? Strings.AccountPasswordChanged : ActionMessage(result);
         if (result == AccountActionResult.Success)
         {
-            await LoadDevicesAsync();
+            await LoadDevicesAsync(token);
         }
-    }
+    });
 
     [RelayCommand]
-    private async Task EndDeviceAsync(DeviceItemViewModel device)
+    private Task EndDeviceAsync(DeviceItemViewModel device) => GuardAsync(async token =>
     {
-        var result = await _account.EndDeviceAsync(device.Device, CancellationToken.None);
+        var result = await _account.EndDeviceAsync(device.Device, token);
         if (result != AccountActionResult.Success)
         {
             Message = ActionMessage(result);
@@ -50,12 +50,12 @@ public sealed partial class AccountViewModel
             return;
         }
 
-        await LoadDevicesAsync();
-    }
+        await LoadDevicesAsync(token);
+    });
 
-    private async Task LoadDevicesAsync()
+    private async Task LoadDevicesAsync(CancellationToken token)
     {
-        var list = await _account.ListDevicesAsync(CancellationToken.None);
+        var list = await _account.ListDevicesAsync(token);
         Devices.Clear();
         foreach (var device in list.Devices)
         {

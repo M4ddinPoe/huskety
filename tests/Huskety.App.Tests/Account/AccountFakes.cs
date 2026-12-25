@@ -10,11 +10,19 @@ internal sealed class FakeSecretStore : ISecretStore
 
     public bool IsFileFallback => false;
 
-    public string? Load(string key) => Values.GetValueOrDefault(key);
+    public Task<string?> LoadAsync(string key) => Task.FromResult(Values.GetValueOrDefault(key));
 
-    public void Store(string key, string value) => Values[key] = value;
+    public Task StoreAsync(string key, string value)
+    {
+        Values[key] = value;
+        return Task.CompletedTask;
+    }
 
-    public void Remove(string key) => Values.Remove(key);
+    public Task RemoveAsync(string key)
+    {
+        Values.Remove(key);
+        return Task.CompletedTask;
+    }
 }
 
 internal sealed class FakeAccountSettings : IAccountSettings

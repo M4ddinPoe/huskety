@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Huskety.App.Application.Abstractions;
 using Huskety.App.Infrastructure.Account;
 
 namespace Huskety.App.Tests.Account;
@@ -16,20 +17,20 @@ public sealed class SecretStoreTests : IDisposable
     }
 
     [Fact]
-    public void Store_Datei_SpeichertLaedtUndEntfernt()
+    public async Task StoreAsync_Datei_SpeichertLaedtUndEntfernt()
     {
         var store = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
 
-        store.Store("token", "geheim");
-        var loaded = store.Load("token");
-        store.Remove("token");
+        await store.StoreAsync("token", "geheim");
+        var loaded = await store.LoadAsync("token");
+        await store.RemoveAsync("token");
 
         Assert.Equal("geheim", loaded);
-        Assert.Null(store.Load("token"));
+        Assert.Null(await store.LoadAsync("token"));
     }
 
     [Fact]
-    public void Store_DateiUnterUnix_HatNurRechteFuerDenNutzer()
+    public async Task StoreAsync_DateiUnterUnix_HatNurRechteFuerDenNutzer()
     {
         if (OperatingSystem.IsWindows())
         {
@@ -38,33 +39,97 @@ public sealed class SecretStoreTests : IDisposable
 
         var path = Path.Combine(_folder, "secrets.json");
 
-        new FileSecretStore(path).Store("token", "geheim");
+        await new FileSecretStore(path).StoreAsync("token", "geheim");
 
         Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(path));
+        Assert.False(File.Exists(path + ".tmp"));
     }
 
     [Fact]
-    public void Store_ProtectedStore_LegtNurVerschluesseltesAb()
+    public async Task LoadAsync_BeschaedigteDatei_MeldetFehlerStattKeinToken()
+    {
+        var path = Path.Combine(_folder, "secrets.json");
+        Directory.CreateDirectory(_folder);
+        await File.WriteAllTextAsync(path, "{ kaputt", TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<SecretStoreException>(() => new FileSecretStore(path).LoadAsync("token"));
+    }
+
+    [Fact]
+    public async Task StoreAsync_ProtectedStore_LegtNurVerschluesseltesAb()
     {
         var path = Path.Combine(_folder, "secrets.dpapi.json");
         var store = new ProtectedSecretStore(new FileSecretStore(path), new ReversingProtector());
 
-        store.Store("token", "geheim");
+        await store.StoreAsync("token", "geheim");
 
-        Assert.DoesNotContain("geheim", File.ReadAllText(path), StringComparison.Ordinal);
-        Assert.Equal("geheim", store.Load("token"));
+        Assert.DoesNotContain("geheim", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Equal("geheim", await store.LoadAsync("token"));
     }
 
     [Fact]
-    public void Load_FallbackStore_WechseltBeiFehlerAufDieDateiUndMeldetEs()
+    public async Task StoreAsync_ProtectedStoreMitDefektemSchutz_MeldetSecretStoreException()
+    {
+        var store = new ProtectedSecretStore(new FileSecretStore(Path.Combine(_folder, "s.json")), new FailingProtector());
+
+        await Assert.ThrowsAsync<SecretStoreException>(() => store.StoreAsync("token", "geheim"));
+    }
+
+    [Fact]
+    public async Task StoreAsync_FallbackStoreOhnePrimary_NutztDieDateiUndMeldetEs()
     {
         var file = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
-        var store = new FallbackSecretStore(new BrokenStore(), file);
+        var store = new FallbackSecretStore(new SwitchableStore { Down = true }, file);
 
-        store.Store("token", "geheim");
+        await store.StoreAsync("token", "geheim");
 
         Assert.True(store.IsFileFallback);
-        Assert.Equal("geheim", store.Load("token"));
+        Assert.Equal("geheim", await store.LoadAsync("token"));
+    }
+
+    [Fact]
+    public async Task LoadAsync_PrimaryFaelltVoruebergehendAus_LiestDanachWiederAusDemPrimary()
+    {
+        var primary = new SwitchableStore();
+        var store = new FallbackSecretStore(primary, new FileSecretStore(Path.Combine(_folder, "secrets.json")));
+        await store.StoreAsync("token", "im-schluesselbund");
+
+        primary.Down = true;
+        var during = await store.LoadAsync("token");
+        primary.Down = false;
+        var after = await store.LoadAsync("token");
+
+        Assert.Null(during);
+        Assert.Equal("im-schluesselbund", after);
+        Assert.False(store.IsFileFallback);
+    }
+
+    [Fact]
+    public async Task LoadAsync_TokenLiegtNurInDerDatei_WirdAuchBeiGesundemPrimaryGefunden()
+    {
+        var primary = new SwitchableStore { Down = true };
+        var store = new FallbackSecretStore(primary, new FileSecretStore(Path.Combine(_folder, "secrets.json")));
+        await store.StoreAsync("token", "in-der-datei");
+
+        primary.Down = false;
+
+        Assert.Equal("in-der-datei", await store.LoadAsync("token"));
+        Assert.True(store.IsFileFallback);
+    }
+
+    [Fact]
+    public async Task StoreAsync_PrimaryWiederDa_RaeumtDieKopieInDerDateiAuf()
+    {
+        var file = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
+        var primary = new SwitchableStore { Down = true };
+        var store = new FallbackSecretStore(primary, file);
+        await store.StoreAsync("token", "alt");
+
+        primary.Down = false;
+        await store.StoreAsync("token", "neu");
+
+        Assert.Null(await file.LoadAsync("token"));
+        Assert.Equal("neu", await store.LoadAsync("token"));
     }
 
     private sealed class ReversingProtector : IBlobProtector
@@ -74,14 +139,44 @@ public sealed class SecretStoreTests : IDisposable
         public byte[] Unprotect(byte[] data) => [.. data.Reverse()];
     }
 
-    private sealed class BrokenStore : Huskety.App.Application.Abstractions.ISecretStore
+    private sealed class FailingProtector : IBlobProtector
     {
+        public byte[] Protect(byte[] data) => throw new CryptographicException("kaputt");
+
+        public byte[] Unprotect(byte[] data) => throw new CryptographicException("kaputt");
+    }
+
+    private sealed class SwitchableStore : ISecretStore
+    {
+        private readonly Dictionary<string, string> _values = [];
+
+        public bool Down { get; set; }
+
         public bool IsFileFallback => false;
 
-        public string? Load(string key) => throw new SecretStoreException("kein Dienst");
+        public Task<string?> LoadAsync(string key) =>
+            Down ? throw new SecretStoreException("kein Dienst") : Task.FromResult(_values.GetValueOrDefault(key));
 
-        public void Store(string key, string value) => throw new SecretStoreException("kein Dienst");
+        public Task StoreAsync(string key, string value)
+        {
+            Check();
+            _values[key] = value;
+            return Task.CompletedTask;
+        }
 
-        public void Remove(string key) => throw new SecretStoreException("kein Dienst");
+        public Task RemoveAsync(string key)
+        {
+            Check();
+            _values.Remove(key);
+            return Task.CompletedTask;
+        }
+
+        private void Check()
+        {
+            if (Down)
+            {
+                throw new SecretStoreException("kein Dienst");
+            }
+        }
     }
 }

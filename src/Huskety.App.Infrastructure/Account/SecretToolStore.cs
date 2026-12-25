@@ -8,6 +8,7 @@ namespace Huskety.App.Infrastructure.Account;
 /// <summary>
 /// Linux Secret Service (GNOME Keyring, KWallet) ueber das Werkzeug <c>secret-tool</c>. Das Geheimnis geht
 /// ueber die Standardeingabe, nie ueber die Kommandozeile. Fehlt das Werkzeug oder der Dienst: <see cref="SecretStoreException"/>.
+/// Der Prozess laeuft asynchron, damit ein Entsperr-Dialog des Schluesselbunds die Oberflaeche nicht blockiert.
 /// </summary>
 internal sealed class SecretToolStore : ISecretStore
 {
@@ -15,24 +16,27 @@ internal sealed class SecretToolStore : ISecretStore
 
     public bool IsFileFallback => false;
 
-    public string? Load(string key)
+    public async Task<string?> LoadAsync(string key)
     {
-        var (code, output) = Run(["lookup", "service", _service, "key", key], null);
-        return code == 0 && output.Length > 0 ? output : null;
+        var (code, output) = await RunAsync(["lookup", "service", _service, "key", key], null);
+
+        // secret-tool haengt der Ausgabe ein Zeilenende an; das gehoert nicht zum Geheimnis.
+        var secret = output.TrimEnd('\r', '\n');
+        return code == 0 && secret.Length > 0 ? secret : null;
     }
 
-    public void Store(string key, string value)
+    public async Task StoreAsync(string key, string value)
     {
-        var (code, _) = Run(["store", "--label=Huskety", "service", _service, "key", key], value);
+        var (code, _) = await RunAsync(["store", "--label=Huskety", "service", _service, "key", key], value);
         if (code != 0)
         {
             throw new SecretStoreException("secret-tool konnte das Geheimnis nicht speichern.");
         }
     }
 
-    public void Remove(string key) => Run(["clear", "service", _service, "key", key], null);
+    public async Task RemoveAsync(string key) => _ = await RunAsync(["clear", "service", _service, "key", key], null);
 
-    private static (int Code, string Output) Run(string[] arguments, string? input)
+    private static async Task<(int Code, string Output)> RunAsync(string[] arguments, string? input)
     {
         var info = new ProcessStartInfo("secret-tool")
         {
@@ -50,16 +54,18 @@ internal sealed class SecretToolStore : ISecretStore
         try
         {
             using var process = Process.Start(info) ?? throw new SecretStoreException("secret-tool startet nicht.");
-            process.StandardInput.Write(input ?? string.Empty);
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            await process.StandardInput.WriteAsync(input ?? string.Empty);
             process.StandardInput.Close();
-            var output = process.StandardOutput.ReadToEnd();
-            var error = process.StandardError.ReadToEnd();
-            process.WaitForExit();
-            return error.Length > 0 && process.ExitCode != 0 ? throw new SecretStoreException("secret-tool: Dienst nicht erreichbar.") : (process.ExitCode, output);
+            await process.WaitForExitAsync();
+            return (await error).Length > 0 && process.ExitCode != 0
+                ? throw new SecretStoreException("secret-tool: Dienst nicht erreichbar.")
+                : (process.ExitCode, await output);
         }
-        catch (Win32Exception exception)
+        catch (Exception exception) when (exception is Win32Exception or IOException)
         {
-            throw new SecretStoreException("secret-tool ist nicht installiert.", exception);
+            throw new SecretStoreException("secret-tool ist nicht verfuegbar.", exception);
         }
     }
 }

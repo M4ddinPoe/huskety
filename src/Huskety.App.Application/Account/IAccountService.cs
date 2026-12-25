@@ -12,6 +12,9 @@ public interface IAccountService
     /// <summary>Das Token liegt nur in einer Datei, weil der System-Speicher fehlt; die Oberflaeche weist darauf hin.</summary>
     bool IsFileFallback { get; }
 
+    /// <summary>Liest einmal den Token-Speicher und loest <see cref="StateChanged"/> aus. Danach ist <see cref="State"/> ohne Ein-/Ausgabe verfuegbar.</summary>
+    Task InitializeAsync();
+
     /// <summary>Wird ausgeloest, wenn sich <see cref="State"/> aendert.</summary>
     event EventHandler? StateChanged;
 

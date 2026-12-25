@@ -12,7 +12,13 @@ internal sealed class KeychainSecretStore : ISecretStore
 
     public bool IsFileFallback => false;
 
-    public string? Load(string key)
+    public Task<string?> LoadAsync(string key) => Task.Run(() => Load(key));
+
+    public Task StoreAsync(string key, string value) => Task.Run(() => Store(key, value));
+
+    public Task RemoveAsync(string key) => Task.Run(() => Remove(key));
+
+    private static string? Load(string key)
     {
         var account = Encoding.UTF8.GetBytes(key);
         var status = KeychainNative.SecKeychainFindGenericPassword(
@@ -36,7 +42,7 @@ internal sealed class KeychainSecretStore : ISecretStore
         }
     }
 
-    public void Store(string key, string value)
+    private static void Store(string key, string value)
     {
         Remove(key);
         var account = Encoding.UTF8.GetBytes(key);
@@ -50,7 +56,7 @@ internal sealed class KeychainSecretStore : ISecretStore
         }
     }
 
-    public void Remove(string key)
+    private static void Remove(string key)
     {
         var account = Encoding.UTF8.GetBytes(key);
         var status = KeychainNative.SecKeychainFindGenericPassword(

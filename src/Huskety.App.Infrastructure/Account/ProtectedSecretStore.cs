@@ -9,9 +9,9 @@ internal sealed class ProtectedSecretStore(ISecretStore inner, IBlobProtector pr
 {
     public bool IsFileFallback => false;
 
-    public string? Load(string key)
+    public async Task<string?> LoadAsync(string key)
     {
-        var stored = inner.Load(key);
+        var stored = await inner.LoadAsync(key);
         if (stored is null)
         {
             return null;
@@ -27,8 +27,20 @@ internal sealed class ProtectedSecretStore(ISecretStore inner, IBlobProtector pr
         }
     }
 
-    public void Store(string key, string value) =>
-        inner.Store(key, Convert.ToBase64String(protector.Protect(Encoding.UTF8.GetBytes(value))));
+    public async Task StoreAsync(string key, string value)
+    {
+        string protectedValue;
+        try
+        {
+            protectedValue = Convert.ToBase64String(protector.Protect(Encoding.UTF8.GetBytes(value)));
+        }
+        catch (CryptographicException exception)
+        {
+            throw new SecretStoreException("Das Geheimnis konnte nicht verschluesselt werden.", exception);
+        }
 
-    public void Remove(string key) => inner.Remove(key);
+        await inner.StoreAsync(key, protectedValue);
+    }
+
+    public Task RemoveAsync(string key) => inner.RemoveAsync(key);
 }

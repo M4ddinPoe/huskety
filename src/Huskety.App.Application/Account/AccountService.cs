@@ -12,6 +12,8 @@ internal sealed partial class AccountService(
 {
     private const string _tokenKey = "session-token";
 
+    private volatile bool _hasToken;
+
     public event EventHandler? StateChanged;
 
     public string? ServerAddress => settings.ServerAddress;
@@ -20,6 +22,10 @@ internal sealed partial class AccountService(
 
     public bool IsFileFallback => secrets.IsFileFallback;
 
+    /// <summary>
+    /// Kommt aus dem Speicher im Arbeitsspeicher: <see cref="InitializeAsync"/> liest den Token-Speicher einmal,
+    /// danach halten Anmelden, Ablauf und Abmelden den Wert aktuell. Der Zugriff blockiert so nie die Oberflaeche.
+    /// </summary>
     public AccountState State
     {
         get
@@ -29,8 +35,14 @@ internal sealed partial class AccountService(
                 return AccountState.SessionExpired;
             }
 
-            return secrets.Load(_tokenKey) is null ? AccountState.LocalOnly : AccountState.SignedIn;
+            return _hasToken ? AccountState.SignedIn : AccountState.LocalOnly;
         }
+    }
+
+    public async Task InitializeAsync()
+    {
+        _hasToken = await LoadTokenAsync() is not null;
+        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public async Task<SignInResult> SignInAsync(SignInRequest request, CancellationToken cancellationToken)
@@ -75,7 +87,8 @@ internal sealed partial class AccountService(
             };
         }
 
-        secrets.Store(_tokenKey, login.Value!.Token);
+        await secrets.StoreAsync(_tokenKey, login.Value!.Token);
+        _hasToken = true;
         settings.SaveAccount(server.GetLeftPart(UriPartial.Authority), body.UserName);
         settings.SetSessionExpired(false);
         StateChanged?.Invoke(this, EventArgs.Empty);
