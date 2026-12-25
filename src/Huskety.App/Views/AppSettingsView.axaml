@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:res="using:Huskety.App.Resources"
+    xmlns:v="using:Huskety.App.Views"
     xmlns:vm="using:Huskety.App.ViewModels.Settings"
     x:DataType="vm:SettingsViewModel">
     <Border Classes="panel">
@@ -33,6 +34,9 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasAccount}">
+                <v:AccountSectionView DataContext="{Binding Account}" />
             </StackPanel>
             <TextBlock
                 Classes="meta"

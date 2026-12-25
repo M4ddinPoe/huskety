@@ -351,4 +351,103 @@
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>Der Zustand des Bereichs konnte nicht gespeichert werden.</value>
   </data>
+  <data name="AccountTitle" xml:space="preserve">
+    <value>Konto</value>
+  </data>
+  <data name="AccountLocalMode" xml:space="preserve">
+    <value>Lokaler Modus: Deine Aufgaben bleiben auf diesem Gerät. Melde dich an, um einen Huskety-Server zu nutzen.</value>
+  </data>
+  <data name="AccountServer" xml:space="preserve">
+    <value>Serveradresse</value>
+  </data>
+  <data name="AccountUserName" xml:space="preserve">
+    <value>Benutzername</value>
+  </data>
+  <data name="AccountPassword" xml:space="preserve">
+    <value>Passwort</value>
+  </data>
+  <data name="AccountDeviceName" xml:space="preserve">
+    <value>Gerätename</value>
+  </data>
+  <data name="AccountSignIn" xml:space="preserve">
+    <value>Anmelden</value>
+  </data>
+  <data name="AccountSignOut" xml:space="preserve">
+    <value>Abmelden</value>
+  </data>
+  <data name="AccountSignedInAs" xml:space="preserve">
+    <value>Angemeldet als {0} auf {1}</value>
+  </data>
+  <data name="AccountConfirmHttp" xml:space="preserve">
+    <value>Diese Adresse nutzt unverschlüsseltes HTTP. Fahre nur in einem Netz fort, dem du vertraust, zum Beispiel für Tests zu Hause.</value>
+  </data>
+  <data name="AccountConfirmHttpButton" xml:space="preserve">
+    <value>Trotzdem HTTP nutzen</value>
+  </data>
+  <data name="AccountFileFallback" xml:space="preserve">
+    <value>Es wurde kein Schlüsselspeicher des Systems gefunden. Das Anmelde-Token liegt in einer Datei, die nur du lesen kannst.</value>
+  </data>
+  <data name="AccountErrorAddress" xml:space="preserve">
+    <value>Gib eine gültige Serveradresse ein.</value>
+  </data>
+  <data name="AccountErrorInsecure" xml:space="preserve">
+    <value>Reines HTTP ist nur für lokale und private Adressen erlaubt. Nutze stattdessen https://.</value>
+  </data>
+  <data name="AccountErrorUnreachable" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar.</value>
+  </data>
+  <data name="AccountErrorAppTooOld" xml:space="preserve">
+    <value>Diese App ist zu alt für den Server. Bitte aktualisiere die App. Bis dahin wird nichts abgeglichen.</value>
+  </data>
+  <data name="AccountErrorCredentials" xml:space="preserve">
+    <value>Benutzername oder Passwort ist falsch.</value>
+  </data>
+  <data name="AccountErrorLocked" xml:space="preserve">
+    <value>Zu viele Fehlversuche. Bitte warte etwas und versuche es dann erneut.</value>
+  </data>
+  <data name="AccountErrorFailed" xml:space="preserve">
+    <value>Die Anmeldung ist fehlgeschlagen.</value>
+  </data>
+  <data name="AccountPasswordChangeRequired" xml:space="preserve">
+    <value>Dein Passwort ist vorläufig. Bitte wähle unten ein neues.</value>
+  </data>
+  <data name="AccountChangePassword" xml:space="preserve">
+    <value>Passwort ändern</value>
+  </data>
+  <data name="AccountCurrentPassword" xml:space="preserve">
+    <value>Bisheriges Passwort</value>
+  </data>
+  <data name="AccountNewPassword" xml:space="preserve">
+    <value>Neues Passwort (mindestens 10 Zeichen)</value>
+  </data>
+  <data name="AccountPasswordChanged" xml:space="preserve">
+    <value>Passwort geändert. Deine anderen Geräte wurden abgemeldet.</value>
+  </data>
+  <data name="AccountPasswordRejected" xml:space="preserve">
+    <value>Das bisherige Passwort ist falsch oder das neue zu kurz.</value>
+  </data>
+  <data name="AccountDevices" xml:space="preserve">
+    <value>Geräte</value>
+  </data>
+  <data name="AccountThisDevice" xml:space="preserve">
+    <value>Dieses Gerät</value>
+  </data>
+  <data name="AccountLastUsed" xml:space="preserve">
+    <value>Zuletzt genutzt {0}</value>
+  </data>
+  <data name="AccountSignOutDevice" xml:space="preserve">
+    <value>Dieses Gerät abmelden</value>
+  </data>
+  <data name="AccountOffline" xml:space="preserve">
+    <value>Es besteht keine Verbindung zum Server.</value>
+  </data>
+  <data name="AccountActionFailed" xml:space="preserve">
+    <value>Die Aktion ist fehlgeschlagen.</value>
+  </data>
+  <data name="SessionExpiredTitle" xml:space="preserve">
+    <value>Bitte erneut anmelden</value>
+  </data>
+  <data name="SessionExpiredDetail" xml:space="preserve">
+    <value>Deine Anmeldung ist abgelaufen. Ungesendete Änderungen bleiben erhalten.</value>
+  </data>
 </root>

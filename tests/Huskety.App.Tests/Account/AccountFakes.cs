@@ -1,0 +1,108 @@
+using System.Net;
+using Huskety.App.Application.Abstractions;
+using Huskety.Contracts;
+
+namespace Huskety.App.Tests.Account;
+
+internal sealed class FakeSecretStore : ISecretStore
+{
+    public Dictionary<string, string> Values { get; } = [];
+
+    public bool IsFileFallback => false;
+
+    public string? Load(string key) => Values.GetValueOrDefault(key);
+
+    public void Store(string key, string value) => Values[key] = value;
+
+    public void Remove(string key) => Values.Remove(key);
+}
+
+internal sealed class FakeAccountSettings : IAccountSettings
+{
+    public string? ServerAddress { get; private set; }
+
+    public string? UserName { get; private set; }
+
+    public bool SessionExpired { get; private set; }
+
+    public void SaveAccount(string serverAddress, string userName)
+    {
+        ServerAddress = serverAddress;
+        UserName = userName;
+    }
+
+    public void SetSessionExpired(bool expired) => SessionExpired = expired;
+
+    public void Clear()
+    {
+        ServerAddress = null;
+        UserName = null;
+        SessionExpired = false;
+    }
+}
+
+internal sealed class FakeHostResolver(params string[] addresses) : IHostResolver
+{
+    public Task<IReadOnlyList<IPAddress>> ResolveAsync(string host, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<IPAddress>>(addresses.Select(IPAddress.Parse).ToList());
+}
+
+internal sealed class FakeAppVersion(string current) : IAppVersionProvider
+{
+    public string Current { get; } = current;
+}
+
+/// <summary>Ein Server im Speicher: Info, ein Konto, Sitzungen. Jeder Aufruf lasst sich als Fehler erzwingen.</summary>
+internal sealed class FakeAccountApi : IAccountApi
+{
+    public string MinAppVersion { get; set; } = "0.1.0";
+
+    public ApiFailure LoginFailure { get; set; }
+
+    public ApiFailure NextFailure { get; set; }
+
+    public bool MustChangePassword { get; set; }
+
+    public List<Guid> EndedSessions { get; } = [];
+
+    public int Logouts { get; private set; }
+
+    public string? LastDeviceName { get; private set; }
+
+    public Task<ApiResult<InfoResponse>> GetInfoAsync(Uri server, CancellationToken cancellationToken) =>
+        Task.FromResult(new ApiResult<InfoResponse>(new InfoResponse("0.1.0", MinAppVersion, 1), ApiFailure.None));
+
+    public Task<ApiResult<LoginResponse>> LoginAsync(Uri server, LoginRequest request, CancellationToken cancellationToken)
+    {
+        LastDeviceName = request.DeviceName;
+        return Task.FromResult(LoginFailure == ApiFailure.None
+            ? new ApiResult<LoginResponse>(new LoginResponse("token-1", DateTimeOffset.UtcNow.AddDays(90), MustChangePassword), ApiFailure.None)
+            : new ApiResult<LoginResponse>(null, LoginFailure));
+    }
+
+    public Task<ApiResult<bool>> LogoutAsync(Uri server, string token, CancellationToken cancellationToken)
+    {
+        Logouts++;
+        return Task.FromResult(new ApiResult<bool>(true, ApiFailure.None));
+    }
+
+    public Task<ApiResult<bool>> ChangePasswordAsync(
+        Uri server, string token, ChangePasswordRequest request, CancellationToken cancellationToken) =>
+        Task.FromResult(new ApiResult<bool>(NextFailure == ApiFailure.None, NextFailure));
+
+    public Task<ApiResult<IReadOnlyList<SessionResponse>>> ListSessionsAsync(
+        Uri server, string token, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<SessionResponse> list =
+        [
+            new SessionResponse(Guid.NewGuid(), "Laptop", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, true),
+        ];
+        return Task.FromResult(new ApiResult<IReadOnlyList<SessionResponse>>(NextFailure == ApiFailure.None ? list : null, NextFailure));
+    }
+
+    public Task<ApiResult<bool>> EndSessionAsync(Uri server, string token, Guid sessionId, CancellationToken cancellationToken)
+    {
+        EndedSessions.Add(sessionId);
+        return Task.FromResult(new ApiResult<bool>(NextFailure == ApiFailure.None, NextFailure));
+    }
+}

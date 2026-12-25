@@ -351,4 +351,103 @@
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>The state of this section could not be saved.</value>
   </data>
+  <data name="AccountTitle" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="AccountLocalMode" xml:space="preserve">
+    <value>Local mode: your to-dos stay on this device. Sign in to use a Huskety server.</value>
+  </data>
+  <data name="AccountServer" xml:space="preserve">
+    <value>Server address</value>
+  </data>
+  <data name="AccountUserName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="AccountPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="AccountDeviceName" xml:space="preserve">
+    <value>Device name</value>
+  </data>
+  <data name="AccountSignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="AccountSignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="AccountSignedInAs" xml:space="preserve">
+    <value>Signed in as {0} on {1}</value>
+  </data>
+  <data name="AccountConfirmHttp" xml:space="preserve">
+    <value>This address uses unencrypted HTTP. Only continue in a network you trust, for example for tests at home.</value>
+  </data>
+  <data name="AccountConfirmHttpButton" xml:space="preserve">
+    <value>Use HTTP anyway</value>
+  </data>
+  <data name="AccountFileFallback" xml:space="preserve">
+    <value>No system key store was found. The sign-in token is kept in a file that only you can read.</value>
+  </data>
+  <data name="AccountErrorAddress" xml:space="preserve">
+    <value>Enter a valid server address.</value>
+  </data>
+  <data name="AccountErrorInsecure" xml:space="preserve">
+    <value>Plain HTTP is only allowed for local and private addresses. Use https:// instead.</value>
+  </data>
+  <data name="AccountErrorUnreachable" xml:space="preserve">
+    <value>The server cannot be reached.</value>
+  </data>
+  <data name="AccountErrorAppTooOld" xml:space="preserve">
+    <value>This app is too old for the server. Please update the app. Nothing is synced until then.</value>
+  </data>
+  <data name="AccountErrorCredentials" xml:space="preserve">
+    <value>User name or password is wrong.</value>
+  </data>
+  <data name="AccountErrorLocked" xml:space="preserve">
+    <value>Too many failed attempts. Please wait a while and try again.</value>
+  </data>
+  <data name="AccountErrorFailed" xml:space="preserve">
+    <value>Signing in failed.</value>
+  </data>
+  <data name="AccountPasswordChangeRequired" xml:space="preserve">
+    <value>Your password is temporary. Please choose a new one below.</value>
+  </data>
+  <data name="AccountChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="AccountCurrentPassword" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="AccountNewPassword" xml:space="preserve">
+    <value>New password (at least 10 characters)</value>
+  </data>
+  <data name="AccountPasswordChanged" xml:space="preserve">
+    <value>Password changed. Your other devices were signed out.</value>
+  </data>
+  <data name="AccountPasswordRejected" xml:space="preserve">
+    <value>The current password is wrong or the new one is too short.</value>
+  </data>
+  <data name="AccountDevices" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="AccountThisDevice" xml:space="preserve">
+    <value>This device</value>
+  </data>
+  <data name="AccountLastUsed" xml:space="preserve">
+    <value>Last used {0}</value>
+  </data>
+  <data name="AccountSignOutDevice" xml:space="preserve">
+    <value>Sign out this device</value>
+  </data>
+  <data name="AccountOffline" xml:space="preserve">
+    <value>There is no connection to the server.</value>
+  </data>
+  <data name="AccountActionFailed" xml:space="preserve">
+    <value>The action failed.</value>
+  </data>
+  <data name="SessionExpiredTitle" xml:space="preserve">
+    <value>Please sign in again</value>
+  </data>
+  <data name="SessionExpiredDetail" xml:space="preserve">
+    <value>Your sign-in has expired. Unsent changes are kept.</value>
+  </data>
 </root>
