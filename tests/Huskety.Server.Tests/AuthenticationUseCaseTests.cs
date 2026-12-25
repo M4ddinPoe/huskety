@@ -44,7 +44,7 @@ public sealed class AuthenticationUseCaseTests
         var user = AddUser("anna");
         user.Lock(DateTimeOffset.UtcNow);
 
-        var outcome = await Get<ILoginUseCase>().LoginAsync("anna", _password, _ct);
+        var outcome = await Get<ILoginUseCase>().LoginAsync("anna", _password, null, _ct);
 
         Assert.Equal(LoginOutcome.Rejected, outcome);
         Assert.Empty(_sessions.Sessions);
@@ -55,7 +55,7 @@ public sealed class AuthenticationUseCaseTests
     {
         AddUser("anna", mustChange: true);
 
-        var outcome = await Get<ILoginUseCase>().LoginAsync("anna", _password, _ct);
+        var outcome = await Get<ILoginUseCase>().LoginAsync("anna", _password, null, _ct);
 
         Assert.True(outcome.Result?.MustChangePassword);
     }
@@ -64,7 +64,7 @@ public sealed class AuthenticationUseCaseTests
     public async Task AuthenticateSessionAsync_NachDemSperren_LiefertNichts()
     {
         AddUser("anna");
-        var login = await Get<ILoginUseCase>().LoginAsync("anna", _password, _ct);
+        var login = await Get<ILoginUseCase>().LoginAsync("anna", _password, null, _ct);
         var token = login.Result!.Token;
         Assert.NotNull(await Get<IAuthenticationUseCase>().AuthenticateSessionAsync(token, _ct));
         var admin = AddUser("admin", UserRole.Admin);
@@ -147,7 +147,7 @@ public sealed class AuthenticationUseCaseTests
     {
         AddUser("anna maria");
 
-        var outcome = await Get<ILoginUseCase>().LoginAsync("anna maria", _password, _ct);
+        var outcome = await Get<ILoginUseCase>().LoginAsync("anna maria", _password, null, _ct);
 
         Assert.NotNull(outcome.Result);
     }

@@ -4,5 +4,5 @@ namespace Huskety.Server.Application.Auth;
 public interface ILoginUseCase
 {
     /// <summary>Prueft die Zugangsdaten. Nach zu vielen Fehlversuchen ist das Konto voruebergehend gesperrt.</summary>
-    Task<LoginOutcome> LoginAsync(string userName, string password, CancellationToken cancellationToken);
+    Task<LoginOutcome> LoginAsync(string userName, string password, string? deviceName, CancellationToken cancellationToken);
 }

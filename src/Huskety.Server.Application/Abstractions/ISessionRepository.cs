@@ -9,6 +9,11 @@ public interface ISessionRepository
 
     Task<Session?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Session>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Loescht eine Sitzung, aber nur wenn sie dem Konto gehoert. <c>false</c>, wenn nichts geloescht wurde.</summary>
+    Task<bool> DeleteOwnAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken);
+
     /// <summary>Speichert die Verlaengerung einer geladenen Sitzung.</summary>
     Task SaveAsync(CancellationToken cancellationToken);
 

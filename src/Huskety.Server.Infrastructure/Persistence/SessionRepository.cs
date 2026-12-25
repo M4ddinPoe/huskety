@@ -15,6 +15,14 @@ internal sealed class SessionRepository(HusketyDbContext db) : ISessionRepositor
     public Task<Session?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken) =>
         db.Sessions.FirstOrDefaultAsync(session => session.TokenHash == tokenHash, cancellationToken);
 
+    public async Task<IReadOnlyList<Session>> ListForUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.Sessions.AsNoTracking().Where(session => session.UserId == userId).ToListAsync(cancellationToken);
+
+    public async Task<bool> DeleteOwnAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken) =>
+        await db.Sessions
+            .Where(session => session.UserId == userId && session.Id == sessionId)
+            .ExecuteDeleteAsync(cancellationToken) > 0;
+
     public Task SaveAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
 
     public Task DeleteForUserAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken) =>

@@ -5,7 +5,7 @@ public static class ApiRoutes
 {
     public const string Base = "/api/v1";
 
-    public const string Status = Base + "/status";
+    public const string Info = Base + "/info";
 
     public const string SetupStatus = Base + "/setup/status";
 
@@ -13,7 +13,13 @@ public static class ApiRoutes
 
     public const string Login = Base + "/auth/login";
 
+    public const string Logout = Base + "/auth/logout";
+
     public const string ChangePassword = Base + "/auth/change-password";
 
     public const string Me = Base + "/auth/me";
+
+    public const string Sessions = Base + "/auth/sessions";
+
+    public const string SessionById = Sessions + "/{id:guid}";
 }

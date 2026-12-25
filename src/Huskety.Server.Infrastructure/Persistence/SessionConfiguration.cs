@@ -12,6 +12,7 @@ internal sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
         builder.HasKey(session => session.Id);
         builder.Property(session => session.Id).ValueGeneratedNever();
         builder.Property(session => session.TokenHash).HasMaxLength(64).IsRequired();
+        builder.Property(session => session.DeviceName).HasMaxLength(Session.MaxDeviceNameLength).IsRequired();
         builder.HasIndex(session => session.TokenHash).IsUnique();
         builder.HasOne<User>().WithMany().HasForeignKey(session => session.UserId).OnDelete(DeleteBehavior.Cascade);
     }
