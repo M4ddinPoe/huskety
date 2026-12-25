@@ -1,0 +1,29 @@
+namespace Huskety.App.Application.Account;
+
+/// <summary>Anmeldung am optionalen Server. Die App funktioniert auch ohne Konto und ohne Netz.</summary>
+public interface IAccountService
+{
+    AccountState State { get; }
+
+    string? ServerAddress { get; }
+
+    string? UserName { get; }
+
+    /// <summary>Das Token liegt nur in einer Datei, weil der System-Speicher fehlt; die Oberflaeche weist darauf hin.</summary>
+    bool IsFileFallback { get; }
+
+    /// <summary>Wird ausgeloest, wenn sich <see cref="State"/> aendert.</summary>
+    event EventHandler? StateChanged;
+
+    Task<SignInResult> SignInAsync(SignInRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Meldet dieses Geraet ab. Lokale Daten bleiben; ohne Netz wird das Token trotzdem entfernt.</summary>
+    Task SignOutAsync(CancellationToken cancellationToken);
+
+    Task<AccountActionResult> ChangePasswordAsync(string currentPassword, string newPassword, CancellationToken cancellationToken);
+
+    Task<DeviceList> ListDevicesAsync(CancellationToken cancellationToken);
+
+    /// <summary>Meldet ein Geraet ab. Das eigene Geraet abzumelden wirkt wie <see cref="SignOutAsync"/>.</summary>
+    Task<AccountActionResult> EndDeviceAsync(DeviceDto device, CancellationToken cancellationToken);
+}

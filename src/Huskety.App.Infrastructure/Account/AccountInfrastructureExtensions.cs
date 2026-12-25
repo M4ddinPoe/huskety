@@ -1,0 +1,24 @@
+using Huskety.App.Application.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Huskety.App.Infrastructure.Account;
+
+internal static class AccountInfrastructureExtensions
+{
+    /// <summary>Registriert Konto-Speicher und API-Client. Ein Kopf darf vorher einen eigenen <see cref="ISecretStore"/> setzen.</summary>
+    public static IServiceCollection AddAccountInfrastructure(this IServiceCollection services)
+    {
+        services.TryAddSingleton<ISecretStore>(provider =>
+            SecretStoreFactory.Create(provider.GetRequiredService<IDatabasePathProvider>()));
+        services.AddSingleton<IAccountSettings, FileAccountSettings>();
+        services.AddSingleton<IHostResolver, DnsHostResolver>();
+        services.AddSingleton<IAppVersionProvider, AssemblyAppVersion>();
+        services.AddSingleton<IAccountApi>(_ => new HttpAccountApi(CreateClient()));
+        return services;
+    }
+
+    /// <summary>Keine Weiterleitungen: das Token geht nur an die Adresse, die der Nutzer bestaetigt hat.</summary>
+    private static HttpClient CreateClient() =>
+        new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
+}
