@@ -4,7 +4,7 @@ using System.Net.Sockets;
 namespace Huskety.App.Application.Account;
 
 /// <summary>Adressen, bei denen HTTP nach ausdruecklicher Bestaetigung erlaubt ist (Tests im Heimnetz).</summary>
-internal static class PrivateNetworks
+public static class PrivateNetworks
 {
     public static bool IsPrivate(IPAddress address)
     {

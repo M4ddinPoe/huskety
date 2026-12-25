@@ -13,7 +13,7 @@ public interface IAccountService
     bool IsFileFallback { get; }
 
     /// <summary>Liest einmal den Token-Speicher und loest <see cref="StateChanged"/> aus. Danach ist <see cref="State"/> ohne Ein-/Ausgabe verfuegbar.</summary>
-    Task InitializeAsync();
+    Task InitializeAsync(CancellationToken cancellationToken);
 
     /// <summary>Wird ausgeloest, wenn sich <see cref="State"/> aendert.</summary>
     event EventHandler? StateChanged;

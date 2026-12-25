@@ -88,6 +88,56 @@ public sealed class HttpAccountApiTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => api.LogoutAsync(_server, "token", cancellation.Token));
     }
 
+    [Fact]
+    public async Task ListSessionsAsync_403MitPasswortwechsel_IstEigenerFehler()
+    {
+        var api = Create(_ => Respond(HttpStatusCode.Forbidden, $"{{\"type\":\"{ProblemTypes.PasswordChangeRequired}\"}}"));
+
+        var result = await api.ListSessionsAsync(_server, "token", _ct);
+
+        Assert.Equal(ApiFailure.PasswordChangeRequired, result.Failure);
+    }
+
+    [Fact]
+    public async Task GetInfoAsync_204OhneKoerper_IstFehlerStattNull()
+    {
+        var api = Create(_ => new HttpResponseMessage(HttpStatusCode.NoContent));
+
+        var result = await api.GetInfoAsync(_server, _ct);
+
+        Assert.Equal(ApiFailure.Other, result.Failure);
+        Assert.Null(result.Value);
+    }
+
+    [Fact]
+    public async Task LogoutAsync_204_IstErfolg()
+    {
+        var api = Create(_ => new HttpResponseMessage(HttpStatusCode.NoContent));
+
+        Assert.True((await api.LogoutAsync(_server, "token", _ct)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task GetInfoAsync_UngueltigesJson_IstServerfehlerNichtNetzwerk()
+    {
+        var api = Create(_ => Respond(HttpStatusCode.OK, "{ kaputt"));
+
+        var result = await api.GetInfoAsync(_server, _ct);
+
+        Assert.Equal(ApiFailure.Other, result.Failure);
+    }
+
+    [Fact]
+    public async Task SendAsync_HttpAnOeffentlicheAdresse_VerbindetNichtUndMeldetNetzwerkfehler()
+    {
+        using var client = new HttpClient(new SocketsHttpHandler { ConnectCallback = PrivateAddressConnector.ConnectAsync });
+        var api = new HttpAccountApi(client);
+
+        var result = await api.LogoutAsync(new Uri("http://93.184.216.34"), "token", _ct);
+
+        Assert.Equal(ApiFailure.Network, result.Failure);
+    }
+
     private static HttpResponseMessage Respond(HttpStatusCode status, string json) =>
         new(status) { Content = new StringContent(json, Encoding.UTF8, "application/problem+json") };
 

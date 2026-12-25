@@ -10,5 +10,8 @@ public enum ApiFailure
     Locked,
     Validation,
     NotFound,
+
+    /// <summary>Der Server verlangt zuerst einen Passwortwechsel (403 mit eigenem Problem-<c>type</c>).</summary>
+    PasswordChangeRequired,
     Other,
 }

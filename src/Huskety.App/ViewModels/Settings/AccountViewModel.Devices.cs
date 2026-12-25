@@ -39,7 +39,8 @@ public sealed partial class AccountViewModel
         var result = await _account.EndDeviceAsync(device.Device, token);
         if (result != AccountActionResult.Success)
         {
-            Message = ActionMessage(result);
+            // "Abgelehnt" heisst hier nicht "falsches Passwort" (etwa Geraet bereits entfernt).
+            Message = result == AccountActionResult.Rejected ? Strings.AccountActionFailed : ActionMessage(result);
             return;
         }
 
@@ -66,6 +67,10 @@ public sealed partial class AccountViewModel
         {
             Message = Strings.AccountActionFailed;
         }
+        else if (list.Result == AccountActionResult.PasswordChangeRequired)
+        {
+            Message = Strings.AccountPasswordChangeRequired;
+        }
     }
 
     private static string ActionMessage(AccountActionResult result) => result switch
@@ -73,6 +78,7 @@ public sealed partial class AccountViewModel
         AccountActionResult.Offline => Strings.AccountOffline,
         AccountActionResult.Rejected => Strings.AccountPasswordRejected,
         AccountActionResult.Locked => Strings.AccountErrorLocked,
+        AccountActionResult.PasswordChangeRequired => Strings.AccountPasswordChangeRequired,
         AccountActionResult.SessionExpired => Strings.SessionExpiredTitle,
         _ => Strings.AccountActionFailed,
     };

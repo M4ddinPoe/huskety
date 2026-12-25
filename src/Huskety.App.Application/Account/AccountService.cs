@@ -35,13 +35,21 @@ internal sealed partial class AccountService(
                 return AccountState.SessionExpired;
             }
 
-            return _hasToken ? AccountState.SignedIn : AccountState.LocalOnly;
+            // Ein Token ohne Serveradresse (etwa nach einer unlesbaren account.json) ist unbrauchbar: lokaler Modus.
+            return _hasToken && !string.IsNullOrEmpty(settings.ServerAddress) ? AccountState.SignedIn : AccountState.LocalOnly;
         }
     }
 
-    public async Task InitializeAsync()
+    public async Task InitializeAsync(CancellationToken cancellationToken)
     {
-        _hasToken = await LoadTokenAsync() is not null;
+        var token = await LoadTokenAsync(cancellationToken);
+        if (token is not null && string.IsNullOrEmpty(settings.ServerAddress))
+        {
+            await TryRemoveOrphanAsync(cancellationToken);
+            token = null;
+        }
+
+        _hasToken = token is not null;
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -87,11 +95,44 @@ internal sealed partial class AccountService(
             };
         }
 
-        await secrets.StoreAsync(_tokenKey, login.Value!.Token);
+        await PersistAsync(server, body.UserName, login.Value!.Token, cancellationToken);
         _hasToken = true;
-        settings.SaveAccount(server.GetLeftPart(UriPartial.Authority), body.UserName);
-        settings.SetSessionExpired(false);
         StateChanged?.Invoke(this, EventArgs.Empty);
         return login.Value.MustChangePassword ? SignInResult.PasswordChangeRequired : SignInResult.Success;
+    }
+
+    /// <summary>
+    /// Erst das Konto, dann das Token: scheitert eines von beiden, wird das Konto zurueckgenommen, damit weder
+    /// ein Token ohne Konto noch ein Konto ohne Token zurueckbleibt.
+    /// </summary>
+    private async Task PersistAsync(Uri server, string userName, string token, CancellationToken cancellationToken)
+    {
+        var completed = false;
+        try
+        {
+            settings.SaveAccount(server.GetLeftPart(UriPartial.Authority), userName);
+            await secrets.StoreAsync(_tokenKey, token, cancellationToken);
+            settings.SetSessionExpired(false);
+            completed = true;
+        }
+        finally
+        {
+            if (!completed)
+            {
+                TryClearSettings();
+            }
+        }
+    }
+
+    private void TryClearSettings()
+    {
+        try
+        {
+            settings.Clear();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Der urspruengliche Fehler ist der aussagekraeftigere.
+        }
     }
 }

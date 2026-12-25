@@ -12,11 +12,20 @@ internal sealed class KeychainSecretStore : ISecretStore
 
     public bool IsFileFallback => false;
 
-    public Task<string?> LoadAsync(string key) => Task.Run(() => Load(key));
+    public Task<string?> LoadAsync(string key, CancellationToken cancellationToken) =>
+        SecretStoreTimeout.RunAsync(() => Load(key), cancellationToken);
 
-    public Task StoreAsync(string key, string value) => Task.Run(() => Store(key, value));
+    public Task StoreAsync(string key, string value, CancellationToken cancellationToken) =>
+        SecretStoreTimeout.RunAsync(() => Run(() => Store(key, value)), cancellationToken);
 
-    public Task RemoveAsync(string key) => Task.Run(() => Remove(key));
+    public Task RemoveAsync(string key, CancellationToken cancellationToken) =>
+        SecretStoreTimeout.RunAsync(() => Run(() => Remove(key)), cancellationToken);
+
+    private static bool Run(Action action)
+    {
+        action();
+        return true;
+    }
 
     private static string? Load(string key)
     {

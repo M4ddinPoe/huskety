@@ -9,9 +9,9 @@ internal sealed class ProtectedSecretStore(ISecretStore inner, IBlobProtector pr
 {
     public bool IsFileFallback => false;
 
-    public async Task<string?> LoadAsync(string key)
+    public async Task<string?> LoadAsync(string key, CancellationToken cancellationToken)
     {
-        var stored = await inner.LoadAsync(key);
+        var stored = await inner.LoadAsync(key, cancellationToken);
         if (stored is null)
         {
             return null;
@@ -27,7 +27,7 @@ internal sealed class ProtectedSecretStore(ISecretStore inner, IBlobProtector pr
         }
     }
 
-    public async Task StoreAsync(string key, string value)
+    public async Task StoreAsync(string key, string value, CancellationToken cancellationToken)
     {
         string protectedValue;
         try
@@ -39,8 +39,8 @@ internal sealed class ProtectedSecretStore(ISecretStore inner, IBlobProtector pr
             throw new SecretStoreException("Das Geheimnis konnte nicht verschluesselt werden.", exception);
         }
 
-        await inner.StoreAsync(key, protectedValue);
+        await inner.StoreAsync(key, protectedValue, cancellationToken);
     }
 
-    public Task RemoveAsync(string key) => inner.RemoveAsync(key);
+    public Task RemoveAsync(string key, CancellationToken cancellationToken) => inner.RemoveAsync(key, cancellationToken);
 }

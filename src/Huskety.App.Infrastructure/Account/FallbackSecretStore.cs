@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using Huskety.App.Application.Abstractions;
 
 namespace Huskety.App.Infrastructure.Account;
@@ -14,11 +15,11 @@ internal sealed class FallbackSecretStore(ISecretStore primary, ISecretStore fal
 
     public bool IsFileFallback => _usedFallback;
 
-    public async Task<string?> LoadAsync(string key)
+    public async Task<string?> LoadAsync(string key, CancellationToken cancellationToken)
     {
         try
         {
-            var value = await primary.LoadAsync(key);
+            var value = await primary.LoadAsync(key, cancellationToken);
             if (value is not null)
             {
                 _usedFallback = false;
@@ -28,58 +29,63 @@ internal sealed class FallbackSecretStore(ISecretStore primary, ISecretStore fal
         catch (SecretStoreException)
         {
             _usedFallback = true;
-            return await fallback.LoadAsync(key);
+            return await fallback.LoadAsync(key, cancellationToken);
         }
 
         // Ein Token aus einem frueheren Ausfall liegt noch in der Datei.
-        var stored = await fallback.LoadAsync(key);
+        var stored = await fallback.LoadAsync(key, cancellationToken);
         _usedFallback = stored is not null;
         return stored;
     }
 
-    public async Task StoreAsync(string key, string value)
+    public async Task StoreAsync(string key, string value, CancellationToken cancellationToken)
     {
         try
         {
-            await primary.StoreAsync(key, value);
+            await primary.StoreAsync(key, value, cancellationToken);
         }
         catch (SecretStoreException)
         {
             _usedFallback = true;
-            await fallback.StoreAsync(key, value);
+            await fallback.StoreAsync(key, value, cancellationToken);
             return;
         }
 
         _usedFallback = false;
 
         // Keine zweite, veraltete Kopie in der Datei zuruecklassen.
-        await TryRemoveFromFallbackAsync(key);
+        await TryRemoveFromFallbackAsync(key, cancellationToken);
     }
 
-    public async Task RemoveAsync(string key)
+    /// <summary>
+    /// Entfernt das Geheimnis aus beiden Speichern. Schlaegt einer fehl, wird der andere trotzdem versucht und der
+    /// Fehler danach gemeldet: Erfolg darf nur heissen, dass nirgends mehr ein Token liegt.
+    /// </summary>
+    public async Task RemoveAsync(string key, CancellationToken cancellationToken)
     {
-        var primaryFailed = false;
+        SecretStoreException? failure = null;
         try
         {
-            await primary.RemoveAsync(key);
+            await primary.RemoveAsync(key, cancellationToken);
         }
-        catch (SecretStoreException)
+        catch (SecretStoreException exception)
         {
-            primaryFailed = true;
-        }
-
-        await fallback.RemoveAsync(key);
-        if (primaryFailed)
-        {
+            failure = exception;
             _usedFallback = true;
         }
+
+        await fallback.RemoveAsync(key, cancellationToken);
+        if (failure is not null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
     }
 
-    private async Task TryRemoveFromFallbackAsync(string key)
+    private async Task TryRemoveFromFallbackAsync(string key, CancellationToken cancellationToken)
     {
         try
         {
-            await fallback.RemoveAsync(key);
+            await fallback.RemoveAsync(key, cancellationToken);
         }
         catch (SecretStoreException)
         {

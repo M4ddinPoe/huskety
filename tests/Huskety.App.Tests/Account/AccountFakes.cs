@@ -10,16 +10,31 @@ internal sealed class FakeSecretStore : ISecretStore
 
     public bool IsFileFallback => false;
 
-    public Task<string?> LoadAsync(string key) => Task.FromResult(Values.GetValueOrDefault(key));
+    public bool FailRemove { get; set; }
 
-    public Task StoreAsync(string key, string value)
+    public bool FailStore { get; set; }
+
+    public Task<string?> LoadAsync(string key, CancellationToken cancellationToken) =>
+        Task.FromResult(Values.GetValueOrDefault(key));
+
+    public Task StoreAsync(string key, string value, CancellationToken cancellationToken)
     {
+        if (FailStore)
+        {
+            throw new SecretStoreException("kein Dienst");
+        }
+
         Values[key] = value;
         return Task.CompletedTask;
     }
 
-    public Task RemoveAsync(string key)
+    public Task RemoveAsync(string key, CancellationToken cancellationToken)
     {
+        if (FailRemove)
+        {
+            throw new SecretStoreException("kein Dienst");
+        }
+
         Values.Remove(key);
         return Task.CompletedTask;
     }
@@ -27,7 +42,7 @@ internal sealed class FakeSecretStore : ISecretStore
 
 internal sealed class FakeAccountSettings : IAccountSettings
 {
-    public string? ServerAddress { get; private set; }
+    public string? ServerAddress { get; set; }
 
     public string? UserName { get; private set; }
 

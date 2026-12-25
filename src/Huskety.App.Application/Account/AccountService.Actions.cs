@@ -7,20 +7,20 @@ internal sealed partial class AccountService
 {
     public async Task SignOutAsync(CancellationToken cancellationToken)
     {
-        if (await CredentialsAsync() is { } credentials)
+        if (await CredentialsAsync(cancellationToken) is { } credentials)
         {
             // Ohne Netz bleibt die Sitzung auf dem Server bestehen; sie laeuft nach 90 Tagen aus
             // und laesst sich von einem anderen Geraet abmelden.
             await api.LogoutAsync(credentials.Server, credentials.Token, cancellationToken);
         }
 
-        await ForgetAsync();
+        await ForgetAsync(cancellationToken);
     }
 
     public async Task<AccountActionResult> ChangePasswordAsync(
         string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
-        if (await CredentialsAsync() is not { } credentials)
+        if (await CredentialsAsync(cancellationToken) is not { } credentials)
         {
             return AccountActionResult.Offline;
         }
@@ -30,18 +30,18 @@ internal sealed partial class AccountService
             credentials.Token,
             new ChangePasswordRequest(currentPassword, newPassword),
             cancellationToken);
-        return await TranslateAsync(result);
+        return await TranslateAsync(result, cancellationToken);
     }
 
     public async Task<DeviceList> ListDevicesAsync(CancellationToken cancellationToken)
     {
-        if (await CredentialsAsync() is not { } credentials)
+        if (await CredentialsAsync(cancellationToken) is not { } credentials)
         {
             return new DeviceList(AccountActionResult.Offline, []);
         }
 
         var result = await api.ListSessionsAsync(credentials.Server, credentials.Token, cancellationToken);
-        var action = await TranslateAsync(result);
+        var action = await TranslateAsync(result, cancellationToken);
         IReadOnlyList<DeviceDto> devices = action == AccountActionResult.Success
             ? result.Value!.Select(item => new DeviceDto(item.Id, item.DeviceName, item.LastUsedAt, item.Current)).ToList()
             : [];
@@ -56,20 +56,21 @@ internal sealed partial class AccountService
             return AccountActionResult.Success;
         }
 
-        if (await CredentialsAsync() is not { } credentials)
+        if (await CredentialsAsync(cancellationToken) is not { } credentials)
         {
             return AccountActionResult.Offline;
         }
 
-        return await TranslateAsync(await api.EndSessionAsync(credentials.Server, credentials.Token, device.Id, cancellationToken));
+        var result = await api.EndSessionAsync(credentials.Server, credentials.Token, device.Id, cancellationToken);
+        return await TranslateAsync(result, cancellationToken);
     }
 
     /// <summary>Liest das Token; ein Fehler des Speichers zaehlt als "kein Token", damit die App offline weiterarbeitet.</summary>
-    private async Task<string?> LoadTokenAsync()
+    private async Task<string?> LoadTokenAsync(CancellationToken cancellationToken)
     {
         try
         {
-            return await secrets.LoadAsync(_tokenKey);
+            return await secrets.LoadAsync(_tokenKey, cancellationToken);
         }
         catch (SecretStoreException)
         {
@@ -77,9 +78,9 @@ internal sealed partial class AccountService
         }
     }
 
-    private async Task<(Uri Server, string Token)?> CredentialsAsync()
+    private async Task<(Uri Server, string Token)?> CredentialsAsync(CancellationToken cancellationToken)
     {
-        var token = await LoadTokenAsync();
+        var token = await LoadTokenAsync(cancellationToken);
         if (token is null || settings.SessionExpired || !Uri.TryCreate(settings.ServerAddress, UriKind.Absolute, out var server))
         {
             return null;
@@ -88,11 +89,11 @@ internal sealed partial class AccountService
         return (server, token);
     }
 
-    private async Task<AccountActionResult> TranslateAsync<T>(ApiResult<T> result)
+    private async Task<AccountActionResult> TranslateAsync<T>(ApiResult<T> result, CancellationToken cancellationToken)
     {
         if (result.Failure == ApiFailure.Unauthorized)
         {
-            await ExpireAsync();
+            await ExpireAsync(cancellationToken);
         }
 
         return result.Failure switch
@@ -101,25 +102,56 @@ internal sealed partial class AccountService
             ApiFailure.Unauthorized => AccountActionResult.SessionExpired,
             ApiFailure.Network => AccountActionResult.Offline,
             ApiFailure.Locked => AccountActionResult.Locked,
+            ApiFailure.PasswordChangeRequired => AccountActionResult.PasswordChangeRequired,
             ApiFailure.InvalidCredentials or ApiFailure.Validation or ApiFailure.NotFound => AccountActionResult.Rejected,
             _ => AccountActionResult.Failed,
         };
     }
 
-    /// <summary>Das Token ist ungueltig: entfernen, Name und Adresse fuer die neue Anmeldung behalten.</summary>
-    private async Task ExpireAsync()
+    /// <summary>
+    /// Das Token ist ungueltig: entfernen, Name und Adresse fuer die neue Anmeldung behalten. Der lokale Zustand wird
+    /// auch dann gesetzt, wenn das Entfernen scheitert (die Markierung "abgelaufen" sperrt ein altes Token); der Fehler
+    /// wird danach gemeldet.
+    /// </summary>
+    private async Task ExpireAsync(CancellationToken cancellationToken)
     {
-        await secrets.RemoveAsync(_tokenKey);
-        _hasToken = false;
-        settings.SetSessionExpired(true);
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            await secrets.RemoveAsync(_tokenKey, cancellationToken);
+        }
+        finally
+        {
+            _hasToken = false;
+            settings.SetSessionExpired(true);
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
-    private async Task ForgetAsync()
+    /// <summary>Wie <see cref="ExpireAsync"/>: das Konto wird lokal immer vergessen, ein Fehler des Speichers wird gemeldet.</summary>
+    private async Task ForgetAsync(CancellationToken cancellationToken)
     {
-        await secrets.RemoveAsync(_tokenKey);
-        _hasToken = false;
-        settings.Clear();
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            await secrets.RemoveAsync(_tokenKey, cancellationToken);
+        }
+        finally
+        {
+            _hasToken = false;
+            settings.Clear();
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Ein Token ohne Konto ist unbrauchbar; entfernen, ein Fehler dabei ist nicht kritisch.</summary>
+    private async Task TryRemoveOrphanAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await secrets.RemoveAsync(_tokenKey, cancellationToken);
+        }
+        catch (SecretStoreException)
+        {
+            // Ohne Serveradresse bleibt der Zustand "lokal"; beim naechsten Anmelden wird das Token ueberschrieben.
+        }
     }
 }

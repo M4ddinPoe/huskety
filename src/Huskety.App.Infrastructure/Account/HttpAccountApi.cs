@@ -69,18 +69,31 @@ internal sealed class HttpAccountApi(HttpClient http) : IAccountApi
 
     /// <summary>Ein Zeitlimit des HttpClient zaehlt als Netzfehler, ein vom Aufrufer angeforderter Abbruch nicht: er wird weitergereicht.</summary>
     private static bool IsNetworkFailure(Exception exception, CancellationToken cancellationToken) =>
-        exception is HttpRequestException or JsonException
+        exception is HttpRequestException
         || (exception is TaskCanceledException && !cancellationToken.IsCancellationRequested);
 
+    /// <summary>
+    /// Die leeren Endpunkte (<c>T = object</c>) brauchen keinen Koerper. Alle anderen muessen gueltiges JSON liefern;
+    /// 204 oder ein kaputter Koerper ist ein Fehler des Servers (<see cref="ApiFailure.Other"/>), kein Netzfehler.
+    /// </summary>
     private static async Task<ApiResult<T>> ReadSuccessAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
     {
-        if (response.StatusCode == HttpStatusCode.NoContent || typeof(T) == typeof(object))
+        if (typeof(T) == typeof(object))
         {
             return new ApiResult<T>(default, ApiFailure.None);
         }
 
-        var value = await response.Content.ReadFromJsonAsync<T>(JsonSerializerOptions.Web, cancellationToken);
-        return value is null ? new ApiResult<T>(default, ApiFailure.Other) : new ApiResult<T>(value, ApiFailure.None);
+        try
+        {
+            var value = response.StatusCode == HttpStatusCode.NoContent
+                ? default
+                : await response.Content.ReadFromJsonAsync<T>(JsonSerializerOptions.Web, cancellationToken);
+            return value is null ? new ApiResult<T>(default, ApiFailure.Other) : new ApiResult<T>(value, ApiFailure.None);
+        }
+        catch (Exception exception) when (exception is JsonException or NotSupportedException)
+        {
+            return new ApiResult<T>(default, ApiFailure.Other);
+        }
     }
 
     private static async Task<ApiResult<T>> ReadFailureAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
@@ -90,6 +103,7 @@ internal sealed class HttpAccountApi(HttpClient http) : IAccountApi
         {
             (_, ProblemTypes.LoginLocked) or (HttpStatusCode.TooManyRequests, _) => ApiFailure.Locked,
             (_, ProblemTypes.InvalidCredentials) => ApiFailure.InvalidCredentials,
+            (HttpStatusCode.Forbidden, ProblemTypes.PasswordChangeRequired) => ApiFailure.PasswordChangeRequired,
             (HttpStatusCode.Unauthorized, _) => ApiFailure.Unauthorized,
             (HttpStatusCode.NotFound, _) => ApiFailure.NotFound,
             (HttpStatusCode.BadRequest, _) => ApiFailure.Validation,

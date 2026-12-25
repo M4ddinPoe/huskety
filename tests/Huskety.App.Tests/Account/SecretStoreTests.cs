@@ -7,6 +7,7 @@ namespace Huskety.App.Tests.Account;
 public sealed class SecretStoreTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "huskety-test-" + Guid.NewGuid().ToString("N"));
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
 
     public void Dispose()
     {
@@ -21,12 +22,12 @@ public sealed class SecretStoreTests : IDisposable
     {
         var store = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
 
-        await store.StoreAsync("token", "geheim");
-        var loaded = await store.LoadAsync("token");
-        await store.RemoveAsync("token");
+        await store.StoreAsync("token", "geheim", _ct);
+        var loaded = await store.LoadAsync("token", _ct);
+        await store.RemoveAsync("token", _ct);
 
         Assert.Equal("geheim", loaded);
-        Assert.Null(await store.LoadAsync("token"));
+        Assert.Null(await store.LoadAsync("token", _ct));
     }
 
     [Fact]
@@ -39,7 +40,7 @@ public sealed class SecretStoreTests : IDisposable
 
         var path = Path.Combine(_folder, "secrets.json");
 
-        await new FileSecretStore(path).StoreAsync("token", "geheim");
+        await new FileSecretStore(path).StoreAsync("token", "geheim", _ct);
 
         Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(path));
         Assert.False(File.Exists(path + ".tmp"));
@@ -50,9 +51,19 @@ public sealed class SecretStoreTests : IDisposable
     {
         var path = Path.Combine(_folder, "secrets.json");
         Directory.CreateDirectory(_folder);
-        await File.WriteAllTextAsync(path, "{ kaputt", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, "{ kaputt", _ct);
 
-        await Assert.ThrowsAsync<SecretStoreException>(() => new FileSecretStore(path).LoadAsync("token"));
+        await Assert.ThrowsAsync<SecretStoreException>(() => new FileSecretStore(path).LoadAsync("token", _ct));
+    }
+
+    [Fact]
+    public async Task LoadAsync_BereitsAbgebrochen_WirftOperationCanceled()
+    {
+        var store = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.LoadAsync("token", cancellation.Token));
     }
 
     [Fact]
@@ -61,10 +72,10 @@ public sealed class SecretStoreTests : IDisposable
         var path = Path.Combine(_folder, "secrets.dpapi.json");
         var store = new ProtectedSecretStore(new FileSecretStore(path), new ReversingProtector());
 
-        await store.StoreAsync("token", "geheim");
+        await store.StoreAsync("token", "geheim", _ct);
 
-        Assert.DoesNotContain("geheim", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken), StringComparison.Ordinal);
-        Assert.Equal("geheim", await store.LoadAsync("token"));
+        Assert.DoesNotContain("geheim", await File.ReadAllTextAsync(path, _ct), StringComparison.Ordinal);
+        Assert.Equal("geheim", await store.LoadAsync("token", _ct));
     }
 
     [Fact]
@@ -72,7 +83,7 @@ public sealed class SecretStoreTests : IDisposable
     {
         var store = new ProtectedSecretStore(new FileSecretStore(Path.Combine(_folder, "s.json")), new FailingProtector());
 
-        await Assert.ThrowsAsync<SecretStoreException>(() => store.StoreAsync("token", "geheim"));
+        await Assert.ThrowsAsync<SecretStoreException>(() => store.StoreAsync("token", "geheim", _ct));
     }
 
     [Fact]
@@ -81,10 +92,10 @@ public sealed class SecretStoreTests : IDisposable
         var file = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
         var store = new FallbackSecretStore(new SwitchableStore { Down = true }, file);
 
-        await store.StoreAsync("token", "geheim");
+        await store.StoreAsync("token", "geheim", _ct);
 
         Assert.True(store.IsFileFallback);
-        Assert.Equal("geheim", await store.LoadAsync("token"));
+        Assert.Equal("geheim", await store.LoadAsync("token", _ct));
     }
 
     [Fact]
@@ -92,12 +103,12 @@ public sealed class SecretStoreTests : IDisposable
     {
         var primary = new SwitchableStore();
         var store = new FallbackSecretStore(primary, new FileSecretStore(Path.Combine(_folder, "secrets.json")));
-        await store.StoreAsync("token", "im-schluesselbund");
+        await store.StoreAsync("token", "im-schluesselbund", _ct);
 
         primary.Down = true;
-        var during = await store.LoadAsync("token");
+        var during = await store.LoadAsync("token", _ct);
         primary.Down = false;
-        var after = await store.LoadAsync("token");
+        var after = await store.LoadAsync("token", _ct);
 
         Assert.Null(during);
         Assert.Equal("im-schluesselbund", after);
@@ -109,11 +120,11 @@ public sealed class SecretStoreTests : IDisposable
     {
         var primary = new SwitchableStore { Down = true };
         var store = new FallbackSecretStore(primary, new FileSecretStore(Path.Combine(_folder, "secrets.json")));
-        await store.StoreAsync("token", "in-der-datei");
+        await store.StoreAsync("token", "in-der-datei", _ct);
 
         primary.Down = false;
 
-        Assert.Equal("in-der-datei", await store.LoadAsync("token"));
+        Assert.Equal("in-der-datei", await store.LoadAsync("token", _ct));
         Assert.True(store.IsFileFallback);
     }
 
@@ -123,13 +134,27 @@ public sealed class SecretStoreTests : IDisposable
         var file = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
         var primary = new SwitchableStore { Down = true };
         var store = new FallbackSecretStore(primary, file);
-        await store.StoreAsync("token", "alt");
+        await store.StoreAsync("token", "alt", _ct);
 
         primary.Down = false;
-        await store.StoreAsync("token", "neu");
+        await store.StoreAsync("token", "neu", _ct);
 
-        Assert.Null(await file.LoadAsync("token"));
-        Assert.Equal("neu", await store.LoadAsync("token"));
+        Assert.Null(await file.LoadAsync("token", _ct));
+        Assert.Equal("neu", await store.LoadAsync("token", _ct));
+    }
+
+    [Fact]
+    public async Task RemoveAsync_PrimaryFaelltAus_RaeumtDieDateiAufUndMeldetDenFehler()
+    {
+        var file = new FileSecretStore(Path.Combine(_folder, "secrets.json"));
+        var primary = new SwitchableStore();
+        var store = new FallbackSecretStore(primary, file);
+        await file.StoreAsync("token", "in-der-datei", _ct);
+        primary.Down = true;
+
+        await Assert.ThrowsAsync<SecretStoreException>(() => store.RemoveAsync("token", _ct));
+
+        Assert.Null(await file.LoadAsync("token", _ct));
     }
 
     private sealed class ReversingProtector : IBlobProtector
@@ -154,17 +179,17 @@ public sealed class SecretStoreTests : IDisposable
 
         public bool IsFileFallback => false;
 
-        public Task<string?> LoadAsync(string key) =>
+        public Task<string?> LoadAsync(string key, CancellationToken cancellationToken) =>
             Down ? throw new SecretStoreException("kein Dienst") : Task.FromResult(_values.GetValueOrDefault(key));
 
-        public Task StoreAsync(string key, string value)
+        public Task StoreAsync(string key, string value, CancellationToken cancellationToken)
         {
             Check();
             _values[key] = value;
             return Task.CompletedTask;
         }
 
-        public Task RemoveAsync(string key)
+        public Task RemoveAsync(string key, CancellationToken cancellationToken)
         {
             Check();
             _values.Remove(key);

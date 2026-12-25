@@ -18,7 +18,13 @@ internal static class AccountInfrastructureExtensions
         return services;
     }
 
-    /// <summary>Keine Weiterleitungen: das Token geht nur an die Adresse, die der Nutzer bestaetigt hat.</summary>
+    /// <summary>
+    /// Keine Weiterleitungen: das Token geht nur an die Adresse, die der Nutzer bestaetigt hat. Bei HTTP verbindet
+    /// <see cref="PrivateAddressConnector"/> nur zu den geprueften privaten Adressen.
+    /// </summary>
     private static HttpClient CreateClient() =>
-        new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
+        new(new SocketsHttpHandler { AllowAutoRedirect = false, ConnectCallback = PrivateAddressConnector.ConnectAsync })
+        {
+            Timeout = TimeSpan.FromSeconds(30),
+        };
 }

@@ -16,12 +16,12 @@ internal sealed class FileSecretStore(string filePath) : ISecretStore, IDisposab
 
     public void Dispose() => _gate.Dispose();
 
-    public async Task<string?> LoadAsync(string key)
+    public async Task<string?> LoadAsync(string key, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync();
+        await _gate.WaitAsync(cancellationToken);
         try
         {
-            return (await ReadAllAsync()).GetValueOrDefault(key);
+            return (await ReadAllAsync(cancellationToken)).GetValueOrDefault(key);
         }
         finally
         {
@@ -29,14 +29,14 @@ internal sealed class FileSecretStore(string filePath) : ISecretStore, IDisposab
         }
     }
 
-    public async Task StoreAsync(string key, string value)
+    public async Task StoreAsync(string key, string value, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync();
+        await _gate.WaitAsync(cancellationToken);
         try
         {
-            var all = await ReadAllAsync();
+            var all = await ReadAllAsync(cancellationToken);
             all[key] = value;
-            await WriteAllAsync(all);
+            await WriteAllAsync(all, cancellationToken);
         }
         finally
         {
@@ -44,15 +44,15 @@ internal sealed class FileSecretStore(string filePath) : ISecretStore, IDisposab
         }
     }
 
-    public async Task RemoveAsync(string key)
+    public async Task RemoveAsync(string key, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync();
+        await _gate.WaitAsync(cancellationToken);
         try
         {
-            var all = await ReadAllAsync();
+            var all = await ReadAllAsync(cancellationToken);
             if (all.Remove(key))
             {
-                await WriteAllAsync(all);
+                await WriteAllAsync(all, cancellationToken);
             }
         }
         finally
@@ -61,7 +61,7 @@ internal sealed class FileSecretStore(string filePath) : ISecretStore, IDisposab
         }
     }
 
-    private async Task<Dictionary<string, string>> ReadAllAsync()
+    private async Task<Dictionary<string, string>> ReadAllAsync(CancellationToken cancellationToken)
     {
         if (!File.Exists(filePath))
         {
@@ -70,7 +70,7 @@ internal sealed class FileSecretStore(string filePath) : ISecretStore, IDisposab
 
         try
         {
-            var json = await File.ReadAllTextAsync(filePath);
+            var json = await File.ReadAllTextAsync(filePath, cancellationToken);
             return JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? [];
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
@@ -80,7 +80,7 @@ internal sealed class FileSecretStore(string filePath) : ISecretStore, IDisposab
         }
     }
 
-    private async Task WriteAllAsync(Dictionary<string, string> all)
+    private async Task WriteAllAsync(Dictionary<string, string> all, CancellationToken cancellationToken)
     {
         var temp = filePath + ".tmp";
         try
@@ -93,8 +93,8 @@ internal sealed class FileSecretStore(string filePath) : ISecretStore, IDisposab
 
             await using (var stream = new FileStream(temp, CreateOptions()))
             {
-                await JsonSerializer.SerializeAsync(stream, all);
-                await stream.FlushAsync();
+                await JsonSerializer.SerializeAsync(stream, all, cancellationToken: cancellationToken);
+                await stream.FlushAsync(cancellationToken);
             }
 
             File.Move(temp, filePath, overwrite: true);

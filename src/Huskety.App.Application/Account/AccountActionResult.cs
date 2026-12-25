@@ -16,5 +16,8 @@ public enum AccountActionResult
 
     Locked,
 
+    /// <summary>Der Server verlangt zuerst einen Passwortwechsel, bevor andere Aktionen moeglich sind.</summary>
+    PasswordChangeRequired,
+
     Failed,
 }

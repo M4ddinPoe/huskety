@@ -57,7 +57,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     {
         await GuardAsync(async token =>
         {
-            await _account.InitializeAsync();
+            await _account.InitializeAsync(token);
             State = _account.State;
             if (State == AccountState.SignedIn)
             {
