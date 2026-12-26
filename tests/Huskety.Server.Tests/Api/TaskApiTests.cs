@@ -59,6 +59,19 @@ public sealed class TaskApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Post_UnbekanntesFeld_LiefertBadRequestUndLegtNichtsAn()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        using var content = new StringContent("""{"title":"x","sortOrdr":3}""", System.Text.Encoding.UTF8, "application/json");
+
+        var response = await server.Anna.PostAsync(ApiRoutes.Tasks, content, _ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var page = await server.Anna.GetApiAsync(ApiRoutes.Tasks).ReadAsync<Page<TaskResponse>>();
+        Assert.Empty(page.Items);
+    }
+
+    [Fact]
     public async Task Post_TitelUndNotizUeberGrenzen_LiefertBadRequest()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);

@@ -37,12 +37,13 @@ public sealed class OpenApiTests
     {
         var served = await ServedAsync();
         var path = RepoFile();
-        if (Environment.GetEnvironmentVariable(_updateVariable) == "1" || !File.Exists(path))
+        if (Environment.GetEnvironmentVariable(_updateVariable) == "1")
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             await File.WriteAllTextAsync(path, served.ToJsonString(_pretty) + "\n", _ct);
         }
 
+        Assert.True(File.Exists(path), $"docs/openapi/v1.json is missing. Generate it with {_updateVariable}=1 and commit the file.");
         var stored = JsonNode.Parse(await File.ReadAllTextAsync(path, _ct));
 
         Assert.True(

@@ -41,6 +41,22 @@ public sealed class FolderAndListApiTests(PostgresFixture postgres)
         Assert.Equal(ProblemTypes.AlreadyExists, await second.ProblemTypeAsync());
     }
 
+    [Fact]
+    public async Task Post_GleichzeitigMitDerselbenId_LegtGenauEinenAnUndMeldetDenRestAlsConflict()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var id = Guid.NewGuid();
+        var requests = Enumerable.Range(0, 12).Select(index =>
+            Task.Run(() => server.Anna.PostAsJsonAsync(ApiRoutes.Folders, new CreateFolderRequest(id, $"Ordner {index}", null), _ct), _ct));
+
+        var responses = await Task.WhenAll(requests);
+
+        Assert.Equal(1, responses.Count(response => response.StatusCode == HttpStatusCode.Created));
+        Assert.Equal(responses.Length - 1, responses.Count(response => response.StatusCode == HttpStatusCode.Conflict));
+        var page = await server.Anna.GetApiAsync(ApiRoutes.Folders).ReadAsync<Page<FolderResponse>>();
+        Assert.Single(page.Items);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

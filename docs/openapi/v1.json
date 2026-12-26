@@ -11,9 +11,6 @@
         "tags": [
           "Huskety.Server.Api"
         ],
-        "security": [
-          {}
-        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -25,7 +22,10 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/setup/status": {
@@ -33,23 +33,20 @@
         "tags": [
           "SetupEndpoints"
         ],
-        "security": [
-          {}
-        ],
         "responses": {
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/setup": {
       "post": {
         "tags": [
           "SetupEndpoints"
-        ],
-        "security": [
-          {}
         ],
         "requestBody": {
           "content": {
@@ -65,16 +62,16 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/auth/login": {
       "post": {
         "tags": [
           "AuthEndpoints"
-        ],
-        "security": [
-          {}
         ],
         "requestBody": {
           "content": {
@@ -90,7 +87,10 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/auth/change-password": {
@@ -1074,7 +1074,8 @@
               "string"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "AccountResponse": {
         "required": [
@@ -1092,7 +1093,8 @@
           "effectiveTimeZone": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "ChangePasswordRequest": {
         "required": [
@@ -1107,7 +1109,8 @@
           "newPassword": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "CreateFolderRequest": {
         "required": [
@@ -1137,7 +1140,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "CreateListRequest": {
         "required": [
@@ -1186,7 +1190,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "CreateTaskRequest": {
         "required": [
@@ -1253,7 +1258,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "FolderPatchRequest": {
         "type": "object",
@@ -1273,7 +1279,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "FolderResponse": {
         "required": [
@@ -1308,7 +1315,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -1355,7 +1363,8 @@
               }
             }
           }
-        }
+        },
+        "additionalProperties": false
       },
       "InfoResponse": {
         "required": [
@@ -1379,7 +1388,8 @@
             ],
             "format": "int32"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "ListPatchRequest": {
         "type": "object",
@@ -1418,7 +1428,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "ListResponse": {
         "required": [
@@ -1475,7 +1486,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "LoginRequest": {
         "required": [
@@ -1496,7 +1508,8 @@
               "string"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "PageOfFolderResponse": {
         "required": [
@@ -1517,7 +1530,8 @@
               "string"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "PageOfListResponse": {
         "required": [
@@ -1538,7 +1552,8 @@
               "string"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "PageOfTaskResponse": {
         "required": [
@@ -1559,7 +1574,8 @@
               "string"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "ProblemDetails": {
         "type": "object",
@@ -1597,7 +1613,8 @@
               "string"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       "SetupRequest": {
         "required": [
@@ -1616,7 +1633,8 @@
           "password": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "TaskPatchRequest": {
         "type": "object",
@@ -1673,7 +1691,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "TaskResponse": {
         "required": [
@@ -1748,7 +1767,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

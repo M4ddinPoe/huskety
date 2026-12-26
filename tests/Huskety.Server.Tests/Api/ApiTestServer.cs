@@ -27,9 +27,9 @@ internal sealed class ApiTestServer : IAsyncDisposable
 
     public IServiceProvider Services => _factory.Services;
 
-    public static async Task<ApiTestServer> StartAsync(PostgresFixture postgres)
+    public static async Task<ApiTestServer> StartAsync(PostgresFixture postgres, TimeProvider? clock = null)
     {
-        var factory = new TestServerFactory(await postgres.CreateDatabaseAsync(), useRealBootstrap: true);
+        var factory = new TestServerFactory(await postgres.CreateDatabaseAsync(), useRealBootstrap: true) { Clock = clock };
         using var anonymous = factory.CreateClient();
         await AddUsersAsync(factory, "anna", "bert");
         return new ApiTestServer(factory, await SignInAsync(factory, "anna"), await SignInAsync(factory, "bert"));

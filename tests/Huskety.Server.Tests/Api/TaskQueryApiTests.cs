@@ -10,9 +10,11 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
 {
     private static readonly CancellationToken _ct = TestContext.Current.CancellationToken;
 
-    private static string Today => DateTime.UtcNow.ToString("yyyy-MM-dd");
+    private static readonly TimeProvider _clock = new FixedTimeProvider();
 
-    private static string Offset(int days) => DateTime.UtcNow.AddDays(days).ToString("yyyy-MM-dd");
+    private static string Today => Offset(0);
+
+    private static string Offset(int days) => _clock.GetUtcNow().UtcDateTime.AddDays(days).ToString("yyyy-MM-dd");
 
     private static async Task<TaskResponse> AddAsync(HttpClient client, string title, string? due, bool done = false, string? time = null)
     {
@@ -29,7 +31,7 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
     [Fact]
     public async Task Get_DueToday_LiefertHeuteUndUeberfaelligeOffeneAufgaben()
     {
-        await using var server = await ApiTestServer.StartAsync(postgres);
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
         await AddAsync(server.Anna, "gestern", Offset(-1));
         await AddAsync(server.Anna, "heute", Today);
         await AddAsync(server.Anna, "morgen", Offset(1));
@@ -42,7 +44,7 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
     [Fact]
     public async Task Get_DueOverdue_LiefertNurUeberfaelligeOhneHeutigeOhneUhrzeit()
     {
-        await using var server = await ApiTestServer.StartAsync(postgres);
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
         await AddAsync(server.Anna, "gestern", Offset(-1));
         await AddAsync(server.Anna, "heute ohne Zeit", Today);
         await AddAsync(server.Anna, "heute Mitternacht", Today, time: "00:00");
@@ -51,6 +53,7 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
         var titles = await TitlesAsync(server.Anna, "?due=overdue");
 
         Assert.Contains("gestern", titles);
+        Assert.Contains("heute Mitternacht", titles);
         Assert.DoesNotContain("heute ohne Zeit", titles);
         Assert.DoesNotContain("heute spaet", titles);
     }
@@ -58,9 +61,9 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
     [Fact]
     public async Task Get_DueToday_RechnetInDerZeitzoneDesKontos()
     {
-        await using var server = await ApiTestServer.StartAsync(postgres);
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
         const string zone = "Pacific/Kiritimati";
-        var localToday = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(zone)).Date;
+        var localToday = TimeZoneInfo.ConvertTime(_clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(zone)).Date;
         await server.Anna.PatchJsonAsync(ApiRoutes.Account, $$"""{"timeZone":"{{zone}}"}""");
         await AddAsync(server.Anna, "lokal heute", localToday.ToString("yyyy-MM-dd"));
         await AddAsync(server.Anna, "lokal morgen", localToday.AddDays(1).ToString("yyyy-MM-dd"));
@@ -73,7 +76,7 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
     [Fact]
     public async Task Get_FilterListeUndEingang_TrenntAufgabenNachListe()
     {
-        await using var server = await ApiTestServer.StartAsync(postgres);
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
         var list = await server.Anna.NewListAsync("Liste");
         await server.Anna.NewTaskAsync("in Liste", list.Id);
         await server.Anna.NewTaskAsync("im Eingang");
@@ -90,7 +93,7 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
     [InlineData("?cursor=%25%25")]
     public async Task Get_UngueltigeAbfrage_LiefertBadRequest(string query)
     {
-        await using var server = await ApiTestServer.StartAsync(postgres);
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
 
         var response = await server.Anna.GetApiAsync($"{ApiRoutes.Tasks}{query}");
 
@@ -101,7 +104,7 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
     [Fact]
     public async Task Get_MitCursor_BlaettertDurchAlleAufgabenOhneDoppelte()
     {
-        await using var server = await ApiTestServer.StartAsync(postgres);
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
         for (var index = 0; index < 5; index++)
         {
             await server.Anna.NewTaskAsync($"Aufgabe {index}");
@@ -127,7 +130,7 @@ public sealed class TaskQueryApiTests(PostgresFixture postgres)
     [Fact]
     public async Task Get_LimitUeber500_WirdAuf500Begrenzt()
     {
-        await using var server = await ApiTestServer.StartAsync(postgres);
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
         await server.Anna.NewTaskAsync("Eins");
 
         var response = await server.Anna.GetApiAsync($"{ApiRoutes.Tasks}?limit=100000");
