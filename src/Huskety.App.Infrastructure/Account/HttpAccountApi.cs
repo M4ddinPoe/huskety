@@ -1,0 +1,138 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Huskety.App.Application.Abstractions;
+using Huskety.Contracts;
+
+namespace Huskety.App.Infrastructure.Account;
+
+/// <summary>REST-Client fuer die Konto-Endpunkte. Fehler werden anhand von Status und Problem-<c>type</c> uebersetzt, nie anhand des Textes.</summary>
+internal sealed class HttpAccountApi(HttpClient http) : IAccountApi
+{
+    public Task<ApiResult<InfoResponse>> GetInfoAsync(Uri server, CancellationToken cancellationToken) =>
+        SendAsync<InfoResponse>(server, HttpMethod.Get, ApiRoutes.Info, null, null, cancellationToken);
+
+    public Task<ApiResult<LoginResponse>> LoginAsync(Uri server, LoginRequest request, CancellationToken cancellationToken) =>
+        SendAsync<LoginResponse>(server, HttpMethod.Post, ApiRoutes.Login, null, request, cancellationToken);
+
+    public Task<ApiResult<bool>> LogoutAsync(Uri server, string token, CancellationToken cancellationToken) =>
+        SendEmptyAsync(server, HttpMethod.Post, ApiRoutes.Logout, token, null, cancellationToken);
+
+    public Task<ApiResult<bool>> ChangePasswordAsync(
+        Uri server, string token, ChangePasswordRequest request, CancellationToken cancellationToken) =>
+        SendEmptyAsync(server, HttpMethod.Post, ApiRoutes.ChangePassword, token, request, cancellationToken);
+
+    public async Task<ApiResult<IReadOnlyList<SessionResponse>>> ListSessionsAsync(
+        Uri server, string token, CancellationToken cancellationToken)
+    {
+        var result = await SendAsync<List<SessionResponse>>(server, HttpMethod.Get, ApiRoutes.Sessions, token, null, cancellationToken);
+        return new ApiResult<IReadOnlyList<SessionResponse>>(result.Value, result.Failure, result.RetryAfter);
+    }
+
+    public Task<ApiResult<bool>> EndSessionAsync(Uri server, string token, Guid sessionId, CancellationToken cancellationToken) =>
+        SendEmptyAsync(server, HttpMethod.Delete, ApiRoutes.Sessions + "/" + sessionId.ToString("D"), token, null, cancellationToken);
+
+    private async Task<ApiResult<bool>> SendEmptyAsync(
+        Uri server, HttpMethod method, string path, string? token, object? body, CancellationToken cancellationToken)
+    {
+        var result = await SendAsync<object>(server, method, path, token, body, cancellationToken);
+        return new ApiResult<bool>(result.IsSuccess, result.Failure, result.RetryAfter);
+    }
+
+    private async Task<ApiResult<T>> SendAsync<T>(
+        Uri server, HttpMethod method, string path, string? token, object? body, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(method, new Uri(server, path));
+        if (token is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(body, body.GetType(), options: JsonSerializerOptions.Web);
+        }
+
+        try
+        {
+            using var response = await http.SendAsync(request, cancellationToken);
+            return response.IsSuccessStatusCode
+                ? await ReadSuccessAsync<T>(response, cancellationToken)
+                : await ReadFailureAsync<T>(response, cancellationToken);
+        }
+        catch (Exception exception) when (IsNetworkFailure(exception, cancellationToken))
+        {
+            return new ApiResult<T>(default, ApiFailure.Network);
+        }
+    }
+
+    /// <summary>Ein Zeitlimit des HttpClient zaehlt als Netzfehler, ein vom Aufrufer angeforderter Abbruch nicht: er wird weitergereicht.</summary>
+    private static bool IsNetworkFailure(Exception exception, CancellationToken cancellationToken) =>
+        exception is HttpRequestException
+        || (exception is TaskCanceledException && !cancellationToken.IsCancellationRequested);
+
+    /// <summary>
+    /// Die leeren Endpunkte (<c>T = object</c>) brauchen keinen Koerper. Alle anderen muessen gueltiges JSON liefern;
+    /// 204 oder ein kaputter Koerper ist ein Fehler des Servers (<see cref="ApiFailure.Other"/>), kein Netzfehler.
+    /// </summary>
+    private static async Task<ApiResult<T>> ReadSuccessAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (typeof(T) == typeof(object))
+        {
+            return new ApiResult<T>(default, ApiFailure.None);
+        }
+
+        try
+        {
+            var value = response.StatusCode == HttpStatusCode.NoContent
+                ? default
+                : await response.Content.ReadFromJsonAsync<T>(JsonSerializerOptions.Web, cancellationToken);
+            return value is null ? new ApiResult<T>(default, ApiFailure.Other) : new ApiResult<T>(value, ApiFailure.None);
+        }
+        catch (Exception exception) when (exception is JsonException or NotSupportedException)
+        {
+            return new ApiResult<T>(default, ApiFailure.Other);
+        }
+    }
+
+    private static async Task<ApiResult<T>> ReadFailureAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        var type = await ProblemTypeAsync(response, cancellationToken);
+        var failure = (response.StatusCode, type) switch
+        {
+            (_, ProblemTypes.LoginLocked) or (HttpStatusCode.TooManyRequests, _) => ApiFailure.Locked,
+            (_, ProblemTypes.InvalidCredentials) => ApiFailure.InvalidCredentials,
+            (HttpStatusCode.Forbidden, ProblemTypes.PasswordChangeRequired) => ApiFailure.PasswordChangeRequired,
+            (HttpStatusCode.Unauthorized, _) => ApiFailure.Unauthorized,
+            (HttpStatusCode.NotFound, _) => ApiFailure.NotFound,
+            (HttpStatusCode.BadRequest, _) => ApiFailure.Validation,
+            _ => ApiFailure.Other,
+        };
+        return new ApiResult<T>(default, failure, RetryAfter(response));
+    }
+
+    private static async Task<string?> ProblemTypeAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("type", out var type)
+                && type.ValueKind == JsonValueKind.String
+                    ? type.GetString()
+                    : null;
+        }
+        catch (Exception exception) when (exception is JsonException or IOException or HttpRequestException)
+        {
+            return null;
+        }
+    }
+
+    private static TimeSpan? RetryAfter(HttpResponseMessage response)
+    {
+        var seconds = response.Headers.RetryAfter?.Delta?.TotalSeconds;
+        return seconds is { } value ? TimeSpan.FromSeconds(value) : null;
+    }
+}

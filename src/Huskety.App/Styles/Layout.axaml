@@ -461,6 +461,23 @@
     <Style Selector="Border.appBanner Grid">
         <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
     </Style>
+    <Style Selector="Border.noticeBanner">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingBanner}" />
+    </Style>
+    <Style Selector="Border.noticeBanner.error">
+        <Setter Property="Background" Value="{DynamicResource DangerSubtleBrush}" />
+    </Style>
+    <Style Selector="Border.noticeBanner Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="Border.noticeBanner Button">
+        <Setter Property="Margin" Value="{StaticResource MarginBannerAction}" />
+    </Style>
+    <Style Selector="StackPanel.accountSection Grid.deviceRow">
+        <Setter Property="Margin" Value="{StaticResource MarginBanner}" />
+    </Style>
     <Style Selector="StackPanel.appSettings">
         <Setter Property="Width" Value="{StaticResource SizeAppSettings}" />
         <Setter Property="HorizontalAlignment" Value="Left" />

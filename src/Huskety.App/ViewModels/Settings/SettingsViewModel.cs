@@ -16,16 +16,17 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private LanguageChoice _selectedLanguage;
 
-    public SettingsViewModel(ILanguageSettings settings, ThemeSettingsViewModel theme)
-        : this(settings, LanguageCatalog.Available(), theme)
+    public SettingsViewModel(ILanguageSettings settings, ThemeSettingsViewModel theme, AccountViewModel? account = null)
+        : this(settings, LanguageCatalog.Available(), theme, account)
     {
     }
 
     public SettingsViewModel(ILanguageSettings settings, IReadOnlyList<string> languages,
-        ThemeSettingsViewModel? theme = null)
+        ThemeSettingsViewModel? theme = null, AccountViewModel? account = null)
     {
         _settings = settings;
         Theme = theme;
+        Account = account;
         Languages =
         [
             new LanguageChoice(null, Strings.LanguageSystem),
@@ -43,6 +44,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     public ThemeSettingsViewModel? Theme { get; }
 
     public bool HasTheme => Theme is not null;
+
+    /// <summary>Der Bereich "Konto"; null, wenn die App ohne ihn zusammengesetzt wurde.</summary>
+    public AccountViewModel? Account { get; }
+
+    public bool HasAccount => Account is not null;
 
     [RelayCommand]
     private void Toggle() => IsOpen = !IsOpen;

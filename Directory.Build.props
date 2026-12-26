@@ -9,5 +9,7 @@
     <WarningsAsErrors>$(WarningsAsErrors);NU1903</WarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Zentrale Version von App und Server; beim Release wird sie aus dem Tag gesetzt. -->
+    <Version>0.1.0</Version>
   </PropertyGroup>
 </Project>

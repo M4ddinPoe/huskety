@@ -137,6 +137,15 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `appSettings` (US-314): App-Einstellungen (nicht die einer Liste) als `panel` ueber der gesamten Inhaltsflaeche, `headline`,
   darunter `sectionTitle` und Auswahlfeld. Aktuell nur die Sprache: "Systemsprache" plus jede vorhandene Sprache
   in ihrem eigenen Namen. Breite 420, am Smartphone volle Breite. Die Wahl wirkt sofort und gilt pro Geraet.
+- `accountSection` (US-403): Bereich "Konto" in den App-Einstellungen, gebaut aus vorhandenen Bausteinen:
+  `sectionTitle`, `fieldLabel`, Eingabefelder (`TextBox`), `primary`- und `secondary`-Knoepfe. Ohne Anmeldung:
+  Hinweis zum lokalen Modus, Serveradresse, Name, Passwort, Geraetename, "Anmelden". Angemeldet: "Angemeldet als
+  Name auf Server", Passwort aendern und die Geraeteliste (Name, zuletzt genutzt, `iconButton` zum Abmelden).
+  Der lokale Modus ist ein gueltiger Zustand, beim ersten Start gibt es keinen Dialog.
+- `noticeBanner` (US-403): Hinweisleiste mit Symbol, Text und optionaler Aktion, Radius 12. Hintergrund `AccentSubtle`
+  fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
+  mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
+  auf die Dateiablage des Tokens (Linux ohne Secret Service).
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.

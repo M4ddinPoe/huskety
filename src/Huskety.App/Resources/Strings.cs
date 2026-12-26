@@ -233,6 +233,72 @@ public static class Strings
 
     public static string SettingsShortcuts => Get(nameof(SettingsShortcuts));
 
+    public static string AccountTitle => Get(nameof(AccountTitle));
+
+    public static string AccountLocalMode => Get(nameof(AccountLocalMode));
+
+    public static string AccountServer => Get(nameof(AccountServer));
+
+    public static string AccountUserName => Get(nameof(AccountUserName));
+
+    public static string AccountPassword => Get(nameof(AccountPassword));
+
+    public static string AccountDeviceName => Get(nameof(AccountDeviceName));
+
+    public static string AccountSignIn => Get(nameof(AccountSignIn));
+
+    public static string AccountSignOut => Get(nameof(AccountSignOut));
+
+    public static string AccountSignedInAs => Get(nameof(AccountSignedInAs));
+
+    public static string AccountConfirmHttp => Get(nameof(AccountConfirmHttp));
+
+    public static string AccountConfirmHttpButton => Get(nameof(AccountConfirmHttpButton));
+
+    public static string AccountFileFallback => Get(nameof(AccountFileFallback));
+
+    public static string AccountErrorAddress => Get(nameof(AccountErrorAddress));
+
+    public static string AccountErrorInsecure => Get(nameof(AccountErrorInsecure));
+
+    public static string AccountErrorUnreachable => Get(nameof(AccountErrorUnreachable));
+
+    public static string AccountErrorAppTooOld => Get(nameof(AccountErrorAppTooOld));
+
+    public static string AccountErrorCredentials => Get(nameof(AccountErrorCredentials));
+
+    public static string AccountErrorLocked => Get(nameof(AccountErrorLocked));
+
+    public static string AccountErrorFailed => Get(nameof(AccountErrorFailed));
+
+    public static string AccountPasswordChangeRequired => Get(nameof(AccountPasswordChangeRequired));
+
+    public static string AccountChangePassword => Get(nameof(AccountChangePassword));
+
+    public static string AccountCurrentPassword => Get(nameof(AccountCurrentPassword));
+
+    public static string AccountNewPassword => Get(nameof(AccountNewPassword));
+
+    public static string AccountPasswordChanged => Get(nameof(AccountPasswordChanged));
+
+    public static string AccountPasswordRejected => Get(nameof(AccountPasswordRejected));
+
+    public static string AccountDevices => Get(nameof(AccountDevices));
+
+    public static string AccountThisDevice => Get(nameof(AccountThisDevice));
+
+    public static string AccountLastUsed => Get(nameof(AccountLastUsed));
+
+    public static string AccountSignOutDevice => Get(nameof(AccountSignOutDevice));
+
+    public static string AccountOffline => Get(nameof(AccountOffline));
+
+    public static string AccountActionFailed => Get(nameof(AccountActionFailed));
+
+    public static string SessionExpiredTitle => Get(nameof(SessionExpiredTitle));
+
+    public static string SessionExpiredDetail => Get(nameof(SessionExpiredDetail));
+
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 

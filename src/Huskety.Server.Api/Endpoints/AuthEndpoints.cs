@@ -14,7 +14,36 @@ internal static class AuthEndpoints
         endpoints.MapPost(ApiRoutes.Login, LoginAsync);
         endpoints.MapPost(ApiRoutes.ChangePassword, ChangePasswordAsync).RequireAuthorization(ApiPolicies.Session);
         endpoints.MapGet(ApiRoutes.Me, Me).RequireAuthorization(ApiPolicies.User);
+        endpoints.MapGet(ApiRoutes.Sessions, ListSessionsAsync).RequireAuthorization(ApiPolicies.User);
+        endpoints.MapDelete(ApiRoutes.SessionById, EndSessionAsync).RequireAuthorization(ApiPolicies.User);
+        endpoints.MapPost(ApiRoutes.Logout, LogoutAsync).RequireAuthorization(ApiPolicies.Session);
         return endpoints;
+    }
+
+    private static async Task<IResult> ListSessionsAsync(
+        ClaimsPrincipal user, ISessionManagementUseCase useCase, CancellationToken cancellationToken)
+    {
+        var list = await useCase.ListAsync(user.UserId() ?? Guid.Empty, user.SessionIdOf(), cancellationToken);
+        return Results.Ok(list.Select(session => new SessionResponse(
+            session.Id, session.DeviceName, session.CreatedAt, session.LastUsedAt, session.Current)));
+    }
+
+    private static async Task<IResult> EndSessionAsync(
+        Guid id, ClaimsPrincipal user, ISessionManagementUseCase useCase, CancellationToken cancellationToken)
+    {
+        var ended = await useCase.EndAsync(user.UserId() ?? Guid.Empty, id, cancellationToken);
+        return ended ? Results.NoContent() : Results.NotFound();
+    }
+
+    private static async Task<IResult> LogoutAsync(
+        ClaimsPrincipal user, ISessionManagementUseCase useCase, CancellationToken cancellationToken)
+    {
+        if (user.SessionIdOf() is { } sessionId)
+        {
+            await useCase.EndAsync(user.UserId() ?? Guid.Empty, sessionId, cancellationToken);
+        }
+
+        return Results.NoContent();
     }
 
     private static async Task<IResult> LoginAsync(
@@ -26,6 +55,7 @@ internal static class AuthEndpoints
         var outcome = await useCase.LoginAsync(
             request.UserName ?? string.Empty,
             request.Password ?? string.Empty,
+            request.DeviceName,
             cancellationToken);
         if (outcome.RetryAfter is { } retryAfter)
         {

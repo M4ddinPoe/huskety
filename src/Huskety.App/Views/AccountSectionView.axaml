@@ -1,0 +1,105 @@
+<UserControl
+    x:Class="Huskety.App.Views.AccountSectionView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Settings"
+    x:DataType="vm:AccountViewModel">
+    <StackPanel Classes="fields accountSection">
+        <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.AccountTitle}" />
+        <StackPanel Classes="fields" IsVisible="{Binding IsSignedOut}">
+            <TextBlock
+                Classes="meta"
+                Text="{x:Static res:Strings.AccountLocalMode}"
+                TextWrapping="Wrap" />
+            <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccountServer}" />
+            <TextBox Text="{Binding ServerAddress}" />
+            <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccountUserName}" />
+            <TextBox Text="{Binding UserName}" />
+            <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccountPassword}" />
+            <TextBox PasswordChar="*" Text="{Binding Password}" />
+            <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccountDeviceName}" />
+            <TextBox MaxLength="100" Text="{Binding DeviceName}" />
+            <StackPanel Classes="inline" IsVisible="{Binding NeedsConfirmation}">
+                <Button
+                    Classes="danger"
+                    Command="{Binding ConfirmInsecureCommand}"
+                    Content="{x:Static res:Strings.AccountConfirmHttpButton}" />
+                <Button
+                    Classes="secondary"
+                    Command="{Binding CancelConfirmationCommand}"
+                    Content="{x:Static res:Strings.Cancel}" />
+            </StackPanel>
+            <Button
+                Classes="primary"
+                Command="{Binding SignInCommand}"
+                Content="{x:Static res:Strings.AccountSignIn}"
+                IsEnabled="{Binding !IsBusy}" />
+        </StackPanel>
+        <StackPanel Classes="fields" IsVisible="{Binding IsSignedIn}">
+            <TextBlock
+                Classes="body"
+                Text="{Binding SignedInText}"
+                TextWrapping="Wrap" />
+            <Border Classes="noticeBanner" IsVisible="{Binding ShowFileFallback}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Classes="body"
+                        Text="{x:Static res:Strings.AccountFileFallback}"
+                        TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+            <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.AccountChangePassword}" />
+            <TextBox
+                PasswordChar="*"
+                PlaceholderText="{x:Static res:Strings.AccountCurrentPassword}"
+                Text="{Binding CurrentPassword}" />
+            <TextBox
+                PasswordChar="*"
+                PlaceholderText="{x:Static res:Strings.AccountNewPassword}"
+                Text="{Binding NewPassword}" />
+            <Button
+                Classes="secondary"
+                Command="{Binding ChangePasswordCommand}"
+                Content="{x:Static res:Strings.AccountChangePassword}" />
+            <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.AccountDevices}" />
+            <ItemsControl ItemsSource="{Binding Devices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DeviceItemViewModel">
+                        <Grid Classes="deviceRow" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="itemTitle" Text="{Binding Name}" />
+                                <TextBlock Classes="meta" Text="{Binding Detail}" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                Classes="iconButton"
+                                Command="{Binding $parent[ItemsControl].((vm:AccountViewModel)DataContext).EndDeviceCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{x:Static res:Strings.AccountSignOutDevice}">
+                                <lucide:LucideIcon Classes="glyph" Kind="LogOut" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button
+                Classes="secondary"
+                Command="{Binding SignOutCommand}"
+                Content="{x:Static res:Strings.AccountSignOut}" />
+        </StackPanel>
+        <Border Classes="noticeBanner error" IsVisible="{Binding HasMessage}">
+            <Grid ColumnDefinitions="Auto,*">
+                <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="body"
+                    Text="{Binding Message}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>
