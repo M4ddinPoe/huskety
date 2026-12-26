@@ -81,11 +81,42 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
 
         await db.SaveChangesAsync(cancellationToken);
         await expired.ExecuteDeleteAsync(cancellationToken);
+        foreach (var entry in highest)
+        {
+            await RenumberAsync(entry.Owner, entry.Number, cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
     }
 
     public Task<int> ForgetChangesAsync(DateTimeOffset appliedBefore, CancellationToken cancellationToken) =>
         db.AppliedChanges.Where(change => change.AppliedAt < appliedBefore).ExecuteDeleteAsync(cancellationToken);
+
+    /// <summary>
+    /// Gibt allen Eintraegen mit Nummern bis <paramref name="upTo"/> neue, hoehere Nummern. Danach liegt jeder vorhandene
+    /// Eintrag ueber dem Stichtag: Wer von vorn abholt, kommt nie unter den Stichtag und bekommt kein zweites Reset.
+    /// </summary>
+    private async Task RenumberAsync(Guid ownerId, long upTo, CancellationToken cancellationToken)
+    {
+        await MarkAsync(db.Folders, ownerId, upTo, cancellationToken);
+        await MarkAsync(db.Lists, ownerId, upTo, cancellationToken);
+        await MarkAsync(db.Tasks, ownerId, upTo, cancellationToken);
+        await MarkAsync(db.Tombstones, ownerId, upTo, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task MarkAsync<T>(DbSet<T> set, Guid ownerId, long upTo, CancellationToken cancellationToken)
+        where T : class
+    {
+        var rows = await set
+            .Where(item => EF.Property<Guid>(item, "OwnerId") == ownerId && EF.Property<long>(item, _number) <= upTo)
+            .ToListAsync(cancellationToken);
+        foreach (var row in rows)
+        {
+            // Der Wert -1 gilt nur bis zum Speichern: dort vergibt ChangeNumbers die neue Nummer.
+            db.Entry(row).Property<long>(_number).CurrentValue = -1;
+        }
+    }
 
     private static async Task<List<SyncEntry>> PageAsync<T>(
         IQueryable<T> set, Guid ownerId, long cursor, int take, CancellationToken cancellationToken)
