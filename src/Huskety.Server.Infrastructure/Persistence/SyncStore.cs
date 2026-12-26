@@ -92,24 +92,36 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
     /// </summary>
     private async Task RenumberAsync(Guid ownerId, long upTo, CancellationToken cancellationToken)
     {
-        await MarkAsync(db.Folders, ownerId, upTo, cancellationToken);
-        await MarkAsync(db.Lists, ownerId, upTo, cancellationToken);
-        await MarkAsync(db.Tasks, ownerId, upTo, cancellationToken);
-        await MarkAsync(db.Tombstones, ownerId, upTo, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
+        foreach (var table in new[] { "folders", "lists", "tasks", "tombstones" })
+        {
+            await RenumberTableAsync(table, ownerId, upTo, cancellationToken);
+        }
     }
 
-    private async Task MarkAsync<T>(DbSet<T> set, Guid ownerId, long upTo, CancellationToken cancellationToken)
-        where T : class
+    /// <summary>
+    /// Eine einzige SQL-Anweisung je Tabelle, ohne Entities zu laden: erhoeht den Zaehler des Kontos um die Zahl der
+    /// betroffenen Zeilen und vergibt die neuen Nummern in der alten Reihenfolge.
+    /// </summary>
+    private async Task RenumberTableAsync(string table, Guid ownerId, long upTo, CancellationToken cancellationToken)
     {
-        var rows = await set
-            .Where(item => EF.Property<Guid>(item, "OwnerId") == ownerId && EF.Property<long>(item, _number) <= upTo)
-            .ToListAsync(cancellationToken);
-        foreach (var row in rows)
-        {
-            // Der Wert -1 gilt nur bis zum Speichern: dort vergibt ChangeNumbers die neue Nummer.
-            db.Entry(row).Property<long>(_number).CurrentValue = -1;
-        }
+        // Tabellennamen sind feste Literale aus RenumberAsync, keine Eingaben.
+#pragma warning disable EF1002
+        await db.Database.ExecuteSqlRawAsync(
+            $$"""
+            WITH old AS (
+                SELECT ctid AS row_id, row_number() OVER (ORDER BY change_number) AS n
+                FROM {{table}} WHERE owner_id = {0} AND change_number <= {1}
+            ),
+            reserved AS (
+                UPDATE users SET "ChangeCounter" = "ChangeCounter" + (SELECT count(*) FROM old)
+                WHERE "Id" = {0} RETURNING "ChangeCounter" - (SELECT count(*) FROM old) AS start_number
+            )
+            UPDATE {{table}} AS target SET change_number = reserved.start_number + old.n
+            FROM old, reserved WHERE target.ctid = old.row_id
+            """,
+            [ownerId, upTo],
+            cancellationToken);
+#pragma warning restore EF1002
     }
 
     private async Task<int> PurgeAsync<T>(

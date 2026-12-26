@@ -34,6 +34,18 @@ public sealed class SyncPushReferenceTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Push_AufgabeMitListeSpaeterInDerSendung_WirdAbgelehnt()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var list = Guid.CreateVersion7();
+
+        var result = await server.Anna.PushAsync(
+            "geraet-a", TaskChange(Guid.CreateVersion7(), "listId", list), Change(SyncKinds.List, list, "name", "Neu", T0));
+
+        Assert.Equal(["unknownReference", null], result.Results.Select(item => item.Reason));
+    }
+
+    [Fact]
     public async Task Push_AufgabeMitGeloeschterListe_WirdAngewendet()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);

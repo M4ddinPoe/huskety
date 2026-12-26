@@ -64,7 +64,7 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
             return await PurgeAsync(kind, change, cancellationToken);
         }
 
-        var at = change.ChangedAt.ToUniversalTime().StorageTruncated();
+        var at = new DateTimeOffset(change.ChangedAt.UtcDateTime).StorageTruncated();
         return await kind.ApplyAsync(ownerId, change, at, device, cancellationToken);
     }
 

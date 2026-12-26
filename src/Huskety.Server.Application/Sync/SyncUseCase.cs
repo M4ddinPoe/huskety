@@ -27,6 +27,10 @@ internal sealed class SyncUseCase(IFolderStore folders, IListStore lists, ITaskS
         {
             errors.Add("changes", "Every change needs a changeId, an id and a changedAt.");
         }
+        else if (request.Changes.Any(change => !InStorageRange(change.ChangedAt)))
+        {
+            errors.Add("changes", "Every changedAt must lie within the years 0002 to 9998 (UTC).");
+        }
 
         if (errors.Any)
         {
@@ -40,6 +44,10 @@ internal sealed class SyncUseCase(IFolderStore folders, IListStore lists, ITaskS
         await transaction.CommitAsync(cancellationToken);
         return TodoResults.Ok(new PushResponse(results));
     }
+
+    /// <summary>Eine Tagesspanne Abstand zu den Grenzen: Umrechnung nach UTC und Kuerzen koennen so nicht ueberlaufen.</summary>
+    private static bool InStorageRange(DateTimeOffset value) =>
+        value.UtcTicks > TimeSpan.TicksPerDay && value.UtcTicks < DateTime.MaxValue.Ticks - TimeSpan.TicksPerDay;
 
     public async Task<TodoResult<PullResponse>> PullAsync(Actor actor, long? cursor, int? limit, CancellationToken cancellationToken)
     {

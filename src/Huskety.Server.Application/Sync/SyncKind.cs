@@ -40,6 +40,8 @@ internal sealed class SyncKind<T>(
             return prepared.Reason;
         }
 
+        // Bewusste Einschraenkung: Referenzen werden zum Zeitpunkt der Aenderung geprueft. Der referenzierte Eintrag muss
+        // also bereits existieren oder weiter vorn in derselben Sendung angelegt werden (siehe ChangeResult).
         if (prepared.Target is { } target && !await scope.ExistsAsync(ownerId, target, cancellationToken))
         {
             return SyncReasons.UnknownReference;

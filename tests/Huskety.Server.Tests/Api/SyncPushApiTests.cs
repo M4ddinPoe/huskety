@@ -132,6 +132,20 @@ public sealed class SyncPushApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Push_ZeitstempelAnDenGrenzen_LiefertValidierungsfehlerStattServerfehler()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var id = Guid.CreateVersion7();
+        var offset = TimeSpan.FromHours(5);
+
+        var min = await server.Anna.PushRawAsync("geraet-a", TaskChange(id, "title", "x", new DateTimeOffset(DateTime.MinValue.Ticks + offset.Ticks, offset)));
+        var max = await server.Anna.PushRawAsync("geraet-a", TaskChange(id, "title", "x", DateTimeOffset.MaxValue));
+
+        Assert.Equal(HttpStatusCode.BadRequest, min.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, max.StatusCode);
+    }
+
+    [Fact]
     public async Task Push_NullAlsAenderung_LiefertValidierungsfehlerStattServerfehler()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);
