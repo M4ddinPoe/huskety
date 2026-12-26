@@ -33,6 +33,21 @@ internal sealed class HttpAccountApi(HttpClient http) : IAccountApi
     public Task<ApiResult<bool>> EndSessionAsync(Uri server, string token, Guid sessionId, CancellationToken cancellationToken) =>
         SendEmptyAsync(server, HttpMethod.Delete, ApiRoutes.Sessions + "/" + sessionId.ToString("D"), token, null, cancellationToken);
 
+    public async Task<ApiResult<IReadOnlyList<AccessTokenResponse>>> ListAccessTokensAsync(
+        Uri server, string token, CancellationToken cancellationToken)
+    {
+        var result = await SendAsync<List<AccessTokenResponse>>(
+            server, HttpMethod.Get, ApiRoutes.AccessTokens, token, null, cancellationToken);
+        return new ApiResult<IReadOnlyList<AccessTokenResponse>>(result.Value, result.Failure, result.RetryAfter);
+    }
+
+    public Task<ApiResult<CreatedAccessTokenResponse>> CreateAccessTokenAsync(
+        Uri server, string token, CreateAccessTokenRequest request, CancellationToken cancellationToken) =>
+        SendAsync<CreatedAccessTokenResponse>(server, HttpMethod.Post, ApiRoutes.AccessTokens, token, request, cancellationToken);
+
+    public Task<ApiResult<bool>> RevokeAccessTokenAsync(Uri server, string token, Guid id, CancellationToken cancellationToken) =>
+        SendEmptyAsync(server, HttpMethod.Delete, ApiRoutes.AccessTokens + "/" + id.ToString("D"), token, null, cancellationToken);
+
     private async Task<ApiResult<bool>> SendEmptyAsync(
         Uri server, HttpMethod method, string path, string? token, object? body, CancellationToken cancellationToken)
     {

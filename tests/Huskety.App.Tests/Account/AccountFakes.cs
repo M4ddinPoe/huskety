@@ -138,4 +138,33 @@ internal sealed class FakeAccountApi : IAccountApi
         EndedSessions.Add(sessionId);
         return Task.FromResult(new ApiResult<bool>(NextFailure == ApiFailure.None, NextFailure));
     }
+
+    public List<AccessTokenResponse> AccessTokens { get; } = [];
+
+    public List<Guid> RevokedTokens { get; } = [];
+
+    public CreateAccessTokenRequest? LastTokenRequest { get; private set; }
+
+    public Task<ApiResult<IReadOnlyList<AccessTokenResponse>>> ListAccessTokensAsync(
+        Uri server, string token, CancellationToken cancellationToken) =>
+        Task.FromResult(new ApiResult<IReadOnlyList<AccessTokenResponse>>(
+            NextFailure == ApiFailure.None ? AccessTokens.ToList() : null, NextFailure));
+
+    public Task<ApiResult<CreatedAccessTokenResponse>> CreateAccessTokenAsync(
+        Uri server, string token, CreateAccessTokenRequest request, CancellationToken cancellationToken)
+    {
+        LastTokenRequest = request;
+        var details = new AccessTokenResponse(
+            Guid.NewGuid(), request.Name!, request.Access!, DateTimeOffset.UtcNow, null, request.ExpiresAt);
+        AccessTokens.Add(details);
+        return Task.FromResult(new ApiResult<CreatedAccessTokenResponse>(
+            NextFailure == ApiFailure.None ? new CreatedAccessTokenResponse("hky_" + new string('a', 32), details) : null, NextFailure));
+    }
+
+    public Task<ApiResult<bool>> RevokeAccessTokenAsync(Uri server, string token, Guid id, CancellationToken cancellationToken)
+    {
+        RevokedTokens.Add(id);
+        AccessTokens.RemoveAll(item => item.Id == id);
+        return Task.FromResult(new ApiResult<bool>(NextFailure == ApiFailure.None, NextFailure));
+    }
 }

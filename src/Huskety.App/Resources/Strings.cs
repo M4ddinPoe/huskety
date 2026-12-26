@@ -295,6 +295,36 @@ public static class Strings
 
     public static string AccountActionFailed => Get(nameof(AccountActionFailed));
 
+    public static string AccessTokensTitle => Get(nameof(AccessTokensTitle));
+
+    public static string AccessTokensEmpty => Get(nameof(AccessTokensEmpty));
+
+    public static string AccessTokenName => Get(nameof(AccessTokenName));
+
+    public static string AccessTokenReadOnlyOption => Get(nameof(AccessTokenReadOnlyOption));
+
+    public static string AccessTokenExpiry => Get(nameof(AccessTokenExpiry));
+
+    public static string AccessTokenCreate => Get(nameof(AccessTokenCreate));
+
+    public static string AccessTokenShownOnce => Get(nameof(AccessTokenShownOnce));
+
+    public static string AccessTokenDismiss => Get(nameof(AccessTokenDismiss));
+
+    public static string AccessTokenRevoke => Get(nameof(AccessTokenRevoke));
+
+    public static string AccessTokenReadOnly => Get(nameof(AccessTokenReadOnly));
+
+    public static string AccessTokenReadWrite => Get(nameof(AccessTokenReadWrite));
+
+    public static string AccessTokenNeverUsed => Get(nameof(AccessTokenNeverUsed));
+
+    public static string AccessTokenNoExpiry => Get(nameof(AccessTokenNoExpiry));
+
+    public static string AccessTokenDetail => Get(nameof(AccessTokenDetail));
+
+    public static string AccessTokenRejected => Get(nameof(AccessTokenRejected));
+
     public static string SessionExpiredTitle => Get(nameof(SessionExpiredTitle));
 
     public static string SessionExpiredDetail => Get(nameof(SessionExpiredDetail));

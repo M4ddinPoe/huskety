@@ -48,6 +48,7 @@ public sealed partial class AccountViewModel
         if (device.IsCurrent)
         {
             Devices.Clear();
+            Tokens.Clear();
             return;
         }
 

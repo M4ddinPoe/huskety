@@ -444,6 +444,51 @@
   <data name="AccountActionFailed" xml:space="preserve">
     <value>Die Aktion ist fehlgeschlagen.</value>
   </data>
+  <data name="AccessTokensTitle" xml:space="preserve">
+    <value>Zugriffstokens</value>
+  </data>
+  <data name="AccessTokensEmpty" xml:space="preserve">
+    <value>Noch keine Zugriffstokens. Lege für jede Anbindung ein eigenes an, dann musst du dein Passwort nie weitergeben.</value>
+  </data>
+  <data name="AccessTokenName" xml:space="preserve">
+    <value>Name der Anbindung</value>
+  </data>
+  <data name="AccessTokenReadOnlyOption" xml:space="preserve">
+    <value>Nur lesen</value>
+  </data>
+  <data name="AccessTokenExpiry" xml:space="preserve">
+    <value>Gültig bis (optional)</value>
+  </data>
+  <data name="AccessTokenCreate" xml:space="preserve">
+    <value>Token erstellen</value>
+  </data>
+  <data name="AccessTokenShownOnce" xml:space="preserve">
+    <value>Kopiere das Token jetzt. Es wird nur einmal angezeigt und lässt sich nicht erneut anzeigen.</value>
+  </data>
+  <data name="AccessTokenDismiss" xml:space="preserve">
+    <value>Ich habe es kopiert</value>
+  </data>
+  <data name="AccessTokenRevoke" xml:space="preserve">
+    <value>Token widerrufen</value>
+  </data>
+  <data name="AccessTokenReadOnly" xml:space="preserve">
+    <value>Nur lesen</value>
+  </data>
+  <data name="AccessTokenReadWrite" xml:space="preserve">
+    <value>Lesen und Schreiben</value>
+  </data>
+  <data name="AccessTokenNeverUsed" xml:space="preserve">
+    <value>nie benutzt</value>
+  </data>
+  <data name="AccessTokenNoExpiry" xml:space="preserve">
+    <value>ohne Ablauf</value>
+  </data>
+  <data name="AccessTokenDetail" xml:space="preserve">
+    <value>{0} · erstellt {1} · zuletzt benutzt {2} · läuft ab {3}</value>
+  </data>
+  <data name="AccessTokenRejected" xml:space="preserve">
+    <value>Das Token wurde nicht angenommen. Prüfe Namen und Ablaufdatum.</value>
+  </data>
   <data name="SessionExpiredTitle" xml:space="preserve">
     <value>Bitte erneut anmelden</value>
   </data>

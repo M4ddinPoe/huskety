@@ -18,4 +18,12 @@ public interface IAccountApi
         Uri server, string token, CancellationToken cancellationToken);
 
     Task<ApiResult<bool>> EndSessionAsync(Uri server, string token, Guid sessionId, CancellationToken cancellationToken);
+
+    Task<ApiResult<IReadOnlyList<AccessTokenResponse>>> ListAccessTokensAsync(
+        Uri server, string token, CancellationToken cancellationToken);
+
+    Task<ApiResult<CreatedAccessTokenResponse>> CreateAccessTokenAsync(
+        Uri server, string token, CreateAccessTokenRequest request, CancellationToken cancellationToken);
+
+    Task<ApiResult<bool>> RevokeAccessTokenAsync(Uri server, string token, Guid id, CancellationToken cancellationToken);
 }

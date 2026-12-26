@@ -29,4 +29,12 @@ public interface IAccountService
 
     /// <summary>Meldet ein Geraet ab. Das eigene Geraet abzumelden wirkt wie <see cref="SignOutAsync"/>.</summary>
     Task<AccountActionResult> EndDeviceAsync(DeviceDto device, CancellationToken cancellationToken);
+
+    Task<AccessTokenList> ListAccessTokensAsync(CancellationToken cancellationToken);
+
+    /// <summary>Erstellt ein Zugriffstoken. <paramref name="expiresAt"/> <c>null</c> bedeutet ohne Ablauf.</summary>
+    Task<NewAccessToken> CreateAccessTokenAsync(string name, bool canWrite, DateTimeOffset? expiresAt, CancellationToken cancellationToken);
+
+    /// <summary>Widerruft ein Zugriffstoken; der Server lehnt es danach sofort ab.</summary>
+    Task<AccountActionResult> RevokeAccessTokenAsync(Guid id, CancellationToken cancellationToken);
 }
