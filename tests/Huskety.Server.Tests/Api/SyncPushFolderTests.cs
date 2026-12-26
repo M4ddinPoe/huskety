@@ -39,6 +39,19 @@ public sealed class SyncPushFolderTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Push_OrdnerNameVorDem1970_WirdAngewendet()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var id = Guid.CreateVersion7();
+
+        var response = await server.Anna.PushAsync(
+            "geraet-a", FolderChange(id, "name", "Alt", new DateTimeOffset(1960, 1, 1, 0, 0, 0, TimeSpan.Zero)));
+
+        Assert.Equal(SyncKinds.Accepted, response.Results.Single().Status);
+        Assert.Equal("Alt", (await server.Anna.PullAsync()).Field(id, "name").Text());
+    }
+
+    [Fact]
     public async Task Push_OrdnerGeloescht_ErscheintImPapierkorbUndLaesstSichZurueckholen()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);

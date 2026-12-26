@@ -31,7 +31,12 @@ internal static class SyncEntryQuery
         await LoadAsync(db.Lists, ownerId, keys, _list, items, cancellationToken);
         await LoadAsync(db.Tasks, ownerId, keys, _task, items, cancellationToken);
         await LoadAsync(db.Tombstones, ownerId, keys, _tombstone, items, cancellationToken);
-        return keys.ConvertAll(key => new SyncEntry(key.Number, items[(key.Kind, key.Id)]));
+        // Ein paralleler Push (purged) oder die Pflege kann eine Zeile zwischen den Abfragen entfernt haben:
+        // so einen Eintrag ueberspringen (die Loeschspur kommt mit einer spaeteren Nummer).
+        return keys
+            .Where(key => items.ContainsKey((key.Kind, key.Id)))
+            .Select(key => new SyncEntry(key.Number, items[(key.Kind, key.Id)]))
+            .ToList();
     }
 
     private static IQueryable<EntryKey> Keys<T>(IQueryable<T> set, int kind, Guid ownerId, long cursor, int take)

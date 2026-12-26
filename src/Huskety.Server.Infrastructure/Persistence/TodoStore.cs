@@ -77,8 +77,9 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
     /// </summary>
     public async Task<bool> IsIdTakenAsync(Guid id, CancellationToken cancellationToken) =>
         Db.ChangeTracker.Entries<IOwnedRecord>().Any(entry => entry.State == EntityState.Added && entry.Entity.Id == id)
-        || await Db.Folders.AnyAsync(item => item.Id == id, cancellationToken)
-        || await Db.Lists.AnyAsync(item => item.Id == id, cancellationToken)
-        || await Db.Tasks.AnyAsync(item => item.Id == id, cancellationToken)
-        || await Db.Tombstones.AnyAsync(item => item.Id == id, cancellationToken);
+        || await Db.Folders.Select(item => item.Id)
+            .Concat(Db.Lists.Select(item => item.Id))
+            .Concat(Db.Tasks.Select(item => item.Id))
+            .Concat(Db.Tombstones.Select(item => item.Id))
+            .AnyAsync(taken => taken == id, cancellationToken);
 }
