@@ -1054,9 +1054,6 @@
   "components": {
     "schemas": {
       "AccountPatchRequest": {
-        "required": [
-          "timeZone"
-        ],
         "type": "object",
         "properties": {
           "timeZone": {
@@ -1102,9 +1099,7 @@
       },
       "CreateFolderRequest": {
         "required": [
-          "id",
-          "name",
-          "sortOrder"
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -1134,12 +1129,7 @@
       },
       "CreateListRequest": {
         "required": [
-          "id",
-          "name",
-          "folderId",
-          "color",
-          "icon",
-          "sortOrder"
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -1188,15 +1178,7 @@
       },
       "CreateTaskRequest": {
         "required": [
-          "id",
-          "listId",
-          "title",
-          "note",
-          "dueDate",
-          "dueTime",
-          "reminderAt",
-          "completed",
-          "sortOrder"
+          "title"
         ],
         "type": "object",
         "properties": {
@@ -1262,10 +1244,6 @@
         }
       },
       "FolderPatchRequest": {
-        "required": [
-          "name",
-          "sortOrder"
-        ],
         "type": "object",
         "properties": {
           "name": {
@@ -1392,13 +1370,6 @@
         }
       },
       "ListPatchRequest": {
-        "required": [
-          "name",
-          "folderId",
-          "color",
-          "icon",
-          "sortOrder"
-        ],
         "type": "object",
         "properties": {
           "name": {
@@ -1636,16 +1607,6 @@
         }
       },
       "TaskPatchRequest": {
-        "required": [
-          "listId",
-          "title",
-          "note",
-          "dueDate",
-          "dueTime",
-          "reminderAt",
-          "completed",
-          "sortOrder"
-        ],
         "type": "object",
         "properties": {
           "listId": {

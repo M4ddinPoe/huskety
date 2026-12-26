@@ -25,6 +25,12 @@ internal static class TodoResponses
     /// <summary>Liest den Rumpf eines JSON Merge Patch (<c>application/merge-patch+json</c> oder <c>application/json</c>).</summary>
     public static async Task<(JsonElement Body, IResult? Error)> ReadPatchAsync(HttpRequest request, CancellationToken cancellationToken)
     {
+        if (!request.HasJsonContentType())
+        {
+            return (default, ProblemResults.Create(
+                StatusCodes.Status415UnsupportedMediaType, ProblemTypes.Validation, "The content type must be application/merge-patch+json or application/json."));
+        }
+
         try
         {
             using var document = await JsonDocument.ParseAsync(request.Body, cancellationToken: cancellationToken);

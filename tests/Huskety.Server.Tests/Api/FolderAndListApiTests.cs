@@ -108,6 +108,21 @@ public sealed class FolderAndListApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Patch_FalscherContentType_LiefertUnsupportedMediaType()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var folder = await server.Anna.NewFolderAsync("Alt");
+        var request = new HttpRequestMessage(HttpMethod.Patch, ApiClientExtensions.FolderUrl(folder.Id))
+        {
+            Content = new StringContent("""{"name":"Neu"}""", System.Text.Encoding.UTF8, "text/plain"),
+        };
+
+        var response = await server.Anna.SendAsync(request, _ct);
+
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Patch_Zeitstempel_TragenDieSitzungAlsGeraetNurFuerGesendeteFelder()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);
