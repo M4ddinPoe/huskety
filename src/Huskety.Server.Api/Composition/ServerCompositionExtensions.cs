@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Huskety.Server.Application;
 using Huskety.Server.Application.Configuration;
 using Huskety.Server.Infrastructure;
@@ -19,6 +20,13 @@ internal static class ServerCompositionExtensions
         services.AddServerApplication();
         services.AddServerInfrastructure();
         services.AddHusketySecurity();
+        // Unbekannte Felder im Rumpf sind Fehler (wie beim PATCH), damit Tippfehler nicht still ignoriert werden.
+        services.ConfigureHttpJsonOptions(options => options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
+        services.AddOpenApi(HusketyOpenApiTransformer.Version, options =>
+        {
+            options.AddDocumentTransformer<HusketyOpenApiTransformer>();
+            options.AddSchemaTransformer<HusketyOpenApiSchemaTransformer>();
+        });
         return builder;
     }
 }

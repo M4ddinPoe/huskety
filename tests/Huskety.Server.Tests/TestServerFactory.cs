@@ -15,8 +15,16 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
     /// <summary>Ablage des Einrichtungscodes. Jeder Test-Server braucht eine eigene Datei.</summary>
     public string SetupCodeFile { get; } = Path.Combine(Path.GetTempPath(), $"huskety-setup-code-{Guid.NewGuid():N}");
 
+    /// <summary>Feste Uhr statt der Systemzeit, damit Tests rund um Datum und Uhrzeit nicht von der Tageszeit abhaengen.</summary>
+    public TimeProvider? Clock { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        if (Clock is { } clock)
+        {
+            builder.ConfigureServices(services => services.Replace(ServiceDescriptor.Singleton(clock)));
+        }
+
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {

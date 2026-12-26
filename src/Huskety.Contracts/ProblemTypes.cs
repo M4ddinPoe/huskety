@@ -5,6 +5,10 @@ public static class ProblemTypes
 {
     public const string Validation = "https://huskety.app/problems/validation";
 
+    public const string NotFound = "https://huskety.app/problems/not-found";
+
+    public const string AlreadyExists = "https://huskety.app/problems/already-exists";
+
     public const string SetupCompleted = "https://huskety.app/problems/setup-completed";
 
     public const string SetupCodeInvalid = "https://huskety.app/problems/setup-code-invalid";
