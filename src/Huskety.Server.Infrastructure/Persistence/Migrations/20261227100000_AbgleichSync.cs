@@ -33,9 +33,11 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     name: $"IX_{table}_owner_id_change_number", table: table, columns: new[] { "owner_id", "change_number" });
             }
 
+            // Wie ein Platzhalter (UnsetVersioned): nie gesetzt, Zeitpunkt = DateTimeOffset.MinValue. So wird ein sortMode-Push
+            // fuer Bestandslisten genauso behandelt wie fuer neue Eintraege.
             migrationBuilder.AddColumn<DateTimeOffset>(
                 name: "sort_mode_changed_at", table: "lists", type: "timestamp with time zone", nullable: false,
-                defaultValueSql: "'1970-01-01 00:00:00+00'");
+                defaultValueSql: "'0001-01-01 00:00:00+00'");
             migrationBuilder.AddColumn<string>(
                 name: "sort_mode_device", table: "lists", type: "character varying(64)", maxLength: 64, nullable: false,
                 defaultValue: "");

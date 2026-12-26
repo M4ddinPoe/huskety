@@ -16,6 +16,11 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
         Db.Set<T>().FirstOrDefaultAsync(
             item => EF.Property<Guid>(item, "OwnerId") == ownerId && EF.Property<Guid>(item, "Id") == id, cancellationToken);
 
+    public async Task<IReadOnlyList<T>> FindManyAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
+        await Db.Set<T>()
+            .Where(item => EF.Property<Guid>(item, "OwnerId") == ownerId && ids.Contains(EF.Property<Guid>(item, "Id")))
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<T>> PageAsync(Guid ownerId, Guid? after, int take, CancellationToken cancellationToken) =>
         await Paged(Alive(ownerId), after, take).ToListAsync(cancellationToken);
 
@@ -52,6 +57,8 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
         return true;
     }
 
+    public void Stage(T item) => Db.Set<T>().Add(item);
+
     public void Remove(T item) => Db.Set<T>().Remove(item);
 
     public Task SaveAsync(CancellationToken cancellationToken) => Db.SaveChangesAsync(cancellationToken);
@@ -84,6 +91,22 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
                 .Concat(Db.Tasks.Select(item => item.Id))
                 .Concat(Db.Tombstones.Select(item => item.Id))
                 .AnyAsync(taken => taken == id, cancellationToken);
+    }
+
+    public async Task<IReadOnlySet<Guid>> TakenIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        await LockIdsAsync(cancellationToken);
+        var taken = Db.ChangeTracker.Entries<IOwnedRecord>().Where(entry => entry.State == EntityState.Added).Select(entry => entry.Entity.Id)
+            .Concat(Db.ChangeTracker.Entries<Tombstone>().Where(entry => entry.State == EntityState.Added).Select(entry => entry.Entity.Id))
+            .Where(ids.Contains)
+            .ToHashSet();
+        taken.UnionWith(await Db.Folders.Select(item => item.Id)
+            .Concat(Db.Lists.Select(item => item.Id))
+            .Concat(Db.Tasks.Select(item => item.Id))
+            .Concat(Db.Tombstones.Select(item => item.Id))
+            .Where(id => ids.Contains(id))
+            .ToListAsync(cancellationToken));
+        return taken;
     }
 
     /// <summary>

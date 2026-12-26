@@ -11,7 +11,8 @@ internal static class ListSync
     {
         "name" => PreparedChange.When<StoredList>(
             value.TryRequiredText(Fields.NameMax, out var name), list => list.MergeName(name, at, device)),
-        "folderId" => PreparedChange.When<StoredList>(value.TryId(out var folder), list => list.MergeFolder(folder, at, device)),
+        "folderId" => PreparedChange.WhenReferencing<StoredList>(
+            value.TryId(out var folder), SyncKinds.Folder, folder, list => list.MergeFolder(folder, at, device)),
         "color" => PreparedChange.When<StoredList>(
             value.TryOptionalText(Fields.KeyMax, true, out var color), list => list.MergeColor(color, at, device)),
         "icon" => PreparedChange.When<StoredList>(

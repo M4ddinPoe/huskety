@@ -16,6 +16,7 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
     {
         _known.UnionWith(await sync.KnownChangesAsync(ownerId, changes.Select(change => change.ChangeId).ToList(), cancellationToken));
         _purged.UnionWith(await sync.PurgedAsync(ownerId, changes.Select(change => change.Id).Distinct().ToList(), cancellationToken));
+        await kinds.PreloadAsync(ownerId, changes.Select(change => change.Id).Distinct().ToList(), cancellationToken);
         var results = new List<ChangeResult>(changes.Count);
         foreach (var change in changes)
         {

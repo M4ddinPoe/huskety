@@ -16,7 +16,8 @@ internal static class TaskSync
             value.TryRequiredText(Fields.TitleMax, out var title), task => task.MergeTitle(title, at, device)),
         "note" => PreparedChange.When<StoredTask>(
             value.TryOptionalText(Fields.NoteMax, false, out var note), task => task.MergeNote(note, at, device)),
-        "listId" => PreparedChange.When<StoredTask>(value.TryId(out var list), task => task.MergeList(list, at, device)),
+        "listId" => PreparedChange.WhenReferencing<StoredTask>(
+            value.TryId(out var list), SyncKinds.List, list, task => task.MergeList(list, at, device)),
         "dueDate" => PreparedChange.When<StoredTask>(value.TryDate(out var date), task => task.MergeDueDate(date, at, device)),
         "dueTime" => PreparedChange.When<StoredTask>(value.TryTime(out var time), task => task.MergeDueTime(time, at, device)),
         "reminderAt" => PreparedChange.When<StoredTask>(

@@ -8,18 +8,36 @@ namespace Huskety.Server.Application.Sync;
 internal sealed class SyncKindSet
 {
     private readonly Dictionary<string, ISyncKind> _byName;
+    private readonly SyncScope _scope;
+    private readonly IFolderStore _folders;
 
     public SyncKindSet(IFolderStore folders, IListStore lists, ITaskStore tasks, ISyncStore sync)
     {
+        _folders = folders;
+        _scope = new SyncScope(sync);
         _byName = new[]
         {
-            (ISyncKind)new SyncKind<StoredFolder>(SyncKinds.Folder, folders, sync, StoredFolder.Placeholder, FolderSync.Prepare, FolderSync.Read),
-            new SyncKind<StoredList>(SyncKinds.List, lists, sync, StoredList.Placeholder, ListSync.Prepare, ListSync.Read),
-            new SyncKind<StoredTask>(SyncKinds.Task, tasks, sync, StoredTask.Placeholder, TaskSync.Prepare, TaskSync.Read),
+            (ISyncKind)new SyncKind<StoredFolder>(SyncKinds.Folder, folders, _scope, StoredFolder.Placeholder, FolderSync.Prepare, FolderSync.Read),
+            new SyncKind<StoredList>(SyncKinds.List, lists, _scope, StoredList.Placeholder, ListSync.Prepare, ListSync.Read),
+            new SyncKind<StoredTask>(SyncKinds.Task, tasks, _scope, StoredTask.Placeholder, TaskSync.Prepare, TaskSync.Read),
         }.ToDictionary(kind => kind.Name);
+        _scope.UseResolver((kind, owner, id, token) => Find(kind)?.ExistsAsync(owner, id, token) ?? Task.FromResult(false));
     }
 
     public ISyncKind? Find(string name) => _byName.GetValueOrDefault(name);
+
+    /// <summary>
+    /// Laedt alles, was der Push anfasst, vorab: je Eintragsart eine Abfrage fuer die Eintraege und eine fuer die vergebenen Ids,
+    /// statt je Aenderung eine oder mehrere.
+    /// </summary>
+    public async Task PreloadAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        _scope.TakenIds.UnionWith(await _folders.TakenIdsAsync(ids, cancellationToken));
+        foreach (var kind in _byName.Values)
+        {
+            await kind.PreloadAsync(ownerId, ids, cancellationToken);
+        }
+    }
 
     /// <summary>Die Felder eines Eintrags oder einer Loeschmarkierung als Aenderungen.</summary>
     public IEnumerable<PulledChange> Read(object item) =>

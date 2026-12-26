@@ -8,15 +8,29 @@ namespace Huskety.Server.Application.Sync;
 internal sealed class SyncKind<T>(
     string name,
     ITodoStore<T> store,
-    ISyncStore sync,
+    SyncScope scope,
     Func<Guid, Guid, DateTimeOffset, T> placeholder,
     Func<string, SyncValue, DateTimeOffset, string, Prepared<T>> prepare,
     Func<T, IEnumerable<PulledChange>> read) : ISyncKind
     where T : class, IOwnedRecord
 {
     private readonly Dictionary<Guid, T> _loaded = [];
+    private readonly HashSet<Guid> _absent = [];
 
     public string Name => name;
+
+    public async Task PreloadAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        foreach (var record in await store.FindManyAsync(ownerId, ids, cancellationToken))
+        {
+            _loaded[record.Id] = record;
+        }
+
+        _absent.UnionWith(ids.Where(id => !_loaded.ContainsKey(id)));
+    }
+
+    public async Task<bool> ExistsAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
+        await LoadAsync(ownerId, id, cancellationToken) is not null;
 
     public async Task<string?> ApplyAsync(Guid ownerId, SyncChange change, DateTimeOffset at, string device, CancellationToken cancellationToken)
     {
@@ -26,15 +40,22 @@ internal sealed class SyncKind<T>(
             return prepared.Reason;
         }
 
+        if (prepared.Target is { } target && !await scope.ExistsAsync(ownerId, target, cancellationToken))
+        {
+            return SyncReasons.UnknownReference;
+        }
+
         var record = await LoadAsync(ownerId, change.Id, cancellationToken);
         if (record is null)
         {
-            record = placeholder(change.Id, ownerId, at);
-            if (!await store.TryStageAsync(record, cancellationToken))
+            // Alle Ids der Sendung wurden vorab geprueft (PreloadAsync): was vergeben und nicht unser Eintrag ist, gehoert anderen.
+            if (!scope.TakenIds.Add(change.Id))
             {
                 return SyncReasons.IdTaken;
             }
 
+            record = placeholder(change.Id, ownerId, at);
+            store.Stage(record);
             _loaded[change.Id] = record;
         }
 
@@ -54,14 +75,16 @@ internal sealed class SyncKind<T>(
         {
             store.Remove(record);
             _loaded.Remove(id);
+            _absent.Add(id);
         }
-        else if (await store.IsIdTakenAsync(id, cancellationToken))
+        else if (scope.TakenIds.Contains(id))
         {
             // Die Id gehoert einer anderen Art oder einem anderen Konto: dort nichts entfernen, keine Loeschspur anlegen.
             return SyncReasons.IdTaken;
         }
 
-        sync.Add(Tombstone.Create(id, ownerId, name, now));
+        scope.Sync.Add(Tombstone.Create(id, ownerId, name, now));
+        scope.TakenIds.Add(id);
         return null;
     }
 
@@ -73,6 +96,11 @@ internal sealed class SyncKind<T>(
         if (_loaded.TryGetValue(id, out var known))
         {
             return known;
+        }
+
+        if (_absent.Contains(id))
+        {
+            return null;
         }
 
         var found = await store.FindAsync(ownerId, id, cancellationToken);
