@@ -3,16 +3,19 @@ namespace Huskety.Server.Api.Security;
 /// <summary>Namen der Autorisierungsrichtlinien.</summary>
 internal static class ApiPolicies
 {
-    /// <summary>Gueltige Sitzung, auch bei ausstehendem Passwortwechsel. Nur fuer den Passwortwechsel selbst.</summary>
+    /// <summary>
+    /// Gueltige Sitzung (kein Zugriffstoken), auch bei ausstehendem Passwortwechsel.
+    /// Nur fuer Passwortwechsel und Abmelden.
+    /// </summary>
     public const string Session = "HusketySession";
 
-    /// <summary>Gueltige Sitzung mit abgeschlossenem Passwortwechsel. Standard fuer alle weiteren Endpunkte.</summary>
+    /// <summary>Gueltige Sitzung oder Zugriffstoken mit abgeschlossenem Passwortwechsel. Standard fuer alle weiteren Endpunkte.</summary>
     public const string User = "HusketyUser";
 
-    /// <summary>
-    /// Recht zum Schreiben. Sitzungen duerfen immer schreiben; die Rechte der persoenlichen Zugriffstokens
-    /// (Lesen oder Lesen und Schreiben) werden hier eingehaengt, sobald es sie gibt.
-    /// </summary>
+    /// <summary>Wie <see cref="User"/>, aber nur mit Sitzung: Token-Verwaltung und Sitzungsliste.</summary>
+    public const string Interactive = "HusketyInteractive";
+
+    /// <summary>Recht zum Schreiben. Sitzungen duerfen immer, Zugriffstokens nur mit "Lesen und Schreiben".</summary>
     public const string Write = "HusketyWrite";
 
     /// <summary>Angemeldeter, nicht gesperrter Admin der Verwaltungsseite.</summary>

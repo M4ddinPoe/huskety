@@ -10,6 +10,8 @@ public sealed class HusketyDbContext(DbContextOptions<HusketyDbContext> options)
 
     public DbSet<Session> Sessions => Set<Session>();
 
+    public DbSet<AccessToken> AccessTokens => Set<AccessToken>();
+
     public DbSet<StoredFolder> Folders => Set<StoredFolder>();
 
     public DbSet<StoredList> Lists => Set<StoredList>();

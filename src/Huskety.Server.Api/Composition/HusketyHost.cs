@@ -20,6 +20,7 @@ internal static partial class HusketyHost
             app.MapInfoEndpoints();
             app.MapSetupEndpoints();
             app.MapAuthEndpoints();
+            app.MapAccessTokenEndpoints();
             app.MapAccountEndpoints();
             app.MapFolderEndpoints();
             app.MapListEndpoints();
