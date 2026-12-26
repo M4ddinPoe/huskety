@@ -30,7 +30,7 @@ internal sealed class SyncKind<T>(
         if (record is null)
         {
             record = placeholder(change.Id, ownerId, at);
-            if (!await store.TryAddAsync(record, cancellationToken))
+            if (!await store.TryStageAsync(record, cancellationToken))
             {
                 return SyncReasons.IdTaken;
             }
@@ -54,6 +54,11 @@ internal sealed class SyncKind<T>(
         {
             store.Remove(record);
             _loaded.Remove(id);
+        }
+        else if (await store.IsIdTakenAsync(id, cancellationToken))
+        {
+            // Die Id gehoert einer anderen Art oder einem anderen Konto: dort nichts entfernen, keine Loeschspur anlegen.
+            return SyncReasons.IdTaken;
         }
 
         sync.Add(Tombstone.Create(id, ownerId, name, now));
