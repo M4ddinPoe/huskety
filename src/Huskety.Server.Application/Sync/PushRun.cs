@@ -10,7 +10,7 @@ namespace Huskety.Server.Application.Sync;
 internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, ISyncStore sync, DateTimeOffset now)
 {
     private readonly HashSet<Guid> _known = [];
-    private readonly HashSet<Guid> _purged = [];
+    private readonly HashSet<(Guid Id, string Kind)> _purged = [];
 
     public async Task<IReadOnlyList<ChangeResult>> RunAsync(IReadOnlyList<SyncChange> changes, CancellationToken cancellationToken)
     {
@@ -52,8 +52,8 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
             return SyncReasons.UnknownKind;
         }
 
-        // Fuer endgueltig entfernte Eintraege werden spaetere Aenderungen ignoriert.
-        if (_purged.Contains(change.Id))
+        // Fuer endgueltig entfernte Eintraege werden spaetere Aenderungen derselben Art ignoriert.
+        if (_purged.Contains((change.Id, kind.Name)))
         {
             return null;
         }
@@ -77,7 +77,7 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
         var reason = await kind.PurgeAsync(ownerId, change.Id, now, cancellationToken);
         if (reason is null)
         {
-            _purged.Add(change.Id);
+            _purged.Add((change.Id, kind.Name));
         }
 
         return reason;

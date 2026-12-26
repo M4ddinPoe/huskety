@@ -23,11 +23,12 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
             .Select(change => change.ChangeId)
             .ToListAsync(cancellationToken)).ToHashSet();
 
-    public async Task<IReadOnlySet<Guid>> PurgedAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlySet<(Guid Id, string Kind)>> PurgedAsync(
+        Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
         (await db.Tombstones
             .Where(tombstone => tombstone.OwnerId == ownerId && ids.Contains(tombstone.Id))
-            .Select(tombstone => tombstone.Id)
-            .ToListAsync(cancellationToken)).ToHashSet();
+            .Select(tombstone => new { tombstone.Id, tombstone.Kind })
+            .ToListAsync(cancellationToken)).Select(tombstone => (tombstone.Id, tombstone.Kind)).ToHashSet();
 
     public void Add(AppliedChange change) => db.AppliedChanges.Add(change);
 
@@ -41,16 +42,9 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
             .Select(user => EF.Property<long>(user, ChangeNumbers.PrunedUpTo))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<SyncEntry>> EntriesAfterAsync(
-        Guid ownerId, long cursor, int take, CancellationToken cancellationToken)
-    {
-        var entries = new List<SyncEntry>();
-        entries.AddRange(await PageAsync(db.Folders, ownerId, cursor, take, cancellationToken));
-        entries.AddRange(await PageAsync(db.Lists, ownerId, cursor, take, cancellationToken));
-        entries.AddRange(await PageAsync(db.Tasks, ownerId, cursor, take, cancellationToken));
-        entries.AddRange(await PageAsync(db.Tombstones, ownerId, cursor, take, cancellationToken));
-        return entries.OrderBy(entry => entry.Number).Take(take).ToList();
-    }
+    public Task<IReadOnlyList<SyncEntry>> EntriesAfterAsync(
+        Guid ownerId, long cursor, int take, CancellationToken cancellationToken) =>
+        SyncEntryQuery.ReadAsync(db, ownerId, cursor, take, cancellationToken);
 
     public async Task<int> PurgeDeletedAsync(
         DateTimeOffset deletedBefore, DateTimeOffset now, int batchSize, CancellationToken cancellationToken)
@@ -116,20 +110,6 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
             // Der Wert -1 gilt nur bis zum Speichern: dort vergibt ChangeNumbers die neue Nummer.
             db.Entry(row).Property<long>(_number).CurrentValue = -1;
         }
-    }
-
-    private static async Task<List<SyncEntry>> PageAsync<T>(
-        IQueryable<T> set, Guid ownerId, long cursor, int take, CancellationToken cancellationToken)
-        where T : class
-    {
-        var rows = await set
-            .AsNoTracking()
-            .Where(item => EF.Property<Guid>(item, "OwnerId") == ownerId && EF.Property<long>(item, _number) > cursor)
-            .OrderBy(item => EF.Property<long>(item, _number))
-            .Take(take)
-            .Select(item => new { Number = EF.Property<long>(item, _number), Item = item })
-            .ToListAsync(cancellationToken);
-        return rows.ConvertAll(row => new SyncEntry(row.Number, row.Item));
     }
 
     private async Task<int> PurgeAsync<T>(

@@ -16,8 +16,8 @@ public interface ISyncStore
 
     Task<IReadOnlySet<Guid>> KnownChangesAsync(Guid ownerId, IReadOnlyCollection<Guid> changeIds, CancellationToken cancellationToken);
 
-    /// <summary>Welche der Eintraege (Art egal) wurden endgueltig entfernt?</summary>
-    Task<IReadOnlySet<Guid>> PurgedAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+    /// <summary>Welche der Eintraege wurden endgueltig entfernt? Je Id mit der Art: nur diese Art gilt als entfernt.</summary>
+    Task<IReadOnlySet<(Guid Id, string Kind)>> PurgedAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
 
     void Add(AppliedChange change);
 
