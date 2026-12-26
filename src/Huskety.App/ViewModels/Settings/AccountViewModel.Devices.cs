@@ -63,13 +63,9 @@ public sealed partial class AccountViewModel
             Devices.Add(new DeviceItemViewModel(device));
         }
 
-        if (list.Result is AccountActionResult.Failed or AccountActionResult.Rejected)
+        if (list.Result != AccountActionResult.Success)
         {
-            Message = Strings.AccountActionFailed;
-        }
-        else if (list.Result == AccountActionResult.PasswordChangeRequired)
-        {
-            Message = Strings.AccountPasswordChangeRequired;
+            Message = list.Result == AccountActionResult.Rejected ? Strings.AccountActionFailed : ActionMessage(list.Result);
         }
     }
 

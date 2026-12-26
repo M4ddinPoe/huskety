@@ -118,9 +118,13 @@ internal sealed class HttpAccountApi(HttpClient http) : IAccountApi
         {
             using var document = await JsonDocument.ParseAsync(
                 await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
-            return document.RootElement.TryGetProperty("type", out var type) ? type.GetString() : null;
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("type", out var type)
+                && type.ValueKind == JsonValueKind.String
+                    ? type.GetString()
+                    : null;
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or IOException or HttpRequestException)
         {
             return null;
         }

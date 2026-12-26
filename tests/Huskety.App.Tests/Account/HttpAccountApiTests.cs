@@ -40,6 +40,19 @@ public sealed class HttpAccountApiTests
         Assert.Equal(ApiFailure.InvalidCredentials, result.Failure);
     }
 
+    [Theory]
+    [InlineData("{\"type\":42}")]
+    [InlineData("{\"type\":null}")]
+    [InlineData("[1,2]")]
+    public async Task LogoutAsync_UnerwarteteFormImFehlerkoerper_FaelltAufStatusZurueck(string body)
+    {
+        var api = Create(_ => Respond(HttpStatusCode.Unauthorized, body));
+
+        var result = await api.LogoutAsync(_server, "token", _ct);
+
+        Assert.Equal(ApiFailure.Unauthorized, result.Failure);
+    }
+
     [Fact]
     public async Task LogoutAsync_KeinJsonImFehlerkoerper_FaelltAufStatusZurueck()
     {

@@ -55,6 +55,19 @@ public sealed class AccountServiceFailureTests
     }
 
     [Fact]
+    public async Task SignInAsync_MarkierungSchreibenScheitert_HinterlaesstWederKontoNochToken()
+    {
+        _settings.FailSetSessionExpired = true;
+        var service = Create();
+
+        await Assert.ThrowsAsync<IOException>(() => service.SignInAsync(Request(), _ct));
+
+        Assert.Null(_settings.ServerAddress);
+        Assert.Empty(_secrets.Values);
+        Assert.Equal(AccountState.LocalOnly, service.State);
+    }
+
+    [Fact]
     public async Task InitializeAsync_TokenOhneServeradresse_IstLokalUndRaeumtDasTokenAuf()
     {
         _secrets.Values["session-token"] = "alt";

@@ -119,12 +119,12 @@ internal sealed partial class AccountService(
         {
             if (!completed)
             {
-                TryClearSettings();
+                await RollbackAsync();
             }
         }
     }
 
-    private void TryClearSettings()
+    private async Task RollbackAsync()
     {
         try
         {
@@ -133,6 +133,15 @@ internal sealed partial class AccountService(
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             // Der urspruengliche Fehler ist der aussagekraeftigere.
+        }
+
+        try
+        {
+            await secrets.RemoveAsync(_tokenKey, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecretStoreException)
+        {
+            // Best effort, siehe oben.
         }
     }
 }

@@ -76,9 +76,15 @@ internal sealed class KeychainSecretStore : ISecretStore
         }
 
         Check(status);
-        _ = KeychainNative.SecKeychainItemFreeContent(IntPtr.Zero, data);
-        Check(KeychainNative.SecKeychainItemDelete(item));
-        KeychainNative.CFRelease(item);
+        try
+        {
+            _ = KeychainNative.SecKeychainItemFreeContent(IntPtr.Zero, data);
+            Check(KeychainNative.SecKeychainItemDelete(item));
+        }
+        finally
+        {
+            KeychainNative.CFRelease(item);
+        }
     }
 
     private static void Check(int status)
