@@ -20,7 +20,9 @@ internal sealed class ListConfiguration : IEntityTypeConfiguration<StoredList>
         builder.HasVersionedOptionalText(list => list.Color, "color", FieldLimits.Key);
         builder.HasVersionedOptionalText(list => list.Icon, "icon", FieldLimits.Key);
         builder.HasVersioned(list => list.SortOrder, "sort_order");
+        builder.HasVersionedText(list => list.SortMode, "sort_mode", FieldLimits.Key);
         builder.HasVersioned(list => list.Deleted, "deleted");
+        builder.HasChangeNumber();
         builder.HasIndex(list => new { list.OwnerId, list.Id });
         builder.HasOne<User>().WithMany().HasForeignKey(list => list.OwnerId).OnDelete(DeleteBehavior.Cascade);
     }

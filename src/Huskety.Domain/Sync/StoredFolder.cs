@@ -31,6 +31,23 @@ public sealed class StoredFolder : IOwnedRecord
         Deleted = new(false, now, device),
     };
 
+    /// <summary>Ein Eintrag, der zuerst durch den Abgleich entsteht: alle Felder sind ungesetzt, jede Aenderung ist neuer.</summary>
+    public static StoredFolder Placeholder(Guid id, Guid ownerId, DateTimeOffset createdAt) => new()
+    {
+        Id = id,
+        OwnerId = ownerId,
+        CreatedAt = createdAt,
+        Name = UnsetVersioned.Of(string.Empty),
+        SortOrder = UnsetVersioned.Of(0L),
+        Deleted = UnsetVersioned.Of(false),
+    };
+
+    public void MergeName(string name, DateTimeOffset at, string device) => Name = Name.Merge(name, at, device);
+
+    public void MergeSortOrder(long sortOrder, DateTimeOffset at, string device) => SortOrder = SortOrder.Merge(sortOrder, at, device);
+
+    public void MergeDeleted(bool deleted, DateTimeOffset at, string device) => Deleted = Deleted.Merge(deleted, at, device);
+
     public void Rename(string name, DateTimeOffset now, string device) => Name = Name.Set(name, now, device);
 
     public void MoveTo(long sortOrder, DateTimeOffset now, string device) => SortOrder = SortOrder.Set(sortOrder, now, device);

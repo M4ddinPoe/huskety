@@ -20,6 +20,8 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.SecurityStamp).HasMaxLength(64).IsRequired();
         builder.Property(user => user.Role).HasConversion<string>().HasMaxLength(20);
         builder.Property(user => user.TimeZone).HasMaxLength(100);
+        builder.Property<long>(ChangeNumbers.Counter);
+        builder.Property<long>(ChangeNumbers.PrunedUpTo);
         builder.HasIndex(user => user.NormalizedUserName).IsUnique();
     }
 }

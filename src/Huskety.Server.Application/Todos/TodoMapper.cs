@@ -15,6 +15,7 @@ internal static class TodoMapper
         list.Color.Value,
         list.Icon.Value,
         list.SortOrder.Value,
+        list.SortMode.Value,
         list.CreatedAt,
         list.UpdatedAt);
 

@@ -22,6 +22,7 @@ public static class ServerInfrastructureExtensions
         services.AddScoped<IFolderStore, FolderStore>();
         services.AddScoped<IListStore, ListStore>();
         services.AddScoped<ITaskStore, TaskStore>();
+        services.AddScoped<ISyncStore, SyncStore>();
         services.AddScoped<IAccountTransaction, AccountTransaction>();
         services.AddScoped<IAccountDataEraser, AccountDataEraser>();
         services.AddScoped<IDatabaseMigrator, PostgresMigrator>();

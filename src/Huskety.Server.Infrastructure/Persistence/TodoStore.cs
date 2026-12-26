@@ -8,6 +8,8 @@ namespace Huskety.Server.Infrastructure.Persistence;
 internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
     where T : class, IOwnedRecord
 {
+    private const long _idLockKey = 4837201;
+
     protected HusketyDbContext Db => db;
 
     public Task<T?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
@@ -17,31 +19,38 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
     public async Task<IReadOnlyList<T>> PageAsync(Guid ownerId, Guid? after, int take, CancellationToken cancellationToken) =>
         await Paged(Alive(ownerId), after, take).ToListAsync(cancellationToken);
 
-    public async Task<bool> TryAddAsync(T item, CancellationToken cancellationToken)
+    public async Task<bool> TryStageAsync(T item, CancellationToken cancellationToken)
     {
-        if (await IdExistsAsync(item.Id, cancellationToken))
+        if (await IsIdTakenAsync(item.Id, cancellationToken))
         {
             return false;
         }
 
         Db.Set<T>().Add(item);
-        try
-        {
-            await Db.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (DbUpdateException)
-        {
-            // Zwei Aufrufe legen gleichzeitig dieselbe Id an: der Primaerschluessel meldet es, der Eintrag wird verworfen.
-            Db.Entry(item).State = EntityState.Detached;
-            if (await IdExistsAsync(item.Id, cancellationToken))
-            {
-                return false;
-            }
-
-            throw;
-        }
+        return true;
     }
+
+    public async Task<bool> TryAddAsync(T item, CancellationToken cancellationToken)
+    {
+        // Ohne umgebende Arbeitseinheit eine eigene: die Sperre der Id-Vergabe gilt bis zum Speichern.
+        await using var own = Db.Database.CurrentTransaction is null
+            ? await Db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        if (!await TryStageAsync(item, cancellationToken))
+        {
+            return false;
+        }
+
+        await Db.SaveChangesAsync(cancellationToken);
+        if (own is not null)
+        {
+            await own.CommitAsync(cancellationToken);
+        }
+
+        return true;
+    }
+
+    public void Remove(T item) => Db.Set<T>().Remove(item);
 
     public Task SaveAsync(CancellationToken cancellationToken) => Db.SaveChangesAsync(cancellationToken);
 
@@ -59,6 +68,31 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
         return query.OrderBy(item => EF.Property<Guid>(item, "Id")).Take(take);
     }
 
-    private Task<bool> IdExistsAsync(Guid id, CancellationToken cancellationToken) =>
-        Db.Set<T>().AnyAsync(item => EF.Property<Guid>(item, "Id") == id, cancellationToken);
+    /// <summary>
+    /// Die Id ist artuebergreifend eindeutig: Ordner, Listen, Aufgaben und Loeschspuren teilen sich einen Raum.
+    /// Noch nicht gespeicherte, im selben Aufruf angelegte Eintraege zaehlen mit.
+    /// </summary>
+    public async Task<bool> IsIdTakenAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await LockIdsAsync(cancellationToken);
+        return Db.ChangeTracker.Entries<IOwnedRecord>().Any(entry => entry.State == EntityState.Added && entry.Entity.Id == id)
+            || Db.ChangeTracker.Entries<Tombstone>().Any(entry => entry.State == EntityState.Added && entry.Entity.Id == id)
+            || await Db.Folders.Select(item => item.Id)
+                .Concat(Db.Lists.Select(item => item.Id))
+                .Concat(Db.Tasks.Select(item => item.Id))
+                .Concat(Db.Tombstones.Select(item => item.Id))
+                .AnyAsync(taken => taken == id, cancellationToken);
+    }
+
+    /// <summary>
+    /// Es gibt keine Datenbankregel fuer artuebergreifend eindeutige Ids: Wer Ids prueft und vergibt, haelt bis zum Ende
+    /// seiner Arbeitseinheit eine gemeinsame Sperre. So ueberholt kein anderer Aufruf (auch kein anderes Konto) die Pruefung.
+    /// </summary>
+    private async Task LockIdsAsync(CancellationToken cancellationToken)
+    {
+        if (Db.Database.CurrentTransaction is not null)
+        {
+            await Db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({_idLockKey})", cancellationToken);
+        }
+    }
 }

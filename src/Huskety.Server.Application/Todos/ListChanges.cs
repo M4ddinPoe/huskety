@@ -9,14 +9,15 @@ internal sealed record ListChanges(
     Change<Guid?> FolderId,
     Change<string?> Color,
     Change<string?> Icon,
-    Change<long?> SortOrder)
+    Change<long?> SortOrder,
+    Change<string?> SortMode)
 {
-    private static readonly string[] _fields = ["name", "folderId", "color", "icon", "sortOrder"];
+    private static readonly string[] _fields = ["name", "folderId", "color", "icon", "sortOrder", "sortMode"];
 
     public static ListChanges From(JsonElement body, FieldErrors errors)
     {
         var reader = new PatchReader(body, _fields, errors);
-        return new(reader.Text("name"), reader.Id("folderId"), reader.Text("color"), reader.Text("icon"), reader.Number("sortOrder"));
+        return new(reader.Text("name"), reader.Id("folderId"), reader.Text("color"), reader.Text("icon"), reader.Number("sortOrder"), reader.Text("sortMode"));
     }
 
     public static ListChanges From(CreateListRequest request) => new(
@@ -24,7 +25,8 @@ internal sealed record ListChanges(
         Changes.Of(request.FolderId),
         Changes.Of(request.Color),
         Changes.Of(request.Icon),
-        Changes.Of(request.SortOrder));
+        Changes.Of(request.SortOrder),
+        Changes.Of(request.SortMode));
 
     /// <summary>Wendet die Aenderungen an. Der Ordner muss vorher geprueft sein.</summary>
     public void Apply(StoredList list, Stamp stamp, FieldErrors errors)
@@ -50,6 +52,28 @@ internal sealed record ListChanges(
         }
 
         ApplySortOrder(list, stamp, errors);
+        ApplySortMode(list, stamp, errors);
+    }
+
+    private void ApplySortMode(StoredList list, Stamp stamp, FieldErrors errors)
+    {
+        if (!SortMode.Present)
+        {
+            return;
+        }
+
+        if (SortMode.Value is null)
+        {
+            list.SetSortMode(SortModes.Manual, stamp.Now, stamp.Device);
+        }
+        else if (SortModes.IsKnown(SortMode.Value))
+        {
+            list.SetSortMode(SortMode.Value, stamp.Now, stamp.Device);
+        }
+        else
+        {
+            errors.Add("sortMode", "Must be manual or due.");
+        }
     }
 
     private void ApplySortOrder(StoredList list, Stamp stamp, FieldErrors errors)

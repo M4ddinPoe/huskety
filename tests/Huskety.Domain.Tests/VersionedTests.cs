@@ -26,6 +26,43 @@ public sealed class VersionedTests
     }
 
     [Fact]
+    public void Merge_NeuererZeitstempel_UebernimmtWertZeitUndGeraet()
+    {
+        var field = new Versioned<string>("alt", _first, "b");
+
+        Assert.Equal(new Versioned<string>("neu", _later, "a"), field.Merge("neu", _later, "a"));
+    }
+
+    [Fact]
+    public void Merge_AeltererZeitstempel_BehaeltDenBestehendenWert()
+    {
+        var field = new Versioned<string>("neu", _later, "a");
+
+        Assert.Equal(field, field.Merge("alt", _first, "z"));
+    }
+
+    [Theory]
+    [InlineData("a", "b", "neu")]
+    [InlineData("b", "a", "alt")]
+    [InlineData("a", "a", "alt")]
+    public void Merge_GleicherZeitstempel_GewinntDieGroessereGeraeteId(string stored, string incoming, string expected)
+    {
+        var field = new Versioned<string>("alt", _first, stored);
+
+        Assert.Equal(expected, field.Merge("neu", _first, incoming).Value);
+    }
+
+    [Fact]
+    public void Placeholder_JedeAenderung_GewinntGegenUngesetzteFelder()
+    {
+        var task = StoredTask.Placeholder(Guid.NewGuid(), Guid.NewGuid(), _first);
+
+        task.MergeTitle("Titel", _first, "a");
+
+        Assert.Equal(new Versioned<string>("Titel", _first, "a"), task.Title);
+    }
+
+    [Fact]
     public void Patch_NurEinFeldGeaendert_UpdatedAtIstDerNeuesteFeldStempel()
     {
         var folder = StoredFolder.Create(Guid.NewGuid(), Guid.NewGuid(), "Ordner", 1, _first, "a");
