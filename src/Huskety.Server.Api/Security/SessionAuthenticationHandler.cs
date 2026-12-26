@@ -6,14 +6,17 @@ using Microsoft.Extensions.Options;
 
 namespace Huskety.Server.Api.Security;
 
-/// <summary>Meldet API-Aufrufe mit dem Sitzungstoken aus <c>Authorization: Bearer</c> an.</summary>
+/// <summary>Meldet API-Aufrufe mit Sitzungstoken oder Zugriffstoken (<c>hky_</c>) aus <c>Authorization: Bearer</c> an.</summary>
 internal sealed class SessionAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,
     UrlEncoder encoder,
-    IAuthenticationUseCase authentication) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    IAuthenticationUseCase authentication,
+    IAccessTokenUseCase accessTokens) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     public const string SchemeName = "HusketySession";
+
+    private const string _accessTokenPrefix = "hky_";
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -24,7 +27,9 @@ internal sealed class SessionAuthenticationHandler(
             return AuthenticateResult.NoResult();
         }
 
-        var identity = await authentication.AuthenticateSessionAsync(header.Parameter, Context.RequestAborted);
+        var identity = header.Parameter.StartsWith(_accessTokenPrefix, StringComparison.Ordinal)
+            ? await accessTokens.AuthenticateAsync(header.Parameter, Context.RequestAborted)
+            : await authentication.AuthenticateSessionAsync(header.Parameter, Context.RequestAborted);
         return identity is null
             ? AuthenticateResult.Fail("Invalid session.")
             : AuthenticateResult.Success(new AuthenticationTicket(AccountClaims.ToPrincipal(identity, SchemeName), SchemeName));

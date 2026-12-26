@@ -444,6 +444,51 @@
   <data name="AccountActionFailed" xml:space="preserve">
     <value>The action failed.</value>
   </data>
+  <data name="AccessTokensTitle" xml:space="preserve">
+    <value>Access tokens</value>
+  </data>
+  <data name="AccessTokensEmpty" xml:space="preserve">
+    <value>No access tokens yet. Create one for each connection, so you never share your password.</value>
+  </data>
+  <data name="AccessTokenName" xml:space="preserve">
+    <value>Name of the connection</value>
+  </data>
+  <data name="AccessTokenReadOnlyOption" xml:space="preserve">
+    <value>Read only</value>
+  </data>
+  <data name="AccessTokenExpiry" xml:space="preserve">
+    <value>Valid until (optional)</value>
+  </data>
+  <data name="AccessTokenCreate" xml:space="preserve">
+    <value>Create token</value>
+  </data>
+  <data name="AccessTokenShownOnce" xml:space="preserve">
+    <value>Copy the token now. It is shown only once and cannot be shown again.</value>
+  </data>
+  <data name="AccessTokenDismiss" xml:space="preserve">
+    <value>I have copied it</value>
+  </data>
+  <data name="AccessTokenRevoke" xml:space="preserve">
+    <value>Revoke token</value>
+  </data>
+  <data name="AccessTokenReadOnly" xml:space="preserve">
+    <value>Read only</value>
+  </data>
+  <data name="AccessTokenReadWrite" xml:space="preserve">
+    <value>Read and write</value>
+  </data>
+  <data name="AccessTokenNeverUsed" xml:space="preserve">
+    <value>never used</value>
+  </data>
+  <data name="AccessTokenNoExpiry" xml:space="preserve">
+    <value>no expiry</value>
+  </data>
+  <data name="AccessTokenDetail" xml:space="preserve">
+    <value>{0} · created {1} · last used {2} · expires {3}</value>
+  </data>
+  <data name="AccessTokenRejected" xml:space="preserve">
+    <value>The token was not accepted. Check the name and the expiry date.</value>
+  </data>
   <data name="SessionExpiredTitle" xml:space="preserve">
     <value>Please sign in again</value>
   </data>

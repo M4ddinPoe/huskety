@@ -14,8 +14,8 @@ internal static class AuthEndpoints
         endpoints.MapPost(ApiRoutes.Login, LoginAsync);
         endpoints.MapPost(ApiRoutes.ChangePassword, ChangePasswordAsync).RequireAuthorization(ApiPolicies.Session);
         endpoints.MapGet(ApiRoutes.Me, Me).RequireAuthorization(ApiPolicies.User);
-        endpoints.MapGet(ApiRoutes.Sessions, ListSessionsAsync).RequireAuthorization(ApiPolicies.User);
-        endpoints.MapDelete(ApiRoutes.SessionById, EndSessionAsync).RequireAuthorization(ApiPolicies.User);
+        endpoints.MapGet(ApiRoutes.Sessions, ListSessionsAsync).RequireAuthorization(ApiPolicies.Interactive);
+        endpoints.MapDelete(ApiRoutes.SessionById, EndSessionAsync).RequireAuthorization(ApiPolicies.Interactive);
         endpoints.MapPost(ApiRoutes.Logout, LogoutAsync).RequireAuthorization(ApiPolicies.Session);
         return endpoints;
     }

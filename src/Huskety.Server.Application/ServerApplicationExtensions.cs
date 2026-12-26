@@ -20,6 +20,7 @@ public static class ServerApplicationExtensions
         services.AddScoped<IAuthenticationUseCase, AuthenticationUseCase>();
         services.AddScoped<IPasswordChangeUseCase, PasswordChangeUseCase>();
         services.AddScoped<ISessionManagementUseCase, SessionManagementUseCase>();
+        services.AddScoped<IAccessTokenUseCase, AccessTokenUseCase>();
         services.AddScoped<IAccountAdminUseCase, AccountAdminUseCase>();
         services.AddScoped<IServerBootstrap, ServerBootstrap>();
         services.AddScoped<IFolderUseCase, FolderUseCase>();

@@ -19,20 +19,27 @@ internal static class SecurityComposition
         services.AddAuthorizationBuilder()
             .AddPolicy(ApiPolicies.Session, policy => policy
                 .AddAuthenticationSchemes(session)
-                .RequireAuthenticatedUser())
+                .RequireAuthenticatedUser()
+                .AddRequirements(new SessionOnlyRequirement()))
             .AddPolicy(ApiPolicies.User, policy => policy
                 .AddAuthenticationSchemes(session)
                 .RequireAuthenticatedUser()
                 .AddRequirements(new PasswordChangedRequirement()))
+            .AddPolicy(ApiPolicies.Interactive, policy => policy
+                .AddAuthenticationSchemes(session)
+                .RequireAuthenticatedUser()
+                .AddRequirements(new PasswordChangedRequirement(), new SessionOnlyRequirement()))
             .AddPolicy(ApiPolicies.Write, policy => policy
                 .AddAuthenticationSchemes(session)
                 .RequireAuthenticatedUser()
-                .AddRequirements(new PasswordChangedRequirement()))
+                .AddRequirements(new PasswordChangedRequirement(), new WriteRequirement()))
             .AddPolicy(ApiPolicies.Admin, policy => policy
                 .AddAuthenticationSchemes(AdminCookie.Scheme)
                 .RequireAuthenticatedUser()
                 .RequireRole(AccountClaims.AdminRole));
         services.AddSingleton<IAuthorizationHandler, PasswordChangedRequirement>();
+        services.AddSingleton<IAuthorizationHandler, SessionOnlyRequirement>();
+        services.AddSingleton<IAuthorizationHandler, WriteRequirement>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
         services.AddLocalization();
         services.AddRazorPages(options =>

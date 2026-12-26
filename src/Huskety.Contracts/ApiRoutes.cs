@@ -23,6 +23,10 @@ public static class ApiRoutes
 
     public const string SessionById = Sessions + "/{id:guid}";
 
+    public const string AccessTokens = Base + "/auth/tokens";
+
+    public const string AccessTokenById = AccessTokens + "/{id:guid}";
+
     public const string Account = Base + "/account";
 
     public const string Folders = Base + "/folders";

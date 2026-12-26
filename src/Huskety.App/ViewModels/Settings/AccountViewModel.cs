@@ -42,6 +42,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     public AccountViewModel(IAccountService account)
     {
         _account = account;
+        Tokens = new AccessTokensViewModel(account);
         ServerAddress = account.ServerAddress ?? string.Empty;
         UserName = account.UserName ?? string.Empty;
         _state = account.State;
@@ -50,7 +51,14 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Bricht laufende Anfragen ab (App-Ende); sie melden dann keinen Fehler.</summary>
-    public void Dispose() => _cancellation.Cancel();
+    public void Dispose()
+    {
+        _cancellation.Cancel();
+        Tokens.Dispose();
+    }
+
+    /// <summary>Der Bereich "Zugriffstokens", sichtbar nur bei angemeldetem Konto.</summary>
+    public AccessTokensViewModel Tokens { get; }
 
     /// <summary>Liest den Token-Speicher abseits der Oberflaeche und laedt danach die Geraete.</summary>
     private async Task InitializeAsync()
@@ -62,6 +70,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
             if (State == AccountState.SignedIn)
             {
                 await LoadDevicesAsync(token);
+                await Tokens.LoadAsync(token);
             }
         });
     }
@@ -114,6 +123,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     {
         await _account.SignOutAsync(token);
         Devices.Clear();
+        Tokens.Clear();
         Message = string.Empty;
     });
 
@@ -148,6 +158,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
         if (result == SignInResult.Success)
         {
             await LoadDevicesAsync(token);
+            await Tokens.LoadAsync(token);
         }
     }
 
