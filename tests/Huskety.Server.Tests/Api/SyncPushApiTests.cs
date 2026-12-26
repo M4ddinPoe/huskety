@@ -119,6 +119,30 @@ public sealed class SyncPushApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Push_AenderungOhneChangeIdOderZeitstempel_LiefertValidierungsfehler()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var id = Guid.CreateVersion7();
+
+        var noChangeId = await server.Anna.PushRawAsync("geraet-a", TaskChange(id, "title", "x", changeId: Guid.Empty));
+        var noTime = await server.Anna.PushRawAsync("geraet-a", TaskChange(id, "title", "x", default(DateTimeOffset)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, noChangeId.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, noTime.StatusCode);
+    }
+
+    [Fact]
+    public async Task Push_NullAlsAenderung_LiefertValidierungsfehlerStattServerfehler()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        using var body = new StringContent("{\"deviceId\":\"x\",\"changes\":[null]}", System.Text.Encoding.UTF8, "application/json");
+
+        var response = await server.Anna.PostAsync(ApiRoutes.SyncPush, body, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Push_ListeMitSortMode_WirdUeberRestGeliefertUndUngueltigeWerteAbgelehnt()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);

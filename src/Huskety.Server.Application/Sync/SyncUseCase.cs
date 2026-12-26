@@ -23,6 +23,10 @@ internal sealed class SyncUseCase(IFolderStore folders, IListStore lists, ITaskS
         {
             errors.Add("changes", $"Must contain at most {SyncKinds.MaxPushChanges} changes.");
         }
+        else if (request.Changes.Any(change => change is null || change.ChangeId == Guid.Empty || change.ChangedAt == default))
+        {
+            errors.Add("changes", "Every change needs a changeId and a changedAt.");
+        }
 
         if (errors.Any)
         {

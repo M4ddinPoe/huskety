@@ -62,9 +62,13 @@ internal sealed record ListChanges(
             return;
         }
 
-        if (SortModes.IsKnown(SortMode.Value))
+        if (SortMode.Value is null)
         {
-            list.SetSortMode(SortMode.Value!, stamp.Now, stamp.Device);
+            list.SetSortMode(SortModes.Manual, stamp.Now, stamp.Device);
+        }
+        else if (SortModes.IsKnown(SortMode.Value))
+        {
+            list.SetSortMode(SortMode.Value, stamp.Now, stamp.Device);
         }
         else
         {
