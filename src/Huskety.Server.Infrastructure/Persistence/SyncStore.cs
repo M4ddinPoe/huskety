@@ -12,7 +12,7 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
     public async Task<ISyncTransaction> BeginAsync(Guid ownerId, CancellationToken cancellationToken)
     {
         var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM users WHERE \"Id\" = {ownerId} FOR UPDATE", cancellationToken);
+        await db.LockAccountAsync(ownerId, cancellationToken);
         return new SyncTransaction(transaction);
     }
 

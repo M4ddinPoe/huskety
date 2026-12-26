@@ -75,7 +75,7 @@ internal sealed class SyncUseCase(IFolderStore folders, IListStore lists, ITaskS
         var entries = await sync.EntriesAfterAsync(ownerId, start, size + 1, cancellationToken);
         var page = entries.Take(size).ToList();
         var kinds = new SyncKindSet(folders, lists, tasks, sync);
-        var changes = page.SelectMany(entry => kinds.Read(entry.Item)).ToList();
+        var changes = page.SelectMany(entry => entry.Item is { } item ? kinds.Read(item) : []).ToList();
         return new PullResponse(changes, page.Count == 0 ? start : page[^1].Number, entries.Count > size, false);
     }
 }

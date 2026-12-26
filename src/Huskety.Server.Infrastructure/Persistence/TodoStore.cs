@@ -36,6 +36,8 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
         await using var own = Db.Database.CurrentTransaction is null
             ? await Db.Database.BeginTransactionAsync(cancellationToken)
             : null;
+        // Wie im Push zuerst das Konto, dann die Id-Vergabe sperren: in umgekehrter Reihenfolge blockieren sich beide gegenseitig.
+        await Db.LockAccountAsync(item.OwnerId, cancellationToken);
         if (!await TryStageAsync(item, cancellationToken))
         {
             return false;
@@ -87,6 +89,7 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
     /// <summary>
     /// Es gibt keine Datenbankregel fuer artuebergreifend eindeutige Ids: Wer Ids prueft und vergibt, haelt bis zum Ende
     /// seiner Arbeitseinheit eine gemeinsame Sperre. So ueberholt kein anderer Aufruf (auch kein anderes Konto) die Pruefung.
+    /// Die Zeile des Kontos muss vorher gesperrt sein (<see cref="AccountLock"/>).
     /// </summary>
     private async Task LockIdsAsync(CancellationToken cancellationToken)
     {
