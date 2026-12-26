@@ -43,6 +43,8 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
         }
     }
 
+    public void Remove(T item) => Db.Set<T>().Remove(item);
+
     public Task SaveAsync(CancellationToken cancellationToken) => Db.SaveChangesAsync(cancellationToken);
 
     /// <summary>Alle Eintraege des Kontos ausserhalb des Papierkorbs.</summary>

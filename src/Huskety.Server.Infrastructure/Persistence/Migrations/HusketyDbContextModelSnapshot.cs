@@ -105,6 +105,9 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<long>("ChangeCounter")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -122,6 +125,9 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<long>("PrunedUpTo")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -153,11 +159,36 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("Huskety.Domain.Sync.AppliedChange", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<Guid>("ChangeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("change_id");
+
+                    b.Property<DateTimeOffset>("AppliedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("applied_at");
+
+                    b.HasKey("OwnerId", "ChangeId");
+
+                    b.HasIndex("AppliedAt");
+
+                    b.ToTable("applied_changes", (string)null);
+                });
+
             modelBuilder.Entity("Huskety.Domain.Sync.StoredFolder", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -228,6 +259,8 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OwnerId", "ChangeNumber");
+
                     b.HasIndex("OwnerId", "Id");
 
                     b.ToTable("folders", (string)null);
@@ -238,6 +271,10 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -346,6 +383,27 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                                 .HasColumnName("name_value");
                         });
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "SortMode", "Huskety.Domain.Sync.StoredList.SortMode#Versioned<string>", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<DateTimeOffset>("ChangedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("sort_mode_changed_at");
+
+                            b1.Property<string>("Device")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("sort_mode_device");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("sort_mode_value");
+                        });
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "SortOrder", "Huskety.Domain.Sync.StoredList.SortOrder#Versioned<long>", b1 =>
                         {
                             b1.IsRequired();
@@ -367,6 +425,8 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OwnerId", "ChangeNumber");
+
                     b.HasIndex("OwnerId", "Id");
 
                     b.ToTable("lists", (string)null);
@@ -377,6 +437,10 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -561,9 +625,44 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OwnerId", "ChangeNumber");
+
                     b.HasIndex("OwnerId", "Id");
 
                     b.ToTable("tasks", (string)null);
+                });
+
+            modelBuilder.Entity("Huskety.Domain.Sync.Tombstone", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("RemovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("removed_at");
+
+                    b.HasKey("OwnerId", "Id");
+
+                    b.HasIndex("RemovedAt");
+
+                    b.HasIndex("OwnerId", "ChangeNumber");
+
+                    b.ToTable("tombstones", (string)null);
                 });
 
             modelBuilder.Entity("Huskety.Domain.Accounts.AccessToken", b =>
@@ -580,6 +679,15 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.HasOne("Huskety.Domain.Accounts.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Huskety.Domain.Sync.AppliedChange", b =>
+                {
+                    b.HasOne("Huskety.Domain.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -603,6 +711,15 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Huskety.Domain.Sync.StoredTask", b =>
+                {
+                    b.HasOne("Huskety.Domain.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Huskety.Domain.Sync.Tombstone", b =>
                 {
                     b.HasOne("Huskety.Domain.Accounts.User", null)
                         .WithMany()

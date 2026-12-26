@@ -24,6 +24,7 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<StoredTask>
         builder.HasVersioned(task => task.Completed, "completed");
         builder.HasVersioned(task => task.SortOrder, "sort_order");
         builder.HasVersioned(task => task.Deleted, "deleted");
+        builder.HasChangeNumber();
         builder.HasIndex(task => new { task.OwnerId, task.Id });
         builder.HasOne<User>().WithMany().HasForeignKey(task => task.OwnerId).OnDelete(DeleteBehavior.Cascade);
     }

@@ -18,6 +18,9 @@ public interface ITodoStore<T>
     /// <summary>Legt einen Eintrag an. Gibt false zurueck, wenn die Id schon vergeben ist (bei irgendeinem Konto).</summary>
     Task<bool> TryAddAsync(T item, CancellationToken cancellationToken);
 
+    /// <summary>Entfernt einen geladenen Eintrag endgueltig. Wirkt mit <see cref="SaveAsync"/>.</summary>
+    void Remove(T item);
+
     /// <summary>Speichert Aenderungen an geladenen Eintraegen.</summary>
     Task SaveAsync(CancellationToken cancellationToken);
 }
