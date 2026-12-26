@@ -89,6 +89,13 @@ public sealed class User
         Touch(now);
     }
 
+    /// <summary>Setzt die Zeitzone (IANA-Name) oder mit <c>null</c> zurueck auf die des Servers. Beendet keine Sitzungen.</summary>
+    public void ChangeTimeZone(string? timeZone, DateTimeOffset now)
+    {
+        TimeZone = timeZone;
+        UpdatedAt = now;
+    }
+
     private static string NewStamp() => Guid.NewGuid().ToString("N");
 
     private void Touch(DateTimeOffset now)

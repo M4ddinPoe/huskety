@@ -22,4 +22,26 @@ public static class ApiRoutes
     public const string Sessions = Base + "/auth/sessions";
 
     public const string SessionById = Sessions + "/{id:guid}";
+
+    public const string Account = Base + "/account";
+
+    public const string Folders = Base + "/folders";
+
+    public const string FolderById = Folders + "/{id:guid}";
+
+    public const string FolderRestore = FolderById + "/restore";
+
+    public const string Lists = Base + "/lists";
+
+    public const string ListById = Lists + "/{id:guid}";
+
+    public const string ListRestore = ListById + "/restore";
+
+    public const string Tasks = Base + "/tasks";
+
+    public const string TaskById = Tasks + "/{id:guid}";
+
+    public const string TaskRestore = TaskById + "/restore";
+
+    public const string OpenApi = Base + "/openapi.json";
 }
