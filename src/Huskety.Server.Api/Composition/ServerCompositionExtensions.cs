@@ -19,6 +19,7 @@ internal static class ServerCompositionExtensions
         services.AddServerApplication();
         services.AddServerInfrastructure();
         services.AddHusketySecurity();
+        services.AddOpenApi(HusketyOpenApiTransformer.Version, options => options.AddDocumentTransformer<HusketyOpenApiTransformer>());
         return builder;
     }
 }

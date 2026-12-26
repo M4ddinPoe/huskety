@@ -1,3 +1,4 @@
+using Huskety.Contracts;
 using Huskety.Server.Api.Endpoints;
 using Huskety.Server.Application.Configuration;
 using Huskety.Server.Application.Startup;
@@ -15,9 +16,14 @@ internal static partial class HusketyHost
             _ = app.Services.GetRequiredService<HusketySettings>();
             app.UseForwardedHeaders();
             app.UseHusketySecurity();
+            app.MapOpenApi(ApiRoutes.OpenApi);
             app.MapInfoEndpoints();
             app.MapSetupEndpoints();
             app.MapAuthEndpoints();
+            app.MapAccountEndpoints();
+            app.MapFolderEndpoints();
+            app.MapListEndpoints();
+            app.MapTaskEndpoints();
             await BootstrapAsync(app);
             await app.RunAsync();
             return 0;

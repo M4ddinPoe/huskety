@@ -36,7 +36,7 @@ internal sealed class TaskUseCase(
 
     public async Task<TodoResult<TaskResponse>> CreateAsync(Actor actor, CreateTaskRequest request, CancellationToken cancellationToken)
     {
-        var now = time.GetUtcNow();
+        var now = time.StorageNow();
         var task = StoredTask.Create(request.Id ?? Guid.CreateVersion7(now), actor.UserId, string.Empty, now, actor.Device);
         task.MoveTo(now.ToUnixTimeMilliseconds(), now, actor.Device);
         var changes = TaskChanges.From(request);
@@ -69,7 +69,7 @@ internal sealed class TaskUseCase(
         var errors = new FieldErrors();
         var changes = TaskChanges.From(patch, errors);
         await CheckListAsync(actor, changes, errors, cancellationToken);
-        changes.Apply(task, new Stamp(time.GetUtcNow(), actor.Device), errors);
+        changes.Apply(task, new Stamp(time.StorageNow(), actor.Device), errors);
         if (errors.Any)
         {
             return errors.ToResult<TaskResponse>();
@@ -86,7 +86,7 @@ internal sealed class TaskUseCase(
             return TodoOutcome.NotFound;
         }
 
-        task.MarkDeleted(time.GetUtcNow(), actor.Device);
+        task.MarkDeleted(time.StorageNow(), actor.Device);
         await tasks.SaveAsync(cancellationToken);
         return TodoOutcome.Ok;
     }
@@ -100,7 +100,7 @@ internal sealed class TaskUseCase(
 
         if (task.Deleted.Value)
         {
-            var now = time.GetUtcNow();
+            var now = time.StorageNow();
             if (task.ListId.Value is { } listId && !await ListExistsAsync(actor, listId, cancellationToken))
             {
                 task.MoveToList(null, now, actor.Device);
@@ -147,7 +147,7 @@ internal sealed class TaskUseCase(
 
         var user = await users.FindByIdAsync(actor.UserId, cancellationToken);
         var zone = TimeZones.Effective(user?.TimeZone, settings.DefaultTimeZone);
-        var local = TimeZoneInfo.ConvertTime(time.GetUtcNow(), zone).DateTime;
+        var local = TimeZoneInfo.ConvertTime(time.StorageNow(), zone).DateTime;
         return today ? (DateOnly.FromDateTime(local), null) : (null, local);
     }
 

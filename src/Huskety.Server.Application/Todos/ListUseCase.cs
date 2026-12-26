@@ -28,7 +28,7 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
 
     public async Task<TodoResult<ListResponse>> CreateAsync(Actor actor, CreateListRequest request, CancellationToken cancellationToken)
     {
-        var now = time.GetUtcNow();
+        var now = time.StorageNow();
         var list = StoredList.Create(request.Id ?? Guid.CreateVersion7(now), actor.UserId, string.Empty, now, actor.Device);
         list.MoveTo(now.ToUnixTimeMilliseconds(), now, actor.Device);
         var changes = ListChanges.From(request);
@@ -61,7 +61,7 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
         var errors = new FieldErrors();
         var changes = ListChanges.From(patch, errors);
         await CheckFolderAsync(actor, changes, errors, cancellationToken);
-        changes.Apply(list, new Stamp(time.GetUtcNow(), actor.Device), errors);
+        changes.Apply(list, new Stamp(time.StorageNow(), actor.Device), errors);
         if (errors.Any)
         {
             return errors.ToResult<ListResponse>();
@@ -78,7 +78,7 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
             return TodoOutcome.NotFound;
         }
 
-        var now = time.GetUtcNow();
+        var now = time.StorageNow();
         foreach (var task in await tasks.InListAsync(actor.UserId, id, cancellationToken))
         {
             task.MarkDeleted(now, actor.Device);
@@ -108,7 +108,7 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
     /// <summary>Stellt die Aufgaben wieder her, die im selben Augenblick wie die Liste geloescht wurden.</summary>
     private async Task RestoreCoreAsync(Actor actor, StoredList list, CancellationToken cancellationToken)
     {
-        var now = time.GetUtcNow();
+        var now = time.StorageNow();
         var deletedAt = list.Deleted.ChangedAt;
         foreach (var task in await tasks.InListAsync(actor.UserId, list.Id, cancellationToken))
         {

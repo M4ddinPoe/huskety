@@ -24,6 +24,10 @@ internal static class SecurityComposition
                 .AddAuthenticationSchemes(session)
                 .RequireAuthenticatedUser()
                 .AddRequirements(new PasswordChangedRequirement()))
+            .AddPolicy(ApiPolicies.Write, policy => policy
+                .AddAuthenticationSchemes(session)
+                .RequireAuthenticatedUser()
+                .AddRequirements(new PasswordChangedRequirement()))
             .AddPolicy(ApiPolicies.Admin, policy => policy
                 .AddAuthenticationSchemes(AdminCookie.Scheme)
                 .RequireAuthenticatedUser()

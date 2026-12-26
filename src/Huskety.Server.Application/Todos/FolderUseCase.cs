@@ -29,7 +29,7 @@ internal sealed class FolderUseCase(IFolderStore folders, IListStore lists, Time
     public async Task<TodoResult<FolderResponse>> CreateAsync(
         Actor actor, CreateFolderRequest request, CancellationToken cancellationToken)
     {
-        var now = time.GetUtcNow();
+        var now = time.StorageNow();
         var sortOrder = request.SortOrder ?? now.ToUnixTimeMilliseconds();
         var folder = StoredFolder.Create(request.Id ?? Guid.CreateVersion7(now), actor.UserId, string.Empty, sortOrder, now, actor.Device);
         var errors = new FieldErrors();
@@ -58,7 +58,7 @@ internal sealed class FolderUseCase(IFolderStore folders, IListStore lists, Time
         }
 
         var errors = new FieldErrors();
-        FolderChanges.From(patch, errors).Apply(folder, new Stamp(time.GetUtcNow(), actor.Device), errors);
+        FolderChanges.From(patch, errors).Apply(folder, new Stamp(time.StorageNow(), actor.Device), errors);
         if (errors.Any)
         {
             return errors.ToResult<FolderResponse>();
@@ -75,7 +75,7 @@ internal sealed class FolderUseCase(IFolderStore folders, IListStore lists, Time
             return TodoOutcome.NotFound;
         }
 
-        var now = time.GetUtcNow();
+        var now = time.StorageNow();
         folder.MarkDeleted(now, actor.Device);
         foreach (var list in await lists.InFolderAsync(actor.UserId, id, cancellationToken))
         {
@@ -95,7 +95,7 @@ internal sealed class FolderUseCase(IFolderStore folders, IListStore lists, Time
 
         if (folder.Deleted.Value)
         {
-            folder.Restore(time.GetUtcNow(), actor.Device);
+            folder.Restore(time.StorageNow(), actor.Device);
             await folders.SaveAsync(cancellationToken);
         }
 

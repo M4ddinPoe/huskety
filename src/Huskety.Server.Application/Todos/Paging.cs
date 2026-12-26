@@ -45,6 +45,8 @@ internal static class Paging
     private static Guid? Decode(string cursor)
     {
         var bytes = new byte[16];
-        return Base64Url.TryDecodeFromChars(cursor, bytes, out var written) && written == bytes.Length ? new Guid(bytes) : null;
+        return Base64Url.IsValid(cursor) && Base64Url.TryDecodeFromChars(cursor, bytes, out var written) && written == bytes.Length
+            ? new Guid(bytes)
+            : null;
     }
 }
