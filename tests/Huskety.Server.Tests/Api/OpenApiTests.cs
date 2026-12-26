@@ -61,6 +61,17 @@ public sealed class OpenApiTests
         Assert.All(paths, path => Assert.StartsWith("/api/v1/", path, StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task Beschreibung_VerlangtAnmeldungAusserBeiOeffentlichenAdressen()
+    {
+        var served = await ServedAsync();
+
+        Assert.Single(served["security"]!.AsArray());
+        Assert.Empty(served["paths"]![ApiRoutes.Login]!["post"]!["security"]![0]!.AsObject());
+        Assert.Empty(served["paths"]![ApiRoutes.Info]!["get"]!["security"]![0]!.AsObject());
+        Assert.Null(served["paths"]![ApiRoutes.Folders]!["get"]!["security"]);
+    }
+
     [Theory]
     [InlineData("/api/v1/folders", "get,post")]
     [InlineData("/api/v1/folders/{id}", "get,patch,delete")]

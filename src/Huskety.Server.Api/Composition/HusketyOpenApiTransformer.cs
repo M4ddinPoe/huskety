@@ -1,3 +1,4 @@
+using Huskety.Contracts;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -23,6 +24,24 @@ internal sealed class HusketyOpenApiTransformer : IOpenApiDocumentTransformer
         {
             ["bearer"] = new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer" },
         };
+        document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("bearer", document)] = [] }];
+        MarkPublic(document);
         return Task.CompletedTask;
+    }
+
+    /// <summary>Login, Ersteinrichtung und Statusadressen brauchen keine Sitzung: ein leeres Requirement (<c>{}</c>) hebt die Vorgabe auf.</summary>
+    private static void MarkPublic(OpenApiDocument document)
+    {
+        string[] publicPaths = [ApiRoutes.Info, ApiRoutes.SetupStatus, ApiRoutes.Setup, ApiRoutes.Login];
+        foreach (var path in publicPaths)
+        {
+            if (document.Paths.TryGetValue(path, out var item) && item.Operations is { } operations)
+            {
+                foreach (var operation in operations.Values)
+                {
+                    operation.Security = [new OpenApiSecurityRequirement()];
+                }
+            }
+        }
     }
 }

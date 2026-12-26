@@ -178,6 +178,47 @@ public sealed class FolderAndListApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Restore_Liste_OrdnerImPapierkorb_LandetAufObersterEbene()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var folder = await server.Anna.NewFolderAsync("Ordner");
+        var list = await server.Anna.NewListAsync("Liste", folder.Id);
+        await server.Anna.DeleteApiAsync(ApiClientExtensions.ListUrl(list.Id));
+        await server.Anna.DeleteApiAsync(ApiClientExtensions.FolderUrl(folder.Id));
+
+        var restored = await server.Anna.PostEmptyAsync(ApiClientExtensions.ListUrl(list.Id) + "/restore").ReadAsync<ListResponse>();
+
+        Assert.Null(restored.FolderId);
+    }
+
+    [Fact]
+    public async Task Restore_Liste_OrdnerNochVorhanden_BleibtImOrdner()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var folder = await server.Anna.NewFolderAsync("Ordner");
+        var list = await server.Anna.NewListAsync("Liste", folder.Id);
+        await server.Anna.DeleteApiAsync(ApiClientExtensions.ListUrl(list.Id));
+
+        var restored = await server.Anna.PostEmptyAsync(ApiClientExtensions.ListUrl(list.Id) + "/restore").ReadAsync<ListResponse>();
+
+        Assert.Equal(folder.Id, restored.FolderId);
+    }
+
+    [Fact]
+    public async Task Restore_Ordner_StelltDieZuordnungDerListenNichtWiederHer()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+        var folder = await server.Anna.NewFolderAsync("Ordner");
+        var list = await server.Anna.NewListAsync("Liste", folder.Id);
+        await server.Anna.DeleteApiAsync(ApiClientExtensions.FolderUrl(folder.Id));
+
+        await server.Anna.PostEmptyAsync(ApiClientExtensions.FolderUrl(folder.Id) + "/restore");
+
+        var reloaded = await server.Anna.GetApiAsync(ApiClientExtensions.ListUrl(list.Id)).ReadAsync<ListResponse>();
+        Assert.Null(reloaded.FolderId);
+    }
+
+    [Fact]
     public async Task Patch_Liste_VerschiebtInOrdnerUndLeertFelder()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);

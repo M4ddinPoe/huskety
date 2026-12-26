@@ -11,6 +11,9 @@
         "tags": [
           "Huskety.Server.Api"
         ],
+        "security": [
+          {}
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -30,6 +33,9 @@
         "tags": [
           "SetupEndpoints"
         ],
+        "security": [
+          {}
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -41,6 +47,9 @@
       "post": {
         "tags": [
           "SetupEndpoints"
+        ],
+        "security": [
+          {}
         ],
         "requestBody": {
           "content": {
@@ -63,6 +72,9 @@
       "post": {
         "tags": [
           "AuthEndpoints"
+        ],
+        "security": [
+          {}
         ],
         "requestBody": {
           "content": {
@@ -1746,6 +1758,11 @@
       }
     }
   },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
   "tags": [
     {
       "name": "Huskety.Server.Api"
