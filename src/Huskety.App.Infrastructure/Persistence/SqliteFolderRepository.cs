@@ -12,8 +12,8 @@ internal sealed class SqliteFolderRepository(ISqliteConnectionFactory connection
 
     private static readonly string[] _columns =
     [
-        "Id", "CreatedAt", "Title", "TitleUpdatedAt", "SortOrder", "SortOrderUpdatedAt",
-        "Collapsed", "CollapsedUpdatedAt", "Deleted", "DeletedUpdatedAt",
+        "Id", "CreatedAt", "Title", "TitleUpdatedAt", "TitleDeviceId", "SortOrder", "SortOrderUpdatedAt", "SortOrderDeviceId",
+        "Collapsed", "CollapsedUpdatedAt", "CollapsedDeviceId", "Deleted", "DeletedUpdatedAt", "DeletedDeviceId",
     ];
 
     protected override string Table => "Folders";

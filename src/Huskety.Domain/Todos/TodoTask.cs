@@ -11,7 +11,9 @@ public sealed record TodoTask(
     Stamped<bool> Completed,
     Stamped<Recurrence> Repeat,
     Stamped<long> SortOrder,
-    Stamped<bool> Deleted)
+    Stamped<bool> Deleted,
+    Stamped<string> Note,
+    Stamped<DateTime?> ReminderAt)
 {
     public static TodoTask Create(Guid listId, string title, long sortOrder, TimeProvider time)
     {
@@ -26,8 +28,24 @@ public sealed record TodoTask(
             new(false, now),
             new(Recurrence.None, now),
             new(sortOrder, now),
-            new(false, now));
+            new(false, now),
+            new(string.Empty, now),
+            new(null, now));
     }
+
+    /// <summary>Ob die Aufgabe eine nicht leere Notiz hat.</summary>
+    public bool HasNote => !string.IsNullOrWhiteSpace(Note.Value);
+
+    /// <summary>Setzt die Notiz; ein leerer Text entfernt sie. Ein unveraenderter Text behaelt seinen Zeitstempel.</summary>
+    public TodoTask SetNote(string text, DateTimeOffset now) =>
+        Note.Value == text ? this : this with { Note = Note.Set(text, now) };
+
+    /// <summary>
+    /// Setzt die Erinnerung als festen Zeitpunkt in Wanduhrzeit ohne Zeitzone (9 Uhr bleibt 9 Uhr); <c>null</c> entfernt sie.
+    /// Aendert sich spaeter die Faelligkeit, bleibt die Erinnerung, wo sie ist.
+    /// </summary>
+    public TodoTask SetReminder(DateTime? at, DateTimeOffset now) =>
+        ReminderAt.Value == at ? this : this with { ReminderAt = ReminderAt.Set(at, now) };
 
     public TodoTask Rename(string title, DateTimeOffset now) => this with { Title = Title.Set(title, now) };
 
@@ -79,6 +97,10 @@ public sealed record TodoTask(
     /// <summary>Endgueltig geloescht: nur die Markierung bleibt fuer den Sync, der Titel ist leer.</summary>
     public bool IsPurged => Deleted.Value && Title.Value.Length == 0;
 
-    /// <summary>Loescht den Inhalt endgueltig und behaelt die Loeschmarkierung, damit andere Geraete das Loeschen erfahren.</summary>
-    public TodoTask Purge(DateTimeOffset now) => this with { Title = Title.Set(string.Empty, now) };
+    /// <summary>
+    /// Loescht den Inhalt endgueltig (Titel, Notiz, Erinnerung) und behaelt die Loeschmarkierung,
+    /// damit andere Geraete das Loeschen erfahren.
+    /// </summary>
+    public TodoTask Purge(DateTimeOffset now) =>
+        this with { Title = Title.Set(string.Empty, now), Note = Note.Set(string.Empty, now), ReminderAt = ReminderAt.Set(null, now) };
 }

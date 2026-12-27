@@ -22,7 +22,7 @@ public sealed class MainViewModelRevertTests
         await lists.LoadCommand.ExecuteAsync(null);
         var notes = new SwitchableNoteService(fixture.NoteService);
         var tasks = new TasksViewModel(fixture.TaskService, notes, fixture.ReminderService, clock: fixture.Clock);
-        var service = new TodayService(fixture.Tasks, fixture.Lists, fixture.Notes, fixture.Clock);
+        var service = new TodayService(fixture.Tasks, fixture.Lists, fixture.Clock);
         var today = new TodayViewModel(service, fixture.TaskService, fixture.Clock);
         await today.ReloadAsync();
         var main = new MainViewModel(lists, tasks, today);

@@ -7,8 +7,9 @@ using Huskety.App.Resources;
 namespace Huskety.App.ViewModels.Tasks;
 
 /// <summary>
-/// Die (hoechstens eine) Erinnerung einer Aufgabe: Minuten vor der Faelligkeit oder ein fester Tag mit Uhrzeit.
-/// Die Auswahl "vor der Faelligkeit" hat Vorrang. Jede vollstaendige Aenderung wird sofort lokal gespeichert.
+/// Die (hoechstens eine) Erinnerung einer Aufgabe: ein fester Tag mit Uhrzeit. Die Schnellwahl "vor der Faelligkeit"
+/// wird beim Speichern in einen festen Zeitpunkt umgerechnet und danach als solcher angezeigt.
+/// Jede vollstaendige Aenderung wird sofort lokal gespeichert.
 /// </summary>
 public sealed partial class ReminderViewModel : ObservableObject
 {
@@ -195,11 +196,29 @@ public sealed partial class ReminderViewModel : ObservableObject
         {
             await _service.SetAsync(_taskId, current, CancellationToken.None);
             _saved = current;
+            if (current?.MinutesBefore is { } minutes)
+            {
+                await ShowResolvedAsync(minutes);
+            }
         }
         catch (Exception)
         {
             Failed = true;
             Apply(_saved);
+        }
+    }
+
+    /// <summary>
+    /// Nach einer Schnellwahl zeigt die Oberflaeche den vom Dienst ausgerechneten festen Zeitpunkt, solange der Nutzer
+    /// inzwischen nichts anderes eingestellt hat.
+    /// </summary>
+    private async Task ShowResolvedAsync(int minutes)
+    {
+        var resolved = await _service.GetAsync(_taskId, CancellationToken.None);
+        if (SelectedOffset.Minutes == minutes && RemindDate is null && RemindTime is null)
+        {
+            _saved = resolved;
+            Apply(resolved);
         }
     }
 

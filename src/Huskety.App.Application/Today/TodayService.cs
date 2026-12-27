@@ -3,7 +3,7 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Application.Today;
 
-internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository lists, INoteRepository notes, TimeProvider time) : ITodayService
+internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository lists, TimeProvider time) : ITodayService
 {
     public async Task<IReadOnlyList<TodayTaskDto>> GetTodayAsync(CancellationToken cancellationToken)
     {
@@ -15,7 +15,6 @@ internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository li
         var due = (await tasks.ListOpenDueUntilAsync(today, cancellationToken))
             .Where(task => IsDue(task, today) && visibleLists.ContainsKey(task.ListId.Value))
             .ToList();
-        var withNote = await notes.ListOpenDueTaskIdsWithNoteAsync(today, cancellationToken);
         return due
             .Select(task => (Task: task, List: visibleLists[task.ListId.Value], Overdue: task.IsOverdue(now)))
             .OrderByDescending(entry => entry.Overdue)
@@ -23,14 +22,14 @@ internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository li
             .ThenBy(entry => entry.Task.DueTime.Value ?? TimeOnly.MaxValue)
             .ThenBy(entry => entry.Task.CreatedAt)
             .ThenBy(entry => entry.Task.Id)
-            .Select(entry => ToDto(entry.Task, entry.List, entry.Overdue, withNote.Contains(entry.Task.Id)))
+            .Select(entry => ToDto(entry.Task, entry.List, entry.Overdue))
             .ToList();
     }
 
     private static bool IsDue(TodoTask task, DateOnly today) =>
         !task.Deleted.Value && !task.Completed.Value && task.DueDate.Value is { } day && day <= today;
 
-    private static TodayTaskDto ToDto(TodoTask task, TodoList list, bool overdue, bool hasNote) => new(
+    private static TodayTaskDto ToDto(TodoTask task, TodoList list, bool overdue) => new(
         task.Id,
         task.Title.Value,
         list.Id,
@@ -41,5 +40,5 @@ internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository li
         task.DueDate.Value.GetValueOrDefault(),
         task.DueTime.Value,
         overdue,
-        hasNote);
+        task.HasNote);
 }

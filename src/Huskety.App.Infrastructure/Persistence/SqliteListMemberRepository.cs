@@ -21,8 +21,8 @@ internal sealed class SqliteListMemberRepository(ISqliteConnectionFactory connec
         parameters.Add("CreatedAt", entity.CreatedAt);
         parameters.Add("ListId", entity.ListId);
         parameters.Add("UserId", entity.UserId);
-        parameters.AddStamped("Role", entity.Role);
-        parameters.AddStamped("Deleted", entity.Deleted);
+        parameters.AddStampedLocal("Role", entity.Role);
+        parameters.AddStampedLocal("Deleted", entity.Deleted);
     }
 
     protected override ListMember Read(SqliteRow row) => new(
@@ -30,6 +30,6 @@ internal sealed class SqliteListMemberRepository(ISqliteConnectionFactory connec
         row.Time("CreatedAt"),
         row.Guid("ListId"),
         row.Guid("UserId"),
-        row.Stamped("Role", row.Enum<ListRole>),
-        row.Stamped("Deleted", row.Bool));
+        row.StampedLocal("Role", row.Enum<ListRole>),
+        row.StampedLocal("Deleted", row.Bool));
 }

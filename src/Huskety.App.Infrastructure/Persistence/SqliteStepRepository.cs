@@ -28,18 +28,18 @@ internal sealed class SqliteStepRepository(ISqliteConnectionFactory connections)
         parameters.Add("Id", entity.Id);
         parameters.Add("CreatedAt", entity.CreatedAt);
         parameters.Add("TaskId", entity.TaskId);
-        parameters.AddStamped("Title", entity.Title);
-        parameters.AddStamped("Completed", entity.Completed);
-        parameters.AddStamped("SortOrder", entity.SortOrder);
-        parameters.AddStamped("Deleted", entity.Deleted);
+        parameters.AddStampedLocal("Title", entity.Title);
+        parameters.AddStampedLocal("Completed", entity.Completed);
+        parameters.AddStampedLocal("SortOrder", entity.SortOrder);
+        parameters.AddStampedLocal("Deleted", entity.Deleted);
     }
 
     protected override TaskStep Read(SqliteRow row) => new(
         row.Guid("Id"),
         row.Time("CreatedAt"),
         row.Guid("TaskId"),
-        row.Stamped("Title", row.String),
-        row.Stamped("Completed", row.Bool),
-        row.Stamped("SortOrder", row.Long),
-        row.Stamped("Deleted", row.Bool));
+        row.StampedLocal("Title", row.String),
+        row.StampedLocal("Completed", row.Bool),
+        row.StampedLocal("SortOrder", row.Long),
+        row.StampedLocal("Deleted", row.Bool));
 }

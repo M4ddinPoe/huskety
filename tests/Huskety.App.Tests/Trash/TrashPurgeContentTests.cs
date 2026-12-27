@@ -30,7 +30,6 @@ public sealed class TrashPurgeContentTests
         var step = Assert.Single(await fixture.Steps.ListByTaskAsync(task.Id, _ct));
         Assert.Equal(string.Empty, step.Title.Value);
         Assert.True(step.Deleted.Value);
-        Assert.All(await fixture.Reminders.ListByTaskAsync(task.Id, _ct), reminder => Assert.True(reminder.Deleted.Value));
         Assert.Null(await fixture.ReminderService.GetAsync(task.Id, _ct));
     }
 
@@ -46,7 +45,7 @@ public sealed class TrashPurgeContentTests
         await fixture.Trash.PurgeExpiredAsync(_ct);
 
         Assert.Equal(string.Empty, Assert.Single(await fixture.Steps.ListByTaskAsync(task.Id, _ct)).Title.Value);
-        Assert.All(await fixture.Reminders.ListByTaskAsync(task.Id, _ct), reminder => Assert.True(reminder.Deleted.Value));
+        Assert.Null(await fixture.ReminderService.GetAsync(task.Id, _ct));
     }
 
     [Fact]
