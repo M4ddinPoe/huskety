@@ -62,6 +62,14 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Aenderung eindeutig; eine Wiederholung mit derselben `changeId` wird ohnehin ignoriert. Damit ist die
   Zusammenfuehrung immer eindeutig und auf allen Geraeten und dem Server gleich. Aenderungen ueber die REST-API
   erhalten vom Server ebenfalls eine `changeId` (UUIDv7).
+- **Platzhalter fuer "dieses Geraet" (App):** In der App-Domain traegt ein lokal geschriebener Wert `Guid.Empty` als
+  Geraete-ID (in SQLite `NULL`), damit die Domain keine Geraete-Argumente braucht. Der Platzhalter wird an genau einer
+  Stelle aufgeloest: in der Sync-Schicht, vor dem Vergleich beim Zusammenfuehren und beim Senden. Nirgends sonst wird
+  `Guid.Empty` als Geraete-ID gelesen. Abgeholte Werte speichern immer die echte Geraete-ID des Absenders, zum Server
+  geht nie `Guid.Empty`. Bei Gleichstand ergibt ein Wert mit Platzhalter dasselbe Ergebnis, als stuende die echte ID im Feld.
+- **Erinnerung ohne Uhrzeit der Faelligkeit:** Eine Erinnerung ist immer ein fester Zeitpunkt. Rechnet die Oberflaeche
+  eine Schnellwahl ("30 Minuten vorher") bei einer Faelligkeit ohne Uhrzeit um, gilt 09:00
+  (`DueDefaults.TimeWithoutClock` in der Domain; Dienst und Schema-Migration nutzen dieselbe Konstante).
 - **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API, dazu das reservierte
   `deleted`, siehe unten), `value` (JSON-Wert), `changedAt`, `deviceId`. Eine normale Loeschung ist eine Aenderung
   mit `field` = `"deleted"` und `value` = `true`, Wiederherstellen ist `value` = `false`; sie wird wie jedes Feld
