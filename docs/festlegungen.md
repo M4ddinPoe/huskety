@@ -38,6 +38,34 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   war, bekommt einen vollstaendigen Stand.
 - **Erst lokal:** Jede Aenderung wird zuerst in SQLite gespeichert. Die Oberflaeche wartet nie auf den Server.
 
+## Abgleich (Details)
+
+- **Was abgeglichen wird:** Ordner, Listen, Aufgaben. Massgeblich ist das Modell in "Felder der API".
+  Die App bildet ihr Modell in der Sync-Schicht darauf ab: Notiz als Feld `note` der Aufgabe, eine
+  Erinnerung als `reminderAt`, Eingang als `listId = null`, Farbe und Symbol als Schluessel.
+- **Nur lokal:** `Repeat` (vorgesehen, nicht gebaut), `CompletedExpanded` (Zustand je Geraet) und Eintraege,
+  die es nur in der App gibt (z. B. Schritte, Listenmitglieder). Sie werden nicht gesendet.
+- **Zusaetzlich abgeglichen:** `sortMode` der Liste (`manual` oder `due`), als Feld in Server und API.
+- **Aufzeichnung in der App:** Tabelle ausstehender Aenderungen, geschrieben in derselben SQLite-Transaktion
+  wie die Datenaenderung. Mehrere Aenderungen desselben Feldes vor dem Senden duerfen zur neuesten
+  zusammengefasst werden. Die Geraete-ID ist eine UUIDv7, einmal erzeugt und in den Einstellungen gespeichert.
+- **Format einer Aenderung:** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API),
+  `value` (JSON-Wert), `changedAt`, `deviceId`.
+- **Anlegen:** Eine Aenderung fuer eine unbekannte ID legt den Eintrag an. Pflichtfelder werden beim Abgleich
+  nicht erzwungen, weil Felder einzeln und in mehreren Paketen ankommen koennen. Grenzwerte gelten trotzdem.
+- **Antwort auf Push:** Je Aenderung `accepted` oder `rejected` mit Grund. Abgelehnte Aenderungen verlassen die
+  Warteschlange, die App zeigt einmal einen Sync-Fehler. Ein Paket wird nie als Ganzes abgelehnt.
+- **Fortlaufende Nummer:** Jede gespeicherte Aenderung erhaelt sie, egal ob aus Sync oder REST-API.
+- **Papierkorb auf dem Server:** Geloeschte Eintraege werden 30 Tage nach dem Loeschen endgueltig entfernt
+  (taeglicher Job). "Papierkorb leeren" in der App sendet das Feld `purged = true`, der Server entfernt den
+  Eintrag dann sofort. Danach werden alle weiteren Aenderungen fuer diese ID ignoriert.
+- **Loeschmarkierungen:** Nach dem endgueltigen Entfernen bleibt eine Markierung (ID, Art, Nummer) 90 Tage.
+  Beim Aufraeumen merkt sich der Server je Nutzer die hoechste entfernte Nummer.
+- **Vollstaendiger Stand:** Liegt der Cursor unter dieser Nummer, antwortet Pull mit `reset: true`. Die App
+  verwirft ihren Bestand (die Warteschlange bleibt) und holt ab Cursor 0 alles neu, jedes Feld mit Zeitstempel.
+- **Pull-Antwort:** `{ "changes": [...], "nextCursor": 123, "hasMore": false, "reset": false }`.
+- **Rechte:** Push braucht die Policy `write`, Pull reicht Lesen. Zugriffstokens duerfen abgleichen, wenn ihr Recht passt.
+
 ## API
 
 - **Pfade:** Alles unter `/api/v1`, JSON in camelCase.
@@ -48,12 +76,56 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Aenderungen ueber die API:** Der Server setzt den Zeitstempel auf "jetzt". Geloeschtes kommt in den Papierkorb.
 - **OpenAPI:** Wird aus dem Code erzeugt und liegt zusaetzlich als Datei im Repo. Ein Test vergleicht beide.
 
+## Datenmodell auf dem Server
+
+- **Tabellen:** `folders`, `lists`, `tasks`, angelegt in US-404. Der Sync (US-406) baut darauf auf.
+- **Felder:** Jedes aenderbare Feld ist ein `Stamped<T>` (Wert, Zeitstempel, Geraete-ID), in EF Core als
+  Owned Type auf drei Spalten abgebildet (`title_value`, `title_changed_at`, `title_device`).
+  Dazu je Zeile `id` (UUIDv7), `owner_id` und `created_at`.
+- **Loeschen ist ein Feld:** `deleted` als `Stamped<bool>`. Der Zeitstempel ist der Loeschzeitpunkt.
+- **Eingang:** Aufgaben mit `listId = null`. Es gibt keine eigene Eingangs-Liste.
+- **Geraete-ID bei API-Aenderungen:** Die ID der Sitzung bzw. des Zugriffstokens, mit dem geaendert wurde.
+
+## Felder der API
+
+| Eintrag  | Felder                                                                                      |
+|----------|---------------------------------------------------------------------------------------------|
+| Ordner   | `id`, `name`, `sortOrder`, `createdAt`, `updatedAt`                                          |
+| Liste    | `id`, `name`, `folderId`, `color`, `icon`, `sortOrder`, `createdAt`, `updatedAt`             |
+| Aufgabe  | `id`, `listId`, `title`, `note`, `dueDate`, `dueTime`, `reminderAt`, `completed`, `sortOrder`, `createdAt`, `updatedAt` |
+
+- `dueDate` als `YYYY-MM-DD`, `dueTime` als `HH:mm`, `reminderAt` als lokale Zeit `YYYY-MM-DDTHH:mm`.
+- `sortOrder` hat denselben Typ wie in der App-Domain.
+- `createdAt` und `updatedAt` sind nur lesbar. `updatedAt` ist der neueste Zeitstempel aller Felder.
+- Wiederholung, Unteraufgaben, Anhaenge und Mitglieder sind nicht Teil von Version 1.
+
+## Regeln der API
+
+- **POST:** `id` darf mitgeschickt werden (UUID), sonst erzeugt der Server eine UUIDv7.
+  Vorhandene ID ergibt 409.
+- **PATCH:** JSON Merge Patch (`application/merge-patch+json`). Fehlendes Feld heisst "nicht aendern",
+  `null` heisst "leeren", nur bei Feldern, die leer sein duerfen. Unbekannte Felder ergeben 400.
+  PATCH auf geloeschte Eintraege ergibt 404.
+- **DELETE und Wiederherstellen:** DELETE setzt `deleted`. Geloeschtes liefert die API nie aus.
+  `POST …/{id}/restore` stellt aus dem Papierkorb wieder her. Fehlt die Liste einer Aufgabe, kommt sie in den Eingang.
+- **Kaskade wie in der App:** Eine geloeschte Liste nimmt ihre Aufgaben mit in den Papierkorb.
+  Ein geloeschter Ordner nimmt **nichts** mit, seine Listen bekommen `folderId = null`.
+- **Filter:** `due=today` (heute faellig **und** ueberfaellig, nur offene), `due=overdue`.
+  Massgeblich ist die Zeitzone des Kontos.
+- **Seiten:** Antwort `{ "items": [...], "nextCursor": "…" | null }`. Der Cursor ist opak und sortiert nach
+  `id` aufsteigend. Die Reihenfolge fuer die Anzeige bestimmt der Client ueber `sortOrder`.
+- **Validierung:** 400 mit Problem-Type `validation` und `errors` je Feld, wie `ValidationProblemDetails`.
+- **Konto:** `GET` und `PATCH /api/v1/account`, in Version 1 nur mit `timeZone`.
+- **Rechte:** Sitzungen duerfen lesen und schreiben. Schreibende Endpunkte haengen an einer Policy `write`,
+  die Zugriffstokens in US-405 einschraenken.
+- **OpenAPI:** Liegt unter `docs/openapi/v1.json` und ist unter `/api/v1/openapi.json` ohne Anmeldung abrufbar.
+
 ## Server
 
 - **Technik:** ASP.NET Core mit Minimal APIs, EF Core mit Npgsql, Verwaltungsseite mit Razor Pages.
   Keine weiteren Frameworks ohne Rueckfrage.
 - **Betrieb:** Lauscht intern per HTTP auf Port 8080, HTTPS uebernimmt der Reverse Proxy.
-  Image fuer amd64 und arm64.
+  Image `ghcr.io/<github-name>/huskety-server` fuer amd64 und arm64.
 - **Migrationen:** Laufen beim Start, abgesichert durch eine Advisory Lock. Nur ueber EF-Core-Migrationen.
 - **Geheimnisse:** KI-Schluessel und ntfy-Tokens werden mit ASP.NET Data Protection verschluesselt.
   Die Schluessel liegen im Volume `/data/keys` und muessen mitgesichert werden.
@@ -63,13 +135,57 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 ## Anmeldung und Tokens
 
 - **Passwoerter:** Mindestens 10 Zeichen. Gespeichert mit dem `PasswordHasher` von ASP.NET Core Identity.
-- **Sitzungen:** Ein zufaelliges Token je Geraet (32 Byte), auf dem Server nur als Hash. 90 Tage gueltig,
-  bei jeder Nutzung verlaengert.
+- **Anmeldename:** Benutzername, keine E-Mail-Adresse.
+- **Sitzungen:** Opakes Bearer-Token, kein JWT und kein Cookie. Zufaellig (32 Byte), auf dem Server nur als
+  SHA-256-Hash in der Tabelle `sessions`. Ein Token je Geraet, 90 Tage gueltig, bei jeder Nutzung verlaengert.
+  Kein Refresh-Token. Die Verwaltungsseite (US-402) hat als einzige Ausnahme ein eigenes Cookie.
 - **Persoenliche Zugriffstokens:** Praefix `hky_`, nur als Hash gespeichert. Recht "Lesen" oder
   "Lesen und Schreiben". Nie Zugriff auf Verwaltung, Token-Verwaltung oder Passwortaenderung.
 - **Fehlversuche:** Hoechstens 5 je Konto in 15 Minuten, danach wachsende Wartezeit.
-- **Im Geraet:** Tokens nur ueber `ISecretStore` (Android Keystore, DPAPI, macOS-Schluesselbund,
-  Linux Secret Service), nie in der SQLite-Datenbank.
+- **Einmal-Passwoerter:** Vergibt der Server beim Anlegen eines Kontos und beim Zuruecksetzen. 16 Zeichen aus
+  `ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789`, erzeugt mit `RandomNumberGenerator`.
+  Nur einmal angezeigt, nie geloggt. Danach muss das Konto sein Passwort aendern (`MustChangePassword`).
+- **Ausstehender Passwortwechsel:** Der Login gelingt und liefert `mustChangePassword: true`. Bis zum Wechsel
+  darf die Sitzung nur den Passwortwechsel aufrufen. Alle anderen Endpunkte antworten mit 403 und Problem-Type
+  `password-change-required`. In der Verwaltung fuehrt der Login zuerst auf die Seite "Passwort aendern".
+- **Passwortwechsel:** `POST /api/v1/auth/change-password` mit altem und neuem Passwort. Beendet alle anderen
+  Sitzungen des Kontos und setzt `MustChangePassword` zurueck. Fuer Zugriffstokens nie erreichbar.
+- **Sperren, Zuruecksetzen, Rollenwechsel:** Beenden sofort alle Sitzungen des Kontos. Das Verwaltungs-Cookie
+  prueft bei jeder Anfrage den `SecurityStamp` des Kontos und wird bei Abweichung ungueltig.
+- **Keine Hinweise auf Konten:** Falsches Passwort, gesperrtes Konto und fehlende Admin-Rolle in der
+  Verwaltung ergeben dieselbe Fehlermeldung.
+- **Selbstschutz:** Ein Admin kann sein eigenes Konto weder sperren noch loeschen noch herabstufen.
+  Zusaetzlich gilt: Der letzte Admin bleibt immer erhalten.
+- **Konto loeschen:** Laeuft ueber den Port `IAccountDataEraser`. Jede Story mit eigenen Daten pro Konto
+  meldet dort ihre Loeschung an. Alles geschieht in einer Transaktion.
+- **Im Geraet:** Tokens nur ueber `ISecretStore`, nie in SQLite. Desktop (Windows, macOS, Linux):
+  `Devlooped.CredentialManager`. Android: eigene Umsetzung mit Android Keystore (AES-GCM) und
+  SharedPreferences. Linux ohne Secret Service: Datei mit Rechten 600 und Hinweis in der App.
+  Die Serveradresse ist kein Geheimnis und liegt in der normalen Einstellungsdatei.
+- **Geraete:** Name wird vorbelegt (Desktop: Rechnername, Android: Geraetemodell), ist bei der Anmeldung
+  aenderbar, hoechstens 100 Zeichen, leer wird zu "Unbekanntes Geraet". `GET /api/v1/auth/sessions`
+  (mit `current`), `DELETE /api/v1/auth/sessions/{id}`, `POST /api/v1/auth/logout` (204).
+- **App-Version:** Kommt aus `<Version>` in `Directory.Build.props`, beim Release aus dem Tag gesetzt,
+  gelesen ueber `AssemblyInformationalVersion`. Die kleinste unterstuetzte App-Version ist eine Konstante
+  im Server-Code und wird nur in Pull Requests geaendert, die die API inkompatibel aendern.
+- **`GET /api/v1/info`:** Ohne Anmeldung. Liefert nur `serverVersion`, `minAppVersion` und `apiVersion`.
+- **Serveradresse in der App:** HTTPS immer. HTTP nur nach Bestaetigung und nur, wenn die Adresse nach der
+  Namensaufloesung privat ist: `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,
+  `169.254.0.0/16`, `100.64.0.0/10`, `::1`, `fc00::/7`, `fe80::/10`. Das schliesst `localhost` und
+  `.local`-Namen ein, wenn sie auf solche Adressen zeigen.
+
+## Konfiguration
+
+| Variable                   | Pflicht | Inhalt                                                                  |
+|----------------------------|---------|-------------------------------------------------------------------------|
+| `HUSKETY_DB`               | ja      | Npgsql-Connection-String. Fehlt er, beendet sich der Server mit Meldung. |
+| `HUSKETY_PUBLIC_URL`       | nein    | Oeffentliche Adresse, nur fuer Links und Ausgaben. Keine Host-Pruefung.  |
+| `HUSKETY_TRUSTED_PROXIES`  | nein    | IPs und CIDR-Netze, kommagetrennt. Leer: keine Forwarded Headers.        |
+| `HUSKETY_DEFAULT_TIMEZONE` | nein    | IANA-Name, Standard `UTC`. Ungueltiger Name: Server beendet sich.       |
+
+- **CORS:** Aus. Die API wird nur von den eigenen Apps und von Skripten genutzt, nicht aus dem Browser.
+- **Fehlerhafte Konfiguration:** Der Server prueft alle Variablen beim Start, nennt jede fehlerhafte und
+  beendet sich mit einem Exit-Code ungleich 0.
 
 ## Ausgehende Verbindungen
 
@@ -93,9 +209,29 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 ## Export und Import
 
-- **Format:** `huskety-export`, Version 1, das Format samt JSON-Schema wird mit der Export-Story beschrieben.
+- **Format:** `huskety-export`, Version 1, beschrieben in `docs/export-format.md` mit JSON-Schema.
 - **Import ueberschreibt nichts (vorlaeufig):** Vorhandene IDs werden uebersprungen.
   Der Import laeuft ganz oder gar nicht.
+
+## Ersteinrichtung
+
+- **API:** `GET /api/v1/setup/status` (oeffentlich, liefert nur `adminRequired`), `POST /api/v1/setup` mit
+  Code, Benutzername und Passwort. Ist schon ein Admin vorhanden: 409 mit Problem-Type `setup-completed`.
+- **Oberflaeche:** Die HTML-Einrichtungsseite kommt mit der Verwaltungsseite in US-402.
+  Bis dahin laeuft die Einrichtung ueber die API.
+- **Code:** 12 Zeichen aus `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, erzeugt mit `RandomNumberGenerator`.
+  Im Log als `XXXX-XXXX-XXXX` angezeigt. Eingabe ohne Bindestriche und ohne Unterscheidung von Gross- und
+  Kleinschreibung erlaubt. Vergleich mit `CryptographicOperations.FixedTimeEquals`.
+- **Fehlversuche:** Nach 5 falschen Codes ist die Einrichtung bis zum naechsten Neustart gesperrt.
+  Der Neustart erzeugt einen neuen Code.
+
+## Tests und CI
+
+- **Integrationstests:** Mit Testcontainers gegen echtes PostgreSQL, markiert mit `[Trait("Category", "Integration")]`.
+  Sie laufen im Linux-Job der CI, wo Docker verfuegbar ist, und werden dort nie still uebersprungen.
+  Auf Windows und macOS werden sie per Filter ausgelassen.
+- **Workflows:** Dateien unter `.github/workflows/` aendert nur der Maintainer. Werden Aenderungen gebraucht,
+  steht ein Entwurf im Text des Pull Requests.
 
 ## Veroeffentlichung
 
