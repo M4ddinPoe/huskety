@@ -40,13 +40,15 @@ App-Symbol fuer Fenster, Taskleiste, Dock und Startbildschirm: Quelle ist `icon/
 `LogoTile`). Nach Aenderungen `swift docs/design/icon/generate.swift` ausfuehren (nur macOS) und
 `appicon_foreground.xml` der Android-App von Hand nachziehen.
 
-Manuelle Pruefung nach dem Neuerzeugen (kein automatischer Test moeglich):
+Manuelle Pruefung nach dem Neuerzeugen (Erzeugung nur auf macOS moeglich):
 - `huskety.ico` in der macOS-Vorschau oeffnen: alle 9 Groessen muessen in der Seitenleiste erscheinen, nicht
   kopfstehend, ohne dunkle Raender an weichen Kanten (Un-Premultiplikation) und ohne vertauschte Farben.
   Unter Windows zusaetzlich Explorer (kleine bis extra grosse Symbole) und Titelleiste ansehen.
-- macOS-Bundle: `dotnet run --project src/Huskety.App.Desktop`. Im Dock muessen Name "Huskety" und Symbol
-  erscheinen; `ps -o command= -p <pid>` muss einen Pfad unter `bin/<Config>/macOS/Huskety.app/Contents/MacOS/`
-  zeigen. Sonst wertet `dotnet run` `RunCommand` nicht aus und der Start muss ueber ein Skript laufen.
+- macOS-Bundle: `./build.sh run` (baut das Bundle und startet daraus; `dotnet run` startet nicht aus dem
+  Bundle, `RunCommand` wird dort nicht ausgewertet). Im Dock muessen Name "Huskety" und Symbol erscheinen;
+  `ps -o command= -p <pid>` muss einen Pfad unter `bin/Debug/macOS/Huskety.app/Contents/MacOS/` zeigen.
+- `huskety.ico` wird automatisch geprueft (`tests/Huskety.App.Tests/Icons/IcoFileTests.cs`: Header, Eintraege,
+  Offsets, BMP-/PNG-Aufbau). Die manuelle Sichtpruefung oben bleibt fuer Aussehen und Farben noetig.
 
 Listenfarben (Auswahl beim Anlegen einer Liste, Symbol immer weiss darauf):
 

@@ -91,6 +91,11 @@ format_all() {
  
 run_app() {
     step "Desktop-App starten"
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        # Dock-Name und -Symbol gibt es nur aus dem App-Bundle, das der Build anlegt (siehe Desktop-csproj).
+        dotnet build "$DESKTOP_PROJECT" --configuration Debug
+        exec "$DESKTOP_PROJECT/bin/Debug/macOS/Huskety.app/Contents/MacOS/Huskety.App.Desktop"
+    fi
     dotnet run --project "$DESKTOP_PROJECT"
 }
  

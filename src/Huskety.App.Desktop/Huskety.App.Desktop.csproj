@@ -19,11 +19,10 @@
     <ProjectReference Include="../Huskety.App.Infrastructure/Huskety.App.Infrastructure.csproj" />
   </ItemGroup>
 
-  <!-- macOS zeigt Name und Symbol im Dock nur fuer ein App-Bundle. Der Build legt darum Huskety.app an,
-       "dotnet run" startet daraus. -->
+  <!-- macOS zeigt Name und Symbol im Dock nur fuer ein App-Bundle. Der Build legt darum Huskety.app an.
+       "dotnet run" startet weiter $(TargetPath) ohne Bundle; fuer den Start aus dem Bundle sorgt "./build.sh run". -->
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX')) And ('$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('osx')))">
     <MacBundleDir>$(MSBuildProjectDirectory)/bin/$(Configuration)/macOS/Huskety.app/Contents/</MacBundleDir>
-    <RunCommand>$(MacBundleDir)MacOS/$(MSBuildProjectName)</RunCommand>
   </PropertyGroup>
 
   <Target Name="CreateMacBundle" AfterTargets="Build" Condition="'$(MacBundleDir)' != ''">
