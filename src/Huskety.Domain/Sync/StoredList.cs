@@ -25,11 +25,15 @@ public sealed class StoredList : IOwnedRecord
 
     public Versioned<long> SortOrder { get; private set; }
 
+    /// <summary>Sortierung der Aufgaben: <see cref="SortModes.Manual"/> oder <see cref="SortModes.Due"/>.</summary>
+    public Versioned<string> SortMode { get; private set; }
+
     public Versioned<bool> Deleted { get; private set; }
 
     public DateTimeOffset UpdatedAt => new[]
     {
-        CreatedAt, Name.ChangedAt, FolderId.ChangedAt, Color.ChangedAt, Icon.ChangedAt, SortOrder.ChangedAt, Deleted.ChangedAt,
+        CreatedAt, Name.ChangedAt, FolderId.ChangedAt, Color.ChangedAt, Icon.ChangedAt, SortOrder.ChangedAt, SortMode.ChangedAt,
+        Deleted.ChangedAt,
     }.Max();
 
     public static StoredList Create(Guid id, Guid ownerId, string name, DateTimeOffset now, string device) => new()
@@ -42,8 +46,40 @@ public sealed class StoredList : IOwnedRecord
         Color = new(null, now, device),
         Icon = new(null, now, device),
         SortOrder = new(0, now, device),
+        SortMode = new(SortModes.Manual, now, device),
         Deleted = new(false, now, device),
     };
+
+    /// <summary>Ein Eintrag, der zuerst durch den Abgleich entsteht: alle Felder sind ungesetzt, jede Aenderung ist neuer.</summary>
+    public static StoredList Placeholder(Guid id, Guid ownerId, DateTimeOffset createdAt) => new()
+    {
+        Id = id,
+        OwnerId = ownerId,
+        CreatedAt = createdAt,
+        Name = UnsetVersioned.Of(string.Empty),
+        FolderId = UnsetVersioned.Of<Guid?>(null),
+        Color = UnsetVersioned.Of<string?>(null),
+        Icon = UnsetVersioned.Of<string?>(null),
+        SortOrder = UnsetVersioned.Of(0L),
+        SortMode = UnsetVersioned.Of(SortModes.Manual),
+        Deleted = UnsetVersioned.Of(false),
+    };
+
+    public void MergeName(string name, DateTimeOffset at, string device) => Name = Name.Merge(name, at, device);
+
+    public void MergeFolder(Guid? folderId, DateTimeOffset at, string device) => FolderId = FolderId.Merge(folderId, at, device);
+
+    public void MergeColor(string? color, DateTimeOffset at, string device) => Color = Color.Merge(color, at, device);
+
+    public void MergeIcon(string? icon, DateTimeOffset at, string device) => Icon = Icon.Merge(icon, at, device);
+
+    public void MergeSortOrder(long sortOrder, DateTimeOffset at, string device) => SortOrder = SortOrder.Merge(sortOrder, at, device);
+
+    public void MergeSortMode(string sortMode, DateTimeOffset at, string device) => SortMode = SortMode.Merge(sortMode, at, device);
+
+    public void MergeDeleted(bool deleted, DateTimeOffset at, string device) => Deleted = Deleted.Merge(deleted, at, device);
+
+    public void SetSortMode(string sortMode, DateTimeOffset now, string device) => SortMode = SortMode.Set(sortMode, now, device);
 
     public void Rename(string name, DateTimeOffset now, string device) => Name = Name.Set(name, now, device);
 

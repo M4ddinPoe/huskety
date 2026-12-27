@@ -2,6 +2,7 @@ using Huskety.Server.Application.Accounts;
 using Huskety.Server.Application.Auth;
 using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
+using Huskety.Server.Application.Sync;
 using Huskety.Server.Application.Todos;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,6 +28,8 @@ public static class ServerApplicationExtensions
         services.AddScoped<IListUseCase, ListUseCase>();
         services.AddScoped<ITaskUseCase, TaskUseCase>();
         services.AddScoped<IAccountUseCase, AccountUseCase>();
+        services.AddScoped<ISyncUseCase, SyncUseCase>();
+        services.AddScoped<ISyncMaintenanceUseCase, SyncMaintenanceUseCase>();
         return services;
     }
 }

@@ -61,7 +61,7 @@ internal sealed class TaskUseCase(
     public async Task<TodoResult<TaskResponse>> PatchAsync(
         Actor actor, Guid id, JsonElement patch, CancellationToken cancellationToken)
     {
-        if (await tasks.FindAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } task)
+        if (await tasks.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } task)
         {
             return TodoResults.NotFound<TaskResponse>();
         }
@@ -81,7 +81,7 @@ internal sealed class TaskUseCase(
 
     public async Task<TodoOutcome> DeleteAsync(Actor actor, Guid id, CancellationToken cancellationToken)
     {
-        if (await tasks.FindAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } task)
+        if (await tasks.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } task)
         {
             return TodoOutcome.NotFound;
         }
@@ -93,7 +93,7 @@ internal sealed class TaskUseCase(
 
     public async Task<TodoResult<TaskResponse>> RestoreAsync(Actor actor, Guid id, CancellationToken cancellationToken)
     {
-        if (await tasks.FindAsync(actor.UserId, id, cancellationToken) is not { } task)
+        if (await tasks.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { } task)
         {
             return TodoResults.NotFound<TaskResponse>();
         }

@@ -25,6 +25,7 @@ internal static partial class HusketyHost
             app.MapFolderEndpoints();
             app.MapListEndpoints();
             app.MapTaskEndpoints();
+            app.MapSyncEndpoints();
             await BootstrapAsync(app);
             await app.RunAsync();
             return 0;

@@ -52,7 +52,7 @@ internal sealed class FolderUseCase(IFolderStore folders, IListStore lists, Time
     public async Task<TodoResult<FolderResponse>> PatchAsync(
         Actor actor, Guid id, JsonElement patch, CancellationToken cancellationToken)
     {
-        if (await folders.FindAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } folder)
+        if (await folders.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } folder)
         {
             return TodoResults.NotFound<FolderResponse>();
         }
@@ -70,7 +70,7 @@ internal sealed class FolderUseCase(IFolderStore folders, IListStore lists, Time
 
     public async Task<TodoOutcome> DeleteAsync(Actor actor, Guid id, CancellationToken cancellationToken)
     {
-        if (await folders.FindAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } folder)
+        if (await folders.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } folder)
         {
             return TodoOutcome.NotFound;
         }
@@ -88,7 +88,7 @@ internal sealed class FolderUseCase(IFolderStore folders, IListStore lists, Time
 
     public async Task<TodoResult<FolderResponse>> RestoreAsync(Actor actor, Guid id, CancellationToken cancellationToken)
     {
-        if (await folders.FindAsync(actor.UserId, id, cancellationToken) is not { } folder)
+        if (await folders.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { } folder)
         {
             return TodoResults.NotFound<FolderResponse>();
         }

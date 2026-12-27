@@ -47,5 +47,9 @@ public static class ApiRoutes
 
     public const string TaskRestore = TaskById + "/restore";
 
+    public const string SyncPush = Base + "/sync/push";
+
+    public const string SyncPull = Base + "/sync/pull";
+
     public const string OpenApi = Base + "/openapi.json";
 }
