@@ -495,4 +495,106 @@
   <data name="SessionExpiredDetail" xml:space="preserve">
     <value>Deine Anmeldung ist abgelaufen. Ungesendete Änderungen bleiben erhalten.</value>
   </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Abgeglichen</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Änderungen warten auf den Abgleich</value>
+  </data>
+  <data name="SyncStateError" xml:space="preserve">
+    <value>Abgleich fehlgeschlagen</value>
+  </data>
+  <data name="SyncStateSyncing" xml:space="preserve">
+    <value>Gleiche ab …</value>
+  </data>
+  <data name="SyncLastSync" xml:space="preserve">
+    <value>Letzter Abgleich</value>
+  </data>
+  <data name="SyncNever" xml:space="preserve">
+    <value>Noch nicht abgeglichen</value>
+  </data>
+  <data name="SyncAgoNow" xml:space="preserve">
+    <value>gerade eben</value>
+  </data>
+  <data name="SyncAgoMinutes" xml:space="preserve">
+    <value>vor {0} Min.</value>
+  </data>
+  <data name="SyncAgoHours" xml:space="preserve">
+    <value>vor {0} Std.</value>
+  </data>
+  <data name="SyncAgoDays" xml:space="preserve">
+    <value>vor {0} Tg.</value>
+  </data>
+  <data name="SyncLastFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SyncErrorNetwork" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar. Deine Änderungen bleiben erhalten und werden später gesendet.</value>
+  </data>
+  <data name="SyncErrorSession" xml:space="preserve">
+    <value>Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.</value>
+  </data>
+  <data name="SyncErrorServer" xml:space="preserve">
+    <value>Der Server hat unerwartet geantwortet. Deine Änderungen bleiben erhalten.</value>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Jetzt abgleichen</value>
+  </data>
+  <data name="SyncRejectedTitle" xml:space="preserve">
+    <value>Eine Änderung wurde nicht angenommen</value>
+  </data>
+  <data name="SyncRejectedDetail" xml:space="preserve">
+    <value>Eine Änderung an „{0}“ konnte nicht gespeichert werden und wurde zurückgesetzt. Grund: {1}</value>
+  </data>
+  <data name="SyncRejectedMore" xml:space="preserve">
+    <value>{0} weitere Änderungen wurden ebenfalls zurückgesetzt.</value>
+  </data>
+  <data name="SyncReasonInvalid" xml:space="preserve">
+    <value>Der Wert ist nicht erlaubt.</value>
+  </data>
+  <data name="SyncReasonGone" xml:space="preserve">
+    <value>Der Eintrag wurde endgültig entfernt oder existiert nicht mehr.</value>
+  </data>
+  <data name="SyncReasonOther" xml:space="preserve">
+    <value>Der Server hat die Änderung nicht angenommen.</value>
+  </data>
+  <data name="SyncDismiss" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="SyncFieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SyncFieldTitle" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="SyncFieldNote" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="SyncFieldList" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="SyncFieldDue" xml:space="preserve">
+    <value>Fälligkeit</value>
+  </data>
+  <data name="SyncFieldReminder" xml:space="preserve">
+    <value>Erinnerung</value>
+  </data>
+  <data name="SyncFieldCompleted" xml:space="preserve">
+    <value>Erledigt</value>
+  </data>
+  <data name="SyncFieldOrder" xml:space="preserve">
+    <value>Reihenfolge</value>
+  </data>
+  <data name="SyncFieldAppearance" xml:space="preserve">
+    <value>Farbe und Symbol</value>
+  </data>
+  <data name="SyncFieldFolder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="SyncFieldSort" xml:space="preserve">
+    <value>Sortierung</value>
+  </data>
+  <data name="SyncFieldTrash" xml:space="preserve">
+    <value>Papierkorb</value>
+  </data>
 </root>

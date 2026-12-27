@@ -24,14 +24,57 @@
                         Grid.Column="1"
                         Classes="brandName"
                         Text="{x:Static res:Strings.AppTitle}" />
+                    <StackPanel Grid.Column="2" Classes="bannerActions">
+                        <Button
+                            AutomationProperties.Name="{Binding Sync.StateText}"
+                            Classes="bannerButton"
+                            IsVisible="{Binding Sync.IsVisible, FallbackValue=False}"
+                            ToolTip.Tip="{Binding Sync.StateText}">
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <v:SyncFlyoutView DataContext="{Binding Sync}" />
+                                </Flyout>
+                            </Button.Flyout>
+                            <Panel>
+                                <lucide:LucideIcon
+                                    Classes="glyph syncSynced"
+                                    IsVisible="{Binding Sync.IsSynced, FallbackValue=False}"
+                                    Kind="CloudCheck" />
+                                <lucide:LucideIcon
+                                    Classes="glyph syncPending"
+                                    IsVisible="{Binding Sync.IsPending, FallbackValue=False}"
+                                    Kind="CloudUpload" />
+                                <lucide:LucideIcon
+                                    Classes="glyph syncError"
+                                    IsVisible="{Binding Sync.IsError, FallbackValue=False}"
+                                    Kind="CloudExclamationPoint" />
+                            </Panel>
+                        </Button>
+                        <Button
+                            Classes="bannerButton"
+                            Command="{Binding Settings.ToggleCommand}"
+                            IsVisible="{Binding HasSettings}"
+                            ToolTip.Tip="{x:Static res:Strings.SettingsOpen}">
+                            <lucide:LucideIcon Classes="glyph" Kind="Settings" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Classes="noticeBanner" IsVisible="{Binding Sync.HasNotice, FallbackValue=False}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="itemTitle" Text="{x:Static res:Strings.SyncRejectedTitle}" />
+                        <TextBlock
+                            Classes="meta"
+                            Text="{Binding Sync.NoticeText}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                     <Button
                         Grid.Column="2"
-                        Classes="bannerButton"
-                        Command="{Binding Settings.ToggleCommand}"
-                        IsVisible="{Binding HasSettings}"
-                        ToolTip.Tip="{x:Static res:Strings.SettingsOpen}">
-                        <lucide:LucideIcon Classes="glyph" Kind="Settings" />
-                    </Button>
+                        Classes="secondary"
+                        Command="{Binding Sync.DismissNoticeCommand}"
+                        Content="{x:Static res:Strings.SyncDismiss}" />
                 </Grid>
             </Border>
             <Border Classes="noticeBanner" IsVisible="{Binding Settings.Account.IsExpired, FallbackValue=False}">

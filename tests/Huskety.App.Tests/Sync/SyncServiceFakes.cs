@@ -55,7 +55,7 @@ internal sealed class FakeDeviceId(Guid id) : IDeviceIdProvider
 
 internal sealed class FakeAccount : IAccountService
 {
-    public AccountState State => AccountState.SignedIn;
+    public AccountState State { get; private set; } = AccountState.SignedIn;
 
     public string? ServerAddress => "https://huskety.example.org";
 
@@ -63,10 +63,12 @@ internal sealed class FakeAccount : IAccountService
 
     public bool IsFileFallback => false;
 
-    public event EventHandler? StateChanged
+    public event EventHandler? StateChanged;
+
+    public void Change(AccountState state)
     {
-        add { }
-        remove { }
+        State = state;
+        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public Task InitializeAsync(CancellationToken cancellationToken) => Task.CompletedTask;

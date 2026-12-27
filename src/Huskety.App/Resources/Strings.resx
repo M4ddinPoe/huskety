@@ -495,4 +495,106 @@
   <data name="SessionExpiredDetail" xml:space="preserve">
     <value>Your sign-in has expired. Unsent changes are kept.</value>
   </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Synced</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Changes waiting to sync</value>
+  </data>
+  <data name="SyncStateError" xml:space="preserve">
+    <value>Sync failed</value>
+  </data>
+  <data name="SyncStateSyncing" xml:space="preserve">
+    <value>Syncing …</value>
+  </data>
+  <data name="SyncLastSync" xml:space="preserve">
+    <value>Last sync</value>
+  </data>
+  <data name="SyncNever" xml:space="preserve">
+    <value>Not synced yet</value>
+  </data>
+  <data name="SyncAgoNow" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="SyncAgoMinutes" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="SyncAgoHours" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="SyncAgoDays" xml:space="preserve">
+    <value>{0} d ago</value>
+  </data>
+  <data name="SyncLastFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SyncErrorNetwork" xml:space="preserve">
+    <value>The server cannot be reached. Your changes are kept and sent later.</value>
+  </data>
+  <data name="SyncErrorSession" xml:space="preserve">
+    <value>Your sign-in has expired. Please sign in again.</value>
+  </data>
+  <data name="SyncErrorServer" xml:space="preserve">
+    <value>The server answered unexpectedly. Your changes are kept.</value>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="SyncRejectedTitle" xml:space="preserve">
+    <value>A change was not accepted</value>
+  </data>
+  <data name="SyncRejectedDetail" xml:space="preserve">
+    <value>A change to “{0}” could not be saved and was reset. Reason: {1}</value>
+  </data>
+  <data name="SyncRejectedMore" xml:space="preserve">
+    <value>{0} more changes were reset as well.</value>
+  </data>
+  <data name="SyncReasonInvalid" xml:space="preserve">
+    <value>The value is not allowed.</value>
+  </data>
+  <data name="SyncReasonGone" xml:space="preserve">
+    <value>The item was removed permanently or no longer exists.</value>
+  </data>
+  <data name="SyncReasonOther" xml:space="preserve">
+    <value>The server did not accept the change.</value>
+  </data>
+  <data name="SyncDismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="SyncFieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SyncFieldTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="SyncFieldNote" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="SyncFieldList" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="SyncFieldDue" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="SyncFieldReminder" xml:space="preserve">
+    <value>Reminder</value>
+  </data>
+  <data name="SyncFieldCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="SyncFieldOrder" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="SyncFieldAppearance" xml:space="preserve">
+    <value>Color and icon</value>
+  </data>
+  <data name="SyncFieldFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="SyncFieldSort" xml:space="preserve">
+    <value>Sorting</value>
+  </data>
+  <data name="SyncFieldTrash" xml:space="preserve">
+    <value>Trash</value>
+  </data>
 </root>

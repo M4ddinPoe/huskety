@@ -29,6 +29,7 @@ internal sealed partial class SyncService : ISyncService, IDisposable
         _devices = devices;
         _account = account;
         _time = time;
+        _hadAccount = account.State != AccountState.LocalOnly;
         _account.StateChanged += OnAccountChanged;
     }
 
@@ -49,10 +50,15 @@ internal sealed partial class SyncService : ISyncService, IDisposable
         {
             await RunAsync(cancellationToken);
         }
-        catch
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // Ein Abbruch oder Speicherfehler mitten im Abgleich: Die Warteschlange ist unveraendert, der naechste Lauf sendet erneut.
+            // Ein Speicherfehler mitten im Abgleich: Die Warteschlange ist unveraendert, der naechste Lauf sendet erneut.
+            // Der Fehler wird als Zustand gemeldet, damit er den Hintergrundlauf nicht beendet.
             Update(_status with { IsSyncing = false, State = SyncState.Error, Error = SyncErrorKind.Server });
+        }
+        catch (OperationCanceledException)
+        {
+            Update(_status with { IsSyncing = false });
             throw;
         }
         finally
