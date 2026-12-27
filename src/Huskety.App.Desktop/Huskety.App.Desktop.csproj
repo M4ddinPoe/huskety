@@ -29,6 +29,8 @@
     <ItemGroup>
       <MacBundleFile Include="$(OutDir)**/*" />
     </ItemGroup>
+    <!-- Veraltete Build-Ausgaben aus frueheren Builds duerfen nicht im Bundle bleiben. -->
+    <RemoveDir Directories="$(MacBundleDir)MacOS" />
     <Copy SourceFiles="@(MacBundleFile)" DestinationFolder="$(MacBundleDir)MacOS/%(RecursiveDir)" SkipUnchangedFiles="true" />
     <!-- Die Version kommt aus Directory.Build.props, damit Bundle und Assembly nicht auseinanderlaufen. -->
     <WriteLinesToFile File="$(MacBundleDir)Info.plist"
