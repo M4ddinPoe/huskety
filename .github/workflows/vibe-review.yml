@@ -1,6 +1,7 @@
 # Vibe (Mistral) prueft jeden nicht-Entwurfs-PR. APPROVE und CI gruen (ci.yml): freigeben und mergen.
 # CI nicht gruen: "Changes requested" mit dem Log-Ende, das startet claude-fix.yml.
 # PR aendert .github/workflows/: nur Kommentar und Label needs-human, Claude kann dort nicht pushen.
+# CHANGES gibt es nur bei Blockern (siehe .github/vibe-review-prompt.md), Hinweise stehen in der Freigabe.
 # CHANGES: Review "Changes requested" mit "@claude ..."; das startet claude-fix.yml.
 # Nach 3 Runden "Changes requested": Label needs-human und Abbruch (Notbremse).
 # Label vibe-extra-round: erlaubt trotz Notbremse eine weitere Runde. Das Setzen startet sie,
@@ -91,8 +92,13 @@ jobs:
 
       - name: Diff vorbereiten
         if: steps.sync.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
           mkdir -p .vibe-review
+          # Regeln, Issue und frueherer Verlauf. Skript aus dem Basis-Branch, wie bei wait-for-ci.sh.
+          git show "origin/$BASE:.github/scripts/vibe-context.sh" > "$RUNNER_TEMP/vibe-context.sh"
+          bash "$RUNNER_TEMP/vibe-context.sh" "$PR" > .vibe-review/context.md
           git diff "origin/${{ github.base_ref }}...HEAD" > .vibe-review/pr.diff
           git diff --stat "origin/${{ github.base_ref }}...HEAD" > .vibe-review/files.txt
           # Diff direkt in den Prompt: read_file liefert hoechstens 64 KB je Aufruf, grosse PRs kosteten
@@ -100,12 +106,15 @@ jobs:
           # Nur sehr grosse Diffs bleiben draussen, dann liest Vibe pr.diff abschnittsweise.
           {
             cat .github/vibe-review-prompt.md
+            cat .vibe-review/context.md
             echo; echo "===== GEÄNDERTE DATEIEN ====="; cat .vibe-review/files.txt
             if [ "$(wc -c < .vibe-review/pr.diff)" -le 300000 ]; then
               echo; echo "===== DIFF ANFANG ====="; cat .vibe-review/pr.diff; echo "===== DIFF ENDE ====="
             else
               echo; echo "Der Diff ist zu groß für diesen Prompt. Lies .vibe-review/pr.diff abschnittsweise mit read_file (offset/limit)."
             fi
+            # Der Prompt ist lang, deshalb das Wichtigste noch einmal am Ende.
+            echo; echo "Antworte jetzt im verlangten Format. Erste Zeile VERDICT: CHANGES nur bei mindestens einem belegten Blocker, sonst VERDICT: APPROVE."
           } > .vibe-review/prompt.md
 
       - uses: astral-sh/setup-uv@v5
