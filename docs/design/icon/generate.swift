@@ -2,15 +2,26 @@
 // Aufruf im Projektordner: swift docs/design/icon/generate.swift
 import AppKit
 
-let svg = NSImage(contentsOfFile: "docs/design/icon/huskety.svg")!
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data((message + "\n").utf8))
+    exit(1)
+}
+
+let svgPath = "docs/design/icon/huskety.svg"
+guard let svg = NSImage(contentsOfFile: svgPath) else {
+    fail("SVG konnte nicht geladen werden: \(svgPath) (im Projektordner starten; SVG braucht eine neuere macOS-Version)")
+}
 
 func render(_ size: Int, scale: CGFloat = 1) -> NSBitmapImageRep {
-    let rep = NSBitmapImageRep(
+    guard let created = NSBitmapImageRep(
         bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8, samplesPerPixel: 4,
-        hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: size * 4, bitsPerPixel: 32)!
-        .retagging(with: .sRGB)!
+        hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: size * 4, bitsPerPixel: 32),
+        let rep = created.retagging(with: .sRGB),
+        let context = NSGraphicsContext(bitmapImageRep: rep) else {
+        fail("Bitmap der Groesse \(size) konnte nicht angelegt werden")
+    }
     NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSGraphicsContext.current = context
     let edge = CGFloat(size) * scale
     let margin = (CGFloat(size) - edge) / 2
     svg.draw(in: NSRect(x: margin, y: margin, width: edge, height: edge))
@@ -18,7 +29,10 @@ func render(_ size: Int, scale: CGFloat = 1) -> NSBitmapImageRep {
     return rep
 }
 
-func png(_ rep: NSBitmapImageRep) -> Data { rep.representation(using: .png, properties: [:])! }
+func png(_ rep: NSBitmapImageRep) -> Data {
+    guard let data = rep.representation(using: .png, properties: [:]) else { fail("PNG-Kodierung fehlgeschlagen") }
+    return data
+}
 
 func write(_ data: Data, _ path: String) throws {
     let url = URL(fileURLWithPath: path)
@@ -31,11 +45,12 @@ func bytes<T: FixedWidthInteger>(_ value: T) -> Data { withUnsafeBytes(of: value
 // Kleine Groessen als 32-Bit-BMP, weil nicht jede Windows-Stelle dort PNG liest.
 func bmp(_ size: Int) -> Data {
     let rep = render(size)
+    guard let pixels = rep.bitmapData else { fail("Keine Bitmap-Daten fuer BMP-Groesse \(size)") }
     var data = bytes(UInt32(40)) + bytes(Int32(size)) + bytes(Int32(size * 2)) + bytes(UInt16(1)) + bytes(UInt16(32))
     data += Data(count: 24)
     for y in (0..<size).reversed() {
         for x in 0..<size {
-            let p = rep.bitmapData! + y * rep.bytesPerRow + x * 4
+            let p = pixels + y * rep.bytesPerRow + x * 4
             let alpha = Int(p[3])
             let straight = { (c: UInt8) in alpha == 0 ? UInt8(0) : UInt8(min(255, (Int(c) * 255 + alpha / 2) / alpha)) }
             data += Data([straight(p[2]), straight(p[1]), straight(p[0]), p[3]])

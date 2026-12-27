@@ -40,6 +40,14 @@ App-Symbol fuer Fenster, Taskleiste, Dock und Startbildschirm: Quelle ist `icon/
 `LogoTile`). Nach Aenderungen `swift docs/design/icon/generate.swift` ausfuehren (nur macOS) und
 `appicon_foreground.xml` der Android-App von Hand nachziehen.
 
+Manuelle Pruefung nach dem Neuerzeugen (kein automatischer Test moeglich):
+- `huskety.ico` in der macOS-Vorschau oeffnen: alle 9 Groessen muessen in der Seitenleiste erscheinen, nicht
+  kopfstehend, ohne dunkle Raender an weichen Kanten (Un-Premultiplikation) und ohne vertauschte Farben.
+  Unter Windows zusaetzlich Explorer (kleine bis extra grosse Symbole) und Titelleiste ansehen.
+- macOS-Bundle: `dotnet run --project src/Huskety.App.Desktop`. Im Dock muessen Name "Huskety" und Symbol
+  erscheinen; `ps -o command= -p <pid>` muss einen Pfad unter `bin/<Config>/macOS/Huskety.app/Contents/MacOS/`
+  zeigen. Sonst wertet `dotnet run` `RunCommand` nicht aus und der Start muss ueber ein Skript laufen.
+
 Listenfarben (Auswahl beim Anlegen einer Liste, Symbol immer weiss darauf):
 
 | Name    | Wert      | Name    | Wert      |
