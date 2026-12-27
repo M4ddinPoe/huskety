@@ -102,9 +102,18 @@ Build bricht bei jeder Warnung ab (`TreatWarningsAsErrors`, .NET-Analyzer, Sonar
 ## Server-Regeln
 
 - Alle Endpunkte unter `/api/v1`, OpenAPI wird aus dem Code erzeugt.
-- Jeder Endpunkt verlangt Anmeldung (Ausnahmen: Login, Ersteinrichtung, Statusadresse) und prueft,
-  dass Daten dem angemeldeten Nutzer gehoeren. Fuer jeden neuen Endpunkt gehoert ein Test dazu,
-  der den Zugriff auf fremde Daten abweist.
+- Jeder Endpunkt verlangt Anmeldung. Ausnahmen, abschliessend:
+  - `POST /api/v1/auth/login`
+  - `GET /api/v1/setup/status` und `POST /api/v1/setup`
+  - `GET /api/v1/info`
+  - `GET /api/v1/openapi.json`
+  - `GET /health`
+  - Anmeldeseite der Verwaltung unter `/admin`
+
+  Ein neuer Endpunkt ohne Anmeldung braucht einen Eintrag hier **und** in `docs/festlegungen.md`
+  (und in der Ausnahmeliste von `AnonymousEndpointsTests`).
+- Jeder Endpunkt prueft, dass Daten dem angemeldeten Nutzer gehoeren. Fuer jeden neuen Endpunkt gehoert
+  ein Test dazu, der den Zugriff auf fremde Daten abweist.
 - Datenbankaenderungen nur ueber EF-Core-Migrationen, nie von Hand.
 - Logs enthalten keine Aufgabeninhalte, Notizen, Fotos, erkannten Text, Passwoerter, Schluessel oder Tokens.
 - Ausgehende Aufrufe (KI, ntfy) nur an konfigurierte Adressen; interne Netze sind gesperrt,
