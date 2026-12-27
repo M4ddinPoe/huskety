@@ -33,8 +33,10 @@ public sealed partial class AnonymousEndpointsTests
             .SelectMany(endpoint => MethodsOf(endpoint).Select(method => (method, RoutePath(endpoint))))
             .Distinct()];
 
+    // Razor-Pages-Endpunkte tragen kein HttpMethodMetadata, ihre Handler (OnGet/OnPost) werden erst zur
+    // Laufzeit nach Methode gewaehlt. Ohne Metadaten pruefen wir deshalb GET und POST.
     private static IEnumerable<string> MethodsOf(RouteEndpoint endpoint) =>
-        endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"];
+        endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET", "POST"];
 
     private static string RoutePath(RouteEndpoint endpoint) =>
         RouteParameter().Replace("/" + endpoint.RoutePattern.RawText?.TrimStart('/'), Guid.NewGuid().ToString());
