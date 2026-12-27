@@ -70,13 +70,21 @@ internal sealed class SyncUseCase(IFolderStore folders, IListStore lists, ITaskS
         }
 
         // Ein Cursor unter dem Stichtag hat Loeschmarkierungen verpasst: das Geraet muss ab 0 neu beginnen.
-        if (start > 0 && start < await sync.PrunedUpToAsync(actor.UserId, cancellationToken))
+        if (await NeedsResetAsync(actor.UserId, start, cancellationToken))
         {
             return TodoResults.Ok(new PullResponse([], 0, false, true));
         }
 
-        return TodoResults.Ok(await ReadAsync(actor.UserId, start, size, cancellationToken));
+        var response = await ReadAsync(actor.UserId, start, size, cancellationToken);
+        // Die Pflege kann zwischen Pruefung und Lesen Loeschspuren entfernt haben: erneut pruefen, sonst gingen deren
+        // "purged"-Markierungen verloren. Spaetere Pflege betrifft nur schon gelesene Seiten.
+        return await NeedsResetAsync(actor.UserId, start, cancellationToken)
+            ? TodoResults.Ok(new PullResponse([], 0, false, true))
+            : TodoResults.Ok(response);
     }
+
+    private async Task<bool> NeedsResetAsync(Guid ownerId, long start, CancellationToken cancellationToken) =>
+        start > 0 && start < await sync.PrunedUpToAsync(ownerId, cancellationToken);
 
     private async Task<PullResponse> ReadAsync(Guid ownerId, long start, int size, CancellationToken cancellationToken)
     {

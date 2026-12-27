@@ -2,7 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Huskety.Contracts;
+using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Sync;
+using Huskety.Server.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using static Huskety.Server.Tests.Api.SyncClientExtensions;
 
@@ -111,6 +114,28 @@ public sealed class SyncPullApiTests(PostgresFixture postgres)
         Assert.DoesNotContain(full.Changes, change => change.Id == gone.Id);
         Assert.Contains(full.Changes, change => change.Id == kept.Id);
         Assert.False((await device.PullAsync(full.NextCursor)).Reset);
+    }
+
+    [Fact]
+    public async Task Maintenance_KontoIstGesperrt_WartetMitDemLoeschenBisZumEndeDerSperre()
+    {
+        var clock = new AdvancingTimeProvider();
+        await using var server = await ApiTestServer.StartAsync(postgres, clock);
+        var task = await server.Anna.NewTaskAsync("Im Papierkorb");
+        await server.Anna.DeleteApiAsync(ApiClientExtensions.TaskUrl(task.Id));
+        await using var holder = server.Services.CreateAsyncScope();
+        var ownerId = (await holder.ServiceProvider.GetRequiredService<HusketyDbContext>().Tasks.SingleAsync(_ct)).OwnerId;
+        clock.Advance(TimeSpan.FromDays(31));
+
+        var transaction = await holder.ServiceProvider.GetRequiredService<ISyncStore>().BeginAsync(ownerId, _ct);
+        var maintenance = RunMaintenanceAsync(server);
+        await Task.Delay(TimeSpan.FromMilliseconds(500), _ct);
+        var blocked = !maintenance.IsCompleted;
+        await transaction.DisposeAsync();
+        await maintenance;
+
+        Assert.True(blocked);
+        Assert.Contains((await server.Anna.PullAsync()).Changes, change => change.Id == task.Id && change.Field == SyncKinds.PurgedField);
     }
 
     [Fact]

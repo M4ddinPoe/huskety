@@ -12,7 +12,16 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
     public async Task<ISyncTransaction> BeginAsync(Guid ownerId, CancellationToken cancellationToken)
     {
         var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.LockAccountAsync(ownerId, cancellationToken);
+        try
+        {
+            await db.LockAccountAsync(ownerId, cancellationToken);
+        }
+        catch
+        {
+            await transaction.DisposeAsync();
+            throw;
+        }
+
         return new SyncTransaction(transaction);
     }
 
@@ -124,11 +133,33 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
 #pragma warning restore EF1002
     }
 
+    /// <summary>
+    /// Erst die Konten der Kandidaten sperren (aufsteigend, gegen Deadlocks), dann die Kandidaten unter der Sperre
+    /// erneut mit dem Loeschpraedikat lesen: Ein inzwischen wiederhergestellter Eintrag faellt so heraus.
+    /// </summary>
     private async Task<int> PurgeAsync<T>(
         IQueryable<T> expired, string kind, DateTimeOffset now, int batchSize, CancellationToken cancellationToken)
         where T : class, IOwnedRecord
     {
-        var rows = await expired.OrderBy(item => EF.Property<Guid>(item, "Id")).Take(batchSize).ToListAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var owners = (await expired
+                .OrderBy(item => EF.Property<Guid>(item, "Id"))
+                .Take(batchSize)
+                .Select(item => EF.Property<Guid>(item, "OwnerId"))
+                .ToListAsync(cancellationToken))
+            .Distinct()
+            .Order()
+            .ToList();
+        foreach (var owner in owners)
+        {
+            await db.LockAccountAsync(owner, cancellationToken);
+        }
+
+        var rows = await expired
+            .Where(item => owners.Contains(EF.Property<Guid>(item, "OwnerId")))
+            .OrderBy(item => EF.Property<Guid>(item, "Id"))
+            .Take(batchSize)
+            .ToListAsync(cancellationToken);
         foreach (var row in rows)
         {
             db.Remove(row);
@@ -136,6 +167,7 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return rows.Count;
     }
 }

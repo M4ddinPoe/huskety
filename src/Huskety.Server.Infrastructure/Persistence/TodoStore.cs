@@ -86,11 +86,10 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
         await LockIdsAsync(cancellationToken);
         return Db.ChangeTracker.Entries<IOwnedRecord>().Any(entry => entry.State == EntityState.Added && entry.Entity.Id == id)
             || Db.ChangeTracker.Entries<Tombstone>().Any(entry => entry.State == EntityState.Added && entry.Entity.Id == id)
-            || await Db.Folders.Select(item => item.Id)
-                .Concat(Db.Lists.Select(item => item.Id))
-                .Concat(Db.Tasks.Select(item => item.Id))
-                .Concat(Db.Tombstones.Select(item => item.Id))
-                .AnyAsync(taken => taken == id, cancellationToken);
+            || await Db.Folders.AnyAsync(item => item.Id == id, cancellationToken)
+            || await Db.Lists.AnyAsync(item => item.Id == id, cancellationToken)
+            || await Db.Tasks.AnyAsync(item => item.Id == id, cancellationToken)
+            || await Db.Tombstones.AnyAsync(item => item.Id == id, cancellationToken);
     }
 
     public async Task<IReadOnlySet<Guid>> TakenIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
@@ -100,12 +99,10 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
             .Concat(Db.ChangeTracker.Entries<Tombstone>().Where(entry => entry.State == EntityState.Added).Select(entry => entry.Entity.Id))
             .Where(ids.Contains)
             .ToHashSet();
-        taken.UnionWith(await Db.Folders.Select(item => item.Id)
-            .Concat(Db.Lists.Select(item => item.Id))
-            .Concat(Db.Tasks.Select(item => item.Id))
-            .Concat(Db.Tombstones.Select(item => item.Id))
-            .Where(id => ids.Contains(id))
-            .ToListAsync(cancellationToken));
+        taken.UnionWith(await Db.Folders.Where(item => ids.Contains(item.Id)).Select(item => item.Id).ToListAsync(cancellationToken));
+        taken.UnionWith(await Db.Lists.Where(item => ids.Contains(item.Id)).Select(item => item.Id).ToListAsync(cancellationToken));
+        taken.UnionWith(await Db.Tasks.Where(item => ids.Contains(item.Id)).Select(item => item.Id).ToListAsync(cancellationToken));
+        taken.UnionWith(await Db.Tombstones.Where(item => ids.Contains(item.Id)).Select(item => item.Id).ToListAsync(cancellationToken));
         return taken;
     }
 
