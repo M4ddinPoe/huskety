@@ -9,6 +9,7 @@
     Height="800"
     MinWidth="360"
     MinHeight="480"
-    x:DataType="vm:MainViewModel">
+    x:DataType="vm:MainViewModel"
+    Icon="avares://Huskety.App/Assets/Icons/huskety.ico">
     <v:MainView />
 </Window>

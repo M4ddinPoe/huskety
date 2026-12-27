@@ -5,6 +5,7 @@
     <RootNamespace>Huskety.App.Desktop</RootNamespace>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../Huskety.App/Assets/Icons/huskety.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,5 +18,25 @@
     <ProjectReference Include="../Huskety.App.Application/Huskety.App.Application.csproj" />
     <ProjectReference Include="../Huskety.App.Infrastructure/Huskety.App.Infrastructure.csproj" />
   </ItemGroup>
+
+  <!-- macOS zeigt Name und Symbol im Dock nur fuer ein App-Bundle. Der Build legt darum Huskety.app an.
+       "dotnet run" startet weiter $(TargetPath) ohne Bundle; fuer den Start aus dem Bundle sorgt "./build.sh run". -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX')) And ('$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('osx')))">
+    <MacBundleDir>$(MSBuildProjectDirectory)/bin/$(Configuration)/macOS/Huskety.app/Contents/</MacBundleDir>
+  </PropertyGroup>
+
+  <Target Name="CreateMacBundle" AfterTargets="Build" Condition="'$(MacBundleDir)' != ''">
+    <ItemGroup>
+      <MacBundleFile Include="$(OutDir)**/*" />
+    </ItemGroup>
+    <!-- Veraltete Build-Ausgaben aus frueheren Builds duerfen nicht im Bundle bleiben. -->
+    <RemoveDir Directories="$(MacBundleDir)MacOS" />
+    <Copy SourceFiles="@(MacBundleFile)" DestinationFolder="$(MacBundleDir)MacOS/%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <!-- Die Version kommt aus Directory.Build.props, damit Bundle und Assembly nicht auseinanderlaufen. -->
+    <WriteLinesToFile File="$(MacBundleDir)Info.plist"
+                      Lines="$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/macOS/Info.plist').Replace('@VERSION@', '$(Version)'))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Copy SourceFiles="macOS/huskety.icns" DestinationFolder="$(MacBundleDir)Resources" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>
