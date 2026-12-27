@@ -56,8 +56,11 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   teilen sich denselben Raum und werden fuer den Tie-Break als Zeichenkette verglichen. Der Tie-Break setzt
   verschiedene Geraete-IDs voraus. Das ist nicht garantiert, aber die Kollisionswahrscheinlichkeit zufaellig
   erzeugter UUIDv7 ist vernachlaessigbar.
-- **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API),
-  `value` (JSON-Wert), `changedAt`, `deviceId`. Die fortlaufende Nummer ist nicht Teil des Push-Formats: Sie wird
+- **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API, dazu das reservierte
+  `deleted`, siehe unten), `value` (JSON-Wert), `changedAt`, `deviceId`. Eine normale Loeschung ist eine Aenderung
+  mit `field` = `"deleted"` und `value` = `true`, Wiederherstellen ist `value` = `false`; sie wird wie jedes Feld
+  per Zeitstempel zusammengefuehrt. In der Pull-Antwort und im vollstaendigen Stand erscheint `deleted` ebenso.
+  `deleted` steht in keiner API-Feldtabelle, die REST-API nutzt DELETE und `restore`. Die fortlaufende Nummer ist nicht Teil des Push-Formats: Sie wird
   nur vom Server vergeben. In der Pull-Antwort traegt jede Aenderung zusaetzlich `seq` (die Nummer).
 - **Pflichtfelder:** Ordner: `name`, `sortOrder`. Liste: `name`, `sortMode`, `sortOrder`. Aufgabe: `title`, `completed`,
   `sortOrder`. Alle anderen Felder duerfen leer (`null`) sein. Dieselben Pflichtfelder gelten in der REST-API.
@@ -105,6 +108,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   `reset: true` steht nur auf der ersten Seite. Danach holt die App normal ab `H`. Die App verwirft ihren
   Bestand (die Warteschlange bleibt) und uebernimmt den gelieferten Stand.
 - **Pull-Antwort:** `{ "changes": [...], "nextCursor": 123, "hasMore": false, "reset": false }`.
+  Optional kommt `"resetAfter": "…"` (opaker String) hinzu, nur im vollstaendigen Stand bei `hasMore: true`.
+  Eine Seite hat hoechstens 500 Aenderungen (Anfrage-Parameter `limit`, Standard 500, groesser wird auf 500 begrenzt).
   Dieser numerische Cursor (die fortlaufende Nummer) gilt nur fuer den Sync-Pull. Die REST-Seiten der API
   (Abschnitt "Regeln der API") nutzen davon unabhaengig einen opaken String-Cursor.
 - **Rechte:** Push braucht die Policy `write`, Pull reicht Lesen. Zugriffstokens duerfen abgleichen, wenn ihr Recht passt.
@@ -149,7 +154,9 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 - **POST:** `id` darf mitgeschickt werden, muss dann aber eine UUIDv7 sein (sonst 400 `validation`).
   Ohne `id` erzeugt der Server eine UUIDv7.
-  Vorhandene ID ergibt 409.
+  Eine vorhandene ID des eigenen Nutzers ergibt 409. Gehoert die ID einem anderen Nutzer, antwortet der Server
+  mit 404 wie bei fremden Daten (kein 409, damit die Existenz fremder IDs nicht preisgegeben wird); der
+  Eintrag wird dann nicht angelegt.
 - **PATCH:** JSON Merge Patch (`application/merge-patch+json`). Fehlendes Feld heisst "nicht aendern",
   `null` heisst "leeren", nur bei Feldern, die leer sein duerfen. Unbekannte Felder ergeben 400.
   PATCH auf geloeschte Eintraege ergibt 404.
@@ -159,8 +166,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Ein geloeschter Ordner nimmt **nichts** mit, seine Listen bekommen `folderId = null`.
 - **Filter:** `due=today` (heute faellig **und** ueberfaellig, nur offene), `due=overdue`.
   Massgeblich ist die Zeitzone des Kontos.
-- **Seiten:** Gilt fuer die REST-Listen, nicht fuer den Sync-Pull (der hat den numerischen Cursor, siehe
-  "Abgleich"). Standard 100, hoechstens 500 Eintraege je Abruf. Antwort `{ "items": [...], "nextCursor": "…" | null }`.
+- **Seiten:** Gilt fuer die REST-Listen, nicht fuer den Sync-Pull (der hat den numerischen Cursor und eine eigene
+  Seitengroesse von hoechstens 500 Aenderungen, siehe "Pull-Antwort" unter "Abgleich"). Standard 100, hoechstens 500 Eintraege je Abruf. Antwort `{ "items": [...], "nextCursor": "…" | null }`.
   Der Cursor ist opak und sortiert nach `id` aufsteigend. Die Reihenfolge fuer die Anzeige bestimmt der Client
   ueber `sortOrder`.
 - **Validierung:** 400 mit Problem-Type `validation` und `errors` je Feld, wie `ValidationProblemDetails`.
@@ -198,11 +205,13 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   nie betroffen. Nicht verhindert wird, dass ein Angreifer mit vielen Adressen das Raten verteilt; dagegen
   schuetzt das Mindestpasswort, nicht die Sperre. Hinter einem Reverse Proxy zaehlt die weitergeleitete Client-Adresse, aber nur von konfigurierten Proxys.
 - **Einmal-Passwoerter:** Vergibt der Server beim Anlegen eines Kontos und beim Zuruecksetzen. 16 Zeichen aus
-  `ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789` (ohne `I`, `L`, `O`, `l`, `0`, `1`),
+  `ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789` (ohne die verwechselbaren `I`, `L`, `O`, `i`, `l`, `o`,
+  `0`, `1`; beide Schreibweisen sind ausgeschlossen),
   erzeugt mit `RandomNumberGenerator`.
   Nur einmal angezeigt, nie geloggt. Danach muss das Konto sein Passwort aendern (`MustChangePassword`).
 - **Ausstehender Passwortwechsel:** Der Login gelingt und liefert `mustChangePassword: true`. Bis zum Wechsel
-  darf die Sitzung nur den Passwortwechsel aufrufen. Alle anderen Endpunkte antworten mit 403 und Problem-Type
+  darf die Sitzung nur den Passwortwechsel und `POST /api/v1/auth/logout` aufrufen (Abmelden muss immer gehen).
+  Alle anderen Endpunkte, auch die Sitzungsverwaltung, antworten mit 403 und Problem-Type
   `password-change-required`. In der Verwaltung fuehrt der Login zuerst auf die Seite "Passwort aendern".
 - **Passwortwechsel:** `POST /api/v1/auth/change-password` mit altem und neuem Passwort. Beendet alle anderen
   Sitzungen des Kontos und setzt `MustChangePassword` zurueck. Fuer Zugriffstokens nie erreichbar.
@@ -284,8 +293,12 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   nur solange kein Admin existiert. Er gelangt in keinen anderen Log-Kanal und wird nie gespeichert (nur im
   Speicher). Eingabe ohne Bindestriche und ohne Unterscheidung von Gross- und
   Kleinschreibung erlaubt. Vergleich mit `CryptographicOperations.FixedTimeEquals`.
-- **Fehlversuche:** Nach 5 falschen Codes ist die Einrichtung bis zum naechsten Neustart gesperrt.
-  Der Neustart erzeugt einen neuen Code.
+- **Fehlversuche:** Hoechstens 5 falsche Codes je Quelladresse (IPv6: je /64-Netz, hinter Proxy die
+  weitergeleitete Client-Adresse wie bei der Anmeldung) in 15 Minuten, danach ist diese Adresse 15 Minuten
+  gesperrt. Es gibt keine globale Sperre, damit Unbefugte die Einrichtung nicht fuer alle blockieren koennen.
+  Wer die Konsole liest, kennt den Code ohnehin; davor schuetzt die Sperre nicht, sondern der Zugriff auf den
+  Server. Gegen verteiltes Raten schuetzt die Codelaenge (12 Zeichen aus 31, rund 59 Bit). Ein Neustart
+  erzeugt einen neuen Code und setzt die Zaehler zurueck.
 
 ## Tests und CI
 
