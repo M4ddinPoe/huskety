@@ -21,6 +21,8 @@ The Windows and macOS desktop builds run weekly, on demand and on `v*` tags (`.g
 **Vor jeder Story `docs/festlegungen.md` lesen.** Sie gilt fuer alle Stories ab US-401 und geht
 im Zweifel der Story vor. Widerspricht eine Story den Festlegungen: nachfragen, nicht raten.
 
+**Vor jedem Pull Request den eigenen Diff mit `.github/pr-checkliste.md` pruefen** und Funde beheben.
+
 ## Befehle
 
 | Befehl                | Zweck                                                              |
