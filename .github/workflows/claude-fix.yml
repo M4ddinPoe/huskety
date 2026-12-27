@@ -48,7 +48,11 @@ jobs:
             ${{ github.event.review.body }}
 
             Setze jeden Punkt um. Wenn du einen Punkt für falsch hältst, setze ihn
-            nicht um, sondern begründe das kurz im PR-Kommentar.
+            nicht um, sondern begründe das kurz im PR-Kommentar. Vibe liest die Begründung in der nächsten Runde.
+            Widerspricht ein Punkt docs/festlegungen.md, CLAUDE.md oder einer Entscheidung von Maddin,
+            setze ihn nicht um und ändere auch die Festlegung nicht, sondern begründe es im PR-Kommentar.
+            Suche zu jedem Fehler nach derselben Ursache an anderen Stellen des PRs und behebe sie gleich mit.
+            Prüfe vor dem Push deine Änderungen mit .github/pr-checkliste.md.
             Führe Shell-Befehle einzeln aus, nur die freigegebenen, ohne cd, && oder ;.
             Pipes in head, tail, grep oder wc sind erlaubt. Führe vorhandene Tests aus. Committe die Änderungen auf den aktuellen
             Branch und pushe. Schreibe abschließend mit
