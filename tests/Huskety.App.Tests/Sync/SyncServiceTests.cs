@@ -163,6 +163,35 @@ public sealed class SyncServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SyncNowAsync_AbgelehntUndPullBrichtAb_HoltServerstandImNaechstenLauf()
+    {
+        var task = await SaveTaskAsync();
+        _api.OnPush = request => new ApiResult<PushResponse>(
+            new PushResponse(request.Changes.Select(change => new ChangeResult(
+                change.ChangeId, change.Field == "title" ? SyncKinds.Rejected : SyncKinds.Accepted, change.Field == "title" ? "invalidValue" : null)).ToList()),
+            ApiFailure.None);
+        var older = task.Title.UpdatedAt.AddMinutes(-5);
+        var failPull = true;
+        _api.OnPull = _ =>
+        {
+            if (failPull)
+            {
+                failPull = false;
+                return new ApiResult<PullResponse>(null, ApiFailure.Network);
+            }
+
+            return new ApiResult<PullResponse>(
+                new PullResponse([SyncFixture.Pulled("task", task.Id, "title", "Serverstand", older, _other)], 3, false, false), ApiFailure.None);
+        };
+        using var service = Create();
+
+        await service.SyncNowAsync(_sync.Token);
+        await service.SyncNowAsync(_sync.Token);
+
+        Assert.Equal("Serverstand", (await _sync.Tasks.FindAsync(task.Id, _sync.Token))!.Title.Value);
+    }
+
+    [Fact]
     public async Task SyncNowAsync_TokenAbgelehnt_MarkiertAnmeldungAlsAbgelaufen()
     {
         await SaveTaskAsync();

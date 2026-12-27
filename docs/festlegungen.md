@@ -62,25 +62,12 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Aenderung eindeutig; eine Wiederholung mit derselben `changeId` wird ohnehin ignoriert. Damit ist die
   Zusammenfuehrung immer eindeutig und auf allen Geraeten und dem Server gleich. Aenderungen ueber die REST-API
   erhalten vom Server ebenfalls eine `changeId` (UUIDv7).
-- **Platzhalter fuer "dieses Geraet" (App):** In der App-Domain traegt ein lokal geschriebener Wert `Guid.Empty` als
-  Geraete-ID (in SQLite `NULL`), damit die Domain keine Geraete-Argumente braucht. Der Platzhalter wird an genau einer
-  Stelle aufgeloest: in der Sync-Schicht, vor dem Vergleich beim Zusammenfuehren und beim Senden. Nirgends sonst wird
-  `Guid.Empty` als Geraete-ID gelesen. Abgeholte Werte speichern immer die echte Geraete-ID des Absenders, zum Server
-  geht nie `Guid.Empty`. Bei Gleichstand ergibt ein Wert mit Platzhalter dasselbe Ergebnis, als stuende die echte ID im Feld.
-- **Erinnerung ohne Uhrzeit der Faelligkeit:** Eine Erinnerung ist immer ein fester Zeitpunkt. Rechnet die Oberflaeche
-  eine Schnellwahl ("30 Minuten vorher") bei einer Faelligkeit ohne Uhrzeit um, gilt 09:00
-  (`DueDefaults.TimeWithoutClock` in der Domain; Dienst und Schema-Migration nutzen dieselbe Konstante).
-- **Format einer Aenderung (Push):** Das Paket ist `{ "deviceId": "…", "changes": [...] }`, die Geraete-ID steht
-  einmal je Paket. Eine Aenderung hat `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der
-  API, dazu das reservierte `deleted`, siehe unten), `value` (JSON-Wert) und `changedAt`. Eine normale Loeschung ist
-  eine Aenderung mit `field` = `"deleted"` und `value` = `true`, Wiederherstellen ist `value` = `false`; sie wird wie
-  jedes Feld per Zeitstempel zusammengefuehrt. In der Pull-Antwort erscheint `deleted` ebenso. `deleted` steht in keiner
-  API-Feldtabelle, die REST-API nutzt DELETE und `restore`. Die fortlaufende Nummer ist nicht Teil des Push-Formats: Sie
-  wird nur vom Server vergeben und nur als `nextCursor` sichtbar, nicht je Aenderung. Eine abgeholte Aenderung hat
-  `kind`, `id`, `field`, `value`, `changedAt` und `device` (die Geraete-ID des Schreibers).
-- **Loeschen einer Liste in der App:** Die App sendet die Liste und jede ihrer Aufgaben ausdruecklich mit
-  `deleted = true` und demselben Zeitstempel, beim Wiederherstellen ebenso. Der Abgleich des Servers kaskadiert nicht,
-  er wendet nur an, was ankommt. Die Kaskade der REST-API (ein einzelnes `DELETE`) bleibt.
+- **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API, dazu das reservierte
+  `deleted`, siehe unten), `value` (JSON-Wert), `changedAt`, `deviceId`. Eine normale Loeschung ist eine Aenderung
+  mit `field` = `"deleted"` und `value` = `true`, Wiederherstellen ist `value` = `false`; sie wird wie jedes Feld
+  per Zeitstempel zusammengefuehrt. In der Pull-Antwort und im vollstaendigen Stand erscheint `deleted` ebenso.
+  `deleted` steht in keiner API-Feldtabelle, die REST-API nutzt DELETE und `restore`. Die fortlaufende Nummer ist nicht Teil des Push-Formats: Sie wird
+  nur vom Server vergeben. In der Pull-Antwort traegt jede Aenderung zusaetzlich `seq` (die Nummer).
 - **Pflichtfelder:** Ordner: `name`, `sortOrder`. Liste: `name`, `sortMode`, `sortOrder`. Aufgabe: `title`, `completed`,
   `sortOrder`. Alle anderen Felder duerfen leer (`null`) sein. Dieselben Pflichtfelder gelten in der REST-API.
 - **Anlegen:** Eine Aenderung fuer eine unbekannte ID legt den Eintrag an (ausser eine Loeschmarkierung
@@ -89,68 +76,62 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Fehlt einem Eintrag ein Pflichtfeld, setzt der Server beim Anlegen den Standardwert (Ordner: `name` = leer,
   `sortOrder` = 0; Liste: `name` = leer, `sortMode` = `manual`, `sortOrder` = 0; Aufgabe: `title` = leer,
   `completed` = false, `sortOrder` = 0), damit er nie in einem Zustand ist, den die REST-API nicht zulaesst.
-  Ein spaeteres `null` fuer ein nicht leerbares Feld wird wie in der REST-API abgelehnt (`rejected`, Grund `invalidValue`).
-- **Antwort auf Push:** Je Aenderung `accepted` oder `rejected` mit Grund, in der Reihenfolge der Anfrage. Die Gruende
-  des Servers sind `unknownKind`, `unknownField`, `invalidValue`, `unknownReference` (`listId` oder `folderId` verweist
-  auf einen unbekannten Eintrag; er muss vor der Referenz angelegt sein, auch innerhalb derselben Sendung), `idTaken`
-  (die ID gehoert einer anderen Art oder einem anderen Konto) und `notDeleted` (`purged` auf einem Eintrag, der nicht
-  im Papierkorb liegt). Ein Paket wird nie als Ganzes wegen einer einzelnen Aenderung abgelehnt. Eine Wiederholung mit
-  bekannter `changeId` wird ignoriert und bestaetigt.
-- **Abgelehnte Aenderungen in der App (Version 1):** Eine abgelehnte Aenderung verlaesst die Warteschlange. Die App
-  holt fuer dieses Feld den Serverstand (einen Durchlauf ab Cursor 0, bei dem die abgelehnten Felder den Serverstand
-  ohne Zeitvergleich uebernehmen; nach einem abgelehnten `purged` der ganze Eintrag), damit Geraet und Server nicht
-  dauerhaft auseinanderlaufen. Danach erscheint einmal ein Hinweis ("Eine Aenderung an 'Titel' konnte nicht
-  gespeichert werden und wurde zurueckgesetzt") mit uebersetztem Grund. Die App prueft Grenzwerte vor dem Speichern,
-  Ablehnungen sollen selten sein.
-- **Abbildung in der App (`App.Infrastructure/Sync`):** Titel/Name, Notiz und Erinnerung wie unter "Was abgeglichen
-  wird". Eine leere Notiz geht als `null`. Der Eingang geht als `listId = null`, und `null` kommt als Eingang zurueck;
-  der Eingang selbst wird nie als Liste gesendet. Listenfarbe: die sieben Farben des Designs als Schluessel
-  (`green` `#2E9E6A`, `orange` `#E07B39`, `olive` `#5E9E2F`, `gray` `#7F91A5`, `blue` `#3B7DD8`, `violet` `#8A5CD1`,
-  `teal` `#139A9A`), eine eigene Hex-Farbe unveraendert. Ein unbekannter Farbschluessel zeigt die Standardfarbe.
-  Symbol: Lucide-Name in Kleinschreibung mit Bindestrichen (`ShoppingCart` ist `shopping-cart`).
-- **Warteschlange in der App:** Ausloeser in SQLite merken jede Aenderung eines abgeglichenen Feldes in derselben
-  Transaktion vor (Tabelle `sync_pending`, ein Eintrag je Eintrag und Feld, also automatisch zusammengefasst). Die
-  `changeId` wird vor dem Senden vergeben und gespeichert und bleibt bis zur Bestaetigung gleich. Aendert sich das Feld
-  waehrend des Sendens, bekommt es eine neue `changeId` und bleibt vorgemerkt. Gesendet wird in der Reihenfolge Ordner,
-  Listen, Aufgaben, `purged` zuletzt. Abgeholte Werte werden mit gesetzter Sperre (`sync_gate`) geschrieben und nicht
-  zurueckgesendet. Der Cursor und der Zeitpunkt des letzten Abgleichs stehen je Serveradresse und Konto in
-  `sync_state` und werden in derselben Transaktion gespeichert wie die abgeholten Daten. Beim Abmelden wird
-  `sync_state` geloescht und alle Daten werden fuer das naechste Konto zum Senden vorgemerkt. Die Geraete-ID liegt in
-  `device.json` neben der Datenbank und bleibt bei Abmelden und Kontowechsel erhalten.
+  Ein spaeteres `null` fuer ein nicht leerbares Feld wird wie in der REST-API abgelehnt (`rejected`, Grund `validation`).
+- **Antwort auf Push:** Je Aenderung `accepted` oder `rejected` mit Grund. Abgelehnte Aenderungen werden nicht
+  verworfen: Die App behaelt sie in einer Liste "Nicht abgeglichen" samt Grund und zeigt dauerhaft einen Hinweis.
+  Der Nutzer kann jede erneut senden oder bewusst verwerfen. Beim Verwerfen holt die App den Serverstand des
+  Feldes. Nur endgueltige Gruende (z. B. Eintrag bereits endgueltig entfernt) duerfen automatisch verworfen
+  werden, mit Hinweis. Ein Paket wird nie als Ganzes abgelehnt.
 - **Fortlaufende Nummer:** Jede gespeicherte Aenderung erhaelt sie, egal ob aus Sync oder REST-API. Sie wird
   ausschliesslich vom Server je Nutzer streng aufsteigend vergeben, nie vom Client gesendet, und erscheint im
-  Pull nur als `nextCursor` der Seite.
+  Pull als `seq`.
 - **Papierkorb auf dem Server:** Geloeschte Eintraege werden 30 Tage nach dem Loeschen endgueltig entfernt
   (taeglicher Job). "Papierkorb leeren" in der App sendet das Sync-Kommando `purged = true`. Es ist kein
   Feld der API und kein Feld des Datenmodells, sondern nur ein Befehl im Abgleich (Ausnahme zu "Namen wie in
-  der API"). Kodierung im Push-Paket: derselbe Rahmen wie eine Aenderung (`changeId`, `kind`, `id`, `changedAt`) mit
-  dem reservierten `field` = `"purged"` und `value` = `true`. Der Server erkennt daran das Kommando, vergleicht keine
-  Zeitstempel und speichert es nicht als Feld des Eintrags, aber als normalen Aenderungsdatensatz (Aufbewahrung 90 Tage
-  wie jede Aenderung). Er erscheint im Pull mit `field` = `"purged"`, damit andere Geraete den Eintrag ebenfalls
-  entfernen. Idempotent ist es ueber die `changeId`. Jeder andere `value` ergibt `rejected` mit Grund `invalidValue`.
-  Das Kommando wirkt nur auf Eintraege im Papierkorb (`deleted` = true); fuer einen nicht geloeschten Eintrag ergibt es
-  `rejected` mit Grund `notDeleted`, damit ein spaet wiederholtes Kommando nie einen neu angelegten Eintrag entfernt.
-  Der Server entfernt den Eintrag dann sofort und legt eine Loeschmarkierung an. Weitere Aenderungen fuer diese ID werden
-  bestaetigt und ignoriert. Das gilt ebenso fuer die Entfernung durch den 30-Tage-Job. Die App behaelt einen endgueltig
-  geloeschten Eintrag lokal als Markierung (Titel leer, im Papierkorb) und sendet nur noch `deleted` und `purged`.
+  der API"). Kodierung im Push-Paket: derselbe Rahmen wie eine Aenderung (`changeId`, `kind`, `id`, `deviceId`,
+  `changedAt`) mit dem reservierten `field` = `"purged"` und `value` = `true`. Der Server erkennt daran das
+  Kommando, vergleicht keine Zeitstempel und speichert es nicht als Feld des Eintrags, aber als normalen Aenderungsdatensatz
+  (mit `changeId` und `seq`, Aufbewahrung 90 Tage wie jede Aenderung). Er erscheint im Pull mit `field` = `"purged"`,
+  damit andere Geraete den Eintrag ebenfalls entfernen. Idempotent ist es ueber diese `changeId`. Jeder andere
+  `value` ergibt `rejected` mit Grund `validation`. Das Kommando wirkt nur auf Eintraege im Papierkorb
+  (`deleted` = true); fuer einen nicht geloeschten Eintrag ergibt es `rejected` mit Grund `validation`, damit ein
+  spaet wiederholtes Kommando nie einen neu angelegten Eintrag entfernt. Fuer eine unbekannte ID (nie
+  existiert oder Markierung und `changeId` nach 90 Tagen abgelaufen) legt `purged` niemals einen Eintrag an
+  (die Regel "Anlegen" gilt nicht fuer dieses Kommando): Antwort `rejected` mit dem endgueltigen Grund
+  `unknown` (die App darf es verwerfen). Besteht eine Loeschmarkierung, bleibt es `rejected` mit Grund `purged`. Der Server entfernt den Eintrag dann sofort und legt eine Loeschmarkierung an. Weitere Aenderungen fuer
+  diese ID werden wie unter "Aufbewahrung" abgelehnt (`purged`). Das gilt ebenso fuer die Entfernung durch den
+  30-Tage-Job.
 - **Aufbewahrung:** Der Server haelt Aenderungsdatensaetze fuer Pull 90 Tage nach dem Speichern. Die
   `changeId` (Schutz vor Wiederholungen) liegt im selben Datensatz und gilt daher ebenfalls 90 Tage; es gibt
   keinen zweiten Speicher. Loeschmarkierungen (ID, Art, Nummer) werden beim endgueltigen Entfernen eines
   Eintrags angelegt (durch den 30-Tage-Job oder `purged`) und 90 Tage ab diesem Zeitpunkt gehalten, also
-  hoechstens 120 Tage nach dem Loeschen. Aenderungen fuer eine endgueltig entfernte ID werden bestaetigt und
-  ignoriert. Nach Ablauf der Markierung gilt die ID als unbekannt: Eine so spaete Aenderung legt den Eintrag
-  neu an, es geht dabei nichts verloren. Beim Aufraeumen merkt er sich je Nutzer die hoechste entfernte Nummer,
-  egal ob Aenderung oder Markierung.
-- **Vollstaendiger Stand:** Liegt der Cursor unter dieser Nummer (ein Geraet, das laenger offline war), antwortet
-  Pull mit `reset: true`, leerem `changes` und `nextCursor` 0. Die App verwirft daraufhin ihren Bestand und holt
-  ab Cursor 0 neu, jedes Feld mit seinem Zeitstempel und seiner Geraete-ID (`device`). Verworfen werden alle
-  Eintraege ausser dem Eingang und denen mit ausstehenden Aenderungen: Die Warteschlange bleibt, und ihre Eintraege
-  werden mit dem Serverstand je Feld zusammengefuehrt (neuester Zeitstempel gewinnt). Verlangt der Server im selben
-  Durchlauf noch einmal einen Neuanfang, bricht die App mit einem Fehler ab, statt zu wiederholen. Nur lokale
-  Daten der verworfenen Eintraege (`Repeat`, `CompletedExpanded`, Ordner `Collapsed`, Schritte) gehen dabei verloren.
+  hoechstens 120 Tage nach dem Loeschen. Eine Aenderung fuer eine ID mit Markierung wird nicht angewendet,
+  der Server antwortet `rejected` mit dem endgueltigen Grund `purged` (die App darf sie verwerfen). Nach
+  Ablauf der Markierung gilt die ID als unbekannt: Eine so spaete Aenderung legt den Eintrag neu an, es
+  geht dabei nichts verloren. Beim Aufraeumen merkt er sich je Nutzer die hoechste entfernte Nummer, egal ob Aenderung oder
+  Markierung.
+- **Vollstaendiger Stand:** Liegt der Cursor unter dieser Nummer, antwortet Pull mit `reset: true`. Das gilt
+  auch ohne Loeschungen: Ein Geraet, das laenger als 90 Tage offline war, bekommt immer den vollstaendigen
+  Stand. Der Server liefert ihn nicht aus dem Aenderungsprotokoll (das reicht nicht so weit zurueck), sondern
+  aus den Tabellen: je noch vorhandenem Eintrag (auch Geloeschtes im Papierkorb) jedes Feld als Aenderung mit
+  seinem `Stamped<T>` (Wert, `changedAt`, `deviceId`). Endgueltig entfernte Eintraege fehlen. Er legt vor dem
+  Lesen die hoechste vergebene Nummer `H` fest. Eine Transaktion kann keine Seiten mehrerer HTTP-Anfragen
+  umfassen; deshalb wird die Konsistenz nicht ueber eine offene Transaktion, sondern ueber Schluessel und die
+  vorhandenen Zeitstempel gehalten: `resetAfter` kodiert `H` und die Position der Seite (Art und ID des letzten
+  gelieferten Eintrags, feste Reihenfolge `folder`, `list`, `task`, dann ID aufsteigend). Jede Seite ist eine
+  eigene kurze Leseanfrage ab dieser Position und liest den dann aktuellen Stand. Zwischen zwei Seiten
+  geaenderte Eintraege machen das nicht inkonsistent, weil jede Aenderung mit Nummer > `H` nach dem Stand im
+  normalen Pull ab `H` erneut ankommt und per `Stamped<T>` (letzte Aenderung gewinnt) zusammengefuehrt wird.
+  Endgueltig entfernte Eintraege erscheinen dort als `purged` bzw. Loeschmarkierung. So ist das Ergebnis nach
+  dem Pull ab `H` korrekt, ohne dass der Server einen Snapshot ueber Anfragen offen halten muss (kein
+  exportierter PostgreSQL-Snapshot, kein Zustand auf dem Server). `resetAfter` ist signiert, damit er nicht
+  verfaelscht werden kann. `nextCursor` ist auf allen Seiten dieses Stands `H`. Ist der Stand zu gross fuer eine Seite,
+  steht `hasMore: true` und der naechste Abruf traegt zusaetzlich den opaken Wert `resetAfter` aus der Antwort;
+  `reset: true` steht nur auf der ersten Seite. Danach holt die App normal ab `H`. Die App verwirft ihren
+  Bestand (die Warteschlange bleibt) und uebernimmt den gelieferten Stand.
 - **Pull-Antwort:** `{ "changes": [...], "nextCursor": 123, "hasMore": false, "reset": false }`.
-  Die App speichert den Cursor erst, wenn die abgeholten Daten lokal gespeichert sind, in derselben Transaktion.
-  Eine Seite hat hoechstens 500 Aenderungen (Anfrage-Parameter `limit`, Standard 100, groesser wird abgelehnt; die App fragt mit 500).
+  Optional kommt `"resetAfter": "…"` (opaker String) hinzu, nur im vollstaendigen Stand bei `hasMore: true`.
+  Eine Seite hat hoechstens 500 Aenderungen (Anfrage-Parameter `limit`, Standard 500, groesser wird auf 500 begrenzt).
   Dieser numerische Cursor (die fortlaufende Nummer) gilt nur fuer den Sync-Pull. Die REST-Seiten der API
   (Abschnitt "Regeln der API") nutzen davon unabhaengig einen opaken String-Cursor.
 - **Rechte:** Push braucht die Policy `write`, Pull reicht Lesen. Zugriffstokens duerfen abgleichen, wenn ihr Recht passt.
@@ -359,9 +340,3 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **F-Droid frueh pruefen (vorlaeufig):** Gleich nach US-301 ein Probebau auf dem F-Droid-Buildserver.
 - **Abhaengigkeiten:** Nur freie Lizenzen, keine Google Play Services, kein Firebase, kein Tracking.
 - **Lizenzhinweise:** Jede neue Abhaengigkeit mit Lizenz in `THIRD_PARTY_NOTICES.md`.
-
-## Spaeter
-
-- **Liste "Nicht abgeglichen":** Abgelehnte Aenderungen zeigt die App in Version 1 nur einmal als Hinweis (siehe
-  "Abgelehnte Aenderungen in der App"). Eine Ansicht mit Grund, "Erneut senden" und "Verwerfen" (dabei den Serverstand
-  des Feldes holen) und ein dauerhafter Hinweis folgen spaeter.

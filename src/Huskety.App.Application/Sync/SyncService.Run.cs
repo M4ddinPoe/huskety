@@ -7,6 +7,9 @@ internal sealed partial class SyncService
 {
     private static readonly IReadOnlySet<FieldRef> _noForcedFields = new HashSet<FieldRef>();
 
+    // Abgelehnte Felder, deren Serverstand noch fehlt (z. B. Abbruch zwischen Push und Pull); der naechste Lauf holt ihn nach.
+    private readonly List<SyncRejection> _unrestored = new();
+
     private async Task RunAsync(CancellationToken cancellationToken)
     {
         if (await _credentials.GetAsync(cancellationToken) is not { } credentials)
@@ -17,14 +20,15 @@ internal sealed partial class SyncService
         Update(_status with { IsSyncing = true });
         var rejections = new List<SyncRejection>();
         var error = await PushAllAsync(credentials, rejections, cancellationToken);
+        _unrestored.AddRange(rejections);
         if (error == SyncErrorKind.None)
         {
             error = await PullAllAsync(credentials, _noForcedFields, null, cancellationToken);
         }
 
-        if (error == SyncErrorKind.None && rejections.Count > 0)
+        if (error == SyncErrorKind.None && _unrestored.Count > 0)
         {
-            error = await RestoreRejectedAsync(credentials, rejections, cancellationToken);
+            error = await RestoreRejectedAsync(credentials, _unrestored, cancellationToken);
         }
 
         await FinishAsync(credentials, error, rejections, cancellationToken);
@@ -100,11 +104,17 @@ internal sealed partial class SyncService
     }
 
     /// <summary>Abgelehnte Aenderungen verlassen die Warteschlange; die App holt dafuer den Serverstand, damit beide nicht auseinanderlaufen.</summary>
-    private Task<SyncErrorKind> RestoreRejectedAsync(
+    private async Task<SyncErrorKind> RestoreRejectedAsync(
         SyncCredentials credentials, List<SyncRejection> rejections, CancellationToken cancellationToken)
     {
         var forced = rejections.Select(Forced).ToHashSet();
-        return PullAllAsync(credentials, forced, 0, cancellationToken);
+        var error = await PullAllAsync(credentials, forced, 0, cancellationToken);
+        if (error == SyncErrorKind.None)
+        {
+            rejections.Clear();
+        }
+
+        return error;
     }
 
     /// <summary>Ein abgelehntes Endgueltig-Loeschen setzt den ganzen Eintrag auf den Serverstand zurueck, jede andere Ablehnung nur ihr Feld.</summary>
