@@ -67,26 +67,38 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
         return removed;
     }
 
-    public async Task PruneTombstonesAsync(DateTimeOffset removedBefore, CancellationToken cancellationToken)
+    /// <summary>
+    /// Je Aufruf hoechstens <paramref name="batchSize"/> Konten, jedes in einer eigenen kurzen Transaktion unter der Kontosperre.
+    /// Die Nummern des Kontos muessen neu vergeben werden (siehe <see cref="RenumberAsync"/>), das ist die Obergrenze des Aufwands.
+    /// </summary>
+    public async Task<int> PruneTombstonesAsync(DateTimeOffset removedBefore, int batchSize, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var expired = db.Tombstones.Where(tombstone => tombstone.RemovedAt < removedBefore);
-        var highest = await expired
-            .GroupBy(tombstone => tombstone.OwnerId)
-            .Select(group => new { Owner = group.Key, Number = group.Max(tombstone => EF.Property<long>(tombstone, _number)) })
+        var owners = await db.Tombstones
+            .Where(tombstone => tombstone.RemovedAt < removedBefore)
+            .Select(tombstone => tombstone.OwnerId)
+            .Distinct()
+            .OrderBy(owner => owner)
+            .Take(batchSize)
             .ToListAsync(cancellationToken);
-        foreach (var entry in highest)
+        foreach (var owner in owners)
         {
-            var user = await db.Users.FirstAsync(candidate => candidate.Id == entry.Owner, cancellationToken);
-            var pruned = db.Entry(user).Property<long>(ChangeNumbers.PrunedUpTo);
-            pruned.CurrentValue = Math.Max(pruned.CurrentValue, entry.Number);
+            await PruneOwnerAsync(owner, removedBefore, cancellationToken);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
-        await expired.ExecuteDeleteAsync(cancellationToken);
-        foreach (var entry in highest)
+        return owners.Count;
+    }
+
+    private async Task PruneOwnerAsync(Guid ownerId, DateTimeOffset removedBefore, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.LockAccountAsync(ownerId, cancellationToken);
+        var expired = db.Tombstones.Where(tombstone => tombstone.OwnerId == ownerId && tombstone.RemovedAt < removedBefore);
+        if (await expired.MaxAsync(tombstone => (long?)EF.Property<long>(tombstone, _number), cancellationToken) is { } upTo)
         {
-            await RenumberAsync(entry.Owner, entry.Number, cancellationToken);
+            await db.Database.ExecuteSqlAsync(
+                $"UPDATE users SET \"PrunedUpTo\" = GREATEST(\"PrunedUpTo\", {upTo}) WHERE \"Id\" = {ownerId}", cancellationToken);
+            await expired.ExecuteDeleteAsync(cancellationToken);
+            await RenumberAsync(ownerId, upTo, cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -135,7 +147,8 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
 
     /// <summary>
     /// Erst die Konten der Kandidaten sperren (aufsteigend, gegen Deadlocks), dann die Kandidaten unter der Sperre
-    /// erneut mit dem Loeschpraedikat lesen: Ein inzwischen wiederhergestellter Eintrag faellt so heraus.
+    /// erneut mit dem Loeschpraedikat lesen. Wiederherstellen und Aendern ueber REST sperren das Konto vor dem Lesen
+    /// (<see cref="ITodoStore{T}.FindForUpdateAsync"/>): Was hier noch als geloescht gilt, wurde nicht gerade wiederhergestellt.
     /// </summary>
     private async Task<int> PurgeAsync<T>(
         IQueryable<T> expired, string kind, DateTimeOffset now, int batchSize, CancellationToken cancellationToken)

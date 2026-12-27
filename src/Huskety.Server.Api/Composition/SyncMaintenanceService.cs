@@ -9,13 +9,16 @@ internal sealed partial class SyncMaintenanceService(IServiceScopeFactory scopes
     private static readonly TimeSpan _startDelay = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan _interval = TimeSpan.FromDays(1);
 
+    /// <summary>Uhr fuer Wartezeiten. Bewusst nicht die Uhr der Use Cases aus der Dienstesammlung, nur Tests tauschen sie aus.</summary>
+    internal TimeProvider Clock { get; init; } = TimeProvider.System;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try
         {
             // Bewusst die Systemuhr: Das Aufraeumen zaehlt in echten Tagen, unabhaengig von der Uhr der Use Cases.
-            await Task.Delay(_startDelay, stoppingToken);
-            using var timer = new PeriodicTimer(_interval);
+            await Task.Delay(_startDelay, Clock, stoppingToken);
+            using var timer = new PeriodicTimer(_interval, Clock);
             do
             {
                 await RunOnceAsync(stoppingToken);

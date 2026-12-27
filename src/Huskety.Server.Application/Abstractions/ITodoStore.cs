@@ -12,6 +12,12 @@ public interface ITodoStore<T>
     /// <summary>Sucht einen Eintrag des Kontos, auch im Papierkorb.</summary>
     Task<T?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Wie <see cref="FindAsync"/>, sperrt aber zuerst das Konto bis <see cref="SaveAsync"/> (bzw. bis zum Ende der Arbeitseinheit).
+    /// Fuer Aenderungen: So liest man nie einen Stand, den die Pflege (endgueltiges Entfernen) danach unter der Sperre entfernt.
+    /// </summary>
+    Task<T?> FindForUpdateAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
+
     /// <summary>Sucht mehrere Eintraege des Kontos in einer Abfrage, auch im Papierkorb. Unbekannte Ids fehlen im Ergebnis.</summary>
     Task<IReadOnlyList<T>> FindManyAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
 

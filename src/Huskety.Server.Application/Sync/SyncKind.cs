@@ -110,6 +110,10 @@ internal sealed class SyncKind<T>(
         {
             _loaded[id] = found;
         }
+        else
+        {
+            _absent.Add(id);
+        }
 
         return found;
     }

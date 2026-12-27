@@ -53,7 +53,7 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
     public async Task<TodoResult<ListResponse>> PatchAsync(
         Actor actor, Guid id, JsonElement patch, CancellationToken cancellationToken)
     {
-        if (await lists.FindAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } list)
+        if (await lists.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } list)
         {
             return TodoResults.NotFound<ListResponse>();
         }
@@ -73,7 +73,7 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
 
     public async Task<TodoOutcome> DeleteAsync(Actor actor, Guid id, CancellationToken cancellationToken)
     {
-        if (await lists.FindAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } list)
+        if (await lists.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } list)
         {
             return TodoOutcome.NotFound;
         }
@@ -91,7 +91,7 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
 
     public async Task<TodoResult<ListResponse>> RestoreAsync(Actor actor, Guid id, CancellationToken cancellationToken)
     {
-        if (await lists.FindAsync(actor.UserId, id, cancellationToken) is not { } list)
+        if (await lists.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { } list)
         {
             return TodoResults.NotFound<ListResponse>();
         }

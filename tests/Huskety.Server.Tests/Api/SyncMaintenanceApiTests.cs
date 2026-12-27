@@ -1,8 +1,10 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Huskety.Contracts;
+using Huskety.Server.Api.Composition;
 using Huskety.Server.Application.Sync;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using static Huskety.Server.Tests.Api.SyncClientExtensions;
 
 namespace Huskety.Server.Tests.Api;
@@ -19,9 +21,9 @@ public sealed class SyncMaintenanceApiTests(PostgresFixture postgres)
         await scope.ServiceProvider.GetRequiredService<ISyncMaintenanceUseCase>().RunAsync(_ct);
     }
 
-    private static async Task<HttpClient> WithTokenAsync(ApiTestServer server)
+    private static async Task<HttpClient> WithTokenAsync(ApiTestServer server, HttpClient? owner = null)
     {
-        var created = await server.Anna
+        var created = await (owner ?? server.Anna)
             .PostAsJsonAsync(ApiRoutes.AccessTokens, new CreateAccessTokenRequest("Geraet", AccessLevels.ReadWrite, null), _ct)
             .ReadAsync<CreatedAccessTokenResponse>();
         var client = server.Anonymous();
@@ -61,6 +63,75 @@ public sealed class SyncMaintenanceApiTests(PostgresFixture postgres)
 
         Assert.Equal(SyncKinds.Accepted, again.Results.Single().Status);
         Assert.Equal("Zweit", (await server.Anna.PullAsync()).Field(id, "title").Text());
+    }
+
+    [Fact]
+    public async Task Pruning_ZweiKontenMitAbgelaufenenLoeschmarkierungen_BeideBekommenResetUndDanachRuhe()
+    {
+        var clock = new AdvancingTimeProvider();
+        await using var server = await ApiTestServer.StartAsync(postgres, clock);
+        var accounts = new List<HttpClient>();
+        var kept = new List<TaskResponse>();
+        var cursors = new List<long>();
+        foreach (var user in new[] { server.Anna, server.Bert })
+        {
+            var account = await WithTokenAsync(server, user);
+            accounts.Add(account);
+            kept.Add(await account.NewTaskAsync("Bleibt"));
+            cursors.Add((await account.PullAsync()).NextCursor);
+            var gone = await account.NewTaskAsync("Wird geloescht");
+            await account.DeleteApiAsync(ApiClientExtensions.TaskUrl(gone.Id));
+        }
+
+        clock.Advance(TimeSpan.FromDays(31));
+        await RunMaintenanceAsync(server);
+        clock.Advance(TimeSpan.FromDays(91));
+        await RunMaintenanceAsync(server);
+
+        for (var index = 0; index < accounts.Count; index++)
+        {
+            var stale = await accounts[index].PullAsync(cursors[index]);
+            var fresh = await accounts[index].PullAsync();
+            var settled = await accounts[index].PullAsync(fresh.NextCursor);
+            Assert.True(stale.Reset);
+            Assert.False(fresh.Reset);
+            Assert.Equal(new[] { kept[index].Id }, fresh.Changes.Select(change => change.Id).Distinct());
+            Assert.False(settled.Reset);
+            Assert.Empty(settled.Changes);
+        }
+    }
+
+    [Fact]
+    public async Task Service_ZweiLaeufe_RuftDieWartungJeLaufAufUndUeberlebtFehler()
+    {
+        var runs = 0;
+        var secondRun = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var maintenance = new CountingMaintenance(() =>
+        {
+            if (++runs == 2)
+            {
+                secondRun.SetResult();
+            }
+
+            return runs == 1 ? throw new InvalidOperationException("Datenbank nicht erreichbar") : Task.CompletedTask;
+        });
+        await using var services = new ServiceCollection().AddSingleton<ISyncMaintenanceUseCase>(maintenance).BuildServiceProvider();
+        using var service = new SyncMaintenanceService(
+            services.GetRequiredService<IServiceScopeFactory>(), NullLogger<SyncMaintenanceService>.Instance)
+        {
+            Clock = new SkippingTimeProvider(),
+        };
+
+        await service.StartAsync(_ct);
+        await secondRun.Task.WaitAsync(TimeSpan.FromSeconds(30), _ct);
+        await service.StopAsync(_ct);
+
+        Assert.Equal(2, runs);
+    }
+
+    private sealed class CountingMaintenance(Func<Task> run) : ISyncMaintenanceUseCase
+    {
+        public Task RunAsync(CancellationToken cancellationToken) => run();
     }
 
     [Fact]

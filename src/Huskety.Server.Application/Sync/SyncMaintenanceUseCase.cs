@@ -6,6 +6,7 @@ namespace Huskety.Server.Application.Sync;
 internal sealed class SyncMaintenanceUseCase(ISyncStore sync, TimeProvider time) : ISyncMaintenanceUseCase
 {
     private const int _batchSize = 500;
+    private const int _accountBatchSize = 20;
     private static readonly TimeSpan _trashRetention = TimeSpan.FromDays(30);
     private static readonly TimeSpan _tombstoneRetention = TimeSpan.FromDays(90);
     private static readonly TimeSpan _changeIdRetention = TimeSpan.FromDays(30);
@@ -20,7 +21,13 @@ internal sealed class SyncMaintenanceUseCase(ISyncStore sync, TimeProvider time)
         }
         while (removed > 0);
 
-        await sync.PruneTombstonesAsync(now - _tombstoneRetention, cancellationToken);
+        int pruned;
+        do
+        {
+            pruned = await sync.PruneTombstonesAsync(now - _tombstoneRetention, _accountBatchSize, cancellationToken);
+        }
+        while (pruned > 0);
+
         await sync.ForgetChangesAsync(now - _changeIdRetention, cancellationToken);
     }
 }

@@ -34,8 +34,11 @@ public interface ISyncStore
     /// <summary>Entfernt Eintraege im Papierkorb, die vor <paramref name="deletedBefore"/> geloescht wurden, und merkt sie als Loeschmarkierung.</summary>
     Task<int> PurgeDeletedAsync(DateTimeOffset deletedBefore, DateTimeOffset now, int batchSize, CancellationToken cancellationToken);
 
-    /// <summary>Entfernt Loeschmarkierungen vor <paramref name="removedBefore"/> und merkt je Konto die hoechste entfernte Nummer.</summary>
-    Task PruneTombstonesAsync(DateTimeOffset removedBefore, CancellationToken cancellationToken);
+    /// <summary>
+    /// Entfernt Loeschmarkierungen vor <paramref name="removedBefore"/> fuer hoechstens <paramref name="batchSize"/> Konten
+    /// und merkt je Konto die hoechste entfernte Nummer. Liefert die Zahl der bearbeiteten Konten (0: nichts mehr zu tun).
+    /// </summary>
+    Task<int> PruneTombstonesAsync(DateTimeOffset removedBefore, int batchSize, CancellationToken cancellationToken);
 
     /// <summary>Vergisst Aenderungs-IDs, die vor <paramref name="appliedBefore"/> angewendet wurden.</summary>
     Task<int> ForgetChangesAsync(DateTimeOffset appliedBefore, CancellationToken cancellationToken);

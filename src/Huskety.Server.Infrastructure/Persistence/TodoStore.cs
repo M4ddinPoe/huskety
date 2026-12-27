@@ -1,6 +1,7 @@
 using Huskety.Domain.Sync;
 using Huskety.Server.Application.Abstractions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Huskety.Server.Infrastructure.Persistence;
 
@@ -10,11 +11,25 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
 {
     private const long _idLockKey = 4837201;
 
+    private IDbContextTransaction? _own;
+
     protected HusketyDbContext Db => db;
 
     public Task<T?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
         Db.Set<T>().FirstOrDefaultAsync(
             item => EF.Property<Guid>(item, "OwnerId") == ownerId && EF.Property<Guid>(item, "Id") == id, cancellationToken);
+
+    public async Task<T?> FindForUpdateAsync(Guid ownerId, Guid id, CancellationToken cancellationToken)
+    {
+        if (Db.Database.CurrentTransaction is null)
+        {
+            // Wird mit SaveAsync abgeschlossen; ohne Speichern verwirft sie der Kontext am Ende des Aufrufs.
+            _own = await Db.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        await Db.LockAccountAsync(ownerId, cancellationToken);
+        return await FindAsync(ownerId, id, cancellationToken);
+    }
 
     public async Task<IReadOnlyList<T>> FindManyAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
         await Db.Set<T>()
@@ -61,7 +76,16 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
 
     public void Remove(T item) => Db.Set<T>().Remove(item);
 
-    public Task SaveAsync(CancellationToken cancellationToken) => Db.SaveChangesAsync(cancellationToken);
+    public async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        await Db.SaveChangesAsync(cancellationToken);
+        if (_own is not null)
+        {
+            await _own.CommitAsync(cancellationToken);
+            await _own.DisposeAsync();
+            _own = null;
+        }
+    }
 
     /// <summary>Alle Eintraege des Kontos ausserhalb des Papierkorbs.</summary>
     protected abstract IQueryable<T> Alive(Guid ownerId);
