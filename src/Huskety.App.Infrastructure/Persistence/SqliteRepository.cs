@@ -62,10 +62,30 @@ internal abstract class SqliteRepository<TEntity>(ISqliteConnectionFactory conne
     public async Task<IReadOnlyList<TEntity>> ListAsync(CancellationToken cancellationToken) =>
         await QueryAsync(string.Empty, null, cancellationToken);
 
+    /// <summary>Liest einen Eintrag ueber eine vorhandene Verbindung und Transaktion, damit der Abgleich ohne Luecke lesen und schreiben kann.</summary>
+    internal async Task<TEntity?> FindInAsync(
+        SqliteConnection connection, SqliteTransaction transaction, Guid id, CancellationToken cancellationToken)
+    {
+        var found = await QueryOnAsync(
+            connection, transaction, "WHERE Id = @Id", new SqliteParameter("@Id", id.ToString()), cancellationToken);
+        return found.FirstOrDefault();
+    }
+
     protected async Task<List<TEntity>> QueryAsync(string where, SqliteParameter? parameter, CancellationToken cancellationToken)
     {
         await using var connection = await Connections.OpenAsync(cancellationToken);
+        return await QueryOnAsync(connection, null, where, parameter, cancellationToken);
+    }
+
+    private async Task<List<TEntity>> QueryOnAsync(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string where,
+        SqliteParameter? parameter,
+        CancellationToken cancellationToken)
+    {
         await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = $"SELECT {string.Join(", ", Columns)} FROM {Table} {where} ORDER BY Id";
         if (parameter is not null)
         {

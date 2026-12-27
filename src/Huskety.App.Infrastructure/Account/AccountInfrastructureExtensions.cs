@@ -14,7 +14,9 @@ internal static class AccountInfrastructureExtensions
         services.AddSingleton<IAccountSettings, FileAccountSettings>();
         services.AddSingleton<IHostResolver, DnsHostResolver>();
         services.AddSingleton<IAppVersionProvider, AssemblyAppVersion>();
-        services.AddSingleton<IAccountApi>(_ => new HttpAccountApi(CreateClient()));
+        services.AddSingleton(_ => new HttpAccountApi(CreateClient()));
+        services.AddSingleton<IAccountApi>(provider => provider.GetRequiredService<HttpAccountApi>());
+        services.AddSingleton<ISyncApi>(provider => provider.GetRequiredService<HttpAccountApi>());
         return services;
     }
 

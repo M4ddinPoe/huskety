@@ -2,6 +2,7 @@ using Huskety.App.Application.Account;
 using Huskety.App.Application.Lists;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Reminders;
+using Huskety.App.Application.Sync;
 using Huskety.App.Application.Tasks;
 using Huskety.App.Application.Today;
 using Huskety.App.Application.Trash;
@@ -26,6 +27,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TrashPurger>();
         services.AddSingleton<ITrashService, TrashService>();
         services.AddSingleton<IAccountService, AccountService>();
+        services.AddSingleton<ISyncCredentials>(provider => (AccountService)provider.GetRequiredService<IAccountService>());
+        services.AddSingleton<ISyncService, SyncService>();
         return services;
     }
 }
