@@ -1,0 +1,63 @@
+<UserControl
+    x:Class="Huskety.App.Views.AccessTokensSectionView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Settings"
+    x:DataType="vm:AccessTokensViewModel">
+    <StackPanel Classes="fields">
+        <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.AccessTokensTitle}" />
+        <Border Classes="noticeBanner" IsVisible="{Binding HasNewToken}">
+            <StackPanel Classes="fields">
+                <TextBlock
+                    Classes="body"
+                    Text="{x:Static res:Strings.AccessTokenShownOnce}"
+                    TextWrapping="Wrap" />
+                <TextBox IsReadOnly="True" Text="{Binding NewToken, Mode=OneWay}" />
+                <Button
+                    Classes="secondary"
+                    Command="{Binding DismissNewTokenCommand}"
+                    Content="{x:Static res:Strings.AccessTokenDismiss}" />
+            </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Tokens}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccessTokenItemViewModel">
+                    <Grid Classes="deviceRow" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Classes="itemTitle" Text="{Binding Name}" />
+                            <TextBlock
+                                Classes="meta"
+                                Text="{Binding Detail}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            Classes="iconButton"
+                            Command="{Binding $parent[ItemsControl].((vm:AccessTokensViewModel)DataContext).RevokeCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="{x:Static res:Strings.AccessTokenRevoke}">
+                            <lucide:LucideIcon Classes="glyph" Kind="Trash" />
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccessTokenName}" />
+        <TextBox MaxLength="100" Text="{Binding Name}" />
+        <CheckBox Content="{x:Static res:Strings.AccessTokenReadOnlyOption}" IsChecked="{Binding ReadOnly}" />
+        <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccessTokenExpiry}" />
+        <DatePicker SelectedDate="{Binding ExpiryDate}" />
+        <Button
+            Classes="primary"
+            Command="{Binding CreateCommand}"
+            Content="{x:Static res:Strings.AccessTokenCreate}" />
+        <Border Classes="noticeBanner error" IsVisible="{Binding HasMessage}">
+            <TextBlock
+                Classes="body"
+                Text="{Binding Message}"
+                TextWrapping="Wrap" />
+        </Border>
+    </StackPanel>
+</UserControl>

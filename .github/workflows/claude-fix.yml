@@ -55,7 +55,7 @@ jobs:
             gh pr comment ${{ github.event.pull_request.number }} --body "..." einen kurzen PR-Kommentar,
             was du geändert hast bzw. warum du einen Punkt nicht umgesetzt hast.
           claude_args: >-
-            --max-turns 30
+            --max-turns 80
             --allowedTools "Bash(git *),Bash(gh pr comment *),Bash(head *),Bash(tail *),Bash(grep *),Bash(wc *),Bash(ls *),Edit,Read,Write,${{ steps.toolchain.outputs.allowed-tools }}"
 
       # Hat Claude nichts gepusht (Einwaende gegen das Review oder Fehler), startet Vibe nicht erneut

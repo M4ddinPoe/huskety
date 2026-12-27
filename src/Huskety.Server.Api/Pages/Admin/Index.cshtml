@@ -1,0 +1,83 @@
+@page
+@model IndexModel
+<h2>@T["Accounts"]</h2>
+@if (Model.Message is not null)
+{
+    <p class="message" role="status">@Model.Message</p>
+}
+@if (Model.OneTimePassword is not null)
+{
+    <section class="message" role="alert">
+        <h3>@string.Format(System.Globalization.CultureInfo.CurrentCulture, T["OneTimePasswordTitle"].Value, Model.OneTimePasswordFor)</h3>
+        <p class="secret">@Model.OneTimePassword</p>
+        <p class="hint">@T["OneTimePasswordHint"]</p>
+    </section>
+}
+<table>
+    <thead>
+        <tr>
+            <th>@T["ColumnUser"]</th>
+            <th>@T["ColumnRole"]</th>
+            <th>@T["ColumnStatus"]</th>
+            <th>@T["ColumnActions"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var account in Model.Accounts)
+        {
+            var isOwn = account.Id == Model.CurrentUserId;
+            <tr>
+                <td>@account.UserName</td>
+                <td>@(account.Role == UserRole.Admin ? T["RoleAdmin"] : T["RoleUser"])</td>
+                <td>
+                    @(account.IsLocked ? T["StatusLocked"] : T["StatusActive"])
+                    @if (account.MustChangePassword)
+                    {
+                        <br>
+                        @T["StatusMustChangePassword"]
+                    }
+                </td>
+                <td>
+                    @if (account.IsLocked)
+                    {
+                        <form class="inline" method="post" asp-page-handler="Unlock" asp-route-id="@account.Id">
+                            <button type="submit">@T["Unlock"]</button>
+                        </form>
+                    }
+                    else if (!isOwn)
+                    {
+                        <form class="inline" method="post" asp-page-handler="Lock" asp-route-id="@account.Id">
+                            <button type="submit">@T["Lock"]</button>
+                        </form>
+                    }
+                    <form class="inline" method="post" asp-page-handler="Reset" asp-route-id="@account.Id">
+                        <button type="submit">@T["ResetPassword"]</button>
+                    </form>
+                    @if (account.Role == UserRole.User)
+                    {
+                        <form class="inline" method="post" asp-page-handler="Role" asp-route-id="@account.Id" asp-route-role="Admin">
+                            <button type="submit">@T["MakeAdmin"]</button>
+                        </form>
+                    }
+                    else if (!isOwn)
+                    {
+                        <form class="inline" method="post" asp-page-handler="Role" asp-route-id="@account.Id" asp-route-role="User">
+                            <button type="submit">@T["MakeUser"]</button>
+                        </form>
+                    }
+                    @if (!isOwn)
+                    {
+                        <a class="button" asp-page="Delete" asp-route-id="@account.Id">@T["Delete"]</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<h3>@T["NewAccount"]</h3>
+<form method="post" asp-page-handler="Create">
+    <label for="NewUserName">@T["UserName"]</label>
+    <input type="text" id="NewUserName" name="NewUserName" autocapitalize="none" minlength="@AccountRules.MinUserNameLength" maxlength="@AccountRules.MaxUserNameLength" required>
+    <p class="hint">@T["UserNameRules"]</p>
+    <p><button type="submit">@T["Create"]</button></p>
+</form>

@@ -16,23 +16,42 @@
         Classes="page"
         Classes.narrow="{Binding IsNarrow}"
         RowDefinitions="Auto,*,Auto">
-        <Border Grid.Row="0" Classes="appBanner">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <v:LogoView Grid.Column="0" />
-                <TextBlock
-                    Grid.Column="1"
-                    Classes="brandName"
-                    Text="{x:Static res:Strings.AppTitle}" />
-                <Button
-                    Grid.Column="2"
-                    Classes="bannerButton"
-                    Command="{Binding Settings.ToggleCommand}"
-                    IsVisible="{Binding HasSettings}"
-                    ToolTip.Tip="{x:Static res:Strings.SettingsOpen}">
-                    <lucide:LucideIcon Classes="glyph" Kind="Settings" />
-                </Button>
-            </Grid>
-        </Border>
+        <StackPanel Grid.Row="0">
+            <Border Classes="appBanner">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <v:LogoView Grid.Column="0" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Classes="brandName"
+                        Text="{x:Static res:Strings.AppTitle}" />
+                    <Button
+                        Grid.Column="2"
+                        Classes="bannerButton"
+                        Command="{Binding Settings.ToggleCommand}"
+                        IsVisible="{Binding HasSettings}"
+                        ToolTip.Tip="{x:Static res:Strings.SettingsOpen}">
+                        <lucide:LucideIcon Classes="glyph" Kind="Settings" />
+                    </Button>
+                </Grid>
+            </Border>
+            <Border Classes="noticeBanner" IsVisible="{Binding Settings.Account.IsExpired, FallbackValue=False}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="itemTitle" Text="{x:Static res:Strings.SessionExpiredTitle}" />
+                        <TextBlock
+                            Classes="meta"
+                            Text="{x:Static res:Strings.SessionExpiredDetail}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="2"
+                        Classes="secondary"
+                        Command="{Binding Settings.OpenCommand}"
+                        Content="{x:Static res:Strings.SettingsOpen}" />
+                </Grid>
+            </Border>
+        </StackPanel>
         <Grid
             Grid.Row="1"
             Classes="columns"

@@ -1,0 +1,32 @@
+using Huskety.Server.Application.Accounts;
+using Huskety.Server.Application.Auth;
+using Huskety.Server.Application.Setup;
+using Huskety.Server.Application.Startup;
+using Huskety.Server.Application.Todos;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Huskety.Server.Application;
+
+public static class ServerApplicationExtensions
+{
+    public static IServiceCollection AddServerApplication(this IServiceCollection services)
+    {
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<ISetupCodeGate, SetupCodeGate>();
+        services.AddSingleton<ILoginThrottle, LoginThrottle>();
+        services.AddScoped<CredentialVerifier>();
+        services.AddScoped<IAccountSetupUseCase, AccountSetupUseCase>();
+        services.AddScoped<ILoginUseCase, LoginUseCase>();
+        services.AddScoped<IAuthenticationUseCase, AuthenticationUseCase>();
+        services.AddScoped<IPasswordChangeUseCase, PasswordChangeUseCase>();
+        services.AddScoped<ISessionManagementUseCase, SessionManagementUseCase>();
+        services.AddScoped<IAccessTokenUseCase, AccessTokenUseCase>();
+        services.AddScoped<IAccountAdminUseCase, AccountAdminUseCase>();
+        services.AddScoped<IServerBootstrap, ServerBootstrap>();
+        services.AddScoped<IFolderUseCase, FolderUseCase>();
+        services.AddScoped<IListUseCase, ListUseCase>();
+        services.AddScoped<ITaskUseCase, TaskUseCase>();
+        services.AddScoped<IAccountUseCase, AccountUseCase>();
+        return services;
+    }
+}

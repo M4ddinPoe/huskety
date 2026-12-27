@@ -1,0 +1,23 @@
+namespace Huskety.Contracts;
+
+/// <summary>Stabile Problem-Typen (RFC 9457). Die App uebersetzt anhand des Typs, nie anhand des Textes.</summary>
+public static class ProblemTypes
+{
+    public const string Validation = "https://huskety.app/problems/validation";
+
+    public const string NotFound = "https://huskety.app/problems/not-found";
+
+    public const string AlreadyExists = "https://huskety.app/problems/already-exists";
+
+    public const string SetupCompleted = "https://huskety.app/problems/setup-completed";
+
+    public const string SetupCodeInvalid = "https://huskety.app/problems/setup-code-invalid";
+
+    public const string SetupCodeLocked = "https://huskety.app/problems/setup-code-locked";
+
+    public const string InvalidCredentials = "https://huskety.app/problems/invalid-credentials";
+
+    public const string LoginLocked = "https://huskety.app/problems/login-locked";
+
+    public const string PasswordChangeRequired = "https://huskety.app/problems/password-change-required";
+}

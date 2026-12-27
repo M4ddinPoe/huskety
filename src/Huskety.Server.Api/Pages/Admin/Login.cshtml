@@ -1,0 +1,18 @@
+@page
+@model LoginModel
+<h2>@T["Login"]</h2>
+@if (Model.Changed)
+{
+    <p class="message" role="status">@T["PasswordChangedSignInAgain"]</p>
+}
+@if (Model.Error is not null)
+{
+    <p class="message" role="alert">@Model.Error</p>
+}
+<form method="post">
+    <label for="UserName">@T["UserName"]</label>
+    <input type="text" id="UserName" name="UserName" autocomplete="username" autocapitalize="none" required>
+    <label for="Password">@T["Password"]</label>
+    <input type="password" id="Password" name="Password" autocomplete="current-password" required>
+    <p><button type="submit">@T["Login"]</button></p>
+</form>

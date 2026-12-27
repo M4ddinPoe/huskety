@@ -13,8 +13,8 @@ public sealed class SmokeTests
     }
 
     [Fact]
-    public void Status_Adresse_LiegtUnterApiV1()
+    public void Info_Adresse_LiegtUnterApiV1()
     {
-        Assert.StartsWith(ApiRoutes.Base + "/", ApiRoutes.Status, StringComparison.Ordinal);
+        Assert.StartsWith(ApiRoutes.Base + "/", ApiRoutes.Info, StringComparison.Ordinal);
     }
 }

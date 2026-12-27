@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Huskety Verwaltung</value></data>
+  <data name="Login" xml:space="preserve"><value>Anmelden</value></data>
+  <data name="UserName" xml:space="preserve"><value>Benutzername</value></data>
+  <data name="Password" xml:space="preserve"><value>Passwort</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Abmelden</value></data>
+  <data name="LoginFailed" xml:space="preserve"><value>Anmeldung fehlgeschlagen. Bitte Benutzername und Passwort prüfen.</value></data>
+  <data name="LoginTooManyAttempts" xml:space="preserve"><value>Zu viele Versuche. Bitte später noch einmal versuchen.</value></data>
+  <data name="PasswordChangedSignInAgain" xml:space="preserve"><value>Passwort geändert. Bitte neu anmelden.</value></data>
+  <data name="Accounts" xml:space="preserve"><value>Konten</value></data>
+  <data name="ColumnUser" xml:space="preserve"><value>Nutzer</value></data>
+  <data name="ColumnRole" xml:space="preserve"><value>Rolle</value></data>
+  <data name="ColumnStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ColumnActions" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="RoleUser" xml:space="preserve"><value>Nutzer</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Admin</value></data>
+  <data name="StatusActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="StatusLocked" xml:space="preserve"><value>Gesperrt</value></data>
+  <data name="StatusMustChangePassword" xml:space="preserve"><value>Muss Passwort ändern</value></data>
+  <data name="NewAccount" xml:space="preserve"><value>Konto anlegen</value></data>
+  <data name="UserNameRules" xml:space="preserve"><value>3 bis 32 Zeichen: a–z, 0–9, Punkt, Unterstrich und Bindestrich. Groß- und Kleinschreibung zählen nicht.</value></data>
+  <data name="Create" xml:space="preserve"><value>Anlegen</value></data>
+  <data name="Lock" xml:space="preserve"><value>Sperren</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Entsperren</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Passwort zurücksetzen</value></data>
+  <data name="MakeAdmin" xml:space="preserve"><value>Zum Admin machen</value></data>
+  <data name="MakeUser" xml:space="preserve"><value>Zum Nutzer machen</value></data>
+  <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="OneTimePasswordTitle" xml:space="preserve"><value>Einmal-Passwort für {0}</value></data>
+  <data name="OneTimePasswordHint" xml:space="preserve"><value>Wird nur einmal angezeigt. Bitte an den Nutzer weitergeben, der es bei der nächsten Anmeldung ändern muss. Es wird nicht lesbar gespeichert.</value></data>
+  <data name="Outcome_Done" xml:space="preserve"><value>Erledigt.</value></data>
+  <data name="Outcome_NotFound" xml:space="preserve"><value>Das Konto gibt es nicht.</value></data>
+  <data name="Outcome_InvalidUserName" xml:space="preserve"><value>Der Benutzername ist nicht gültig.</value></data>
+  <data name="Outcome_NameTaken" xml:space="preserve"><value>Dieser Benutzername ist schon vergeben.</value></data>
+  <data name="Outcome_OwnAccount" xml:space="preserve"><value>Das eigene Konto lässt sich nicht sperren, löschen oder herabstufen.</value></data>
+  <data name="Outcome_LastAdmin" xml:space="preserve"><value>Der letzte Admin lässt sich nicht sperren, löschen oder herabstufen.</value></data>
+  <data name="Outcome_ConfirmationMismatch" xml:space="preserve"><value>Der Benutzername stimmt nicht überein. Es wurde nichts gelöscht.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Konto {0} löschen</value></data>
+  <data name="DeleteWarning" xml:space="preserve"><value>Das Konto und alle seine Daten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="DeleteConfirmLabel" xml:space="preserve"><value>Zur Bestätigung den Benutzernamen {0} eintippen</value></data>
+  <data name="ChangePasswordTitle" xml:space="preserve"><value>Passwort ändern</value></data>
+  <data name="ChangePasswordRequired" xml:space="preserve"><value>Du nutzt ein Einmal-Passwort. Wähle ein neues Passwort, um fortzufahren.</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Bisheriges Passwort</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Neues Passwort (mindestens 10 Zeichen)</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Neues Passwort wiederholen</value></data>
+  <data name="Change" xml:space="preserve"><value>Passwort ändern</value></data>
+  <data name="ChangeCurrentWrong" xml:space="preserve"><value>Das bisherige Passwort stimmt nicht.</value></data>
+  <data name="ChangeNewInvalid" xml:space="preserve"><value>Das neue Passwort braucht mindestens 10 Zeichen.</value></data>
+  <data name="ChangeNotEqual" xml:space="preserve"><value>Die neuen Passwörter stimmen nicht überein.</value></data>
+  <data name="ChangeTooManyAttempts" xml:space="preserve"><value>Zu viele Versuche. Bitte später noch einmal versuchen.</value></data>
+</root>

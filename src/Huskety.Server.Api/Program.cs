@@ -1,9 +1,8 @@
-using Huskety.Server.Api.Endpoints;
+using Huskety.Server.Api.Composition;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddHuskety();
 
 var app = builder.Build();
 
-app.MapStatusEndpoints();
-
-await app.RunAsync();
+return await app.RunHusketyAsync();

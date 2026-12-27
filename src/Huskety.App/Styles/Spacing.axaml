@@ -40,6 +40,7 @@
     <Thickness x:Key="MarginGroupHeader">14,4,14,0</Thickness>
     <Thickness x:Key="MarginDetailHeader">-10,0,0,8</Thickness>
     <Thickness x:Key="MarginBanner">0,0,0,8</Thickness>
+    <Thickness x:Key="MarginBannerAction">8,0,0,0</Thickness>
     <Thickness x:Key="MarginDetailFooter">0,12,0,0</Thickness>
     <Thickness x:Key="MarginSidebarScroll">-12,0</Thickness>
     <Thickness x:Key="MarginSidebarContent">12,0</Thickness>

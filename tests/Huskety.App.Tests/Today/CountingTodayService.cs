@@ -6,9 +6,13 @@ internal sealed class CountingTodayService : ITodayService
 {
     public int Calls { get; private set; }
 
-    public Task<IReadOnlyList<TodayTaskDto>> GetTodayAsync(CancellationToken cancellationToken)
+    /// <summary>Haelt das Laden an, bis die Aufgabe abgeschlossen ist.</summary>
+    public Task Gate { get; init; } = Task.CompletedTask;
+
+    public async Task<IReadOnlyList<TodayTaskDto>> GetTodayAsync(CancellationToken cancellationToken)
     {
         Calls++;
-        return Task.FromResult<IReadOnlyList<TodayTaskDto>>([]);
+        await Gate;
+        return [];
     }
 }

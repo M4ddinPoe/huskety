@@ -88,9 +88,15 @@ public sealed partial class TodayViewModel : ObservableObject, IDisposable
             return;
         }
 
-        await Task.Yield();
-        Interlocked.Exchange(ref _reloadQueued, 0);
-        await ReloadAsync();
+        try
+        {
+            await Task.Yield();
+            await ReloadAsync();
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _reloadQueued, 0);
+        }
     }
 
     public async Task ReloadAsync()

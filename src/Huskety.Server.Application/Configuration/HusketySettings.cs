@@ -1,0 +1,14 @@
+using System.Net;
+
+namespace Huskety.Server.Application.Configuration;
+
+/// <summary>Konfiguration des Servers aus den Umgebungsvariablen HUSKETY_*.</summary>
+/// <param name="ConnectionString">HUSKETY_DB, Npgsql-Connection-String.</param>
+/// <param name="PublicUrl">HUSKETY_PUBLIC_URL, nur fuer Links und Ausgaben.</param>
+/// <param name="DefaultTimeZone">HUSKETY_DEFAULT_TIMEZONE, IANA-Name, Standard UTC.</param>
+/// <param name="TrustedProxies">HUSKETY_TRUSTED_PROXIES, nur von diesen Adressen gelten Forwarded Headers.</param>
+public sealed record HusketySettings(
+    string ConnectionString,
+    Uri? PublicUrl,
+    string DefaultTimeZone,
+    IReadOnlyList<IPNetwork> TrustedProxies);
