@@ -118,6 +118,11 @@ internal sealed partial class SyncService : ISyncService, IDisposable
             await _store.ClearAsync(CancellationToken.None);
             Update(SyncStatus.Initial);
         }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Der Zustand des Kontos bleibt dann erhalten und wird beim naechsten Konto durch dessen Schluessel getrennt.
+            Update(_status with { State = SyncState.Error, Error = SyncErrorKind.Server });
+        }
         finally
         {
             _gate.Release();

@@ -151,6 +151,24 @@ public sealed class SyncQueueTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveWithTasksAsync_ListeGeloescht_SendetLoeschenFuerListeUndJedeAufgabeMitGleichemZeitstempel()
+    {
+        var list = TodoList.Create("Einkauf", 0, _sync.Clock);
+        var tasks = new[] { TodoTask.Create(list.Id, "Milch", 0, _sync.Clock), TodoTask.Create(list.Id, "Brot", 1, _sync.Clock) };
+        await _sync.Lists.SaveWithTasksAsync(list, tasks, _sync.Token);
+        await _sync.DrainAsync();
+        _sync.Clock.Advance(TimeSpan.FromMinutes(1));
+        var now = _sync.Clock.GetUtcNow();
+
+        await _sync.Lists.SaveWithTasksAsync(list.MarkDeleted(now), tasks.Select(task => task.MarkDeleted(now)).ToList(), _sync.Token);
+
+        var batch = await _sync.Store.PrepareBatchAsync(500, _sync.Token);
+        Assert.Equal(3, batch.Count);
+        Assert.All(batch, change => Assert.Equal("deleted", change.Field));
+        Assert.All(batch, change => Assert.Equal(now, change.ChangedAt));
+    }
+
+    [Fact]
     public async Task ClearAsync_MerktAlleDatenFuerDasNaechsteKontoVor()
     {
         await _sync.Tasks.SaveAsync(NewTask(), _sync.Token);

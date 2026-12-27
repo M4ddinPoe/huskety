@@ -81,6 +81,11 @@ internal sealed class SyncScheduler : ISyncScheduler, IDisposable
         {
             // App-Ende.
         }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Lesefehler der lokalen Datenbank beim Aktualisieren des Zustands: der naechste Lauf versucht es erneut.
+            // Fehler des Abgleichs selbst meldet SyncService als Zustand.
+        }
     }
 
     private bool IsDue() =>
