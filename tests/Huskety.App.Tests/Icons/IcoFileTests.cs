@@ -103,6 +103,23 @@ public sealed class IcoFileTests
     }
 
     [Fact]
+    public void Bilder_KleineGroessen_SindNichtKopfstehend()
+    {
+        for (var i = 0; i < _expectedSizes.Length - 1; i++)
+        {
+            var size = _expectedSizes[i];
+            var (offset, _) = Entry(i);
+
+            var muzzle = Pixel(offset, size, size / 2, size * 82 / 100);
+            var forehead = Pixel(offset, size, size / 2, size * 18 / 100);
+
+            Assert.Equal(255, muzzle.A);
+            Assert.All([muzzle.R, muzzle.G, muzzle.B], channel => Assert.InRange(channel, 0xE0, 0xFF));
+            AssertTile(forehead, 255, 0);
+        }
+    }
+
+    [Fact]
     public void Bilder_KleineGroessen_HabenRandPixelOhneVormultiplikation()
     {
         for (var i = 2; i < _expectedSizes.Length - 1; i++)
