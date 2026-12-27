@@ -32,9 +32,9 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Notizen:** Die unterlegene Fassung wird 30 Tage aufgehoben und kann wiederhergestellt werden.
 - **Loeschen schlaegt Aendern (vorlaeufig):** Eine geloeschte Aufgabe bleibt geloescht, auch wenn sie
   anderswo spaeter geaendert wurde. Die Aenderung ist im Papierkorb sichtbar.
-- **Wiederholte Sendungen:** Jede Aenderung hat eine eigene ID. Der Server merkt sie sich 30 Tage und
-  ignoriert Wiederholungen.
-- **Loeschmarkierungen:** Bleiben 90 Tage nach dem endgueltigen Loeschen. Ein Geraet, das laenger offline
+- **Wiederholte Sendungen:** Jede Aenderung hat eine eigene ID. Der Server merkt sie sich 90 Tage (so
+  lange wie die Aenderungsdatensaetze, siehe "Aufbewahrung") und ignoriert Wiederholungen.
+- **Loeschmarkierungen:** Bleiben 90 Tage nach dem endgueltigen Entfernen (siehe "Aufbewahrung"). Ein Geraet, das laenger offline
   war, bekommt einen vollstaendigen Stand.
 - **Erst lokal:** Jede Aenderung wird zuerst in SQLite gespeichert. Die Oberflaeche wartet nie auf den Server.
 
@@ -53,14 +53,16 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Geraete-ID (ein ID-Raum):** In `deviceId` und den Spalten `..._device` steht immer eine UUIDv7 in
   kleingeschriebener Standardschreibweise. Bei Sync-Aenderungen ist es die Geraete-ID der App, bei Aenderungen
   ueber die REST-API die vom Server erzeugte UUIDv7 der Sitzung bzw. des Zugriffstokens. Beide Herkuenfte
-  teilen sich denselben Raum (UUIDv7 sind global eindeutig, es gibt keine Kollisionen) und werden fuer den
-  Tie-Break als Zeichenkette verglichen.
+  teilen sich denselben Raum und werden fuer den Tie-Break als Zeichenkette verglichen. Der Tie-Break setzt
+  verschiedene Geraete-IDs voraus. Das ist nicht garantiert, aber die Kollisionswahrscheinlichkeit zufaellig
+  erzeugter UUIDv7 ist vernachlaessigbar.
 - **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API),
   `value` (JSON-Wert), `changedAt`, `deviceId`. Die fortlaufende Nummer ist nicht Teil des Push-Formats: Sie wird
   nur vom Server vergeben. In der Pull-Antwort traegt jede Aenderung zusaetzlich `seq` (die Nummer).
-- **Pflichtfelder:** Ordner: `name`. Liste: `name`, `sortMode`, `sortOrder`. Aufgabe: `title`, `completed`,
+- **Pflichtfelder:** Ordner: `name`, `sortOrder`. Liste: `name`, `sortMode`, `sortOrder`. Aufgabe: `title`, `completed`,
   `sortOrder`. Alle anderen Felder duerfen leer (`null`) sein. Dieselben Pflichtfelder gelten in der REST-API.
-- **Anlegen:** Eine Aenderung fuer eine unbekannte ID legt den Eintrag an. Pflichtfelder werden beim Abgleich
+- **Anlegen:** Eine Aenderung fuer eine unbekannte ID legt den Eintrag an (ausser eine Loeschmarkierung
+  besteht, siehe "Aufbewahrung"). Pflichtfelder werden beim Abgleich
   nicht erzwungen, weil Felder einzeln und in mehreren Paketen ankommen koennen. Grenzwerte gelten trotzdem.
   Fehlt einem Eintrag ein Pflichtfeld, setzt der Server beim Anlegen den Standardwert (Ordner: `name` = leer,
   `sortOrder` = 0; Liste: `name` = leer, `sortMode` = `manual`, `sortOrder` = 0; Aufgabe: `title` = leer,
@@ -80,15 +82,28 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   der API"). Kodierung im Push-Paket: derselbe Rahmen wie eine Aenderung (`changeId`, `kind`, `id`, `deviceId`,
   `changedAt`) mit dem reservierten `field` = `"purged"` und `value` = `true`. Der Server erkennt daran das
   Kommando, vergleicht keine Zeitstempel und speichert es nicht als Feld. Es ist idempotent ueber `changeId`,
-  jeder andere `value` ergibt `rejected` mit Grund `validation`. Der Server entfernt den Eintrag dann sofort. Danach werden alle weiteren Aenderungen fuer diese
-  ID ignoriert.
-- **Aufbewahrung:** Der Server haelt Aenderungsdatensaetze fuer Pull und Loeschmarkierungen (ID, Art, Nummer)
-  je 90 Tage. Beim Aufraeumen merkt er sich je Nutzer die hoechste entfernte Nummer, egal ob Aenderung oder
+  jeder andere `value` ergibt `rejected` mit Grund `validation`. Der Server entfernt den Eintrag dann sofort und legt eine Loeschmarkierung an. Weitere Aenderungen fuer
+  diese ID werden wie unter "Aufbewahrung" abgelehnt (`purged`). Das gilt ebenso fuer die Entfernung durch den
+  30-Tage-Job.
+- **Aufbewahrung:** Der Server haelt Aenderungsdatensaetze fuer Pull 90 Tage nach dem Speichern. Die
+  `changeId` (Schutz vor Wiederholungen) liegt im selben Datensatz und gilt daher ebenfalls 90 Tage; es gibt
+  keinen zweiten Speicher. Loeschmarkierungen (ID, Art, Nummer) werden beim endgueltigen Entfernen eines
+  Eintrags angelegt (durch den 30-Tage-Job oder `purged`) und 90 Tage ab diesem Zeitpunkt gehalten, also
+  hoechstens 120 Tage nach dem Loeschen. Eine Aenderung fuer eine ID mit Markierung wird nicht angewendet,
+  der Server antwortet `rejected` mit dem endgueltigen Grund `purged` (die App darf sie verwerfen). Nach
+  Ablauf der Markierung gilt die ID als unbekannt: Eine so spaete Aenderung legt den Eintrag neu an, es
+  geht dabei nichts verloren. Beim Aufraeumen merkt er sich je Nutzer die hoechste entfernte Nummer, egal ob Aenderung oder
   Markierung.
 - **Vollstaendiger Stand:** Liegt der Cursor unter dieser Nummer, antwortet Pull mit `reset: true`. Das gilt
   auch ohne Loeschungen: Ein Geraet, das laenger als 90 Tage offline war, bekommt immer den vollstaendigen
-  Stand. Die App verwirft ihren Bestand (die Warteschlange bleibt) und holt ab Cursor 0 alles neu, jedes
-  Feld mit Zeitstempel.
+  Stand. Der Server liefert ihn nicht aus dem Aenderungsprotokoll (das reicht nicht so weit zurueck), sondern
+  aus den Tabellen: je noch vorhandenem Eintrag (auch Geloeschtes im Papierkorb) jedes Feld als Aenderung mit
+  seinem `Stamped<T>` (Wert, `changedAt`, `deviceId`). Endgueltig entfernte Eintraege fehlen. Er legt vor dem
+  Lesen die hoechste vergebene Nummer `H` fest und liest in einer konsistenten Momentaufnahme (eine
+  Transaktion). `nextCursor` ist auf allen Seiten dieses Stands `H`. Ist der Stand zu gross fuer eine Seite,
+  steht `hasMore: true` und der naechste Abruf traegt zusaetzlich den opaken Wert `resetAfter` aus der Antwort;
+  `reset: true` steht nur auf der ersten Seite. Danach holt die App normal ab `H`. Die App verwirft ihren
+  Bestand (die Warteschlange bleibt) und uebernimmt den gelieferten Stand.
 - **Pull-Antwort:** `{ "changes": [...], "nextCursor": 123, "hasMore": false, "reset": false }`.
   Dieser numerische Cursor (die fortlaufende Nummer) gilt nur fuer den Sync-Pull. Die REST-Seiten der API
   (Abschnitt "Regeln der API") nutzen davon unabhaengig einen opaken String-Cursor.
@@ -100,9 +115,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Fehler:** Problem Details nach RFC 9457 mit stabilem `type`, z. B.
   `https://huskety.app/problems/validation`. Die App uebersetzt anhand von `type`, nie anhand des Textes.
 - **Fremde Daten:** Zugriff auf Eintraege anderer Nutzer ergibt 404, nicht 403.
-- **Seiten:** Cursor-basiert, Standard 100, hoechstens 500 Eintraege je Abruf.
 - **Aenderungen ueber die API:** Der Server setzt den Zeitstempel auf "jetzt". Geloeschtes kommt in den Papierkorb.
-- **OpenAPI:** Wird aus dem Code erzeugt und liegt zusaetzlich als Datei im Repo. Ein Test vergleicht beide.
+- **Seiten und OpenAPI:** Siehe "Regeln der API".
 
 ## Datenmodell auf dem Server
 
@@ -124,7 +138,9 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 | Aufgabe  | `id`, `listId`, `title`, `note`, `dueDate`, `dueTime`, `reminderAt`, `completed`, `sortOrder`, `createdAt`, `updatedAt` |
 
 - `dueDate` als `YYYY-MM-DD`, `dueTime` als `HH:mm`, `reminderAt` als lokale Zeit `YYYY-MM-DDTHH:mm`.
-- `sortMode` ist `manual` (Standard) oder `due`, nicht leerbar.
+- `sortMode` ist `manual` oder `due`, Pflichtfeld und nicht leerbar. Die REST-API hat dafuer keinen Standardwert
+  (ein POST ohne `sortMode` ergibt 400 `validation`). Der Standard `manual` gilt nur beim Anlegen per Abgleich
+  (siehe "Anlegen") und fuer neue Listen in der App.
 - `sortOrder` hat denselben Typ wie in der App-Domain.
 - `createdAt` und `updatedAt` sind nur lesbar. `updatedAt` ist der neueste Zeitstempel aller Felder.
 - Wiederholung, Unteraufgaben, Anhaenge und Mitglieder sind nicht Teil von Version 1.
@@ -144,13 +160,15 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Filter:** `due=today` (heute faellig **und** ueberfaellig, nur offene), `due=overdue`.
   Massgeblich ist die Zeitzone des Kontos.
 - **Seiten:** Gilt fuer die REST-Listen, nicht fuer den Sync-Pull (der hat den numerischen Cursor, siehe
-  "Abgleich"). Antwort `{ "items": [...], "nextCursor": "…" | null }`. Der Cursor ist opak und sortiert nach
-  `id` aufsteigend. Die Reihenfolge fuer die Anzeige bestimmt der Client ueber `sortOrder`.
+  "Abgleich"). Standard 100, hoechstens 500 Eintraege je Abruf. Antwort `{ "items": [...], "nextCursor": "…" | null }`.
+  Der Cursor ist opak und sortiert nach `id` aufsteigend. Die Reihenfolge fuer die Anzeige bestimmt der Client
+  ueber `sortOrder`.
 - **Validierung:** 400 mit Problem-Type `validation` und `errors` je Feld, wie `ValidationProblemDetails`.
 - **Konto:** `GET` und `PATCH /api/v1/account`, in Version 1 nur mit `timeZone`.
 - **Rechte:** Sitzungen duerfen lesen und schreiben. Schreibende Endpunkte haengen an einer Policy `write`,
   die Zugriffstokens in US-405 einschraenken.
-- **OpenAPI:** Liegt unter `docs/openapi/v1.json` und ist unter `/api/v1/openapi.json` ohne Anmeldung abrufbar.
+- **OpenAPI:** Wird aus dem Code erzeugt, liegt unter `docs/openapi/v1.json` im Repo und ist unter
+  `/api/v1/openapi.json` ohne Anmeldung abrufbar. Ein Test vergleicht beide.
 
 ## Server
 
