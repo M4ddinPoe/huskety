@@ -27,7 +27,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 ## Sync
 
 - **Regel:** Die letzte Aenderung gewinnt, einzeln je Feld (`Stamped<T>`). Bei gleichem Zeitstempel gewinnt
-  die alphabetisch groessere Geraete-ID.
+  die alphabetisch groessere Geraete-ID, danach die groessere `changeId` (siehe "Abgleich").
 - **Uhren:** Der Server begrenzt Zeitstempel, die mehr als 5 Minuten in der Zukunft liegen, auf seine
   eigene Zeit.
 - **Notizen:** Die unterlegene Fassung wird 30 Tage aufgehoben und kann wiederhergestellt werden.
@@ -56,7 +56,12 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   ueber die REST-API die vom Server erzeugte UUIDv7 der Sitzung bzw. des Zugriffstokens. Beide Herkuenfte
   teilen sich denselben Raum und werden fuer den Tie-Break als Zeichenkette verglichen. Der Tie-Break setzt
   verschiedene Geraete-IDs voraus. Das ist nicht garantiert, aber die Kollisionswahrscheinlichkeit zufaellig
-  erzeugter UUIDv7 ist vernachlaessigbar.
+  erzeugter UUIDv7 ist vernachlaessigbar. Sind auch `deviceId` gleich (dasselbe Geraet sendet zwei Aenderungen
+  desselben Feldes mit gleichem `changedAt`, etwa bei grober Zeitstempelpraezision oder durch einen Client-Fehler),
+  entscheidet als letzter Tie-Break die `changeId` (als Zeichenkette verglichen, die groessere gewinnt). Sie ist je
+  Aenderung eindeutig; eine Wiederholung mit derselben `changeId` wird ohnehin ignoriert. Damit ist die
+  Zusammenfuehrung immer eindeutig und auf allen Geraeten und dem Server gleich. Aenderungen ueber die REST-API
+  erhalten vom Server ebenfalls eine `changeId` (UUIDv7).
 - **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API, dazu das reservierte
   `deleted`, siehe unten), `value` (JSON-Wert), `changedAt`, `deviceId`. Eine normale Loeschung ist eine Aenderung
   mit `field` = `"deleted"` und `value` = `true`, Wiederherstellen ist `value` = `false`; sie wird wie jedes Feld
@@ -90,7 +95,10 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   damit andere Geraete den Eintrag ebenfalls entfernen. Idempotent ist es ueber diese `changeId`. Jeder andere
   `value` ergibt `rejected` mit Grund `validation`. Das Kommando wirkt nur auf Eintraege im Papierkorb
   (`deleted` = true); fuer einen nicht geloeschten Eintrag ergibt es `rejected` mit Grund `validation`, damit ein
-  spaet wiederholtes Kommando nie einen neu angelegten Eintrag entfernt. Der Server entfernt den Eintrag dann sofort und legt eine Loeschmarkierung an. Weitere Aenderungen fuer
+  spaet wiederholtes Kommando nie einen neu angelegten Eintrag entfernt. Fuer eine unbekannte ID (nie
+  existiert oder Markierung und `changeId` nach 90 Tagen abgelaufen) legt `purged` niemals einen Eintrag an
+  (die Regel "Anlegen" gilt nicht fuer dieses Kommando): Antwort `rejected` mit dem endgueltigen Grund
+  `unknown` (die App darf es verwerfen). Besteht eine Loeschmarkierung, bleibt es `rejected` mit Grund `purged`. Der Server entfernt den Eintrag dann sofort und legt eine Loeschmarkierung an. Weitere Aenderungen fuer
   diese ID werden wie unter "Aufbewahrung" abgelehnt (`purged`). Das gilt ebenso fuer die Entfernung durch den
   30-Tage-Job.
 - **Aufbewahrung:** Der Server haelt Aenderungsdatensaetze fuer Pull 90 Tage nach dem Speichern. Die
@@ -107,8 +115,17 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Stand. Der Server liefert ihn nicht aus dem Aenderungsprotokoll (das reicht nicht so weit zurueck), sondern
   aus den Tabellen: je noch vorhandenem Eintrag (auch Geloeschtes im Papierkorb) jedes Feld als Aenderung mit
   seinem `Stamped<T>` (Wert, `changedAt`, `deviceId`). Endgueltig entfernte Eintraege fehlen. Er legt vor dem
-  Lesen die hoechste vergebene Nummer `H` fest und liest in einer konsistenten Momentaufnahme (eine
-  Transaktion). `nextCursor` ist auf allen Seiten dieses Stands `H`. Ist der Stand zu gross fuer eine Seite,
+  Lesen die hoechste vergebene Nummer `H` fest. Eine Transaktion kann keine Seiten mehrerer HTTP-Anfragen
+  umfassen; deshalb wird die Konsistenz nicht ueber eine offene Transaktion, sondern ueber Schluessel und die
+  vorhandenen Zeitstempel gehalten: `resetAfter` kodiert `H` und die Position der Seite (Art und ID des letzten
+  gelieferten Eintrags, feste Reihenfolge `folder`, `list`, `task`, dann ID aufsteigend). Jede Seite ist eine
+  eigene kurze Leseanfrage ab dieser Position und liest den dann aktuellen Stand. Zwischen zwei Seiten
+  geaenderte Eintraege machen das nicht inkonsistent, weil jede Aenderung mit Nummer > `H` nach dem Stand im
+  normalen Pull ab `H` erneut ankommt und per `Stamped<T>` (letzte Aenderung gewinnt) zusammengefuehrt wird.
+  Endgueltig entfernte Eintraege erscheinen dort als `purged` bzw. Loeschmarkierung. So ist das Ergebnis nach
+  dem Pull ab `H` korrekt, ohne dass der Server einen Snapshot ueber Anfragen offen halten muss (kein
+  exportierter PostgreSQL-Snapshot, kein Zustand auf dem Server). `resetAfter` ist signiert, damit er nicht
+  verfaelscht werden kann. `nextCursor` ist auf allen Seiten dieses Stands `H`. Ist der Stand zu gross fuer eine Seite,
   steht `hasMore: true` und der naechste Abruf traegt zusaetzlich den opaken Wert `resetAfter` aus der Antwort;
   `reset: true` steht nur auf der ersten Seite. Danach holt die App normal ab `H`. Die App verwirft ihren
   Bestand (die Warteschlange bleibt) und uebernimmt den gelieferten Stand.
@@ -204,6 +221,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Kein Refresh-Token. Die Verwaltungsseite (US-402) hat als einzige Ausnahme ein eigenes Cookie.
 - **Persoenliche Zugriffstokens:** Praefix `hky_`, nur als Hash gespeichert. Recht "Lesen" oder
   "Lesen und Schreiben". Nie Zugriff auf Verwaltung, Token-Verwaltung oder Passwortaenderung.
+  Ein Token laeuft nicht von selbst ab, kann aber jederzeit widerrufen werden (US-405) und wird bei
+  Passwortwechsel, Zuruecksetzen, Sperren und Rollenwechsel des Kontos ebenfalls sofort widerrufen (siehe unten).
 - **Fehlversuche:** Hoechstens 5 je Konto **und IP-Adresse** (IPv6: je /64-Netz) in 15 Minuten, danach
   wachsende Wartezeit von hoechstens 15 Minuten. Zusaetzlich hoechstens 20 Fehlversuche je IP-Adresse
   in 15 Minuten ueber alle Konten. Die Sperre trifft also nur die Adresse des Angreifers, nicht das Konto
@@ -220,8 +239,10 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Alle anderen Endpunkte, auch die Sitzungsverwaltung, antworten mit 403 und Problem-Type
   `password-change-required`. In der Verwaltung fuehrt der Login zuerst auf die Seite "Passwort aendern".
 - **Passwortwechsel:** `POST /api/v1/auth/change-password` mit altem und neuem Passwort. Beendet alle anderen
-  Sitzungen des Kontos und setzt `MustChangePassword` zurueck. Fuer Zugriffstokens nie erreichbar.
-- **Sperren, Zuruecksetzen, Rollenwechsel:** Beenden sofort alle Sitzungen des Kontos. Das Verwaltungs-Cookie
+  Sitzungen und alle persoenlichen Zugriffstokens des Kontos und setzt `MustChangePassword` zurueck.
+  Fuer Zugriffstokens nie erreichbar.
+- **Sperren, Zuruecksetzen, Rollenwechsel:** Beenden sofort alle Sitzungen und widerrufen alle persoenlichen
+  Zugriffstokens des Kontos (ein gestohlenes Token bleibt nach einem Zuruecksetzen nicht nutzbar). Das Verwaltungs-Cookie
   prueft bei jeder Anfrage den `SecurityStamp` des Kontos und wird bei Abweichung ungueltig.
 - **Keine Hinweise auf Konten:** Falsches Passwort, gesperrtes Konto und fehlende Admin-Rolle in der
   Verwaltung ergeben dieselbe Fehlermeldung.
@@ -296,7 +317,10 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Code:** 12 Zeichen aus `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, erzeugt mit `RandomNumberGenerator`.
   Er ist ein Geheimnis und die einzige begruendete Ausnahme von der Logs-Regel: Weil es bis US-402 keine
   Oberflaeche gibt, schreibt der Server ihn als `XXXX-XXXX-XXXX` einmal beim Start auf die Konsole (stdout),
-  nur solange kein Admin existiert. Er gelangt in keinen anderen Log-Kanal und wird nie gespeichert (nur im
+  nur solange kein Admin existiert. Er gilt 30 Minuten ab Erzeugung (Serverstart); danach wird er wie ein
+  falscher Code abgelehnt, der Server schreibt einen Hinweis ohne Code auf die Konsole, und ein Neustart
+  erzeugt einen neuen Code. So bleibt ein in Container- oder journald-Logs gelandeter Code nicht dauerhaft
+  verwendbar. Er gelangt in keinen anderen Log-Kanal und wird nie gespeichert (nur im
   Speicher). Eingabe ohne Bindestriche und ohne Unterscheidung von Gross- und
   Kleinschreibung erlaubt. Vergleich mit `CryptographicOperations.FixedTimeEquals`.
 - **Fehlversuche:** Hoechstens 5 falsche Codes je Quelladresse (IPv6: je /64-Netz, hinter Proxy die
