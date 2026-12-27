@@ -36,6 +36,10 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `OnDark`            | `#FFFFFF` | Text auf `TextPrimary`-Flaechen                         |
 | `OnDarkSecondary`   | `#C9D6E3` | Untertitel auf `TextPrimary`-Flaechen                   |
 
+App-Symbol fuer Fenster, Taskleiste, Dock und Startbildschirm: Quelle ist `icon/huskety.svg` (Husky auf
+`LogoTile`). Nach Aenderungen `swift docs/design/icon/generate.swift` ausfuehren (nur macOS) und
+`appicon_foreground.xml` der Android-App von Hand nachziehen.
+
 Listenfarben (Auswahl beim Anlegen einer Liste, Symbol immer weiss darauf):
 
 | Name    | Wert      | Name    | Wert      |

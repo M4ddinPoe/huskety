@@ -58,3 +58,5 @@ nunit-*.xml
 
 # Lokale AppSettings (Schluessel, Tokens)
 appsettings.Local.json
+
+.idea/
