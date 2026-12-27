@@ -11,6 +11,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 ## Daten
 
 - **IDs:** UUIDv7, vom Geraet erzeugt, das den Eintrag anlegt. Der Server uebernimmt sie unveraendert.
+  Einzige Ausnahme: Ein REST-POST ohne `id` (siehe "Regeln der API"), dann erzeugt der Server die UUIDv7.
 - **Zeitpunkte:** UTC im ISO-8601-Format, z. B. `2026-12-24T11:00:00Z`.
 - **Faelligkeit und Erinnerung:** Lokale Zeit ohne Zeitzone, z. B. `2026-12-24T09:00`.
   9 Uhr bleibt 9 Uhr, auch nach einem Wechsel der Zeitzone.
@@ -84,8 +85,12 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Feld der API und kein Feld des Datenmodells, sondern nur ein Befehl im Abgleich (Ausnahme zu "Namen wie in
   der API"). Kodierung im Push-Paket: derselbe Rahmen wie eine Aenderung (`changeId`, `kind`, `id`, `deviceId`,
   `changedAt`) mit dem reservierten `field` = `"purged"` und `value` = `true`. Der Server erkennt daran das
-  Kommando, vergleicht keine Zeitstempel und speichert es nicht als Feld. Es ist idempotent ueber `changeId`,
-  jeder andere `value` ergibt `rejected` mit Grund `validation`. Der Server entfernt den Eintrag dann sofort und legt eine Loeschmarkierung an. Weitere Aenderungen fuer
+  Kommando, vergleicht keine Zeitstempel und speichert es nicht als Feld des Eintrags, aber als normalen Aenderungsdatensatz
+  (mit `changeId` und `seq`, Aufbewahrung 90 Tage wie jede Aenderung). Er erscheint im Pull mit `field` = `"purged"`,
+  damit andere Geraete den Eintrag ebenfalls entfernen. Idempotent ist es ueber diese `changeId`. Jeder andere
+  `value` ergibt `rejected` mit Grund `validation`. Das Kommando wirkt nur auf Eintraege im Papierkorb
+  (`deleted` = true); fuer einen nicht geloeschten Eintrag ergibt es `rejected` mit Grund `validation`, damit ein
+  spaet wiederholtes Kommando nie einen neu angelegten Eintrag entfernt. Der Server entfernt den Eintrag dann sofort und legt eine Loeschmarkierung an. Weitere Aenderungen fuer
   diese ID werden wie unter "Aufbewahrung" abgelehnt (`purged`). Das gilt ebenso fuer die Entfernung durch den
   30-Tage-Job.
 - **Aufbewahrung:** Der Server haelt Aenderungsdatensaetze fuer Pull 90 Tage nach dem Speichern. Die
@@ -153,7 +158,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 ## Regeln der API
 
 - **POST:** `id` darf mitgeschickt werden, muss dann aber eine UUIDv7 sein (sonst 400 `validation`).
-  Ohne `id` erzeugt der Server eine UUIDv7.
+  Ohne `id` erzeugt der Server eine UUIDv7 (einzige Ausnahme zu "IDs" unter "Daten", fuer Clients ohne eigene
+  ID-Erzeugung).
   Eine vorhandene ID des eigenen Nutzers ergibt 409. Gehoert die ID einem anderen Nutzer, antwortet der Server
   mit 404 wie bei fremden Daten (kein 409, damit die Existenz fremder IDs nicht preisgegeben wird); der
   Eintrag wird dann nicht angelegt.
