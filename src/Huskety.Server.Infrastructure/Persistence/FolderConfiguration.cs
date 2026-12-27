@@ -18,6 +18,7 @@ internal sealed class FolderConfiguration : IEntityTypeConfiguration<StoredFolde
         builder.HasVersionedText(folder => folder.Name, "name", FieldLimits.Name);
         builder.HasVersioned(folder => folder.SortOrder, "sort_order");
         builder.HasVersioned(folder => folder.Deleted, "deleted");
+        builder.HasChangeNumber();
         builder.HasIndex(folder => new { folder.OwnerId, folder.Id });
         builder.HasOne<User>().WithMany().HasForeignKey(folder => folder.OwnerId).OnDelete(DeleteBehavior.Cascade);
     }
