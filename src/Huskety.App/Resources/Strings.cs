@@ -368,6 +368,18 @@ public static class Strings
 
     public static string SyncRejectedMore => Get(nameof(SyncRejectedMore));
 
+    public static string SyncUnsyncedTitle => Get(nameof(SyncUnsyncedTitle));
+
+    public static string SyncUnsyncedHint => Get(nameof(SyncUnsyncedHint));
+
+    public static string SyncUnsyncedItem => Get(nameof(SyncUnsyncedItem));
+
+    public static string SyncRetry => Get(nameof(SyncRetry));
+
+    public static string SyncDiscard => Get(nameof(SyncDiscard));
+
+    public static string SyncActionFailed => Get(nameof(SyncActionFailed));
+
     public static string SyncReasonInvalid => Get(nameof(SyncReasonInvalid));
 
     public static string SyncReasonGone => Get(nameof(SyncReasonGone));

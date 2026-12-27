@@ -69,7 +69,13 @@ internal sealed partial class SqliteSyncStore : ISyncStore
             await ExecuteAsync(connection, transaction, "DELETE FROM sync_pending WHERE Seq = @Seq", cancellationToken, ("@Seq", marker.Seq));
             if (result.Status == SyncKinds.Rejected)
             {
-                rejections.Add(new SyncRejection(marker.Kind, marker.Id, marker.Field, result.Reason ?? "unknown"));
+                var rejection = new SyncRejection(marker.Kind, marker.Id, marker.Field, result.Reason ?? "unknown");
+                await RecordRejectionAsync(connection, transaction, rejection, cancellationToken);
+                rejections.Add(rejection);
+            }
+            else
+            {
+                await ForgetRejectionAsync(connection, transaction, new SyncRejection(marker.Kind, marker.Id, marker.Field, string.Empty), cancellationToken);
             }
         }
 
@@ -109,7 +115,7 @@ internal sealed partial class SqliteSyncStore : ISyncStore
     {
         await using var connection = await _connections.OpenAsync(cancellationToken);
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
-        await ExecuteAsync(connection, transaction, "DELETE FROM sync_state; DELETE FROM sync_pending;", cancellationToken);
+        await ExecuteAsync(connection, transaction, "DELETE FROM sync_state; DELETE FROM sync_pending; DELETE FROM sync_rejected;", cancellationToken);
         await ExecuteAsync(connection, transaction, SyncSchemaScript.RequeueSql, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }

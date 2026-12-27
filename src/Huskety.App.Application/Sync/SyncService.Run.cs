@@ -7,9 +7,6 @@ internal sealed partial class SyncService
 {
     private static readonly IReadOnlySet<FieldRef> _noForcedFields = new HashSet<FieldRef>();
 
-    // Abgelehnte Felder, deren Serverstand noch fehlt (z. B. Abbruch zwischen Push und Pull); der naechste Lauf holt ihn nach.
-    private readonly List<SyncRejection> _unrestored = new();
-
     private async Task RunAsync(CancellationToken cancellationToken)
     {
         if (await _credentials.GetAsync(cancellationToken) is not { } credentials)
@@ -18,24 +15,23 @@ internal sealed partial class SyncService
         }
 
         Update(_status with { IsSyncing = true });
-        var rejections = new List<SyncRejection>();
-        var error = await PushAllAsync(credentials, rejections, cancellationToken);
-        _unrestored.AddRange(rejections);
+        var error = await PushAllAsync(credentials, cancellationToken);
+        var discarded = await DiscardFinalAsync(cancellationToken);
         if (error == SyncErrorKind.None)
         {
             error = await PullAllAsync(credentials, _noForcedFields, null, cancellationToken);
         }
 
-        if (error == SyncErrorKind.None && _unrestored.Count > 0)
+        if (error == SyncErrorKind.None)
         {
-            error = await RestoreRejectedAsync(credentials, _unrestored, cancellationToken);
+            error = await RestoreDiscardedAsync(credentials, cancellationToken);
         }
 
-        await FinishAsync(credentials, error, rejections, cancellationToken);
+        await FinishAsync(credentials, error, discarded, cancellationToken);
     }
 
-    private async Task<SyncErrorKind> PushAllAsync(
-        SyncCredentials credentials, List<SyncRejection> rejections, CancellationToken cancellationToken)
+    /// <summary>Abgelehnte Aenderungen landen dauerhaft in der Liste "Nicht abgeglichen" (siehe <see cref="ISyncStore.AcknowledgeAsync"/>).</summary>
+    private async Task<SyncErrorKind> PushAllAsync(SyncCredentials credentials, CancellationToken cancellationToken)
     {
         while (true)
         {
@@ -58,7 +54,7 @@ internal sealed partial class SyncService
                 return SyncErrorKind.Server;
             }
 
-            rejections.AddRange(await _store.AcknowledgeAsync(result.Value.Results, cancellationToken));
+            await _store.AcknowledgeAsync(result.Value.Results, cancellationToken);
         }
     }
 
@@ -103,15 +99,34 @@ internal sealed partial class SyncService
         }
     }
 
-    /// <summary>Abgelehnte Aenderungen verlassen die Warteschlange; die App holt dafuer den Serverstand, damit beide nicht auseinanderlaufen.</summary>
-    private async Task<SyncErrorKind> RestoreRejectedAsync(
-        SyncCredentials credentials, List<SyncRejection> rejections, CancellationToken cancellationToken)
+    /// <summary>Abgelehnte Aenderungen mit endgueltigem Grund sind nicht mehr zu retten: Sie gelten als verworfen, der Nutzer bekommt einen Hinweis.</summary>
+    private async Task<List<SyncRejection>> DiscardFinalAsync(CancellationToken cancellationToken)
     {
-        var forced = rejections.Select(Forced).ToHashSet();
-        var error = await PullAllAsync(credentials, forced, 0, cancellationToken);
+        var final = (await _store.GetRejectedAsync(cancellationToken)).Where(rejection => rejection.IsFinal).ToList();
+        foreach (var rejection in final)
+        {
+            await _store.DiscardAsync(rejection, cancellationToken);
+        }
+
+        return final;
+    }
+
+    /// <summary>
+    /// Verworfene Aenderungen nehmen den Serverstand ihres Feldes an. Das Merken liegt in der Datenbank, ein Abbruch
+    /// (Netz, Neustart) verliert es also nicht: Der naechste Lauf holt den Serverstand nach.
+    /// </summary>
+    private async Task<SyncErrorKind> RestoreDiscardedAsync(SyncCredentials credentials, CancellationToken cancellationToken)
+    {
+        var discarded = await _store.GetDiscardedAsync(cancellationToken);
+        if (discarded.Count == 0)
+        {
+            return SyncErrorKind.None;
+        }
+
+        var error = await PullAllAsync(credentials, discarded.Select(Forced).ToHashSet(), 0, cancellationToken);
         if (error == SyncErrorKind.None)
         {
-            rejections.Clear();
+            await _store.CompleteDiscardAsync(discarded, cancellationToken);
         }
 
         return error;
@@ -143,7 +158,7 @@ internal sealed partial class SyncService
     }
 
     private async Task FinishAsync(
-        SyncCredentials credentials, SyncErrorKind error, List<SyncRejection> rejections, CancellationToken cancellationToken)
+        SyncCredentials credentials, SyncErrorKind error, List<SyncRejection> discarded, CancellationToken cancellationToken)
     {
         if (error == SyncErrorKind.None)
         {
@@ -152,10 +167,11 @@ internal sealed partial class SyncService
 
         var pending = await _store.CountPendingAsync(cancellationToken) > 0;
         var last = (await _store.GetCheckpointAsync(credentials.Key, cancellationToken)).LastSyncAt;
-        Update(new SyncStatus(StateOf(error, pending), false, last, error));
-        if (rejections.Count > 0)
+        var unsynced = (await _store.GetRejectedAsync(cancellationToken)).Count;
+        Update(new SyncStatus(StateOf(error, pending), false, last, error, unsynced));
+        if (discarded.Count > 0)
         {
-            Rejected?.Invoke(this, rejections);
+            Discarded?.Invoke(this, discarded);
         }
     }
 }

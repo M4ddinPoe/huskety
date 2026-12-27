@@ -104,15 +104,45 @@ public sealed class SyncIndicatorViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Rejected_AbgelehnteAenderung_ZeigtHinweisMitFeldUndGrundBisZumSchliessen()
+    public void Discarded_AutomatischVerworfen_ZeigtHinweisMitFeldUndGrundBisZumSchliessen()
     {
-        _sync.Reject(new SyncRejection("task", Guid.NewGuid(), "title", "invalidValue"));
+        _sync.Discard(new SyncRejection("task", Guid.NewGuid(), "title", "purged"));
 
         Assert.True(_viewModel.HasNotice);
         Assert.Contains(Strings.SyncFieldTitle, _viewModel.NoticeText);
-        Assert.Contains(Strings.SyncReasonInvalid, _viewModel.NoticeText);
+        Assert.Contains(Strings.SyncReasonGone, _viewModel.NoticeText);
         _viewModel.DismissNoticeCommand.Execute(null);
         Assert.False(_viewModel.HasNotice);
+    }
+
+    [Fact]
+    public void Unsynced_AbgelehnteAenderung_BleibtDauerhaftSichtbarBisZurEntscheidung()
+    {
+        var rejection = new SyncRejection("task", Guid.NewGuid(), "title", "invalidValue");
+        _sync.Unsynced = [rejection];
+
+        _sync.Set(new SyncStatus(SyncState.Synced, false, null, SyncErrorKind.None, 1));
+
+        Assert.True(_viewModel.HasUnsynced);
+        Assert.Contains(Strings.SyncFieldTitle, Assert.Single(_viewModel.Unsynced).Text);
+        Assert.False(_viewModel.HasNotice);
+    }
+
+    [Fact]
+    public async Task Unsynced_ErneutSendenUndVerwerfen_RufenDenDienstAufUndAktualisierenDieListe()
+    {
+        var rejection = new SyncRejection("task", Guid.NewGuid(), "title", "invalidValue");
+        _sync.Unsynced = [rejection, rejection with { Field = "note" }];
+        _sync.Set(new SyncStatus(SyncState.Synced, false, null, SyncErrorKind.None, 2));
+
+        var items = _viewModel.Unsynced;
+
+        await items[0].RetryCommand.ExecuteAsync(null);
+        await items[1].DiscardCommand.ExecuteAsync(null);
+
+        Assert.Equal([rejection], _sync.Retried);
+        Assert.Equal(["note"], _sync.DiscardedByUser.Select(item => item.Field));
+        Assert.False(_viewModel.HasUnsynced);
     }
 }
 
@@ -124,7 +154,13 @@ internal sealed class FakeSyncService : ISyncService
 
     public event EventHandler? StatusChanged;
 
-    public event EventHandler<IReadOnlyList<SyncRejection>>? Rejected;
+    public event EventHandler<IReadOnlyList<SyncRejection>>? Discarded;
+
+    public List<SyncRejection> Unsynced { get; set; } = [];
+
+    public List<SyncRejection> Retried { get; } = [];
+
+    public List<SyncRejection> DiscardedByUser { get; } = [];
 
     public void Set(SyncStatus status)
     {
@@ -132,7 +168,25 @@ internal sealed class FakeSyncService : ISyncService
         StatusChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void Reject(SyncRejection rejection) => Rejected?.Invoke(this, [rejection]);
+    public void Discard(SyncRejection rejection) => Discarded?.Invoke(this, [rejection]);
+
+
+    public Task<IReadOnlyList<SyncRejection>> GetUnsyncedAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<SyncRejection>>(Unsynced.ToList());
+
+    public Task RetryAsync(SyncRejection rejection, CancellationToken cancellationToken)
+    {
+        Retried.Add(rejection);
+        Unsynced.Remove(rejection);
+        return Task.CompletedTask;
+    }
+
+    public Task DiscardAsync(SyncRejection rejection, CancellationToken cancellationToken)
+    {
+        DiscardedByUser.Add(rejection);
+        Unsynced.Remove(rejection);
+        return Task.CompletedTask;
+    }
 
     public Task SyncNowAsync(CancellationToken cancellationToken)
     {

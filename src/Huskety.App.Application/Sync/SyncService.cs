@@ -35,7 +35,7 @@ internal sealed partial class SyncService : ISyncService, IDisposable
 
     public event EventHandler? StatusChanged;
 
-    public event EventHandler<IReadOnlyList<SyncRejection>>? Rejected;
+    public event EventHandler<IReadOnlyList<SyncRejection>>? Discarded;
 
     public SyncStatus Status => _status;
 
@@ -69,17 +69,39 @@ internal sealed partial class SyncService : ISyncService, IDisposable
 
     public async Task RefreshStatusAsync(CancellationToken cancellationToken)
     {
-        if (_status.IsSyncing || _status.State == SyncState.Error)
+        if (_status.IsSyncing)
         {
             return;
         }
 
-        var pending = await _store.CountPendingAsync(cancellationToken) > 0;
-        var state = pending ? SyncState.Pending : SyncState.Synced;
-        if (state != _status.State)
+        var unsynced = (await _store.GetRejectedAsync(cancellationToken)).Count;
+        var state = _status.State;
+        if (state != SyncState.Error)
         {
-            Update(_status with { State = state });
+            state = await _store.CountPendingAsync(cancellationToken) > 0 ? SyncState.Pending : SyncState.Synced;
         }
+
+        if (state != _status.State || unsynced != _status.Unsynced)
+        {
+            Update(_status with { State = state, Unsynced = unsynced });
+        }
+    }
+
+    public async Task<IReadOnlyList<SyncRejection>> GetUnsyncedAsync(CancellationToken cancellationToken) =>
+        await _store.GetRejectedAsync(cancellationToken);
+
+    public async Task RetryAsync(SyncRejection rejection, CancellationToken cancellationToken)
+    {
+        await _store.RetryAsync(rejection, cancellationToken);
+        await RefreshStatusAsync(cancellationToken);
+        await SyncNowAsync(cancellationToken);
+    }
+
+    public async Task DiscardAsync(SyncRejection rejection, CancellationToken cancellationToken)
+    {
+        await _store.DiscardAsync(rejection, cancellationToken);
+        await RefreshStatusAsync(cancellationToken);
+        await SyncNowAsync(cancellationToken);
     }
 
     public void Dispose()

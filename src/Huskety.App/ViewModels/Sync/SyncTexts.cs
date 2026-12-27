@@ -65,7 +65,7 @@ internal static class SyncTexts
     public static string Reason(string reason) => reason switch
     {
         "invalidValue" or "unknownField" or "unknownKind" => Strings.SyncReasonInvalid,
-        "unknownReference" or "notDeleted" => Strings.SyncReasonGone,
+        "unknownReference" or "notDeleted" or "purged" or "unknown" => Strings.SyncReasonGone,
         _ => Strings.SyncReasonOther,
     };
 

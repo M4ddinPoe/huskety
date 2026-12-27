@@ -541,10 +541,28 @@
     <value>Sync now</value>
   </data>
   <data name="SyncRejectedTitle" xml:space="preserve">
-    <value>A change was not accepted</value>
+    <value>A change was reset</value>
   </data>
   <data name="SyncRejectedDetail" xml:space="preserve">
-    <value>A change to “{0}” could not be saved and was reset. Reason: {1}</value>
+    <value>A change to “{0}” can no longer be saved and was reset to the server's version. Reason: {1}</value>
+  </data>
+  <data name="SyncUnsyncedTitle" xml:space="preserve">
+    <value>Not synced</value>
+  </data>
+  <data name="SyncUnsyncedHint" xml:space="preserve">
+    <value>The server did not accept these changes. They stay on this device until you send them again or discard them.</value>
+  </data>
+  <data name="SyncUnsyncedItem" xml:space="preserve">
+    <value>“{0}”: {1}</value>
+  </data>
+  <data name="SyncRetry" xml:space="preserve">
+    <value>Send again</value>
+  </data>
+  <data name="SyncDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="SyncActionFailed" xml:space="preserve">
+    <value>The action failed. Please try again.</value>
   </data>
   <data name="SyncRejectedMore" xml:space="preserve">
     <value>{0} more changes were reset as well.</value>

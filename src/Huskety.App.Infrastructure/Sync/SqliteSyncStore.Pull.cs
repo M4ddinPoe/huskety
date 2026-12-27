@@ -58,7 +58,8 @@ internal sealed partial class SqliteSyncStore
         ExecuteAsync(
             connection,
             transaction,
-            $"DELETE FROM {table} WHERE Id <> @Keep AND Id NOT IN (SELECT EntityId FROM sync_pending WHERE Kind = @Kind)",
+            $"DELETE FROM {table} WHERE Id <> @Keep AND Id NOT IN (SELECT EntityId FROM sync_pending WHERE Kind = @Kind)"
+            + " AND Id NOT IN (SELECT EntityId FROM sync_rejected WHERE Kind = @Kind AND Discarded = 0)",
             cancellationToken,
             ("@Keep", keep ?? string.Empty),
             ("@Kind", kind));

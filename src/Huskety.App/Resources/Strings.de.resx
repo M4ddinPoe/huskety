@@ -541,10 +541,28 @@
     <value>Jetzt abgleichen</value>
   </data>
   <data name="SyncRejectedTitle" xml:space="preserve">
-    <value>Eine Änderung wurde nicht angenommen</value>
+    <value>Eine Änderung wurde zurückgesetzt</value>
   </data>
   <data name="SyncRejectedDetail" xml:space="preserve">
-    <value>Eine Änderung an „{0}“ konnte nicht gespeichert werden und wurde zurückgesetzt. Grund: {1}</value>
+    <value>Eine Änderung an „{0}“ kann nicht mehr gespeichert werden und wurde auf den Stand des Servers zurückgesetzt. Grund: {1}</value>
+  </data>
+  <data name="SyncUnsyncedTitle" xml:space="preserve">
+    <value>Nicht abgeglichen</value>
+  </data>
+  <data name="SyncUnsyncedHint" xml:space="preserve">
+    <value>Der Server hat diese Änderungen nicht angenommen. Sie bleiben auf diesem Gerät, bis du sie erneut sendest oder verwirfst.</value>
+  </data>
+  <data name="SyncUnsyncedItem" xml:space="preserve">
+    <value>„{0}“: {1}</value>
+  </data>
+  <data name="SyncRetry" xml:space="preserve">
+    <value>Erneut senden</value>
+  </data>
+  <data name="SyncDiscard" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="SyncActionFailed" xml:space="preserve">
+    <value>Die Aktion ist fehlgeschlagen. Bitte versuche es erneut.</value>
   </data>
   <data name="SyncRejectedMore" xml:space="preserve">
     <value>{0} weitere Änderungen wurden ebenfalls zurückgesetzt.</value>

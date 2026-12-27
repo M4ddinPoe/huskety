@@ -76,7 +76,7 @@ public sealed class SyncQueueTests : IDisposable
     }
 
     [Fact]
-    public async Task AcknowledgeAsync_Abgelehnt_LiefertAblehnungUndLeertDieWarteschlange()
+    public async Task AcknowledgeAsync_Abgelehnt_LiefertAblehnungMerktSieDauerhaftUndLeertDieWarteschlange()
     {
         await _sync.Tasks.SaveAsync(NewTask(), _sync.Token);
         var sent = await _sync.Store.PrepareBatchAsync(500, _sync.Token);
@@ -87,6 +87,7 @@ public sealed class SyncQueueTests : IDisposable
         Assert.Equal(9, rejections.Count);
         Assert.All(rejections, rejection => Assert.Equal("invalidValue", rejection.Reason));
         Assert.Equal(0, await _sync.Store.CountPendingAsync(_sync.Token));
+        Assert.Equal(9, (await _sync.Store.GetRejectedAsync(_sync.Token)).Count);
     }
 
     [Fact]
