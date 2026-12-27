@@ -85,6 +85,8 @@ public sealed class MainViewModelDetailsTests
         main.Today.OpenCommand.Execute(main.Today.Items[0]);
         await WaitUntilAsync(() => main.ShowTaskDetails && main.Today.Items.Count == 1 && main.Today.Items[0].IsSelected);
 
+        await main.Today.ReloadAsync();
+
         Assert.True(main.ShowToday);
         Assert.Null(main.Lists.Selected);
         Assert.Equal("Milch", main.Tasks.Selected?.Title);
