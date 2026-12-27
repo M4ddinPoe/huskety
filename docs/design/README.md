@@ -128,7 +128,7 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `syncIndicator`: Knopf 44 × 44 im `appBanner` links vom Zahnrad, nur mit angemeldetem Konto.
   Lucide-Symbole in 20: `cloud-check` (abgeglichen, `OnDarkSecondary`), `cloud-upload` (ausstehend, `Accent`),
   `cloud-alert` (Fehler, `Danger` des dunklen Themas `#FF8A80`, auf `Banner` lesbar). Keine Animation.
-  `aria-label` nennt den Zustand. Antippen zeigt letzte Abgleichzeit und gegebenenfalls den Fehler.
+  `AutomationProperties.Name` nennt den Zustand. Antippen zeigt letzte Abgleichzeit und gegebenenfalls den Fehler.
 - `smartTile`: Kachel fuer "Heute" und "Eingang" in einer Zeile: farbiges Symbol 36 × 36 (Radius 12),
   Name, Zahl rechts.
 - Papierkorb (US-313): Eintrag unten in der Seitenleiste, am Smartphone unter der Listenuebersicht, gebaut wie

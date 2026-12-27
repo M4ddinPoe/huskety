@@ -45,7 +45,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Erinnerung als `reminderAt`, Eingang als `listId = null`, Farbe und Symbol als Schluessel.
 - **Nur lokal:** `Repeat` (vorgesehen, nicht gebaut), `CompletedExpanded` (Zustand je Geraet) und Eintraege,
   die es nur in der App gibt (z. B. Schritte, Listenmitglieder). Sie werden nicht gesendet.
-- **Zusaetzlich abgeglichen:** `sortMode` der Liste (`manual` oder `due`), als Feld in Server und API.
+- **Zusaetzlich abgeglichen:** `sortMode` der Liste (`manual` oder `due`), als Feld in Server und API
+  (siehe Tabelle "Felder der API").
 - **Aufzeichnung in der App:** Tabelle ausstehender Aenderungen, geschrieben in derselben SQLite-Transaktion
   wie die Datenaenderung. Mehrere Aenderungen desselben Feldes vor dem Senden duerfen zur neuesten
   zusammengefasst werden. Die Geraete-ID ist eine UUIDv7, einmal erzeugt und in den Einstellungen gespeichert.
@@ -63,13 +64,20 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   werden, mit Hinweis. Ein Paket wird nie als Ganzes abgelehnt.
 - **Fortlaufende Nummer:** Jede gespeicherte Aenderung erhaelt sie, egal ob aus Sync oder REST-API.
 - **Papierkorb auf dem Server:** Geloeschte Eintraege werden 30 Tage nach dem Loeschen endgueltig entfernt
-  (taeglicher Job). "Papierkorb leeren" in der App sendet das Feld `purged = true`, der Server entfernt den
-  Eintrag dann sofort. Danach werden alle weiteren Aenderungen fuer diese ID ignoriert.
-- **Loeschmarkierungen:** Nach dem endgueltigen Entfernen bleibt eine Markierung (ID, Art, Nummer) 90 Tage.
-  Beim Aufraeumen merkt sich der Server je Nutzer die hoechste entfernte Nummer.
-- **Vollstaendiger Stand:** Liegt der Cursor unter dieser Nummer, antwortet Pull mit `reset: true`. Die App
-  verwirft ihren Bestand (die Warteschlange bleibt) und holt ab Cursor 0 alles neu, jedes Feld mit Zeitstempel.
+  (taeglicher Job). "Papierkorb leeren" in der App sendet das Sync-Kommando `purged = true`. Es ist kein
+  Feld der API und kein Feld des Datenmodells, sondern nur ein Befehl im Abgleich (Ausnahme zu "Namen wie in
+  der API"). Der Server entfernt den Eintrag dann sofort. Danach werden alle weiteren Aenderungen fuer diese
+  ID ignoriert.
+- **Aufbewahrung:** Der Server haelt Aenderungsdatensaetze fuer Pull und Loeschmarkierungen (ID, Art, Nummer)
+  je 90 Tage. Beim Aufraeumen merkt er sich je Nutzer die hoechste entfernte Nummer, egal ob Aenderung oder
+  Markierung.
+- **Vollstaendiger Stand:** Liegt der Cursor unter dieser Nummer, antwortet Pull mit `reset: true`. Das gilt
+  auch ohne Loeschungen: Ein Geraet, das laenger als 90 Tage offline war, bekommt immer den vollstaendigen
+  Stand. Die App verwirft ihren Bestand (die Warteschlange bleibt) und holt ab Cursor 0 alles neu, jedes
+  Feld mit Zeitstempel.
 - **Pull-Antwort:** `{ "changes": [...], "nextCursor": 123, "hasMore": false, "reset": false }`.
+  Dieser numerische Cursor (die fortlaufende Nummer) gilt nur fuer den Sync-Pull. Die REST-Seiten der API
+  (Abschnitt "Regeln der API") nutzen davon unabhaengig einen opaken String-Cursor.
 - **Rechte:** Push braucht die Policy `write`, Pull reicht Lesen. Zugriffstokens duerfen abgleichen, wenn ihr Recht passt.
 
 ## API
@@ -97,10 +105,11 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 | Eintrag  | Felder                                                                                      |
 |----------|---------------------------------------------------------------------------------------------|
 | Ordner   | `id`, `name`, `sortOrder`, `createdAt`, `updatedAt`                                          |
-| Liste    | `id`, `name`, `folderId`, `color`, `icon`, `sortOrder`, `createdAt`, `updatedAt`             |
+| Liste    | `id`, `name`, `folderId`, `color`, `icon`, `sortMode`, `sortOrder`, `createdAt`, `updatedAt` |
 | Aufgabe  | `id`, `listId`, `title`, `note`, `dueDate`, `dueTime`, `reminderAt`, `completed`, `sortOrder`, `createdAt`, `updatedAt` |
 
 - `dueDate` als `YYYY-MM-DD`, `dueTime` als `HH:mm`, `reminderAt` als lokale Zeit `YYYY-MM-DDTHH:mm`.
+- `sortMode` ist `manual` (Standard) oder `due`, nicht leerbar.
 - `sortOrder` hat denselben Typ wie in der App-Domain.
 - `createdAt` und `updatedAt` sind nur lesbar. `updatedAt` ist der neueste Zeitstempel aller Felder.
 - Wiederholung, Unteraufgaben, Anhaenge und Mitglieder sind nicht Teil von Version 1.
@@ -118,7 +127,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Ein geloeschter Ordner nimmt **nichts** mit, seine Listen bekommen `folderId = null`.
 - **Filter:** `due=today` (heute faellig **und** ueberfaellig, nur offene), `due=overdue`.
   Massgeblich ist die Zeitzone des Kontos.
-- **Seiten:** Antwort `{ "items": [...], "nextCursor": "…" | null }`. Der Cursor ist opak und sortiert nach
+- **Seiten:** Gilt fuer die REST-Listen, nicht fuer den Sync-Pull (der hat den numerischen Cursor, siehe
+  "Abgleich"). Antwort `{ "items": [...], "nextCursor": "…" | null }`. Der Cursor ist opak und sortiert nach
   `id` aufsteigend. Die Reihenfolge fuer die Anzeige bestimmt der Client ueber `sortOrder`.
 - **Validierung:** 400 mit Problem-Type `validation` und `errors` je Feld, wie `ValidationProblemDetails`.
 - **Konto:** `GET` und `PATCH /api/v1/account`, in Version 1 nur mit `timeZone`.
@@ -147,11 +157,12 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Kein Refresh-Token. Die Verwaltungsseite (US-402) hat als einzige Ausnahme ein eigenes Cookie.
 - **Persoenliche Zugriffstokens:** Praefix `hky_`, nur als Hash gespeichert. Recht "Lesen" oder
   "Lesen und Schreiben". Nie Zugriff auf Verwaltung, Token-Verwaltung oder Passwortaenderung.
-- **Fehlversuche:** Hoechstens 5 je Konto in 15 Minuten, danach wachsende Wartezeit von hoechstens 15 Minuten.
-  Zusaetzlich hoechstens 20 Fehlversuche je IP-Adresse (IPv6: je /64-Netz) in 15 Minuten. Damit kann niemand
-  ein fremdes Konto durch gezielte Fehlversuche dauerhaft blockieren: Die Sperre je Konto laeuft immer von
-  selbst ab, und erfolgreiche Anmeldungen von bekannten Geraeten bleiben vom Zaehler je IP unberuehrt.
-  Hinter einem Reverse Proxy zaehlt die weitergeleitete Client-Adresse, aber nur von konfigurierten Proxys.
+- **Fehlversuche:** Hoechstens 5 je Konto **und IP-Adresse** (IPv6: je /64-Netz) in 15 Minuten, danach
+  wachsende Wartezeit von hoechstens 15 Minuten. Zusaetzlich hoechstens 20 Fehlversuche je IP-Adresse
+  in 15 Minuten ueber alle Konten. Die Sperre trifft also nur die Adresse des Angreifers, nicht das Konto
+  insgesamt: Der rechtmaessige Nutzer meldet sich von seiner Adresse weiter an. Bestehende Sitzungen sind
+  nie betroffen. Nicht verhindert wird, dass ein Angreifer mit vielen Adressen das Raten verteilt; dagegen
+  schuetzt das Mindestpasswort, nicht die Sperre. Hinter einem Reverse Proxy zaehlt die weitergeleitete Client-Adresse, aber nur von konfigurierten Proxys.
 - **Einmal-Passwoerter:** Vergibt der Server beim Anlegen eines Kontos und beim Zuruecksetzen. 16 Zeichen aus
   `ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789` (ohne `I`, `L`, `O`, `l`, `0`, `1`),
   erzeugt mit `RandomNumberGenerator`.
@@ -232,7 +243,10 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Oberflaeche:** Die HTML-Einrichtungsseite kommt mit der Verwaltungsseite in US-402.
   Bis dahin laeuft die Einrichtung ueber die API.
 - **Code:** 12 Zeichen aus `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, erzeugt mit `RandomNumberGenerator`.
-  Im Log als `XXXX-XXXX-XXXX` angezeigt. Eingabe ohne Bindestriche und ohne Unterscheidung von Gross- und
+  Er ist ein Geheimnis und die einzige begruendete Ausnahme von der Logs-Regel: Weil es bis US-402 keine
+  Oberflaeche gibt, schreibt der Server ihn als `XXXX-XXXX-XXXX` einmal beim Start auf die Konsole (stdout),
+  nur solange kein Admin existiert. Er gelangt in keinen anderen Log-Kanal und wird nie gespeichert (nur im
+  Speicher). Eingabe ohne Bindestriche und ohne Unterscheidung von Gross- und
   Kleinschreibung erlaubt. Vergleich mit `CryptographicOperations.FixedTimeEquals`.
 - **Fehlversuche:** Nach 5 falschen Codes ist die Einrichtung bis zum naechsten Neustart gesperrt.
   Der Neustart erzeugt einen neuen Code.
