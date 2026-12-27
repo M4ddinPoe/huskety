@@ -44,10 +44,4 @@ public sealed class DueDateTests
 
         Assert.False(task.IsOverdue(new DateTime(2026, 3, 1)));
     }
-
-    [Fact]
-    public void Before_NegativeMinuten_WirdAbgewiesen()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => ReminderTrigger.Before(-1));
-    }
 }

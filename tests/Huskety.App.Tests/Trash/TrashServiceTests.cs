@@ -151,9 +151,7 @@ public sealed class TrashServiceTests
 
         var stored = await fixture.Tasks.FindAsync(task.Id, _ct);
         Assert.True(stored!.IsPurged);
-        var note = Assert.Single(await fixture.Notes.ListByTaskAsync(task.Id, _ct));
-        Assert.Equal(string.Empty, note.Text.Value);
-        Assert.True(note.Deleted.Value);
+        Assert.Equal(string.Empty, stored.Note.Value);
         Assert.Empty((await fixture.Trash.GetTrashAsync(_ct)).Tasks);
     }
 

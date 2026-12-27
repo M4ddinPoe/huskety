@@ -4,12 +4,11 @@ using Huskety.Domain.Todos;
 namespace Huskety.App.Application.Trash;
 
 /// <summary>
-/// Loescht endgueltig: Titel, Notizen und Schritte werden geleert, die Datensaetze bleiben als Loeschmarkierung
-/// bestehen, damit andere Geraete das Loeschen erfahren. Laeuft immer unter der Schreibsperre des Aufrufers.
-/// Notizen, Schritte und Erinnerungen werden je Aufgabe abgefragt, nie als ganze Tabelle geladen.
+/// Loescht endgueltig: Titel, Notiz und Erinnerung der Aufgabe sowie ihre Schritte werden geleert, die Datensaetze
+/// bleiben als Loeschmarkierung bestehen, damit andere Geraete das Loeschen erfahren. Laeuft immer unter der
+/// Schreibsperre des Aufrufers. Schritte werden je Aufgabe abgefragt, nie als ganze Tabelle geladen.
 /// </summary>
-internal sealed class TrashPurger(
-    ITaskRepository tasks, ITodoListRepository lists, INoteRepository notes, IStepRepository steps, IReminderRepository reminders, TimeProvider time)
+internal sealed class TrashPurger(ITaskRepository tasks, ITodoListRepository lists, IStepRepository steps, TimeProvider time)
 {
     public async Task PurgeTasksAsync(IReadOnlyList<TodoTask> victims, CancellationToken cancellationToken)
     {
@@ -19,9 +18,7 @@ internal sealed class TrashPurger(
         }
 
         var now = time.GetUtcNow();
-        await PurgeNotesAsync(victims, now, cancellationToken);
         await PurgeStepsAsync(victims, now, cancellationToken);
-        await PurgeRemindersAsync(victims, now, cancellationToken);
         await tasks.SaveAllAsync(victims.Select(task => PurgeTask(task, now)).ToList(), cancellationToken);
     }
 
@@ -54,17 +51,6 @@ internal sealed class TrashPurger(
     private static TodoTask PurgeTask(TodoTask task, DateTimeOffset now) =>
         (task.Deleted.Value ? task : task.MarkDeleted(now)).Purge(now);
 
-    private async Task PurgeNotesAsync(IReadOnlyList<TodoTask> victims, DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        var purged = new List<Note>();
-        foreach (var task in victims)
-        {
-            purged.AddRange((await notes.ListByTaskAsync(task.Id, cancellationToken)).Select(note => note.Purge(now)));
-        }
-
-        await notes.SaveAllAsync(purged, cancellationToken);
-    }
-
     private async Task PurgeStepsAsync(IReadOnlyList<TodoTask> victims, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var purged = new List<TaskStep>();
@@ -74,17 +60,5 @@ internal sealed class TrashPurger(
         }
 
         await steps.SaveAllAsync(purged, cancellationToken);
-    }
-
-    private async Task PurgeRemindersAsync(IReadOnlyList<TodoTask> victims, DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        var deleted = new List<Reminder>();
-        foreach (var task in victims)
-        {
-            var open = (await reminders.ListByTaskAsync(task.Id, cancellationToken)).Where(reminder => !reminder.Deleted.Value);
-            deleted.AddRange(open.Select(reminder => reminder.MarkDeleted(now)));
-        }
-
-        await reminders.SaveAllAsync(deleted, cancellationToken);
     }
 }

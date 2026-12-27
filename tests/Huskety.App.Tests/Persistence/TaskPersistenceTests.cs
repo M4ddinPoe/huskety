@@ -24,12 +24,50 @@ public sealed class TaskPersistenceTests : IDisposable
         var repeat = new Recurrence(2, RecurrenceUnit.Week, 0b0101010, due.AddYears(1));
         var task = TodoTask.Create(Guid.NewGuid(), "Milch", 7, _clock)
             .SetDue(new DateOnly(2026, 3, 14), new TimeOnly(9, 0), _clock.GetUtcNow().AddMinutes(1))
-            .SetRepeat(repeat, _clock.GetUtcNow().AddMinutes(2));
+            .SetRepeat(repeat, _clock.GetUtcNow().AddMinutes(2))
+            .SetNote("**Bio** kaufen", _clock.GetUtcNow().AddMinutes(3))
+            .SetReminder(new DateTime(2026, 3, 14, 8, 45, 0), _clock.GetUtcNow().AddMinutes(4));
 
         await repository.SaveAsync(task, CancellationToken.None);
         var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
 
         Assert.Equal(task, loaded);
+    }
+
+    [Fact]
+    public async Task SaveAsync_NotizUndErinnerungEntfernt_WirdAlsLeerGelesen()
+    {
+        var repository = await OpenRepositoryAsync();
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock)
+            .SetNote("Text", _clock.GetUtcNow().AddMinutes(1))
+            .SetReminder(new DateTime(2026, 3, 14, 8, 45, 0), _clock.GetUtcNow().AddMinutes(1))
+            .SetNote(string.Empty, _clock.GetUtcNow().AddMinutes(2))
+            .SetReminder(null, _clock.GetUtcNow().AddMinutes(2));
+
+        await repository.SaveAsync(task, CancellationToken.None);
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(string.Empty, loaded.Note.Value);
+        Assert.Null(loaded.ReminderAt.Value);
+        Assert.Equal(_clock.GetUtcNow().AddMinutes(2), loaded.Note.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task SaveAsync_GeraeteIdJeFeld_BleibtErhaltenUndLeerBedeutetDiesesGeraet()
+    {
+        var repository = await OpenRepositoryAsync();
+        var device = Guid.NewGuid();
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock);
+        task = task with { Title = new("Fremd", _clock.GetUtcNow().AddMinutes(1), device), Note = new("Text", _clock.GetUtcNow(), device) };
+
+        await repository.SaveAsync(task, CancellationToken.None);
+        var loaded = await repository.FindAsync(task.Id, CancellationToken.None);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(device, loaded.Title.DeviceId);
+        Assert.Equal(device, loaded.Note.DeviceId);
+        Assert.Equal(Guid.Empty, loaded.Completed.DeviceId);
     }
 
     [Fact]

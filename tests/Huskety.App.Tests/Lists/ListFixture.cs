@@ -22,16 +22,14 @@ internal sealed class ListFixture : IDisposable
         Lists = new SqliteTodoListRepository(_database.Connections);
         Tasks = new SqliteTaskRepository(_database.Connections);
         Service = new ListService(Lists, Tasks, _gate, Clock);
-        Notes = new SqliteNoteRepository(_database.Connections);
-        Reminders = new SqliteReminderRepository(_database.Connections);
-        TaskService = new TaskService(Tasks, Lists, Notes, Reminders, _gate, Clock);
-        NoteService = new NoteService(Notes, Tasks, _gate, Clock);
-        ReminderService = new ReminderService(Reminders, Tasks, _gate, Clock);
+        TaskService = new TaskService(Tasks, Lists, _gate, Clock);
+        NoteService = new NoteService(Tasks, _gate, Clock);
+        ReminderService = new ReminderService(Tasks, _gate, Clock);
         FolderRepository = new SqliteFolderRepository(_database.Connections);
         Folders = new FolderService(FolderRepository, Lists, Clock);
         Steps = new SqliteStepRepository(_database.Connections);
         Trash = new TrashService(
-            Tasks, Lists, FolderRepository, new TrashPurger(Tasks, Lists, Notes, Steps, Reminders, Clock), _gate, Clock);
+            Tasks, Lists, FolderRepository, new TrashPurger(Tasks, Lists, Steps, Clock), _gate, Clock);
     }
 
     public SqliteStepRepository Steps { get; }
@@ -48,11 +46,7 @@ internal sealed class ListFixture : IDisposable
 
     public TaskService TaskService { get; }
 
-    public SqliteNoteRepository Notes { get; }
-
     public NoteService NoteService { get; }
-
-    public SqliteReminderRepository Reminders { get; }
 
     public ReminderService ReminderService { get; }
 

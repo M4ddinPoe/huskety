@@ -20,7 +20,7 @@ public sealed class MainViewModelDetailsTests
         var lists = new ListsViewModel(fixture.Service, fixture.Folders);
         await lists.LoadCommand.ExecuteAsync(null);
         var tasks = new TasksViewModel(fixture.TaskService, fixture.NoteService, fixture.ReminderService, clock: fixture.Clock);
-        var service = new TodayService(fixture.Tasks, fixture.Lists, fixture.Notes, fixture.Clock);
+        var service = new TodayService(fixture.Tasks, fixture.Lists, fixture.Clock);
         var today = new TodayViewModel(service, fixture.TaskService, fixture.Clock);
         await today.ReloadAsync();
         return new MainViewModel(lists, tasks, today);
