@@ -53,8 +53,14 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   `value` (JSON-Wert), `changedAt`, `deviceId`.
 - **Anlegen:** Eine Aenderung fuer eine unbekannte ID legt den Eintrag an. Pflichtfelder werden beim Abgleich
   nicht erzwungen, weil Felder einzeln und in mehreren Paketen ankommen koennen. Grenzwerte gelten trotzdem.
-- **Antwort auf Push:** Je Aenderung `accepted` oder `rejected` mit Grund. Abgelehnte Aenderungen verlassen die
-  Warteschlange, die App zeigt einmal einen Sync-Fehler. Ein Paket wird nie als Ganzes abgelehnt.
+  Fehlt einem Eintrag ein Pflichtfeld, setzt der Server beim Anlegen den Standardwert (`title` = leer,
+  `completed` = false, `sortOrder` = 0), damit er nie in einem Zustand ist, den die REST-API nicht zulaesst.
+  Ein spaeteres `null` fuer ein nicht leerbares Feld wird wie in der REST-API abgelehnt (`rejected`, Grund `validation`).
+- **Antwort auf Push:** Je Aenderung `accepted` oder `rejected` mit Grund. Abgelehnte Aenderungen werden nicht
+  verworfen: Die App behaelt sie in einer Liste "Nicht abgeglichen" samt Grund und zeigt dauerhaft einen Hinweis.
+  Der Nutzer kann jede erneut senden oder bewusst verwerfen. Beim Verwerfen holt die App den Serverstand des
+  Feldes. Nur endgueltige Gruende (z. B. Eintrag bereits endgueltig entfernt) duerfen automatisch verworfen
+  werden, mit Hinweis. Ein Paket wird nie als Ganzes abgelehnt.
 - **Fortlaufende Nummer:** Jede gespeicherte Aenderung erhaelt sie, egal ob aus Sync oder REST-API.
 - **Papierkorb auf dem Server:** Geloeschte Eintraege werden 30 Tage nach dem Loeschen endgueltig entfernt
   (taeglicher Job). "Papierkorb leeren" in der App sendet das Feld `purged = true`, der Server entfernt den
@@ -141,7 +147,11 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Kein Refresh-Token. Die Verwaltungsseite (US-402) hat als einzige Ausnahme ein eigenes Cookie.
 - **Persoenliche Zugriffstokens:** Praefix `hky_`, nur als Hash gespeichert. Recht "Lesen" oder
   "Lesen und Schreiben". Nie Zugriff auf Verwaltung, Token-Verwaltung oder Passwortaenderung.
-- **Fehlversuche:** Hoechstens 5 je Konto in 15 Minuten, danach wachsende Wartezeit.
+- **Fehlversuche:** Hoechstens 5 je Konto in 15 Minuten, danach wachsende Wartezeit von hoechstens 15 Minuten.
+  Zusaetzlich hoechstens 20 Fehlversuche je IP-Adresse (IPv6: je /64-Netz) in 15 Minuten. Damit kann niemand
+  ein fremdes Konto durch gezielte Fehlversuche dauerhaft blockieren: Die Sperre je Konto laeuft immer von
+  selbst ab, und erfolgreiche Anmeldungen von bekannten Geraeten bleiben vom Zaehler je IP unberuehrt.
+  Hinter einem Reverse Proxy zaehlt die weitergeleitete Client-Adresse, aber nur von konfigurierten Proxys.
 - **Einmal-Passwoerter:** Vergibt der Server beim Anlegen eines Kontos und beim Zuruecksetzen. 16 Zeichen aus
   `ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789` (ohne `I`, `L`, `O`, `l`, `0`, `1`),
   erzeugt mit `RandomNumberGenerator`.
@@ -172,8 +182,9 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **`GET /api/v1/info`:** Ohne Anmeldung. Liefert nur `serverVersion`, `minAppVersion` und `apiVersion`.
 - **Serveradresse in der App:** HTTPS immer. HTTP nur nach Bestaetigung und nur, wenn die Adresse nach der
   Namensaufloesung privat ist: `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,
-  `169.254.0.0/16`, `100.64.0.0/10`, `::1`, `fc00::/7`, `fe80::/10`. Das schliesst `localhost` und
-  `.local`-Namen ein, wenn sie auf solche Adressen zeigen.
+  `100.64.0.0/10`, `::1`, `fc00::/7`. Das schliesst `localhost` und `.local`-Namen ein, wenn sie auf solche
+  Adressen zeigen. Link-Local (`169.254.0.0/16`, `fe80::/10`) ist ausgenommen, weil dort Cloud-Metadatendienste
+  (z. B. `169.254.169.254`) liegen und Klartext-HTTP Tokens offenlegen koennte.
 
 ## Konfiguration
 
