@@ -33,7 +33,7 @@ public sealed class TaskDateRecognitionTests
         var saved = Assert.Single(await fixture.TaskService.GetTasksAsync(listId, _none));
         Assert.Equal(new DateOnly(2026, 3, 2), saved.DueDate);
         Assert.Equal(new TimeOnly(9, 0), saved.DueTime);
-        Assert.Equal(ReminderDto.Before(0), await fixture.ReminderService.GetAsync(saved.Id, _none));
+        Assert.Equal(ReminderDto.At(new DateOnly(2026, 3, 2), new TimeOnly(9, 0)), await fixture.ReminderService.GetAsync(saved.Id, _none));
     }
 
     [Fact]

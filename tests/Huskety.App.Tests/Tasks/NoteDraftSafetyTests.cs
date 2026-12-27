@@ -9,39 +9,6 @@ public sealed class NoteDraftSafetyTests
     private static readonly CancellationToken _none = CancellationToken.None;
 
     [Fact]
-    public async Task SaveAsync_ZweiAktiveNotizenUndLeer_LoeschtAlle()
-    {
-        using var fixture = await ListFixture.CreateAsync();
-        var list = await fixture.Service.CreateAsync("Liste", _none);
-        var task = await fixture.TaskService.AddAsync(list.Id, "Aufgabe", _none);
-        await fixture.Notes.SaveAsync(Huskety.Domain.Todos.Note.Create(task.Id, "eins", fixture.Clock), _none);
-        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
-        await fixture.Notes.SaveAsync(Huskety.Domain.Todos.Note.Create(task.Id, "zwei", fixture.Clock), _none);
-
-        var hasNote = await fixture.NoteService.SaveAsync(task.Id, " ", _none);
-
-        Assert.False(hasNote);
-        Assert.Equal(string.Empty, await fixture.NoteService.GetAsync(task.Id, _none));
-        Assert.All(await fixture.Notes.ListByTaskAsync(task.Id, _none), note => Assert.True(note.Deleted.Value));
-    }
-
-    [Fact]
-    public async Task SaveAsync_ZweiAktiveNotizenUndText_BehaeltNurEineAktiv()
-    {
-        using var fixture = await ListFixture.CreateAsync();
-        var list = await fixture.Service.CreateAsync("Liste", _none);
-        var task = await fixture.TaskService.AddAsync(list.Id, "Aufgabe", _none);
-        await fixture.Notes.SaveAsync(Huskety.Domain.Todos.Note.Create(task.Id, "eins", fixture.Clock), _none);
-        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
-        await fixture.Notes.SaveAsync(Huskety.Domain.Todos.Note.Create(task.Id, "zwei", fixture.Clock), _none);
-
-        await fixture.NoteService.SaveAsync(task.Id, "neu", _none);
-
-        var active = (await fixture.Notes.ListByTaskAsync(task.Id, _none)).Where(note => !note.Deleted.Value).ToList();
-        Assert.Equal("neu", Assert.Single(active).Text.Value);
-    }
-
-    [Fact]
     public async Task ToggleOpenCommand_TextAendertSichBeimSpeichern_SpeichertNeuerenStandVorDemZuklappen()
     {
         var service = new GatedNoteService();

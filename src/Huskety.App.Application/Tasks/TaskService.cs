@@ -3,8 +3,7 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Application.Tasks;
 
-internal sealed partial class TaskService(
-    ITaskRepository tasks, ITodoListRepository lists, INoteRepository notes, IReminderRepository reminders, WriteGate gate, TimeProvider time)
+internal sealed partial class TaskService(ITaskRepository tasks, ITodoListRepository lists, WriteGate gate, TimeProvider time)
     : ITaskService
 {
     private const long _sortStep = 1000;
@@ -12,8 +11,7 @@ internal sealed partial class TaskService(
     public async Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken)
     {
         var ordered = await OrderedAsync(listId, cancellationToken);
-        var withNote = await notes.ListTaskIdsWithNoteAsync(listId, cancellationToken);
-        return ordered.Select(task => ToDto(task, withNote.Contains(task.Id))).ToList();
+        return ordered.Select(ToDto).ToList();
     }
 
     /// <summary>Pruefen der Liste und Speichern laufen unter der gemeinsamen Sperre, damit keine Aufgabe in einer parallel geloeschten Liste entsteht.</summary>
@@ -26,7 +24,7 @@ internal sealed partial class TaskService(
             var max = await tasks.GetMaxSortOrderAsync(listId, cancellationToken);
             var task = TodoTask.Create(listId, name, max is { } last ? last + _sortStep : 0, time);
             await tasks.SaveAsync(task, cancellationToken);
-            return ToDto(task, false);
+            return ToDto(task);
         }, cancellationToken);
     }
 
@@ -52,34 +50,14 @@ internal sealed partial class TaskService(
         var due = new DueDto(null, null, false);
         await UpdateAsync(
             id,
-            async task =>
+            task =>
             {
                 var changed = task.SetDue(day, clock, time.GetUtcNow());
                 due = ToDue(changed);
-                if (day is null)
-                {
-                    await RemoveRelativeRemindersAsync(id, cancellationToken);
-                }
-
                 return changed;
             },
             cancellationToken);
         return due;
-    }
-
-    /// <summary>Eine Erinnerung vor der Faelligkeit braucht einen Faelligkeitstag; faellt er weg, faellt sie mit weg. Feste Erinnerungen bleiben.</summary>
-    private async Task RemoveRelativeRemindersAsync(Guid taskId, CancellationToken cancellationToken)
-    {
-        var now = time.GetUtcNow();
-        var all = await reminders.ListByTaskAsync(taskId, cancellationToken);
-        var relative = all
-            .Where(reminder => !reminder.Deleted.Value && reminder.Trigger.Value.MinutesBefore is not null)
-            .Select(reminder => reminder.MarkDeleted(now))
-            .ToList();
-        if (relative.Count > 0)
-        {
-            await reminders.SaveAllAsync(relative, cancellationToken);
-        }
     }
 
     /// <summary>Haengt die Aufgabe ans Ende der Zielliste (auch vom und zum Eingang).</summary>
@@ -103,15 +81,12 @@ internal sealed partial class TaskService(
     /// Lesen, Pruefen der Liste, Aendern und Speichern laufen unter der gemeinsamen Sperre, damit parallele Aenderungen
     /// und das Loeschen der Liste einander nicht mit veraltetem Stand ueberschreiben.
     /// </summary>
-    private Task UpdateAsync(Guid id, Func<TodoTask, TodoTask?> change, CancellationToken cancellationToken) =>
-        UpdateAsync(id, task => Task.FromResult(change(task)), cancellationToken);
-
-    private async Task UpdateAsync(Guid id, Func<TodoTask, Task<TodoTask?>> change, CancellationToken cancellationToken) =>
+    private async Task UpdateAsync(Guid id, Func<TodoTask, TodoTask?> change, CancellationToken cancellationToken) =>
         await gate.RunAsync(async () =>
         {
             var task = await RequireAsync(id, cancellationToken);
             await RequireListAsync(task.ListId.Value, cancellationToken);
-            var changed = await change(task);
+            var changed = change(task);
             if (changed is not null)
             {
                 await tasks.SaveAsync(changed, cancellationToken);
@@ -120,11 +95,11 @@ internal sealed partial class TaskService(
             return true;
         }, cancellationToken);
 
-    private TaskDto ToDto(TodoTask task, bool hasNote) => new(
+    private TaskDto ToDto(TodoTask task) => new(
         task.Id,
         task.Title.Value,
         task.Completed.Value,
-        hasNote,
+        task.HasNote,
         task.DueDate.Value,
         task.DueTime.Value,
         task.IsOverdue(time.GetLocalNow().DateTime),

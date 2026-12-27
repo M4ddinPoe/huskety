@@ -15,7 +15,7 @@ public sealed class TodayServiceTests
         return task.Id;
     }
 
-    private static TodayService Create(ListFixture fixture) => new(fixture.Tasks, fixture.Lists, fixture.Notes, fixture.Clock);
+    private static TodayService Create(ListFixture fixture) => new(fixture.Tasks, fixture.Lists, fixture.Clock);
 
     [Fact]
     public async Task GetTodayAsync_FaelligkeitenAusMehrerenListen_ZeigtHeuteUndUeberfaelligeMitListenname()

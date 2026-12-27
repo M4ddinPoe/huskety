@@ -34,13 +34,23 @@ internal sealed class SqliteRow(SqliteDataReader reader)
             ? null
             : TimeOnly.ParseExact(String(name), "HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>Wanduhrzeit ohne Zeitzone (Text "yyyy-MM-ddTHH:mm:ss").</summary>
+    public DateTime? NullableMoment(string name) =>
+        reader.IsDBNull(reader.GetOrdinal(name))
+            ? null
+            : DateTime.ParseExact(String(name), "yyyy-MM-dd'T'HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+
     public int? NullableInt(string name) =>
         reader.IsDBNull(reader.GetOrdinal(name)) ? null : Int(name);
 
     public TEnum Enum<TEnum>(string name)
         where TEnum : struct, Enum => (TEnum)System.Enum.ToObject(typeof(TEnum), Long(name));
 
-    /// <summary>Liest Wert (<c>name</c>) und Aenderungszeitpunkt (<c>nameUpdatedAt</c>) zusammen.</summary>
-    public Stamped<T> Stamped<T>(string name, Func<string, T> read) =>
+    /// <summary>Liest Wert (<c>name</c>) und Aenderungszeitpunkt (<c>nameUpdatedAt</c>) zusammen; fuer Felder, die nur lokal bleiben.</summary>
+    public Stamped<T> StampedLocal<T>(string name, Func<string, T> read) =>
         new(read(name), Time(name + "UpdatedAt"));
+
+    /// <summary>Liest zusaetzlich die Geraete-ID (<c>nameDeviceId</c>); NULL bedeutet dieses Geraet.</summary>
+    public Stamped<T> Stamped<T>(string name, Func<string, T> read) =>
+        StampedLocal(name, read) with { DeviceId = NullableGuid(name + "DeviceId") ?? System.Guid.Empty };
 }

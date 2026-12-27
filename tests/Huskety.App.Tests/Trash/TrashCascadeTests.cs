@@ -41,7 +41,7 @@ public sealed class TrashCascadeTests
         Assert.Equal(1, purged);
         Assert.True((await fixture.Lists.FindAsync(list.Id, _ct))!.IsPurged);
         Assert.True((await fixture.Tasks.FindAsync(task.Id, _ct))!.IsPurged);
-        Assert.Equal(string.Empty, Assert.Single(await fixture.Notes.ListByTaskAsync(task.Id, _ct)).Text.Value);
+        Assert.Equal(string.Empty, (await fixture.Tasks.FindAsync(task.Id, _ct))!.Note.Value);
         var trash = await fixture.Trash.GetTrashAsync(_ct);
         Assert.Empty(trash.Lists);
         Assert.Empty(trash.Tasks);

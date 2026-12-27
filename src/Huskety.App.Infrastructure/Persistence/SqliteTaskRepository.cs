@@ -9,14 +9,16 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
 {
     private static readonly string[] _columns =
     [
-        "Id", "CreatedAt", "ListId", "ListIdUpdatedAt",
-        "Title", "TitleUpdatedAt",
-        "DueDate", "DueDateUpdatedAt",
-        "DueTime", "DueTimeUpdatedAt",
-        "Completed", "CompletedUpdatedAt",
+        "Id", "CreatedAt", "ListId", "ListIdUpdatedAt", "ListIdDeviceId",
+        "Title", "TitleUpdatedAt", "TitleDeviceId",
+        "DueDate", "DueDateUpdatedAt", "DueDateDeviceId",
+        "DueTime", "DueTimeUpdatedAt", "DueTimeDeviceId",
+        "Completed", "CompletedUpdatedAt", "CompletedDeviceId",
         "RepeatInterval", "RepeatUnit", "RepeatWeekdays", "RepeatEndsAt", "RepeatUpdatedAt",
-        "SortOrder", "SortOrderUpdatedAt",
-        "Deleted", "DeletedUpdatedAt",
+        "SortOrder", "SortOrderUpdatedAt", "SortOrderDeviceId",
+        "Deleted", "DeletedUpdatedAt", "DeletedDeviceId",
+        "Note", "NoteUpdatedAt", "NoteDeviceId",
+        "ReminderAt", "ReminderAtUpdatedAt", "ReminderAtDeviceId",
     ];
 
     protected override string Table => "TodoTasks";
@@ -76,6 +78,8 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
         BindRepeat(parameters, entity.Repeat);
         parameters.AddStamped("SortOrder", entity.SortOrder);
         parameters.AddStamped("Deleted", entity.Deleted);
+        parameters.AddStamped("Note", entity.Note);
+        parameters.AddStamped("ReminderAt", entity.ReminderAt);
     }
 
     protected override TodoTask Read(SqliteRow row) => new(
@@ -88,7 +92,9 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
         row.Stamped("Completed", row.Bool),
         ReadRepeat(row),
         row.Stamped("SortOrder", row.Long),
-        row.Stamped("Deleted", row.Bool));
+        row.Stamped("Deleted", row.Bool),
+        row.Stamped("Note", row.String),
+        row.Stamped("ReminderAt", row.NullableMoment));
 
     private static void BindRepeat(SqliteParameters parameters, Stamped<Recurrence> repeat)
     {

@@ -89,15 +89,82 @@ public sealed class TodoEntityTests
     }
 
     [Fact]
-    public void Reschedule_GeloeschteErinnerung_WirdWiederhergestellt()
+    public void SetNote_NeuerText_StempeltNurDieNotiz()
     {
-        var reminder = Reminder.Create(Guid.NewGuid(), ReminderTrigger.Before(5), new ClockStub(_t0))
-            .MarkDeleted(_t0.AddMinutes(1));
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0));
 
-        var changed = reminder.Reschedule(ReminderTrigger.Before(10), _t0.AddMinutes(2));
+        var changed = task.SetNote("Text", _t0.AddMinutes(1));
 
-        Assert.False(changed.Deleted.Value);
-        Assert.Equal(10, changed.Trigger.Value.MinutesBefore);
+        Assert.Equal("Text", changed.Note.Value);
+        Assert.Equal(_t0.AddMinutes(1), changed.Note.UpdatedAt);
+        Assert.Equal(task.Title, changed.Title);
+        Assert.True(changed.HasNote);
+    }
+
+    [Fact]
+    public void SetNote_GleicherText_BehaeltDenZeitstempel()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0)).SetNote("Text", _t0.AddMinutes(1));
+
+        var changed = task.SetNote("Text", _t0.AddMinutes(5));
+
+        Assert.Equal(task, changed);
+    }
+
+    [Fact]
+    public void HasNote_NurLeerraum_IstFalse()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0)).SetNote("  \n", _t0.AddMinutes(1));
+
+        Assert.False(task.HasNote);
+    }
+
+    [Fact]
+    public void SetReminder_FesterZeitpunkt_BleibtBeiSpaeterFaelligkeitAenderungUnveraendert()
+    {
+        var at = new DateTime(2026, 3, 14, 8, 45, 0);
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0)).SetReminder(at, _t0.AddMinutes(1));
+
+        var changed = task.SetDue(new DateOnly(2026, 3, 20), new TimeOnly(18, 0), _t0.AddMinutes(2));
+
+        Assert.Equal(task.ReminderAt, changed.ReminderAt);
+        Assert.Equal(at, changed.ReminderAt.Value);
+    }
+
+    [Fact]
+    public void SetReminder_Null_EntferntDieErinnerung()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "A", 0, new ClockStub(_t0)).SetReminder(new DateTime(2026, 3, 14, 8, 45, 0), _t0.AddMinutes(1));
+
+        var changed = task.SetReminder(null, _t0.AddMinutes(2));
+
+        Assert.Null(changed.ReminderAt.Value);
+        Assert.Equal(_t0.AddMinutes(2), changed.ReminderAt.UpdatedAt);
+    }
+
+    [Fact]
+    public void Purge_AufgabeMitNotizUndErinnerung_LeertAlleInhalte()
+    {
+        var task = TodoTask.Create(Guid.NewGuid(), "Geheim", 0, new ClockStub(_t0))
+            .SetNote("Vertraulich", _t0.AddMinutes(1))
+            .SetReminder(new DateTime(2026, 3, 14, 8, 45, 0), _t0.AddMinutes(1))
+            .MarkDeleted(_t0.AddMinutes(2));
+
+        var purged = task.Purge(_t0.AddMinutes(3));
+
+        Assert.True(purged.IsPurged);
+        Assert.Equal(string.Empty, purged.Note.Value);
+        Assert.Null(purged.ReminderAt.Value);
+    }
+
+    [Fact]
+    public void Set_NeuerWert_GiltAlsAenderungDiesesGeraets()
+    {
+        var foreign = new Stamped<string>("Fremd", _t0, Guid.NewGuid());
+
+        var changed = foreign.Set("Eigen", _t0.AddMinutes(1));
+
+        Assert.Equal(Guid.Empty, changed.DeviceId);
     }
 
     [Fact]

@@ -14,7 +14,7 @@ public sealed class MainViewModelTrashTests
     {
         var lists = new ListsViewModel(fixture.Service, fixture.Folders);
         await lists.LoadCommand.ExecuteAsync(null);
-        var today = new TodayViewModel(new TodayService(fixture.Tasks, fixture.Lists, fixture.Notes, fixture.Clock), fixture.TaskService, fixture.Clock);
+        var today = new TodayViewModel(new TodayService(fixture.Tasks, fixture.Lists, fixture.Clock), fixture.TaskService, fixture.Clock);
         var trash = new TrashViewModel(fixture.Trash);
         var main = new MainViewModel(lists, new TasksViewModel(fixture.TaskService), today, trash);
         return (main, trash, today, lists);

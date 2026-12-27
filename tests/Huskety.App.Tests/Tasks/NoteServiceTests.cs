@@ -34,7 +34,7 @@ public sealed class NoteServiceTests
     }
 
     [Fact]
-    public async Task SaveAsync_NurLeerraum_MarkiertNotizAlsGeloescht()
+    public async Task SaveAsync_NurLeerraum_LeertDieNotiz()
     {
         using var fixture = await ListFixture.CreateAsync();
         var task = await AddTaskAsync(fixture);
@@ -44,11 +44,11 @@ public sealed class NoteServiceTests
 
         Assert.False(hasNote);
         Assert.Equal(string.Empty, await fixture.NoteService.GetAsync(task.Id, _none));
-        Assert.True((await fixture.Notes.FindByTaskAsync(task.Id, _none))!.Deleted.Value);
+        Assert.Equal(string.Empty, (await fixture.Tasks.FindAsync(task.Id, _none))!.Note.Value);
     }
 
     [Fact]
-    public async Task SaveAsync_NachLoeschen_StelltDieselbeNotizWiederHer()
+    public async Task SaveAsync_NachLeeren_SetztNeuenText()
     {
         using var fixture = await ListFixture.CreateAsync();
         var task = await AddTaskAsync(fixture);
@@ -58,18 +58,33 @@ public sealed class NoteServiceTests
         await fixture.NoteService.SaveAsync(task.Id, "Zwei", _none);
 
         Assert.Equal("Zwei", await fixture.NoteService.GetAsync(task.Id, _none));
-        Assert.Single(await fixture.Notes.ListAsync(_none));
     }
 
     [Fact]
-    public async Task SaveAsync_LeerOhneNotiz_LegtNichtsAn()
+    public async Task SaveAsync_LeerOhneNotiz_AendertNichts()
     {
         using var fixture = await ListFixture.CreateAsync();
         var task = await AddTaskAsync(fixture);
+        var before = (await fixture.Tasks.FindAsync(task.Id, _none))!;
+        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
 
         await fixture.NoteService.SaveAsync(task.Id, " ", _none);
 
-        Assert.Empty(await fixture.Notes.ListAsync(_none));
+        Assert.Equal(before.Note, (await fixture.Tasks.FindAsync(task.Id, _none))!.Note);
+    }
+
+    [Fact]
+    public async Task SaveAsync_GleicherText_BehaeltDenZeitstempel()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var task = await AddTaskAsync(fixture);
+        await fixture.NoteService.SaveAsync(task.Id, "Text", _none);
+        var before = (await fixture.Tasks.FindAsync(task.Id, _none))!;
+        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        await fixture.NoteService.SaveAsync(task.Id, "Text", _none);
+
+        Assert.Equal(before.Note, (await fixture.Tasks.FindAsync(task.Id, _none))!.Note);
     }
 
     [Fact]
@@ -99,22 +114,6 @@ public sealed class NoteServiceTests
         using var fixture = await ListFixture.CreateAsync();
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => fixture.NoteService.SaveAsync(Guid.NewGuid(), "x", _none));
-    }
-
-    [Fact]
-    public async Task FindByTaskAsync_MehrereAktiveNotizen_LiefertDieZuletztGeaenderte()
-    {
-        using var fixture = await ListFixture.CreateAsync();
-        var task = await AddTaskAsync(fixture);
-        var older = Huskety.Domain.Todos.Note.Create(task.Id, "alt", fixture.Clock);
-        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
-        var newer = Huskety.Domain.Todos.Note.Create(task.Id, "neu", fixture.Clock);
-        await fixture.Notes.SaveAsync(newer, _none);
-        await fixture.Notes.SaveAsync(older.Edit("alt", fixture.Clock.GetUtcNow().AddMinutes(-5)), _none);
-
-        var found = await fixture.Notes.FindByTaskAsync(task.Id, _none);
-
-        Assert.Equal(newer.Id, found!.Id);
     }
 
     [Fact]

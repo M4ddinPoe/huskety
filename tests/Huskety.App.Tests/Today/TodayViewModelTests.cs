@@ -12,7 +12,7 @@ public sealed class TodayViewModelTests
     private static (TodayViewModel ViewModel, ManualTimeProvider Time) Create(ListFixture fixture)
     {
         var time = new ManualTimeProvider();
-        var service = new TodayService(fixture.Tasks, fixture.Lists, fixture.Notes, time);
+        var service = new TodayService(fixture.Tasks, fixture.Lists, time);
         return (new TodayViewModel(service, fixture.TaskService, time), time);
     }
 

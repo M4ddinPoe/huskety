@@ -27,8 +27,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFolderRepository, SqliteFolderRepository>();
         services.AddSingleton<ITaskRepository, SqliteTaskRepository>();
         services.AddSingleton<IStepRepository, SqliteStepRepository>();
-        services.AddSingleton<INoteRepository, SqliteNoteRepository>();
-        services.AddSingleton<IReminderRepository, SqliteReminderRepository>();
         services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
         services.AddSingleton<ILanguageSettings, FileLanguageSettings>();
         services.AddSingleton<IThemeSettings, FileThemeSettings>();

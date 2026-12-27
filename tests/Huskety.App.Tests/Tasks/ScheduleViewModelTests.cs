@@ -86,12 +86,12 @@ public sealed class ScheduleViewModelTests
         var reminder = new ReminderViewModel(task.Id, fixture.ReminderService, hasDueDate: true);
         await reminder.LoadAsync();
         reminder.SelectedOffset = reminder.Offsets[2];
-        await WaitForAsync(async () => await fixture.ReminderService.GetAsync(task.Id, _none) is { MinutesBefore: 5 });
+        await WaitForAsync(async () => await fixture.ReminderService.GetAsync(task.Id, _none) is { Time: { } time } && time == new TimeOnly(8, 55));
 
         reminder.RemindDate = new DateTimeOffset(2026, 3, 10, 0, 0, 0, TimeSpan.Zero);
         reminder.RemindTime = new TimeSpan(8, 0, 0);
 
-        await WaitForAsync(async () => await fixture.ReminderService.GetAsync(task.Id, _none) is { MinutesBefore: null, Date: { } });
+        await WaitForAsync(async () => await fixture.ReminderService.GetAsync(task.Id, _none) is { Date: { } day } && day == new DateOnly(2026, 3, 10));
         Assert.Null(reminder.SelectedOffset.Minutes);
     }
 
@@ -172,6 +172,7 @@ public sealed class ScheduleViewModelTests
         reminder.SelectedOffset = reminder.Offsets[1];
 
         await WaitForAsync(() => Task.FromResult(reminder.Failed));
-        Assert.Equal(15, reminder.SelectedOffset.Minutes);
+        Assert.Null(reminder.SelectedOffset.Minutes);
+        Assert.Equal(new TimeSpan(8, 45, 0), reminder.RemindTime);
     }
 }

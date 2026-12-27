@@ -89,7 +89,7 @@ public sealed class ScheduleSummaryTests
     }
 
     [Fact]
-    public async Task SummaryText_VorFaelligkeit_NenntDenAbstand()
+    public async Task SummaryText_SchnellwahlVorFaelligkeit_ZeigtDenFestenZeitpunkt()
     {
         var (fixture, task) = await CreateAsync();
         using var _ = fixture;
@@ -101,7 +101,12 @@ public sealed class ScheduleSummaryTests
 
         reminder.SelectedOffset = offset;
 
-        Assert.Equal(Strings.ReminderHourBefore, reminder.SummaryText);
+        for (var attempt = 0; attempt < 200 && reminder.SelectedOffset.Minutes is not null; attempt++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(DueTexts.Summary(new DateOnly(2026, 3, 14), new TimeOnly(8, 0), _today), reminder.SummaryText);
         Assert.Contains(nameof(ReminderViewModel.SummaryText), changed);
     }
 
