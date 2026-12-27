@@ -50,11 +50,20 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Aufzeichnung in der App:** Tabelle ausstehender Aenderungen, geschrieben in derselben SQLite-Transaktion
   wie die Datenaenderung. Mehrere Aenderungen desselben Feldes vor dem Senden duerfen zur neuesten
   zusammengefasst werden. Die Geraete-ID ist eine UUIDv7, einmal erzeugt und in den Einstellungen gespeichert.
-- **Format einer Aenderung:** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API),
-  `value` (JSON-Wert), `changedAt`, `deviceId`.
+- **Geraete-ID (ein ID-Raum):** In `deviceId` und den Spalten `..._device` steht immer eine UUIDv7 in
+  kleingeschriebener Standardschreibweise. Bei Sync-Aenderungen ist es die Geraete-ID der App, bei Aenderungen
+  ueber die REST-API die vom Server erzeugte UUIDv7 der Sitzung bzw. des Zugriffstokens. Beide Herkuenfte
+  teilen sich denselben Raum (UUIDv7 sind global eindeutig, es gibt keine Kollisionen) und werden fuer den
+  Tie-Break als Zeichenkette verglichen.
+- **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API),
+  `value` (JSON-Wert), `changedAt`, `deviceId`. Die fortlaufende Nummer ist nicht Teil des Push-Formats: Sie wird
+  nur vom Server vergeben. In der Pull-Antwort traegt jede Aenderung zusaetzlich `seq` (die Nummer).
+- **Pflichtfelder:** Ordner: `name`. Liste: `name`, `sortMode`, `sortOrder`. Aufgabe: `title`, `completed`,
+  `sortOrder`. Alle anderen Felder duerfen leer (`null`) sein. Dieselben Pflichtfelder gelten in der REST-API.
 - **Anlegen:** Eine Aenderung fuer eine unbekannte ID legt den Eintrag an. Pflichtfelder werden beim Abgleich
   nicht erzwungen, weil Felder einzeln und in mehreren Paketen ankommen koennen. Grenzwerte gelten trotzdem.
-  Fehlt einem Eintrag ein Pflichtfeld, setzt der Server beim Anlegen den Standardwert (`title` = leer,
+  Fehlt einem Eintrag ein Pflichtfeld, setzt der Server beim Anlegen den Standardwert (Ordner: `name` = leer,
+  `sortOrder` = 0; Liste: `name` = leer, `sortMode` = `manual`, `sortOrder` = 0; Aufgabe: `title` = leer,
   `completed` = false, `sortOrder` = 0), damit er nie in einem Zustand ist, den die REST-API nicht zulaesst.
   Ein spaeteres `null` fuer ein nicht leerbares Feld wird wie in der REST-API abgelehnt (`rejected`, Grund `validation`).
 - **Antwort auf Push:** Je Aenderung `accepted` oder `rejected` mit Grund. Abgelehnte Aenderungen werden nicht
@@ -62,11 +71,16 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Der Nutzer kann jede erneut senden oder bewusst verwerfen. Beim Verwerfen holt die App den Serverstand des
   Feldes. Nur endgueltige Gruende (z. B. Eintrag bereits endgueltig entfernt) duerfen automatisch verworfen
   werden, mit Hinweis. Ein Paket wird nie als Ganzes abgelehnt.
-- **Fortlaufende Nummer:** Jede gespeicherte Aenderung erhaelt sie, egal ob aus Sync oder REST-API.
+- **Fortlaufende Nummer:** Jede gespeicherte Aenderung erhaelt sie, egal ob aus Sync oder REST-API. Sie wird
+  ausschliesslich vom Server je Nutzer streng aufsteigend vergeben, nie vom Client gesendet, und erscheint im
+  Pull als `seq`.
 - **Papierkorb auf dem Server:** Geloeschte Eintraege werden 30 Tage nach dem Loeschen endgueltig entfernt
   (taeglicher Job). "Papierkorb leeren" in der App sendet das Sync-Kommando `purged = true`. Es ist kein
   Feld der API und kein Feld des Datenmodells, sondern nur ein Befehl im Abgleich (Ausnahme zu "Namen wie in
-  der API"). Der Server entfernt den Eintrag dann sofort. Danach werden alle weiteren Aenderungen fuer diese
+  der API"). Kodierung im Push-Paket: derselbe Rahmen wie eine Aenderung (`changeId`, `kind`, `id`, `deviceId`,
+  `changedAt`) mit dem reservierten `field` = `"purged"` und `value` = `true`. Der Server erkennt daran das
+  Kommando, vergleicht keine Zeitstempel und speichert es nicht als Feld. Es ist idempotent ueber `changeId`,
+  jeder andere `value` ergibt `rejected` mit Grund `validation`. Der Server entfernt den Eintrag dann sofort. Danach werden alle weiteren Aenderungen fuer diese
   ID ignoriert.
 - **Aufbewahrung:** Der Server haelt Aenderungsdatensaetze fuer Pull und Loeschmarkierungen (ID, Art, Nummer)
   je 90 Tage. Beim Aufraeumen merkt er sich je Nutzer die hoechste entfernte Nummer, egal ob Aenderung oder
@@ -98,7 +112,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Dazu je Zeile `id` (UUIDv7), `owner_id` und `created_at`.
 - **Loeschen ist ein Feld:** `deleted` als `Stamped<bool>`. Der Zeitstempel ist der Loeschzeitpunkt.
 - **Eingang:** Aufgaben mit `listId = null`. Es gibt keine eigene Eingangs-Liste.
-- **Geraete-ID bei API-Aenderungen:** Die ID der Sitzung bzw. des Zugriffstokens, mit dem geaendert wurde.
+- **Geraete-ID bei API-Aenderungen:** Die UUIDv7 der Sitzung bzw. des Zugriffstokens, mit dem geaendert wurde
+  (ein ID-Raum mit den Geraete-IDs der App, siehe "Abgleich").
 
 ## Felder der API
 
@@ -116,7 +131,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 ## Regeln der API
 
-- **POST:** `id` darf mitgeschickt werden (UUID), sonst erzeugt der Server eine UUIDv7.
+- **POST:** `id` darf mitgeschickt werden, muss dann aber eine UUIDv7 sein (sonst 400 `validation`).
+  Ohne `id` erzeugt der Server eine UUIDv7.
   Vorhandene ID ergibt 409.
 - **PATCH:** JSON Merge Patch (`application/merge-patch+json`). Fehlendes Feld heisst "nicht aendern",
   `null` heisst "leeren", nur bei Feldern, die leer sein duerfen. Unbekannte Felder ergeben 400.
@@ -240,6 +256,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 - **API:** `GET /api/v1/setup/status` (oeffentlich, liefert nur `adminRequired`), `POST /api/v1/setup` mit
   Code, Benutzername und Passwort. Ist schon ein Admin vorhanden: 409 mit Problem-Type `setup-completed`.
+  Pruefen und Anlegen muessen atomar sein (eine Transaktion plus Unique-Constraint, der hoechstens einen
+  Ersteinrichtungs-Admin zulaesst). Bei parallelen Aufrufen gelingt genau einer, alle anderen bekommen 409.
 - **Oberflaeche:** Die HTML-Einrichtungsseite kommt mit der Verwaltungsseite in US-402.
   Bis dahin laeuft die Einrichtung ueber die API.
 - **Code:** 12 Zeichen aus `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, erzeugt mit `RandomNumberGenerator`.
