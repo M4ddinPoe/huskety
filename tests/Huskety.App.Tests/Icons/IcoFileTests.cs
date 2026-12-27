@@ -90,6 +90,58 @@ public sealed class IcoFileTests
         }
     }
 
+    [Fact]
+    public void Bilder_KleineGroessen_HabenKachelFarbeInRichtigerKanalReihenfolge()
+    {
+        for (var i = 0; i < _expectedSizes.Length - 1; i++)
+        {
+            var size = _expectedSizes[i];
+            var (offset, _) = Entry(i);
+
+            AssertTile(Pixel(offset, size, 1, size / 2), 255, 0);
+        }
+    }
+
+    [Fact]
+    public void Bilder_KleineGroessen_HabenRandPixelOhneVormultiplikation()
+    {
+        for (var i = 2; i < _expectedSizes.Length - 1; i++)
+        {
+            var size = _expectedSizes[i];
+            var (offset, _) = Entry(i);
+            var edge = CornerPixels(offset, size).Where(p => p.A is >= 128 and < 255).ToList();
+
+            Assert.NotEmpty(edge);
+            Assert.All(edge, p => AssertTile(p, p.A, 6));
+        }
+    }
+
+    private static void AssertTile((byte B, byte G, byte R, byte A) pixel, int alpha, int tolerance)
+    {
+        Assert.Equal(alpha, pixel.A);
+        Assert.InRange(pixel.R, 0x7D - tolerance, 0x7D + tolerance);
+        Assert.InRange(pixel.G, 0xD3 - tolerance, 0xD3 + tolerance);
+        Assert.InRange(pixel.B, 0xF7 - tolerance, Math.Min(255, 0xF7 + tolerance));
+    }
+
+    private IEnumerable<(byte B, byte G, byte R, byte A)> CornerPixels(int offset, int size)
+    {
+        for (var y = 0; y < size / 4; y++)
+        {
+            for (var x = 0; x < size / 4; x++)
+            {
+                yield return Pixel(offset, size, x, y);
+            }
+        }
+    }
+
+    /// <summary>Liest ein Pixel (x, y von oben links); BMP speichert Zeilen von unten nach oben als B, G, R, A.</summary>
+    private (byte B, byte G, byte R, byte A) Pixel(int offset, int size, int x, int y)
+    {
+        var position = offset + 40 + (((size - 1 - y) * size) + x) * 4;
+        return (_file[position], _file[position + 1], _file[position + 2], _file[position + 3]);
+    }
+
     private static string FindIcon()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
