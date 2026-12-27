@@ -19,13 +19,14 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `Background`        | `#EAF3F9` | Fenster- und Seitenhintergrund                          |
 | `Surface`           | `#FFFFFF` | Karten, Paneele, Tab-Leiste                             |
 | `SurfaceSubtle`     | `#EAF3F9` | Eingabefelder und Notizen auf weissen Karten            |
-| `TextPrimary`       | `#16263D` | Text, Titel, dunkle Scan-Karte                          |
+| `TextPrimary`       | `#16263D` | Text, Titel                                             |
 | `TextSecondary`     | `#56677A` | Metadaten, Abschnittstitel, Zaehler                     |
 | `Divider`           | `#E5EDF3` | Trennlinien in Karten                                   |
 | `CheckboxBorder`    | `#7F91A5` | Rand offener Checkboxen                                 |
 | `Accent`            | `#5CC8F2` | Plus-Knopf, Scan-Symbol, erledigte Checkbox (Flaeche)   |
 | `OnAccent`          | `#16263D` | Text auf `Accent` (Primaerbutton), in beiden Themen gleich |
 | `Banner`            | `#16263D` | `appBanner`, in beiden Themen gleich                    |
+| `ScanCard`          | `#16263D` | `scanCard`, in beiden Themen gleich (dunkel)            |
 | `LogoTile`          | `#7DD3F7` | Kachel hinter dem App-Symbol, in beiden Themen gleich   |
 | `AccentSubtle`      | `#D4EEFA` | Aktiver Menuepunkt, aktiver Tab, ausgewaehlte Aufgabe   |
 | `AccentText`        | `#0E5A80` | Text und Symbole auf `AccentSubtle`                     |
@@ -33,8 +34,8 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `DangerSubtle`      | `#FDECEA` | Hinweis "Ueberfaellig" in den Details                   |
 | `TodaySubtle`       | `#FFF1D6` | Kachel "Heute", Hintergrund des Symbols                 |
 | `TodayText`         | `#9A5B00` | Kachel "Heute", Symbol                                  |
-| `OnDark`            | `#FFFFFF` | Text auf `TextPrimary`-Flaechen                         |
-| `OnDarkSecondary`   | `#C9D6E3` | Untertitel auf `TextPrimary`-Flaechen                   |
+| `OnDark`            | `#FFFFFF` | Text auf `Banner` und `ScanCard` (je ca. 15 : 1)        |
+| `OnDarkSecondary`   | `#C9D6E3` | Untertitel auf `Banner` und `ScanCard` (ca. 11 : 1)     |
 
 App-Symbol fuer Fenster, Taskleiste, Dock und Startbildschirm: Quelle ist `icon/huskety.svg` (Husky auf
 `LogoTile`). Nach Aenderungen `swift docs/design/icon/generate.swift` ausfuehren (nur macOS) und
@@ -74,7 +75,7 @@ Noch nicht entworfen. Bis dahin gelten diese Werte, abgeleitet aus Entwurf B:
 | `TextSecondary` | `#A3B6CA` | `Danger`       | `#FF8A80` |
 
 Ergaenzt mit US-303 (ebenfalls vorlaeufig): `DangerSubtle` `#3D2128`, `TodaySubtle` `#4A3A1A`,
-`TodayText` `#FFD28A`; `Accent`, `OnDark` und `OnDarkSecondary` bleiben gleich.
+`TodayText` `#FFD28A`; `Accent`, `Banner`, `ScanCard`, `OnDark` und `OnDarkSecondary` bleiben gleich.
 
 Listenfarben sind nur Vorschlaege: Eine Liste kann jede Hex-Farbe (`#RRGGBB`) haben, neue Listen
 bekommen zufaellig eine der sieben Farben. Listensymbole sind Lucide-Icons (Paket `Lucide.Avalonia`),
@@ -136,7 +137,8 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   darunter die Abschnitte "Aufgaben" und "Listen" aus `taskRow`-Zeilen: Titel, darunter Herkunft und
   Loeschdatum (`meta`), rechts zwei `iconButton`: Wiederherstellen und Endgueltig loeschen.
   Endgueltiges Loeschen und Leeren fragen ueber `confirmBanner` mit `danger`-Knopf nach.
-- `scanCard`: dunkle Karte (`TextPrimary`) mit Kamera-Symbol auf `Accent`, Titel und Untertitel.
+- `scanCard`: dunkle Karte (Hintergrund `ScanCard`, in beiden Themen dunkel) mit Kamera-Symbol auf `Accent`,
+  Titel in `OnDark` und Untertitel in `OnDarkSecondary`.
   Am Desktop als dunkler Knopf unten in der Seitenleiste.
 - `listRow`: Listensymbol, Name, Zaehler, Pfeil. Mindesthoehe 52, Trennlinie ausser bei der letzten Zeile.
   Die Zeile fuellt immer die ganze Breite, das Symbol steht links, der Zaehler rechts. In der Seitenleiste 44 hoch,
