@@ -223,13 +223,9 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   "Lesen und Schreiben". Nie Zugriff auf Verwaltung, Token-Verwaltung oder Passwortaenderung.
   Ein Token laeuft nicht von selbst ab, kann aber jederzeit widerrufen werden (US-405) und wird bei
   Passwortwechsel, Zuruecksetzen, Sperren und Rollenwechsel des Kontos ebenfalls sofort widerrufen (siehe unten).
-- **Fehlversuche:** Hoechstens 5 je Konto **und IP-Adresse** (IPv6: je /64-Netz) in 15 Minuten, danach
-  wachsende Wartezeit von hoechstens 15 Minuten. Zusaetzlich hoechstens 20 Fehlversuche je IP-Adresse
-  in 15 Minuten ueber alle Konten. Die Sperre trifft also nur die Adresse des Angreifers, nicht das Konto
-  insgesamt: Der rechtmaessige Nutzer meldet sich von seiner Adresse weiter an. Bestehende Sitzungen sind
-  nie betroffen. Nicht verhindert wird, dass ein Angreifer mit vielen Adressen das Raten verteilt; dagegen
-  schuetzt das Mindestpasswort, nicht die Sperre. Hinter einem Reverse Proxy zaehlt die weitergeleitete Client-Adresse, aber nur von konfigurierten Proxys.
-  (Umsetzung in #65)
+- **Fehlversuche:** Hoechstens 5 je Konto in 15 Minuten, danach wachsende Wartezeit (15, 30, dann hoechstens
+  60 Minuten). Gezaehlt wird nur je Konto. Eine Begrenzung je IP-Adresse gibt es bewusst nicht. Dass jemand mit
+  bekanntem Benutzernamen ein Konto voruebergehend sperren kann, ist in Kauf genommen.
 - **Einmal-Passwoerter:** Vergibt der Server beim Anlegen eines Kontos und beim Zuruecksetzen. 16 Zeichen aus
   `ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789` (ohne die verwechselbaren `I`, `L`, `O`, `i`, `l`, `o`,
   `0`, `1`; beide Schreibweisen sind ausgeschlossen),
@@ -325,7 +321,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Speicher). Eingabe ohne Bindestriche und ohne Unterscheidung von Gross- und
   Kleinschreibung erlaubt. Vergleich mit `CryptographicOperations.FixedTimeEquals`.
 - **Fehlversuche:** Hoechstens 5 falsche Codes je Quelladresse (IPv6: je /64-Netz, hinter Proxy die
-  weitergeleitete Client-Adresse wie bei der Anmeldung) in 15 Minuten, danach ist diese Adresse 15 Minuten
+  weitergeleitete Client-Adresse, aber nur von konfigurierten Proxys) in 15 Minuten, danach ist diese Adresse 15 Minuten
   gesperrt. Es gibt keine globale Sperre, damit Unbefugte die Einrichtung nicht fuer alle blockieren koennen.
   Wer die Konsole liest, kennt den Code ohnehin; davor schuetzt die Sperre nicht, sondern der Zugriff auf den
   Server. Gegen verteiltes Raten schuetzt die Codelaenge (12 Zeichen aus 31, rund 59 Bit). Ein Neustart
