@@ -143,7 +143,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   "Lesen und Schreiben". Nie Zugriff auf Verwaltung, Token-Verwaltung oder Passwortaenderung.
 - **Fehlversuche:** Hoechstens 5 je Konto in 15 Minuten, danach wachsende Wartezeit.
 - **Einmal-Passwoerter:** Vergibt der Server beim Anlegen eines Kontos und beim Zuruecksetzen. 16 Zeichen aus
-  `ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789`, erzeugt mit `RandomNumberGenerator`.
+  `ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789` (ohne `I`, `L`, `O`, `l`, `0`, `1`),
+  erzeugt mit `RandomNumberGenerator`.
   Nur einmal angezeigt, nie geloggt. Danach muss das Konto sein Passwort aendern (`MustChangePassword`).
 - **Ausstehender Passwortwechsel:** Der Login gelingt und liefert `mustChangePassword: true`. Bis zum Wechsel
   darf die Sitzung nur den Passwortwechsel aufrufen. Alle anderen Endpunkte antworten mit 403 und Problem-Type
@@ -209,7 +210,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 ## Export und Import
 
-- **Format:** `huskety-export`, Version 1, beschrieben in `docs/export-format.md` mit JSON-Schema.
+- **Format:** `huskety-export`, Version 1, das Format samt JSON-Schema wird mit der Export-Story beschrieben.
 - **Import ueberschreibt nichts (vorlaeufig):** Vorhandene IDs werden uebersprungen.
   Der Import laeuft ganz oder gar nicht.
 

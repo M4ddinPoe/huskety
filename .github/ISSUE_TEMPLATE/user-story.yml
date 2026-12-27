@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Vor der Umsetzung lesen:** [`docs/festlegungen.md`](../blob/main/docs/festlegungen.md) gilt fuer jede Story und geht im Zweifel vor.
+        **Vor der Umsetzung lesen:** [`docs/festlegungen.md`](../blob/main/docs/festlegungen.md) gilt fuer alle Stories ab US-401 und geht im Zweifel vor.
         Fuer Oberflaechen zusaetzlich [`docs/design/README.md`](../blob/main/docs/design/README.md).
         Widerspricht diese Story den Festlegungen: im Issue nachfragen, nicht raten.
 

@@ -5,8 +5,8 @@ Listen mit farbigen Symbolen im Mittelpunkt, Eisblau als einzige Akzentfarbe.
 
 Referenzbilder in diesem Ordner:
 
-- `C-Smartphone.png`: Listenuebersicht (Kacheln, Ordner, Scan-Karte, Tab-Leiste, Plus-Knopf)
-- `C-Desktop.png`: "Heute" nach Listen gruppiert, Details einer ueberfaelligen Aufgabe
+- `C · Smartphone.png`: Listenuebersicht (Kacheln, Ordner, Scan-Karte, Tab-Leiste, Plus-Knopf)
+- `C · Desktop.png`: "Heute" nach Listen gruppiert, Details einer ueberfaelligen Aufgabe
 
 Bei Abweichungen zwischen Bild und diesem Text gilt der Text.
 
@@ -24,6 +24,9 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `Divider`           | `#E5EDF3` | Trennlinien in Karten                                   |
 | `CheckboxBorder`    | `#7F91A5` | Rand offener Checkboxen                                 |
 | `Accent`            | `#5CC8F2` | Plus-Knopf, Scan-Symbol, erledigte Checkbox (Flaeche)   |
+| `OnAccent`          | `#16263D` | Text auf `Accent` (Primaerbutton), in beiden Themen gleich |
+| `Banner`            | `#16263D` | `appBanner`, in beiden Themen gleich                    |
+| `LogoTile`          | `#7DD3F7` | Kachel hinter dem App-Symbol, in beiden Themen gleich   |
 | `AccentSubtle`      | `#D4EEFA` | Aktiver Menuepunkt, aktiver Tab, ausgewaehlte Aufgabe   |
 | `AccentText`        | `#0E5A80` | Text und Symbole auf `AccentSubtle`                     |
 | `Danger`            | `#B3362F` | Ueberfaellig (immer mit Symbol und Text)                |
@@ -32,6 +35,20 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `TodayText`         | `#9A5B00` | Kachel "Heute", Symbol                                  |
 | `OnDark`            | `#FFFFFF` | Text auf `TextPrimary`-Flaechen                         |
 | `OnDarkSecondary`   | `#C9D6E3` | Untertitel auf `TextPrimary`-Flaechen                   |
+
+App-Symbol fuer Fenster, Taskleiste, Dock und Startbildschirm: Quelle ist `icon/huskety.svg` (Husky auf
+`LogoTile`). Nach Aenderungen `swift docs/design/icon/generate.swift` ausfuehren (nur macOS) und
+`appicon_foreground.xml` der Android-App von Hand nachziehen.
+
+Manuelle Pruefung nach dem Neuerzeugen (Erzeugung nur auf macOS moeglich):
+- `huskety.ico` in der macOS-Vorschau oeffnen: alle 9 Groessen muessen in der Seitenleiste erscheinen, nicht
+  kopfstehend, ohne dunkle Raender an weichen Kanten (Un-Premultiplikation) und ohne vertauschte Farben.
+  Unter Windows zusaetzlich Explorer (kleine bis extra grosse Symbole) und Titelleiste ansehen.
+- macOS-Bundle: `./build.sh run` (baut das Bundle und startet daraus; `dotnet run` startet nicht aus dem
+  Bundle, `RunCommand` wird dort nicht ausgewertet). Im Dock muessen Name "Huskety" und Symbol erscheinen;
+  `ps -o command= -p <pid>` muss einen Pfad unter `bin/Debug/macOS/Huskety.app/Contents/MacOS/` zeigen.
+- `huskety.ico` wird automatisch geprueft (`tests/Huskety.App.Tests/Icons/IcoFileTests.cs`: Header, Eintraege,
+  Offsets, BMP-/PNG-Aufbau). Die manuelle Sichtpruefung oben bleibt fuer Aussehen und Farben noetig.
 
 Listenfarben (Auswahl beim Anlegen einer Liste, Symbol immer weiss darauf):
 
@@ -56,12 +73,20 @@ Noch nicht entworfen. Bis dahin gelten diese Werte, abgeleitet aus Entwurf B:
 | `TextPrimary`   | `#EEF4F9` | `AccentText`   | `#8FDBFA` |
 | `TextSecondary` | `#A3B6CA` | `Danger`       | `#FF8A80` |
 
+Ergaenzt mit US-303 (ebenfalls vorlaeufig): `DangerSubtle` `#3D2128`, `TodaySubtle` `#4A3A1A`,
+`TodayText` `#FFD28A`; `Accent`, `OnDark` und `OnDarkSecondary` bleiben gleich.
+
+Listenfarben sind nur Vorschlaege: Eine Liste kann jede Hex-Farbe (`#RRGGBB`) haben, neue Listen
+bekommen zufaellig eine der sieben Farben. Listensymbole sind Lucide-Icons (Paket `Lucide.Avalonia`),
+gespeichert wird der Icon-Name.
+
 Alle Textkombinationen muessen in beiden Themen mindestens 4,5 : 1 Kontrast haben.
 
 ## Schrift
 
 Nunito (SIL Open Font License), als eingebettete Schrift in der App mitgeliefert, nicht aus dem Netz geladen.
-Werte nach `App/Styles/Typography.axaml`.
+Werte nach `App/Styles/Typography.axaml`. Die Dateien liegen in `App/Assets/Fonts` als feste Schnitte
+(400, 600, 700, 800), erzeugt aus der variablen Schrift: Avalonia zeichnet aus der variablen Datei nur das duennste Gewicht.
 
 | Klasse         | Groesse | Gewicht | Verwendung                                   |
 |----------------|---------|---------|----------------------------------------------|
@@ -69,8 +94,11 @@ Werte nach `App/Styles/Typography.axaml`.
 | `headlinePhone`| 28      | 800     | Seitentitel Smartphone                       |
 | `title`        | 22      | 800     | Aufgabentitel in den Details                 |
 | `tileNumber`   | 26      | 800     | Zahl in den Kacheln                          |
-| `itemTitle`    | 16      | 700     | Aufgabe, Liste, Kachel                       |
+| `brandName`    | 20      | 800     | "Huskety" im `appBanner`, `OnDark`           |
+| `itemTitle`    | 16      | 700     | Aufgabe, Liste, Kachel (Seitenleiste 15)     |
 | `body`         | 15      | 400     | Notiz, Eingabefeld, Feldwerte (600)          |
+| `subtitle`     | 15      | 400     | Datum unter dem Seitentitel, `TextSecondary` |
+| `counter`      | 14      | 700     | Zaehler der Listen, `TextSecondary` (Smartphone 15, 400) |
 | `sectionTitle` | 14      | 800     | Ordner und Gruppen, Farbe `TextSecondary`    |
 | `meta`         | 13      | 400     | Uhrzeit, Notiz-Symbol, "Erstellt am"         |
 | `overdue`      | 13      | 700     | "Seit gestern", Farbe `Danger`               |
@@ -86,31 +114,62 @@ Werte nach `App/Styles/Spacing.axaml`. Raster in 4er-Schritten, dazu 14 fuer Zei
 - Mindestgroesse fuer alles Antippbare: 44 × 44
 - Eingabefeld 50 hoch, Tab-Leiste 56, Plus-Knopf 58, Checkbox 24 (Rand 2)
 - Listensymbole: 32 in Listen, 26 in der Seitenleiste, 24 in Gruppenkoepfen
-- Symbole: Linien, Strichstaerke 2, runde Enden, 20 Standard, 14 in Metadaten
+- Symbole: Linien, Strichstaerke 2, runde Enden, 20 Standard, 18 in Listen und Menues, 14 in Metadaten
+- Schatten (`#16263D` mit 20 % Deckkraft, in `Colors.axaml`) nur fuer `fab`, die gezogene Zeile und den ueberlagerten Detailbereich
 
 ## Bausteine
 
 Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klassen.
 
 - `panel`: weisse Karte, Radius 24 (Desktop) bzw. 20 (Smartphone), kein Schatten, kein Rand.
-- `appBanner`: Leiste ganz oben ueber die volle Breite, Hintergrund `TextPrimary`, Hoehe 64.
+- `appBanner`: Leiste ganz oben ueber die volle Breite, Hintergrund `Banner`, Hoehe 64.
   Links App-Symbol (36 × 36) und "Huskety" (20, 800, `OnDark`), rechts Zahnrad-Knopf 44 × 44
-  (Radius 12, Hintergrund Weiss mit 10 % Deckkraft) zu den Einstellungen.
+  (`bannerButton`, Radius 12, Hintergrund Weiss mit 10 % Deckkraft): oeffnet und schliesst die App-Einstellungen.
 - `syncIndicator`: Knopf 44 × 44 im `appBanner` links vom Zahnrad, nur mit angemeldetem Konto.
   Lucide-Symbole in 20: `cloud-check` (abgeglichen, `OnDarkSecondary`), `cloud-upload` (ausstehend, `Accent`),
-  `cloud-alert` (Fehler, `#FF8A80`). Keine Animation. `aria-label` nennt den Zustand. Antippen zeigt letzte
-  Abgleichzeit und gegebenenfalls den Fehler.
+  `cloud-alert` (Fehler, `Danger` des dunklen Themas `#FF8A80`, auf `Banner` lesbar). Keine Animation.
+  `aria-label` nennt den Zustand. Antippen zeigt letzte Abgleichzeit und gegebenenfalls den Fehler.
 - `smartTile`: Kachel fuer "Heute" und "Eingang" in einer Zeile: farbiges Symbol 36 × 36 (Radius 12),
   Name, Zahl rechts.
+- Papierkorb (US-313): Eintrag unten in der Seitenleiste, am Smartphone unter der Listenuebersicht, gebaut wie
+  "Heute" und "Eingang" als `listRow` mit Papierkorb-Symbol (Symbol links, Name, Zahl rechts). Die Ansicht hat Titel und "Papierkorb leeren" (`secondary`) oben,
+  darunter die Abschnitte "Aufgaben" und "Listen" aus `taskRow`-Zeilen: Titel, darunter Herkunft und
+  Loeschdatum (`meta`), rechts zwei `iconButton`: Wiederherstellen und Endgueltig loeschen.
+  Endgueltiges Loeschen und Leeren fragen ueber `confirmBanner` mit `danger`-Knopf nach.
 - `scanCard`: dunkle Karte (`TextPrimary`) mit Kamera-Symbol auf `Accent`, Titel und Untertitel.
   Am Desktop als dunkler Knopf unten in der Seitenleiste.
 - `listRow`: Listensymbol, Name, Zaehler, Pfeil. Mindesthoehe 52, Trennlinie ausser bei der letzten Zeile.
+  Die Zeile fuellt immer die ganze Breite, das Symbol steht links, der Zaehler rechts. In der Seitenleiste 44 hoch,
+  ohne Pfeil und Trennlinie.
+- `listRow` beim Ziehen: Die Zeile hebt sich mit Schatten ab und folgt dem Zeiger, die Nachbarn ruecken in 160 ms
+  zur Seite, beim Loslassen gleitet sie an ihren Platz. Escape bricht ab.
+- Ordnerkopf: Name mit Pfeil klappt auf und zu, rechts ein Menue (umbenennen, loeschen).
 - `taskRow`: Checkbox, Titel, darunter Metadaten. Ausgewaehlt: Hintergrund `AccentSubtle`, Radius 14.
+  Ein Klick oeffnet die Details; Umbenennen, Notiz, Termine, Verschieben und Loeschen liegen dort.
+  Erledigte Aufgaben: Titel in `TextSecondary` und durchgestrichen, nie nur ueber Farbe gekennzeichnet.
+  Beim Umbenennen (Klick auf den Titel in den Details) wird der Titel zum Eingabefeld (Enter = uebernehmen, Escape = abbrechen).
+- Eingabefeld ueber der Aufgabenliste (`entry`): Plus-Symbol links im Feld; Enter oder Plus legt an.
+  Neue Listen und Ordner genauso, untereinander mit Abstand 8: am Desktop unten in der Seitenleiste, am Smartphone hinter dem `fab`.
+- `settings`: Listeneinstellungen (Reihenfolge, Name, Farbe, Symbol, Ordner, Loeschen) im Detailbereich,
+  geoeffnet ueber den Reglerknopf neben dem Listennamen.
+- `appSettings` (US-314): App-Einstellungen (nicht die einer Liste) als `panel` ueber der gesamten Inhaltsflaeche, `headline`,
+  darunter `sectionTitle` und Auswahlfeld. Aktuell nur die Sprache: "Systemsprache" plus jede vorhandene Sprache
+  in ihrem eigenen Namen. Breite 420, am Smartphone volle Breite. Die Wahl wirkt sofort und gilt pro Geraet.
+- `accountSection` (US-403): Bereich "Konto" in den App-Einstellungen, gebaut aus vorhandenen Bausteinen:
+  `sectionTitle`, `fieldLabel`, Eingabefelder (`TextBox`), `primary`- und `secondary`-Knoepfe. Ohne Anmeldung:
+  Hinweis zum lokalen Modus, Serveradresse, Name, Passwort, Geraetename, "Anmelden". Angemeldet: "Angemeldet als
+  Name auf Server", Passwort aendern und die Geraeteliste (Name, zuletzt genutzt, `iconButton` zum Abmelden).
+  Der lokale Modus ist ein gueltiger Zustand, beim ersten Start gibt es keinen Dialog.
+- `noticeBanner` (US-403): Hinweisleiste mit Symbol, Text und optionaler Aktion, Radius 12. Hintergrund `AccentSubtle`
+  fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
+  mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
+  auf die Dateiablage des Tokens (Linux ohne Secret Service).
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.
 - `fab`: Plus-Knopf 58 × 58, Radius 20, `Accent`, leichter Schatten. Nur Smartphone.
-- `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen"; aktiver Tab mit `AccentSubtle`, Radius 16.
+- `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen" ("Scannen" folgt mit der Scan-Funktion,
+  ebenso `scanCard`); aktiver Tab mit `AccentSubtle`, Radius 16.
 - Keine Verlaeufe, keine farbigen Seitenstreifen an Karten, keine Emojis.
 
 ## Aufbau
@@ -121,4 +180,12 @@ die Tab-Leiste, darueber rechts der Plus-Knopf. Listen, Aufgaben und Details oef
 **Desktop:** `appBanner` oben ueber die volle Breite. Darunter auf `Background` mit Abstand 20
 rundum und zwischen drei Paneelen:
 Seitenleiste (ca. 230, ohne Logo), Aufgaben (fuellt), Details (ca. 300). Unter 900 Breite werden die Details
-zum ueberlagerten Bereich.
+zum ueberlagerten Bereich, unter 720 gilt der Smartphone-Aufbau.
+
+## Sortierung der Aufgaben
+
+Im Listenkopf sitzt rechts neben dem Titel der `sortButton` (Hintergrund `SurfaceSubtle`, Radius 12) mit Symbol
+(Pfeile bzw. Kalender, mit Tooltip) und aktueller Sortierung ("Eigene Reihenfolge" oder "Nach Datum", 14, 700).
+Ein Klick schaltet um. Am Smartphone entfaellt der Text zugunsten des Listennamens, das Symbol bleibt.
+In der eigenen Reihenfolge lassen sich Zeilen ziehen (Maus und Stift sofort, Finger nach langem Druck).
+Nach Datum ist das Ziehen gesperrt. Die Wahl gilt je Liste.
