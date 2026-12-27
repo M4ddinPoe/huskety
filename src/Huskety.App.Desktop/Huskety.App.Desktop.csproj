@@ -31,7 +31,10 @@
       <MacBundleFile Include="$(OutDir)**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(MacBundleFile)" DestinationFolder="$(MacBundleDir)MacOS/%(RecursiveDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="macOS/Info.plist" DestinationFolder="$(MacBundleDir)" SkipUnchangedFiles="true" />
+    <!-- Die Version kommt aus Directory.Build.props, damit Bundle und Assembly nicht auseinanderlaufen. -->
+    <WriteLinesToFile File="$(MacBundleDir)Info.plist"
+                      Lines="$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/macOS/Info.plist').Replace('@VERSION@', '$(Version)'))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
     <Copy SourceFiles="macOS/huskety.icns" DestinationFolder="$(MacBundleDir)Resources" SkipUnchangedFiles="true" />
   </Target>
 
