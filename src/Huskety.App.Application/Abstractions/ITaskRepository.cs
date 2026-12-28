@@ -21,4 +21,7 @@ public interface ITaskRepository : ISyncRepository<TodoTask>
 
     /// <summary>Alle nicht geloeschten, offenen Aufgaben, die am oder vor <paramref name="day"/> faellig sind.</summary>
     Task<IReadOnlyList<TodoTask>> ListOpenDueUntilAsync(DateOnly day, CancellationToken cancellationToken);
+
+    /// <summary>Alle nicht geloeschten, offenen Aufgaben mit gesetzter Erinnerung.</summary>
+    Task<IReadOnlyList<TodoTask>> ListOpenWithReminderAsync(CancellationToken cancellationToken);
 }

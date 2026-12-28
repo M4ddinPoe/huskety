@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ITaskService, TaskService>();
         services.AddSingleton<INoteService, NoteService>();
         services.AddSingleton<IReminderService, ReminderService>();
+        services.AddSingleton<IReminderPlanner, ReminderPlanner>();
         services.AddSingleton<ITodayService, TodayService>();
         services.AddSingleton<TrashPurger>();
         services.AddSingleton<ITrashService, TrashService>();
