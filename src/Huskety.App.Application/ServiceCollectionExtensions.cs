@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAccountService, AccountService>();
         services.AddSingleton<ISyncCredentials>(provider => (AccountService)provider.GetRequiredService<IAccountService>());
         services.AddSingleton<ISyncService, SyncService>();
+        services.AddSingleton<LiveUpdates>();
         services.AddSingleton<ISyncScheduler, SyncScheduler>();
         services.AddSingleton<INoteVersionService, NoteVersionService>();
         return services;

@@ -55,6 +55,7 @@ public sealed partial class MainViewModel : ObservableObject
         UpdateTargets();
         AttachToday();
         AttachTrash();
+        AttachRemoteChanges();
     }
 
     public ListsViewModel Lists { get; }

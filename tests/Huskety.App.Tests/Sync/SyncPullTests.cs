@@ -14,7 +14,7 @@ public sealed class SyncPullTests : IDisposable
 
     public void Dispose() => _sync.Dispose();
 
-    private Task ApplyAsync(Guid own, IReadOnlyList<PulledChange> changes, IReadOnlySet<FieldRef>? forced = null) =>
+    private Task<bool> ApplyAsync(Guid own, IReadOnlyList<PulledChange> changes, IReadOnlySet<FieldRef>? forced = null) =>
         _sync.Store.ApplyPullAsync("server|anna", changes, 7, own, forced ?? _none, _sync.Token);
 
     [Fact]

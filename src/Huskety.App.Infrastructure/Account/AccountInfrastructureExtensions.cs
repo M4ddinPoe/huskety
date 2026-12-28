@@ -1,4 +1,5 @@
 using Huskety.App.Application.Abstractions;
+using Huskety.App.Infrastructure.Sync;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -14,10 +15,14 @@ internal static class AccountInfrastructureExtensions
         services.AddSingleton<IAccountSettings, FileAccountSettings>();
         services.AddSingleton<IHostResolver, DnsHostResolver>();
         services.AddSingleton<IAppVersionProvider, AssemblyAppVersion>();
-        services.AddSingleton(_ => new HttpAccountApi(CreateClient()));
+        services.AddSingleton(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(30))));
         services.AddSingleton<IAccountApi>(provider => provider.GetRequiredService<HttpAccountApi>());
         services.AddSingleton<ISyncApi>(provider => provider.GetRequiredService<HttpAccountApi>());
         services.AddSingleton<INoteVersionApi>(provider => provider.GetRequiredService<HttpAccountApi>());
+
+        // Der Ereignisstrom bleibt offen: ohne Gesamtzeitlimit, Stille erkennt HttpSyncEvents selbst.
+        services.AddSingleton<ISyncEvents>(provider =>
+            new HttpSyncEvents(CreateClient(Timeout.InfiniteTimeSpan), provider.GetRequiredService<TimeProvider>()));
         return services;
     }
 
@@ -25,9 +30,9 @@ internal static class AccountInfrastructureExtensions
     /// Keine Weiterleitungen: das Token geht nur an die Adresse, die der Nutzer bestaetigt hat. Bei HTTP verbindet
     /// <see cref="PrivateAddressConnector"/> nur zu den geprueften privaten Adressen.
     /// </summary>
-    private static HttpClient CreateClient() =>
+    private static HttpClient CreateClient(TimeSpan timeout) =>
         new(new SocketsHttpHandler { AllowAutoRedirect = false, ConnectCallback = PrivateAddressConnector.ConnectAsync })
         {
-            Timeout = TimeSpan.FromSeconds(30),
+            Timeout = timeout,
         };
 }

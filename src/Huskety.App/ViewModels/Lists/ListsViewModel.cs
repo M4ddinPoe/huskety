@@ -134,7 +134,15 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         }
     }
 
-    private async Task ReloadAsync(Guid? select)
+    /// <summary>
+    /// Laedt die Listen neu, etwa nach Aenderungen anderer Geraete. Die Auswahl wird erst nach dem Laden gelesen: Hat der
+    /// Nutzer inzwischen eine andere Liste gewaehlt, bleibt diese gewaehlt.
+    /// </summary>
+    public Task RefreshAsync() => RebuildAsync(() => Selected?.Id);
+
+    private Task ReloadAsync(Guid? select) => RebuildAsync(() => select);
+
+    private async Task RebuildAsync(Func<Guid?> select)
     {
         var newer = new Dictionary<Guid, int>();
         _pendingCounts.Add(newer);
@@ -142,7 +150,7 @@ public sealed partial class ListsViewModel(IListService service, IFolderService 
         {
             var lists = await service.GetListsAsync(CancellationToken.None);
             var folders = await folderService.GetFoldersAsync(CancellationToken.None);
-            Rebuild(lists, folders, newer, select);
+            Rebuild(lists, folders, newer, select());
         }
         finally
         {

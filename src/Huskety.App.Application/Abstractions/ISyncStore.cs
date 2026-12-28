@@ -50,8 +50,9 @@ public interface ISyncStore
     /// <summary>
     /// Speichert abgeholte Aenderungen und (bei <paramref name="cursor"/> ungleich <c>null</c>) den neuen Cursor in einer Transaktion.
     /// Abgeholte Werte werden nicht zurueckgesendet. Felder in <paramref name="forced"/> uebernehmen den Serverstand ohne Zeitvergleich.
+    /// Meldet, ob sich dadurch lokal etwas geaendert hat (die eigenen, schon bekannten Aenderungen zaehlen nicht).
     /// </summary>
-    Task ApplyPullAsync(
+    Task<bool> ApplyPullAsync(
         string key,
         IReadOnlyList<PulledChange> changes,
         long? cursor,

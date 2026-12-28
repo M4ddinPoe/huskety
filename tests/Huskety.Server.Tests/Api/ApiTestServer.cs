@@ -14,12 +14,15 @@ internal sealed class ApiTestServer : IAsyncDisposable
 
     private readonly TestServerFactory _factory;
 
-    private ApiTestServer(TestServerFactory factory, HttpClient anna, HttpClient bert)
+    private ApiTestServer(TestServerFactory factory, string connectionString, HttpClient anna, HttpClient bert)
     {
         _factory = factory;
+        ConnectionString = connectionString;
         Anna = anna;
         Bert = bert;
     }
+
+    public string ConnectionString { get; }
 
     public HttpClient Anna { get; }
 
@@ -27,12 +30,16 @@ internal sealed class ApiTestServer : IAsyncDisposable
 
     public IServiceProvider Services => _factory.Services;
 
-    public static async Task<ApiTestServer> StartAsync(PostgresFixture postgres, TimeProvider? clock = null)
+    public static async Task<ApiTestServer> StartAsync(PostgresFixture postgres, TimeProvider? clock = null) =>
+        await StartOnAsync(await postgres.CreateDatabaseAsync(), clock);
+
+    /// <summary>Startet einen Server auf einer vorhandenen Datenbank, etwa fuer einen Neustart; Anna und Bert melden sich neu an.</summary>
+    public static async Task<ApiTestServer> StartOnAsync(string connectionString, TimeProvider? clock = null)
     {
-        var factory = new TestServerFactory(await postgres.CreateDatabaseAsync(), useRealBootstrap: true) { Clock = clock };
+        var factory = new TestServerFactory(connectionString, useRealBootstrap: true) { Clock = clock };
         using var anonymous = factory.CreateClient();
         await AddUsersAsync(factory, "anna", "bert");
-        return new ApiTestServer(factory, await SignInAsync(factory, "anna"), await SignInAsync(factory, "bert"));
+        return new ApiTestServer(factory, connectionString, await SignInAsync(factory, "anna"), await SignInAsync(factory, "bert"));
     }
 
     public HttpClient Anonymous() => _factory.CreateClient();

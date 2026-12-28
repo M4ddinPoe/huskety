@@ -38,7 +38,7 @@ internal abstract class SyncKind<TEntity>(SqliteRepository<TEntity> repository) 
         return new EntitySnapshot(IsPurged(entity), IsInbox(entity), fields);
     }
 
-    public async Task ApplyAsync(
+    public async Task<bool> ApplyAsync(
         SqliteConnection connection,
         SqliteTransaction transaction,
         Guid id,
@@ -50,7 +50,7 @@ internal abstract class SyncKind<TEntity>(SqliteRepository<TEntity> repository) 
         if (original is not null && IsPurged(original))
         {
             // Endgueltig entfernt: weitere Aenderungen fuer diese Kennung gelten nicht mehr.
-            return;
+            return false;
         }
 
         var entity = original;
@@ -59,10 +59,13 @@ internal abstract class SyncKind<TEntity>(SqliteRepository<TEntity> repository) 
             entity = Merge(entity, id, change, context);
         }
 
-        if (entity is not null && !entity.Equals(original))
+        if (entity is null || entity.Equals(original))
         {
-            await repository.SaveInAsync(connection, transaction, entity, cancellationToken);
+            return false;
         }
+
+        await repository.SaveInAsync(connection, transaction, entity, cancellationToken);
+        return true;
     }
 
     private TEntity? Merge(TEntity? entity, Guid id, PulledChange change, SyncContext context)

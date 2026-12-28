@@ -1,6 +1,7 @@
 using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Configuration;
 using Huskety.Server.Application.Startup;
+using Huskety.Server.Infrastructure.Notifications;
 using Huskety.Server.Infrastructure.Persistence;
 using Huskety.Server.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,10 @@ public static class ServerInfrastructureExtensions
         services.AddScoped<IAccountDataEraser, AccountDataEraser>();
         services.AddScoped<IDatabaseMigrator, PostgresMigrator>();
         services.AddSingleton<IPasswordService, PasswordService>();
+        services.AddScoped<IChangeCounter, ChangeCounter>();
+        services.AddSingleton<ChangeFeed>();
+        services.AddSingleton<IChangeFeed>(provider => provider.GetRequiredService<ChangeFeed>());
+        services.AddSingleton<IChangeListener, PostgresChangeListener>();
         return services;
     }
 

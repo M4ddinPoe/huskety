@@ -161,6 +161,26 @@ public sealed partial class TasksViewModel(
         return ShowResult.Shown;
     }
 
+    /// <summary>
+    /// Zeigt Aenderungen anderer Geraete in der angezeigten Liste; die Auswahl bleibt. Wird gerade umbenannt, geaendert oder
+    /// eine Notiz getippt, wartet es: Eine laufende Aenderung laedt danach ohnehin neu, sonst die naechste Meldung.
+    /// </summary>
+    public async Task RefreshAsync()
+    {
+        if (_listId is not { } listId)
+        {
+            return;
+        }
+
+        if (_mutations.Pending > 0 || Items.Any(item => item.IsEditing) || OpenNotes().Any(note => note.HasUnsavedText))
+        {
+            _mutations.ReloadNeeded = true;
+            return;
+        }
+
+        await ApplyLoadAsync(listId, ++_generation);
+    }
+
     /// <summary>Speichert offene Notizen, bevor <see cref="Items"/> ersetzt wird; false bei einem Fehler, damit kein ungespeicherter Text verloren geht.</summary>
     private async Task<bool> FlushNotesAsync()
     {

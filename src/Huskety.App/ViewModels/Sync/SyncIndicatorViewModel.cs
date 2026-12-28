@@ -38,6 +38,7 @@ public sealed partial class SyncIndicatorViewModel : ObservableObject, IDisposab
         _time = time;
         sync.StatusChanged += OnSyncChanged;
         sync.Discarded += OnDiscarded;
+        sync.RemoteChangesApplied += OnRemoteChanges;
         account.StateChanged += OnChanged;
         _timer = time.CreateTimer(_ => Post(Refresh), null, _refreshEvery, _refreshEvery);
     }
@@ -87,8 +88,12 @@ public sealed partial class SyncIndicatorViewModel : ObservableObject, IDisposab
         _timer.Dispose();
         _sync.StatusChanged -= OnSyncChanged;
         _sync.Discarded -= OnDiscarded;
+        _sync.RemoteChangesApplied -= OnRemoteChanges;
         _account.StateChanged -= OnChanged;
     }
+
+    /// <summary>Auf dem UI-Thread: Der Abgleich hat Aenderungen anderer Geraete uebernommen, die Ansichten laden neu (US-408).</summary>
+    public event Action? RemoteChangesApplied;
 
     [RelayCommand(CanExecute = nameof(CanSyncNow))]
     private async Task SyncNowAsync() => await _sync.SyncNowAsync(CancellationToken.None);
@@ -108,6 +113,8 @@ public sealed partial class SyncIndicatorViewModel : ObservableObject, IDisposab
     }
 
     private void OnDiscarded(object? sender, IReadOnlyList<SyncRejection> discarded) => Post(() => ShowNotice(discarded));
+
+    private void OnRemoteChanges(object? sender, EventArgs e) => Post(() => RemoteChangesApplied?.Invoke());
 
     private void ShowNotice(IReadOnlyList<SyncRejection> discarded)
     {

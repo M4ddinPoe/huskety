@@ -17,7 +17,16 @@ public interface ISyncService
     /// </summary>
     event EventHandler<IReadOnlyList<SyncRejection>>? Discarded;
 
-    /// <summary>Gleicht jetzt ab. Laeuft schon ein Abgleich, kehrt der Aufruf sofort zurueck.</summary>
+    /// <summary>
+    /// Wird ausgeloest, wenn ein Abgleich Aenderungen von anderen Geraeten lokal uebernommen hat (US-408); die Oberflaeche
+    /// laedt dann neu. Kommt auf einem Hintergrund-Thread.
+    /// </summary>
+    event EventHandler? RemoteChangesApplied;
+
+    /// <summary>
+    /// Gleicht jetzt ab. Laeuft schon ein Abgleich, kehrt der Aufruf sofort zurueck; der laufende Abgleich gleicht danach
+    /// ein weiteres Mal ab, damit nichts verloren geht, was waehrenddessen angefragt wurde.
+    /// </summary>
     Task SyncNowAsync(CancellationToken cancellationToken);
 
     /// <summary>Die Liste "Nicht abgeglichen": abgelehnte Aenderungen, ueber die der Nutzer entscheidet.</summary>

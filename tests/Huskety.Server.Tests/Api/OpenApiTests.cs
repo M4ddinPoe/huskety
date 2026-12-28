@@ -88,6 +88,7 @@ public sealed class OpenApiTests
     [InlineData("/api/v1/auth/tokens/{id}", "delete")]
     [InlineData("/api/v1/sync/push", "post")]
     [InlineData("/api/v1/sync/pull", "get")]
+    [InlineData("/api/v1/events", "get")]
     public async Task Beschreibung_EnthaeltDieVorgesehenenOperationen(string path, string methods)
     {
         var served = await ServedAsync();
