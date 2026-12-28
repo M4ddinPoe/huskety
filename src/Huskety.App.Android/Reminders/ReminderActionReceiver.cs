@@ -25,7 +25,7 @@ public sealed class ReminderActionReceiver : BroadcastReceiver
             GoAsync(),
             token => actions.CompleteAsync(
                 taskId,
-                () => notifications.Cancel(NotificationIntents.Tag(taskId), NotificationIntents.NotificationId),
+                () => notifications?.Cancel(NotificationIntents.Tag(taskId), NotificationIntents.NotificationId),
                 token));
     }
 }

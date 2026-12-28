@@ -15,7 +15,7 @@ internal sealed class AndroidReminderNotifier(Context context) : IReminderNotifi
     public Task NotifyAsync(ReminderNoticeDto notice, CancellationToken cancellationToken)
     {
         var manager = NotificationManagerCompat.From(context);
-        if (!manager.AreNotificationsEnabled())
+        if (manager is null || !manager.AreNotificationsEnabled())
         {
             return Task.CompletedTask;
         }
@@ -49,6 +49,6 @@ internal sealed class AndroidReminderNotifier(Context context) : IReminderNotifi
         var channel = new NotificationChannelCompat.Builder(ReminderNotifications.ChannelId, NotificationManagerCompat.ImportanceHigh);
         channel.SetName(ReminderNotifications.ChannelName);
         channel.SetDescription(ReminderNotifications.ChannelDescription);
-        return channel.Build();
+        return channel.Build() ?? throw new InvalidOperationException("Der Kanal liess sich nicht anlegen.");
     }
 }
