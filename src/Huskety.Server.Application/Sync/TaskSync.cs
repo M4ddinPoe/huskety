@@ -10,12 +10,13 @@ namespace Huskety.Server.Application.Sync;
 /// </summary>
 internal static class TaskSync
 {
-    public static Prepared<StoredTask> Prepare(string field, SyncValue value, DateTimeOffset at, string device) => field switch
+    /// <param name="now">Die Zeit des Servers: ab hier laufen die 30 Tage einer aufgehobenen Notizfassung.</param>
+    public static Prepared<StoredTask> Prepare(string field, SyncValue value, DateTimeOffset at, string device, DateTimeOffset now) => field switch
     {
         "title" => PreparedChange.When<StoredTask>(
             value.TryRequiredText(Fields.TitleMax, out var title), task => task.MergeTitle(title, at, device)),
         "note" => PreparedChange.When<StoredTask>(
-            value.TryOptionalText(Fields.NoteMax, false, out var note), task => task.MergeNote(note, at, device)),
+            value.TryOptionalText(Fields.NoteMax, false, out var note), task => task.MergeNote(note, at, device, now)),
         "listId" => PreparedChange.WhenReferencing<StoredTask>(
             value.TryId(out var list), SyncKinds.List, list, task => task.MergeList(list, at, device)),
         "dueDate" => PreparedChange.When<StoredTask>(value.TryDate(out var date), task => task.MergeDueDate(date, at, device)),
@@ -40,5 +41,6 @@ internal static class TaskSync
         yield return Pulled.Of(SyncKinds.Task, task.Id, "completed", task.Completed);
         yield return Pulled.Of(SyncKinds.Task, task.Id, "sortOrder", task.SortOrder);
         yield return Pulled.Of(SyncKinds.Task, task.Id, SyncKinds.DeletedField, task.Deleted);
+        yield return Pulled.Of(SyncKinds.Task, task.Id, "noteVersionCount", task.NoteVersionCount);
     }
 }

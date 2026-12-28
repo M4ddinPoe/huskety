@@ -3,6 +3,11 @@ namespace Huskety.Domain.Sync;
 /// <summary>Eine Aufgabe auf dem Server. Ohne Liste (<c>ListId</c> leer) liegt sie im Eingang.</summary>
 public sealed class StoredTask : IOwnedRecord
 {
+    /// <summary>Kennung des Servers als Geraet der Felder, die nur er setzt (<see cref="NoteVersionCount"/>).</summary>
+    public const string ServerDevice = "server";
+
+    private readonly List<NoteVersion> _keptVersions = [];
+
     private StoredTask()
     {
     }
@@ -32,6 +37,9 @@ public sealed class StoredTask : IOwnedRecord
 
     public Versioned<bool> Deleted { get; private set; }
 
+    /// <summary>Zahl der aufgehobenen Notizfassungen. Nur der Server setzt das Feld, es gehoert nicht zu <see cref="UpdatedAt"/>.</summary>
+    public Versioned<long> NoteVersionCount { get; private set; }
+
     public DateTimeOffset UpdatedAt => new[]
     {
         CreatedAt, ListId.ChangedAt, Title.ChangedAt, Note.ChangedAt, DueDate.ChangedAt, DueTime.ChangedAt,
@@ -52,6 +60,7 @@ public sealed class StoredTask : IOwnedRecord
         Completed = new(false, now, device),
         SortOrder = new(0, now, device),
         Deleted = new(false, now, device),
+        NoteVersionCount = UnsetVersioned.Of(0L),
     };
 
     /// <summary>Ein Eintrag, der zuerst durch den Abgleich entsteht: alle Felder sind ungesetzt, jede Aenderung ist neuer.</summary>
@@ -69,13 +78,35 @@ public sealed class StoredTask : IOwnedRecord
         Completed = UnsetVersioned.Of(false),
         SortOrder = UnsetVersioned.Of(0L),
         Deleted = UnsetVersioned.Of(false),
+        NoteVersionCount = UnsetVersioned.Of(0L),
     };
 
     public void MergeList(Guid? listId, DateTimeOffset at, string device) => ListId = ListId.Merge(listId, at, device);
 
     public void MergeTitle(string title, DateTimeOffset at, string device) => Title = Title.Merge(title, at, device);
 
-    public void MergeNote(string? note, DateTimeOffset at, string device) => Note = Note.Merge(note, at, device);
+    /// <summary>
+    /// Fuehrt eine Notiz aus dem Abgleich zusammen. Die Fassung, die dabei verliert, wird aufgehoben: die bisherige, wenn ein
+    /// anderes Geraet sie ueberschreibt, sonst die eingehende, wenn sie aelter ist. <paramref name="now"/> ist die Zeit des Servers.
+    /// </summary>
+    public void MergeNote(string? note, DateTimeOffset at, string device, DateTimeOffset now)
+    {
+        var before = Note;
+        Note = before.Merge(note, at, device);
+        if (Equals(before.Value, note))
+        {
+            return;
+        }
+
+        if (Note != before)
+        {
+            KeepOverwritten(before, device, now);
+        }
+        else
+        {
+            Keep(note, at, device, now);
+        }
+    }
 
     public void MergeDueDate(DateOnly? date, DateTimeOffset at, string device) => DueDate = DueDate.Merge(date, at, device);
 
@@ -92,7 +123,62 @@ public sealed class StoredTask : IOwnedRecord
 
     public void Rename(string title, DateTimeOffset now, string device) => Title = Title.Set(title, now, device);
 
-    public void SetNote(string? note, DateTimeOffset now, string device) => Note = Note.Set(note, now, device);
+    /// <summary>Setzt die Notiz (REST). Ueberschreibt ein anderes Geraet die Notiz, wird die bisherige Fassung aufgehoben.</summary>
+    public void SetNote(string? note, DateTimeOffset now, string device)
+    {
+        var before = Note;
+        Note = before.Set(note, now, device);
+        if (Note != before)
+        {
+            KeepOverwritten(before, device, now);
+        }
+    }
+
+    /// <summary>
+    /// Stellt eine aufgehobene Fassung als neue Aenderung her. Die bisherige Notiz wird selbst aufgehoben, die
+    /// wiederhergestellte Fassung ist danach keine mehr (der Aufrufer entfernt sie).
+    /// </summary>
+    public void RestoreNote(NoteVersion version, DateTimeOffset now, string device)
+    {
+        var before = Note;
+        Note = before.Set(version.Text, now, device);
+        SetNoteVersionCount(Math.Max(NoteVersionCount.Value - 1, 0), now);
+        if (!Equals(before.Value, version.Text))
+        {
+            Keep(before.Value, before.ChangedAt, before.Device, now);
+        }
+    }
+
+    /// <summary>Setzt die Zahl der aufgehobenen Fassungen (etwa nach dem Ablauf). Nur der Server ruft das auf.</summary>
+    public void SetNoteVersionCount(long count, DateTimeOffset now) =>
+        NoteVersionCount = NoteVersionCount.Set(count, now, ServerDevice);
+
+    /// <summary>Gibt die seit dem letzten Aufruf aufzuhebenden Fassungen heraus. Der Speicher legt sie beim Speichern an.</summary>
+    public IReadOnlyList<NoteVersion> TakeKeptVersions()
+    {
+        var kept = _keptVersions.ToArray();
+        _keptVersions.Clear();
+        return kept;
+    }
+
+    private void KeepOverwritten(Versioned<string?> before, string device, DateTimeOffset now)
+    {
+        if (before.ChangedAt > DateTimeOffset.MinValue && before.Device != device)
+        {
+            Keep(before.Value, before.ChangedAt, before.Device, now);
+        }
+    }
+
+    private void Keep(string? text, DateTimeOffset changedAt, string device, DateTimeOffset now)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
+        _keptVersions.Add(NoteVersion.Create(Guid.CreateVersion7(now), this, text, changedAt, device, now));
+        SetNoteVersionCount(Math.Min(NoteVersionCount.Value + 1, NoteVersion.MaxPerTask), now);
+    }
 
     public void MoveToList(Guid? listId, DateTimeOffset now, string device) => ListId = ListId.Set(listId, now, device);
 

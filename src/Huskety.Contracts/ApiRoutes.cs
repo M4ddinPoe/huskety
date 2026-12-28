@@ -47,6 +47,10 @@ public static class ApiRoutes
 
     public const string TaskRestore = TaskById + "/restore";
 
+    public const string TaskNoteVersions = TaskById + "/note-versions";
+
+    public const string TaskNoteVersionRestore = TaskNoteVersions + "/{versionId:guid}/restore";
+
     public const string SyncPush = Base + "/sync/push";
 
     public const string SyncPull = Base + "/sync/pull";

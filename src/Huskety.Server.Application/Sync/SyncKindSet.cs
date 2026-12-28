@@ -1,6 +1,7 @@
 using Huskety.Contracts;
 using Huskety.Domain.Sync;
 using Huskety.Server.Application.Abstractions;
+using Huskety.Server.Application.Todos;
 
 namespace Huskety.Server.Application.Sync;
 
@@ -13,12 +14,18 @@ internal sealed class SyncKindSet
     private readonly ITaskStore _tasks;
     private readonly SyncKind<StoredTask> _taskKind;
 
-    public SyncKindSet(IFolderStore folders, IListStore lists, ITaskStore tasks, ISyncStore sync)
+    public SyncKindSet(IFolderStore folders, IListStore lists, ITaskStore tasks, ISyncStore sync, TimeProvider time)
     {
         _folders = folders;
         _tasks = tasks;
         _scope = new SyncScope(sync);
-        _taskKind = new SyncKind<StoredTask>(SyncKinds.Task, tasks, _scope, StoredTask.Placeholder, TaskSync.Prepare, TaskSync.Read);
+        _taskKind = new SyncKind<StoredTask>(
+            SyncKinds.Task,
+            tasks,
+            _scope,
+            StoredTask.Placeholder,
+            (field, value, at, device) => TaskSync.Prepare(field, value, at, device, time.StorageNow()),
+            TaskSync.Read);
         _byName = new[]
         {
             (ISyncKind)new SyncKind<StoredFolder>(SyncKinds.Folder, folders, _scope, StoredFolder.Placeholder, FolderSync.Prepare, FolderSync.Read),

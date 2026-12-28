@@ -184,6 +184,48 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("applied_changes", (string)null);
                 });
 
+            modelBuilder.Entity("Huskety.Domain.Sync.NoteVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<string>("Device")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("device");
+
+                    b.Property<DateTimeOffset>("KeptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("kept_at");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KeptAt");
+
+                    b.HasIndex("TaskId", "KeptAt");
+
+                    b.ToTable("note_versions", (string)null);
+                });
+
             modelBuilder.Entity("Huskety.Domain.Sync.StoredFolder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -568,6 +610,25 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                                 .HasColumnName("note_value");
                         });
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "NoteVersionCount", "Huskety.Domain.Sync.StoredTask.NoteVersionCount#Versioned<long>", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<DateTimeOffset>("ChangedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("note_version_count_changed_at");
+
+                            b1.Property<string>("Device")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("note_version_count_device");
+
+                            b1.Property<long>("Value")
+                                .HasColumnType("bigint")
+                                .HasColumnName("note_version_count_value");
+                        });
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "ReminderAt", "Huskety.Domain.Sync.StoredTask.ReminderAt#Versioned<DateTime?>", b1 =>
                         {
                             b1.IsRequired();
@@ -692,6 +753,15 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.HasOne("Huskety.Domain.Accounts.User", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Huskety.Domain.Sync.NoteVersion", b =>
+                {
+                    b.HasOne("Huskety.Domain.Sync.StoredTask", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

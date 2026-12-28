@@ -18,6 +18,8 @@ public sealed class HusketyDbContext(DbContextOptions<HusketyDbContext> options)
 
     public DbSet<StoredTask> Tasks => Set<StoredTask>();
 
+    public DbSet<NoteVersion> NoteVersions => Set<NoteVersion>();
+
     public DbSet<Tombstone> Tombstones => Set<Tombstone>();
 
     public DbSet<AppliedChange> AppliedChanges => Set<AppliedChange>();
@@ -26,13 +28,15 @@ public sealed class HusketyDbContext(DbContextOptions<HusketyDbContext> options)
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         ChangeTracker.DetectChanges();
-        if (!ChangeNumbers.AnyPending(this))
+        NoteVersionKeeper.Collect(this);
+        if (!ChangeNumbers.AnyPending(this) && !NoteVersionKeeper.AnyNew(this))
         {
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
         await using var own = Database.CurrentTransaction is null ? await Database.BeginTransactionAsync(cancellationToken) : null;
         await ChangeNumbers.AssignAsync(this, cancellationToken);
+        await NoteVersionKeeper.TrimAsync(this, cancellationToken);
         var saved = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         if (own is not null)
         {
