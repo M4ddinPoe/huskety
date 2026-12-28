@@ -68,6 +68,7 @@
     <CornerRadius x:Key="RadiusCheckbox">12</CornerRadius>
     <x:Double x:Key="SizeTouch">44</x:Double>
     <x:Double x:Key="SizeSyncFlyout">280</x:Double>
+    <x:Double x:Key="SizeMissedRemindersFlyout">320</x:Double>
     <x:Double x:Key="SizeField">50</x:Double>
     <x:Double x:Key="SizeNoteMin">120</x:Double>
     <x:Double x:Key="SizeFab">58</x:Double>

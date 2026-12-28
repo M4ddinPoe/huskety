@@ -216,6 +216,18 @@
   <data name="ReminderBannerClose" xml:space="preserve">
     <value>Schließen</value>
   </data>
+  <data name="MissedRemindersOne" xml:space="preserve">
+    <value>1 verpasste Erinnerung</value>
+  </data>
+  <data name="MissedRemindersMany" xml:space="preserve">
+    <value>{0} verpasste Erinnerungen</value>
+  </data>
+  <data name="MissedRemindersShow" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="MissedRemindersTitle" xml:space="preserve">
+    <value>Verpasste Erinnerungen</value>
+  </data>
   <data name="TodayTitle" xml:space="preserve">
     <value>Heute</value>
   </data>

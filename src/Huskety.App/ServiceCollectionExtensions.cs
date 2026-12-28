@@ -45,6 +45,7 @@ public static class ServiceCollectionExtensions
             provider.GetService<SyncIndicatorViewModel>())
         {
             Reminders = provider.GetService<ReminderBannersViewModel>(),
+            MissedReminders = provider.GetService<MissedRemindersViewModel>(),
         });
         return services;
     }
@@ -57,6 +58,7 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(notices);
         services.AddSingleton(notices.Banners);
+        services.AddSingleton(notices.Missed);
         services.AddSingleton(notices.Notifier);
         return services;
     }

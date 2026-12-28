@@ -187,6 +187,13 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Sprache der App), rechts die Knoepfe "Oeffnen" (`primary`, oeffnet die Aufgabe und schliesst die Leiste) und
   "Schliessen" (`secondary`). Hoechstens 3 Leisten untereinander, Abstand 8; weitere warten und ruecken nach, sobald
   eine geschlossen wird. Eine Aufgabe steht hoechstens einmal da. Die Leisten bleiben bis zum Schliessen stehen.
+- `noticeBanner` Variante "Verpasste Erinnerungen" (US-502b): Am Desktop beim Start unter dem `appBanner`, auf allen
+  Desktop-Systemen im Fenster, nur fuer Erinnerungen der letzten 7 Tage vor dem Start. Hintergrund `AccentSubtle`, links
+  Lucide `bell` in 20, dann "3 verpasste Erinnerungen" bzw. "1 verpasste Erinnerung" (`itemTitle`), rechts "Anzeigen"
+  (`primary`) und "Schliessen" (`secondary`). "Anzeigen" oeffnet ein Flyout (`missedReminders`, Breite 320, Abstand 8)
+  mit `sectionTitle` "Verpasste Erinnerungen" und je Aufgabe einer Zeile: Checkbox zum Abhaken, Aufgabentitel (`itemTitle`)
+  und Listenname (`meta`), rechts "Oeffnen" (`secondary`). Abgehakte und geoeffnete Aufgaben verschwinden aus dem Flyout,
+  "Oeffnen" schliesst es. Ist keine Aufgabe mehr uebrig, verschwindet die Leiste.
 - Lokale Aufgaben uebernehmen (US-409): Nach der ersten Anmeldung eines Kontos mit lokalen Eintraegen steht unter dem
   `appBanner` eine `noticeBanner` mit Info-Symbol, Titel (`itemTitle`), Text mit der Zahl der Aufgaben (`meta`) und den
   Knoepfen "Uebernehmen" (`primary`) und "Verwerfen" (`secondary`). "Verwerfen" fragt in derselben Leiste ueber ein

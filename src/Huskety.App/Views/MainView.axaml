@@ -198,6 +198,9 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Panel IsVisible="{Binding MissedReminders.HasAny, FallbackValue=False}">
+                <v:MissedRemindersView DataContext="{Binding MissedReminders}" />
+            </Panel>
         </StackPanel>
         <Grid
             Grid.Row="1"
