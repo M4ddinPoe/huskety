@@ -8,6 +8,7 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 |-------------------------------------------|--------------------|---------------------------------------------|
 | Npgsql.EntityFrameworkCore.PostgreSQL     | PostgreSQL License | EF-Core-Anbindung an PostgreSQL             |
 | Microsoft.EntityFrameworkCore (+ Relational, Design) | MIT | Datenzugriff und Migrationen                |
+| Microsoft.Extensions.Http                 | MIT                | `IHttpClientFactory` fuer ausgehende Aufrufe |
 | Microsoft.Extensions.Identity.Core        | MIT                | `PasswordHasher` (PBKDF2) fuer Passwoerter  |
 | Microsoft.AspNetCore.OpenApi (+ Microsoft.OpenApi) | MIT     | OpenAPI-Beschreibung der API aus dem Code   |
 | dotnet-ef (Werkzeug)                      | MIT                | Migrationen erzeugen, nicht im Image        |

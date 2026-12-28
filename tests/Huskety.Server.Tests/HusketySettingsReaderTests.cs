@@ -27,7 +27,31 @@ public sealed class HusketySettingsReaderTests
 
         Assert.Equal("UTC", settings.DefaultTimeZone);
         Assert.Empty(settings.TrustedProxies);
+        Assert.Empty(settings.OutboundAllow);
         Assert.Null(settings.PublicUrl);
+    }
+
+    [Fact]
+    public void Read_AusgehendeFreigaben_WerdenAlsNetzeUebernommen()
+    {
+        var config = Config(("HUSKETY_DB", "Host=db"), ("HUSKETY_OUTBOUND_ALLOW", "10.0.0.5, fd00::/64"));
+
+        var allow = HusketySettingsReader.Read(config).OutboundAllow;
+
+        Assert.Equal(2, allow.Count);
+        Assert.True(allow[0].Contains(IPAddress.Parse("10.0.0.5")));
+        Assert.False(allow[0].Contains(IPAddress.Parse("10.0.0.6")));
+        Assert.True(allow[1].Contains(IPAddress.Parse("fd00::1")));
+    }
+
+    [Fact]
+    public void Read_UngueltigeAusgehendeFreigabe_BeendetMitMeldungZurVariable()
+    {
+        var config = Config(("HUSKETY_DB", "Host=db"), ("HUSKETY_OUTBOUND_ALLOW", "intern.example"));
+
+        var exception = Assert.Throws<StartupException>(() => HusketySettingsReader.Read(config));
+
+        Assert.Contains("HUSKETY_OUTBOUND_ALLOW", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -57,7 +81,7 @@ public sealed class HusketySettingsReaderTests
     [Fact]
     public void Parse_IpUndNetz_LiefertBeideAlsNetz()
     {
-        var proxies = TrustedProxyParser.Parse("10.0.0.5, 172.30.0.0/24");
+        var proxies = NetworkListParser.Parse("10.0.0.5, 172.30.0.0/24", HusketySettingsReader.TrustedProxiesKey);
 
         Assert.Equal(2, proxies.Count);
         Assert.True(proxies[0].Contains(IPAddress.Parse("10.0.0.5")));
@@ -68,6 +92,7 @@ public sealed class HusketySettingsReaderTests
     [Fact]
     public void Parse_UngueltigerEintrag_BeendetMitMeldung()
     {
-        Assert.Throws<StartupException>(() => TrustedProxyParser.Parse("kein-proxy"));
+        Assert.Throws<StartupException>(
+            () => NetworkListParser.Parse("kein-proxy", HusketySettingsReader.TrustedProxiesKey));
     }
 }

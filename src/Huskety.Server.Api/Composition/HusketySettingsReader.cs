@@ -4,13 +4,16 @@ using Huskety.Server.Application.Startup;
 
 namespace Huskety.Server.Api.Composition;
 
-/// <summary>Liest HUSKETY_DB, HUSKETY_PUBLIC_URL, HUSKETY_DEFAULT_TIMEZONE und HUSKETY_TRUSTED_PROXIES.</summary>
+/// <summary>
+/// Liest HUSKETY_DB, HUSKETY_PUBLIC_URL, HUSKETY_DEFAULT_TIMEZONE, HUSKETY_TRUSTED_PROXIES und HUSKETY_OUTBOUND_ALLOW.
+/// </summary>
 internal static class HusketySettingsReader
 {
     public const string DatabaseKey = "HUSKETY_DB";
     public const string PublicUrlKey = "HUSKETY_PUBLIC_URL";
     public const string DefaultTimeZoneKey = "HUSKETY_DEFAULT_TIMEZONE";
     public const string TrustedProxiesKey = "HUSKETY_TRUSTED_PROXIES";
+    public const string OutboundAllowKey = "HUSKETY_OUTBOUND_ALLOW";
 
     public static HusketySettings Read(IConfiguration configuration)
     {
@@ -25,7 +28,8 @@ internal static class HusketySettingsReader
             connectionString,
             ReadPublicUrl(configuration[PublicUrlKey]),
             ReadTimeZone(configuration[DefaultTimeZoneKey]),
-            TrustedProxyParser.Parse(configuration[TrustedProxiesKey]));
+            NetworkListParser.Parse(configuration[TrustedProxiesKey], TrustedProxiesKey),
+            NetworkListParser.Parse(configuration[OutboundAllowKey], OutboundAllowKey));
     }
 
     private static Uri? ReadPublicUrl(string? value)

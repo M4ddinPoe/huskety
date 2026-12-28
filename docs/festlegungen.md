@@ -297,6 +297,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 | `HUSKETY_PUBLIC_URL`       | nein    | Oeffentliche Adresse, nur fuer Links und Ausgaben. Keine Host-Pruefung.  |
 | `HUSKETY_TRUSTED_PROXIES`  | nein    | IPs und CIDR-Netze, kommagetrennt. Leer: keine Forwarded Headers.        |
 | `HUSKETY_DEFAULT_TIMEZONE` | nein    | IANA-Name, Standard `UTC`. Ungueltiger Name: Server beendet sich.       |
+| `HUSKETY_OUTBOUND_ALLOW`   | nein    | IPs und CIDR-Netze, kommagetrennt, die ausgehende Aufrufe trotz Sperre erreichen duerfen (siehe "Ausgehende Verbindungen"). Leer: keine Freigaben. |
 
 - **CORS:** Aus. Die API wird nur von den eigenen Apps und von Skripten genutzt, nicht aus dem Browser.
 - **Fehlerhafte Konfiguration:** Der Server prueft alle Variablen beim Start, nennt jede fehlerhafte und
@@ -307,7 +308,12 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Ziele:** Nur an konfigurierte Adressen fuer KI-Anbieter und ntfy.
 - **Interne Adressen gesperrt:** Loopback, private Netze, Link-Local und Metadaten-Adressen,
   auch bei IPv6 und nach der Namensaufloesung. Weiterleitungen werden nicht verfolgt.
-  Der Admin kann einzelne interne Adressen freigeben.
+  Der Admin kann einzelne interne Adressen freigeben (`HUSKETY_OUTBOUND_ALLOW`).
+- **Umsetzung:** Alle ausgehenden Aufrufe laufen ueber den HttpClient `outbound`. Die Pruefung sitzt im
+  `ConnectCallback` des `SocketsHttpHandler` und verbindet nur mit den geprueften Adressen (Schutz vor
+  DNS-Rebinding). Zeigt ein Name auch nur auf eine gesperrte Adresse, wird der Aufruf abgelehnt. Ein Proxy aus
+  der Umgebung wird nicht genutzt. Abgelehnte Ziele ergeben eine `OutboundBlockedException`, die Aufrufer in den
+  Problem-Type `outbound-blocked` uebersetzen.
 - **Zeitlimit:** 60 Sekunden je Aufruf.
 - **Eigene KI-Anbieter (vorlaeufig):** Voreingestellt erlaubt, der Admin kann das abschalten.
 - **Scan-Grenze (vorlaeufig):** 20 Scans je Nutzer und Stunde.

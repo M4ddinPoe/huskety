@@ -15,7 +15,7 @@ public sealed class PostgresMigratorTests
         new ServiceCollection()
             .AddLogging()
             .AddSingleton(time)
-            .AddSingleton(new HusketySettings(connectionString, null, "UTC", []))
+            .AddSingleton(new HusketySettings(connectionString, null, "UTC", [], []))
             .AddServerInfrastructure()
             .BuildServiceProvider();
 

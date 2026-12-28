@@ -15,7 +15,8 @@ public sealed class ForwardedHeadersSetupTests
 
     private static DefaultHttpContext Forward(string trustedProxies, string remoteAddress)
     {
-        var settings = new HusketySettings("unused", null, "UTC", TrustedProxyParser.Parse(trustedProxies));
+        var settings = new HusketySettings(
+            "unused", null, "UTC", NetworkListParser.Parse(trustedProxies, HusketySettingsReader.TrustedProxiesKey), []);
         var options = new ForwardedHeadersOptions();
         new ForwardedHeadersSetup(settings).Configure(options);
         var context = new DefaultHttpContext();
