@@ -18,4 +18,7 @@ public static class SyncKinds
 
     /// <summary>Hoechstzahl der Aenderungen je Push.</summary>
     public const int MaxPushChanges = 500;
+
+    /// <summary>Wie weit ein Zeitstempel in der Zukunft liegen darf, bevor der Server ihn auf seine Zeit begrenzt.</summary>
+    public static readonly TimeSpan MaxClockAhead = TimeSpan.FromMinutes(5);
 }

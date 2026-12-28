@@ -30,9 +30,14 @@ internal sealed class TaskUseCase(
     }
 
     public async Task<TodoResult<TaskResponse>> GetAsync(Actor actor, Guid id, CancellationToken cancellationToken) =>
-        await tasks.FindAsync(actor.UserId, id, cancellationToken) is { Deleted.Value: false } task
+        await tasks.FindAsync(actor.UserId, id, cancellationToken) is { } task && !await InTrashAsync(actor, task, cancellationToken)
             ? TodoResults.Ok(TodoMapper.ToResponse(task))
             : TodoResults.NotFound<TaskResponse>();
+
+    /// <summary>Im Papierkorb heisst: die Aufgabe ist geloescht oder ihre Liste ist es.</summary>
+    private async Task<bool> InTrashAsync(Actor actor, StoredTask task, CancellationToken cancellationToken) =>
+        task.Deleted.Value
+        || (task.ListId.Value is { } listId && !await ListExistsAsync(actor, listId, cancellationToken));
 
     public async Task<TodoResult<TaskResponse>> CreateAsync(Actor actor, CreateTaskRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +66,8 @@ internal sealed class TaskUseCase(
     public async Task<TodoResult<TaskResponse>> PatchAsync(
         Actor actor, Guid id, JsonElement patch, CancellationToken cancellationToken)
     {
-        if (await tasks.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } task)
+        if (await tasks.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { } task
+            || await InTrashAsync(actor, task, cancellationToken))
         {
             return TodoResults.NotFound<TaskResponse>();
         }
@@ -81,7 +87,8 @@ internal sealed class TaskUseCase(
 
     public async Task<TodoOutcome> DeleteAsync(Actor actor, Guid id, CancellationToken cancellationToken)
     {
-        if (await tasks.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { Deleted.Value: false } task)
+        if (await tasks.FindForUpdateAsync(actor.UserId, id, cancellationToken) is not { } task
+            || await InTrashAsync(actor, task, cancellationToken))
         {
             return TodoOutcome.NotFound;
         }

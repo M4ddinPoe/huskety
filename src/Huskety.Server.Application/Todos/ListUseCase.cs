@@ -5,7 +5,7 @@ using Huskety.Server.Application.Abstractions;
 
 namespace Huskety.Server.Application.Todos;
 
-internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskStore tasks, TimeProvider time) : IListUseCase
+internal sealed class ListUseCase(IListStore lists, IFolderStore folders, TimeProvider time) : IListUseCase
 {
     public async Task<TodoResult<Page<ListResponse>>> ListAsync(
         Actor actor, string? cursor, int? limit, CancellationToken cancellationToken)
@@ -78,13 +78,8 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
             return TodoOutcome.NotFound;
         }
 
-        var now = time.StorageNow();
-        foreach (var task in await tasks.InListAsync(actor.UserId, id, cancellationToken))
-        {
-            task.MarkDeleted(now, actor.Device);
-        }
-
-        list.MarkDeleted(now, actor.Device);
+        // Keine abgeleiteten Schreibvorgaenge: Die Aufgaben der Liste gelten ueber die Liste als im Papierkorb.
+        list.MarkDeleted(time.StorageNow(), actor.Device);
         await lists.SaveAsync(cancellationToken);
         return TodoOutcome.Ok;
     }
@@ -105,19 +100,10 @@ internal sealed class ListUseCase(IListStore lists, IFolderStore folders, ITaskS
         return TodoResults.Ok(TodoMapper.ToResponse(list));
     }
 
-    /// <summary>Stellt die Aufgaben wieder her, die im selben Augenblick wie die Liste geloescht wurden.</summary>
+    /// <summary>Stellt die Liste wieder her. Ihre Aufgaben sind damit von selbst wieder da.</summary>
     private async Task RestoreCoreAsync(Actor actor, StoredList list, CancellationToken cancellationToken)
     {
         var now = time.StorageNow();
-        var deletedAt = list.Deleted.ChangedAt;
-        foreach (var task in await tasks.InListAsync(actor.UserId, list.Id, cancellationToken))
-        {
-            if (task.Deleted.Value && task.Deleted.ChangedAt == deletedAt)
-            {
-                task.Restore(now, actor.Device);
-            }
-        }
-
         list.Restore(now, actor.Device);
         if (list.FolderId.Value is { } folderId && !await FolderExistsAsync(actor, folderId, cancellationToken))
         {

@@ -14,6 +14,7 @@ internal sealed class AppliedChangeConfiguration : IEntityTypeConfiguration<Appl
         builder.Property(change => change.ChangeId).HasColumnName("change_id").ValueGeneratedNever();
         builder.Property(change => change.OwnerId).HasColumnName("owner_id");
         builder.Property(change => change.AppliedAt).HasColumnName("applied_at");
+        builder.Property(change => change.ClampedAt).HasColumnName("clamped_at");
         builder.HasIndex(change => change.AppliedAt);
         builder.HasOne<User>().WithMany().HasForeignKey(change => change.OwnerId).OnDelete(DeleteBehavior.Cascade);
     }

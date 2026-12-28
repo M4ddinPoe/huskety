@@ -187,7 +187,7 @@ public sealed class SyncPushApiTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Push_EndgueltigEntfernen_LoeschtSofortUndIgnoriertSpaetereAenderungen()
+    public async Task Push_EndgueltigEntfernen_LoeschtSofortUndLehntSpaetereAenderungenMitPurgedAb()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);
         var id = Guid.CreateVersion7();
@@ -198,7 +198,8 @@ public sealed class SyncPushApiTests(PostgresFixture postgres)
 
         var pull = await server.Anna.PullAsync();
         Assert.Equal(SyncKinds.Accepted, purge.Results.Single().Status);
-        Assert.Equal(SyncKinds.Accepted, late.Results.Single().Status);
+        Assert.Equal(SyncKinds.Rejected, late.Results.Single().Status);
+        Assert.Equal("purged", late.Results.Single().Reason);
         Assert.Equal(["purged"], pull.Changes.Select(change => change.Field));
         Assert.Equal(HttpStatusCode.NotFound, (await server.Anna.GetApiAsync(ApiClientExtensions.TaskUrl(id))).StatusCode);
     }
