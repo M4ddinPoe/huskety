@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.RegularExpressions;
 using Huskety.Domain.Todos;
 
 namespace Huskety.App.Infrastructure.Sync;
@@ -8,7 +7,7 @@ namespace Huskety.App.Infrastructure.Sync;
 /// Farbe und Symbol einer Liste: die App speichert Hex und Pascal-Namen (<c>ShoppingCart</c>), der Server Schluessel
 /// (<c>green</c>) und Lucide-Namen (<c>shopping-cart</c>). Eigene Hex-Farben gehen unveraendert hinaus und kommen so zurueck.
 /// </summary>
-internal static partial class SyncAppearance
+internal static class SyncAppearance
 {
     private static readonly (string Key, string Hex)[] _colors =
     [
@@ -22,16 +21,14 @@ internal static partial class SyncAppearance
         return known.Key ?? hex;
     }
 
-    /// <summary>Ein unbekannter Schluessel zeigt die Standardfarbe, wie in <c>docs/festlegungen.md</c> vorgesehen.</summary>
+    /// <summary>
+    /// Ein unbekannter Schluessel wird unveraendert behalten und weiter synchronisiert (<c>docs/festlegungen.md</c>);
+    /// die Oberflaeche zeigt dafuer Grau (<c>ListPalette.DisplayColor</c>). Nur <c>null</c> ergibt die Standardfarbe.
+    /// </summary>
     public static string ColorHex(string? key)
     {
         var known = _colors.FirstOrDefault(color => color.Key == key);
-        if (known.Hex is not null)
-        {
-            return known.Hex;
-        }
-
-        return key is not null && HexColor().IsMatch(key) ? key : TodoList.DefaultColor;
+        return known.Hex ?? key ?? TodoList.DefaultColor;
     }
 
     public static string IconName(string icon)
@@ -60,7 +57,4 @@ internal static partial class SyncAppearance
         var parts = name.Split('-', StringSplitOptions.RemoveEmptyEntries);
         return string.Concat(parts.Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
     }
-
-    [GeneratedRegex("^#[0-9A-Fa-f]{6}\\z")]
-    private static partial Regex HexColor();
 }

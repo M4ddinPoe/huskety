@@ -131,7 +131,7 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         }, cancellationToken);
 
     private static ListDto ToDto(TodoList list, int taskCount) =>
-        new(list.Id, list.Title.Value, list.Color.Value, list.Icon.Value, taskCount, list.FolderId.Value, list.IsInbox);
+        new(list.Id, list.Title.Value, ListPalette.DisplayColor(list.Color.Value), list.Icon.Value, taskCount, list.FolderId.Value, list.IsInbox);
 
     private static string RequireName(string name)
     {

@@ -48,6 +48,24 @@ public sealed class SyncQueueTests : IDisposable
     }
 
     [Fact]
+    public async Task PrepareBatchAsync_FeldNachAbbruchGeaendert_TraegtNeueChangeIdFuerDenNeuenWert()
+    {
+        var task = NewTask();
+        await _sync.Tasks.SaveAsync(task, _sync.Token);
+        await _sync.DrainAsync();
+        await _sync.Tasks.SaveAsync(task.Rename("Brot", _sync.Clock.GetUtcNow()), _sync.Token);
+        var first = Assert.Single(await _sync.Store.PrepareBatchAsync(500, _sync.Token));
+
+        // Abbruch nach dem Senden, danach aendert der Nutzer dasselbe Feld.
+        _sync.Clock.Advance(TimeSpan.FromMinutes(1));
+        await _sync.Tasks.SaveAsync(task.Rename("Butter", _sync.Clock.GetUtcNow()), _sync.Token);
+        var second = Assert.Single(await _sync.Store.PrepareBatchAsync(500, _sync.Token));
+
+        Assert.NotEqual(first.ChangeId, second.ChangeId);
+        Assert.Equal("Butter", second.Value.GetString());
+    }
+
+    [Fact]
     public async Task PrepareBatchAsync_WiederholungNachAbbruch_TraegtDieselbeChangeId()
     {
         await _sync.Tasks.SaveAsync(NewTask(), _sync.Token);

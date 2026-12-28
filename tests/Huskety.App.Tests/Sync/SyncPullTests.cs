@@ -84,6 +84,20 @@ public sealed class SyncPullTests : IDisposable
     }
 
     [Fact]
+    public async Task ApplyPullAsync_UnbekannterFarbschluessel_WirdBehaltenUndWiederGesendet()
+    {
+        var id = Guid.CreateVersion7();
+        var at = _sync.Clock.GetUtcNow();
+
+        await ApplyAsync(_low, [SyncFixture.Pulled("list", id, "color", "neon", at, _high)]);
+        await _sync.Store.ClearAsync(_sync.Token);
+
+        Assert.Equal("neon", (await _sync.Lists.FindAsync(id, _sync.Token))!.Color.Value);
+        var batch = await _sync.Store.PrepareBatchAsync(500, _sync.Token);
+        Assert.Equal("neon", Assert.Single(batch, change => change.Field == "color").Value.GetString());
+    }
+
+    [Fact]
     public async Task ApplyPullAsync_Purged_LeertDenInhaltUndBehaeltDieMarkierung()
     {
         var task = TodoTask.Create(Guid.NewGuid(), "Geheim", 0, _sync.Clock).MarkDeleted(_sync.Clock.GetUtcNow());
