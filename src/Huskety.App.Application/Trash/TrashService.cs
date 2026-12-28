@@ -12,13 +12,12 @@ internal sealed partial class TrashService(
     public async Task<TrashDto> GetTrashAsync(CancellationToken cancellationToken)
     {
         var allLists = await lists.ListAsync(cancellationToken);
-        var allTasks = await tasks.ListDeletedAsync(cancellationToken);
-        var trashLists = allLists.Where(TrashRules.ListInTrash).ToDictionary(list => list.Id);
-        var (cascadedCounts, singles) = SplitCascaded(allTasks, trashLists);
-        var listDtos = trashLists.Values
+        var singles = (await tasks.ListDeletedAsync(cancellationToken)).Where(task => task.Deleted.Value && !task.IsPurged);
+        var counts = await tasks.CountActiveByListAsync(cancellationToken);
+        var listDtos = allLists.Where(TrashRules.ListInTrash)
             .OrderByDescending(list => list.Deleted.UpdatedAt)
             .ThenBy(list => list.Id)
-            .Select(list => new TrashListDto(list.Id, list.Title.Value, cascadedCounts.GetValueOrDefault(list.Id), list.Deleted.UpdatedAt))
+            .Select(list => new TrashListDto(list.Id, list.Title.Value, counts.GetValueOrDefault(list.Id), list.Deleted.UpdatedAt))
             .ToList();
         var byId = allLists.ToDictionary(list => list.Id);
         var taskDtos = singles
@@ -69,26 +68,6 @@ internal sealed partial class TrashService(
             await purger.PurgeTasksAsync(expiredTasks, cancellationToken);
             return expiredLists.Count + expiredTasks.Count;
         }, cancellationToken);
-
-    private static (Dictionary<Guid, int> Counts, List<TodoTask> Singles) SplitCascaded(
-        IEnumerable<TodoTask> allTasks, Dictionary<Guid, TodoList> trashLists)
-    {
-        var counts = new Dictionary<Guid, int>();
-        var singles = new List<TodoTask>();
-        foreach (var task in allTasks.Where(task => task.Deleted.Value && !task.IsPurged))
-        {
-            if (trashLists.TryGetValue(task.ListId.Value, out var owner) && TrashRules.IsCascadedWith(task, owner))
-            {
-                counts[owner.Id] = counts.GetValueOrDefault(owner.Id) + 1;
-            }
-            else
-            {
-                singles.Add(task);
-            }
-        }
-
-        return (counts, singles);
-    }
 
     private static TrashTaskDto ToDto(TodoTask task, TodoList? list)
     {

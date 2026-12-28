@@ -120,7 +120,7 @@ public sealed class TaskPersistenceTests : IDisposable
     public async Task SaveAsync_NichtUtcOffset_BehaeltDenZeitpunkt()
     {
         var repository = await OpenRepositoryAsync();
-        var local = new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.FromHours(5.5)).AddTicks(7);
+        var local = new DateTimeOffset(2099, 3, 1, 12, 0, 0, TimeSpan.FromHours(5.5)).AddTicks(7);
         var task = TodoTask.Create(Guid.NewGuid(), "A", 0, _clock).Rename("B", local);
 
         await repository.SaveAsync(task, CancellationToken.None);

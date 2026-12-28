@@ -3,11 +3,12 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Tests.Trash;
 
+/// <summary>Bestand aus der alten Kaskade: Aufgaben, die einzeln mit dem Eingang geloescht wurden, bleiben einzeln im Papierkorb.</summary>
 public sealed class TrashCascadeTests
 {
     private static readonly CancellationToken _ct = CancellationToken.None;
 
-    /// <summary>Legt zwei Eingangsaufgaben an und loescht den Eingang samt beiden, wie es ein Sync tut.</summary>
+    /// <summary>Legt zwei Eingangsaufgaben an und loescht den Eingang samt beiden einzeln, wie es die alte Kaskade tat.</summary>
     private static async Task<(Guid InboxId, TodoTask First, TodoTask Second)> DeleteInboxWithTasksAsync(ListFixture fixture)
     {
         var inboxId = TodoList.InboxIdFor(LocalUser.Id);
@@ -34,7 +35,7 @@ public sealed class TrashCascadeTests
         var task = await fixture.TaskService.AddAsync(list.Id, "Milch", _ct);
         await fixture.NoteService.SaveAsync(task.Id, "Vertraulich", _ct);
         await fixture.Service.DeleteAsync(list.Id, _ct);
-        fixture.Clock.Advance(TimeSpan.FromDays(30));
+        fixture.Clock.Advance(TimeSpan.FromDays(30) + TimeSpan.FromSeconds(1));
 
         var purged = await fixture.Trash.PurgeExpiredAsync(_ct);
 
@@ -48,7 +49,7 @@ public sealed class TrashCascadeTests
     }
 
     [Fact]
-    public async Task GetListsAsync_EingangGeloeschtUndAufgabeEndgueltigGeloescht_BelebtDieLeicheNicht()
+    public async Task GetListsAsync_EingangGeloeschtUndAufgabeEndgueltigGeloescht_BelebtNichtsEinzelnGeloeschtes()
     {
         using var fixture = await ListFixture.CreateAsync();
         var (_, first, second) = await DeleteInboxWithTasksAsync(fixture);
@@ -57,11 +58,11 @@ public sealed class TrashCascadeTests
         await fixture.Service.GetListsAsync(_ct);
 
         Assert.True((await fixture.Tasks.FindAsync(first.Id, _ct))!.IsPurged);
-        Assert.False((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
+        Assert.True((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
     }
 
     [Fact]
-    public async Task RestoreTaskAsync_EingangGeloescht_HoltAuchDieAnderenMitgeloeschtenAufgabenZurueck()
+    public async Task RestoreTaskAsync_EingangGeloescht_HoltDenEingangUndNurDieseAufgabeZurueck()
     {
         using var fixture = await ListFixture.CreateAsync();
         var (inboxId, first, second) = await DeleteInboxWithTasksAsync(fixture);
@@ -70,7 +71,7 @@ public sealed class TrashCascadeTests
 
         Assert.False((await fixture.Lists.FindAsync(inboxId, _ct))!.Deleted.Value);
         Assert.False((await fixture.Tasks.FindAsync(first.Id, _ct))!.Deleted.Value);
-        Assert.False((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
+        Assert.True((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
     }
 
     [Fact]

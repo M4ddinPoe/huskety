@@ -9,12 +9,11 @@ internal static class TrashRules
     public static readonly TimeSpan Retention = TimeSpan.FromDays(30);
 
     /// <summary>
-    /// Die Aufgabe wurde zusammen mit ihrer Liste geloescht (gleicher Loeschzeitpunkt) und kommt mit ihr zurueck.
-    /// Einzeln vorher geloeschte Aufgaben gehoeren nicht dazu.
+    /// Die Aufgabe liegt mit ihrer Liste im Papierkorb: Sie ist selbst nicht geloescht, ihre Liste schon. Reine Leseregel,
+    /// das Loeschen einer Liste aendert ihre Aufgaben nicht. Selbst geloeschte Aufgaben gehoeren nicht dazu.
     /// </summary>
-    public static bool IsCascadedWith(TodoTask task, TodoList list) =>
-        task.ListId.Value == list.Id && task.Deleted.Value && !task.IsPurged
-        && list.Deleted.Value && task.Deleted.UpdatedAt == list.Deleted.UpdatedAt;
+    public static bool IsInTrashedList(TodoTask task, TodoList list) =>
+        task.ListId.Value == list.Id && !task.Deleted.Value && list.Deleted.Value;
 
     public static bool ListInTrash(TodoList list) => list.Deleted.Value && !list.IsPurged && !list.IsInbox;
 

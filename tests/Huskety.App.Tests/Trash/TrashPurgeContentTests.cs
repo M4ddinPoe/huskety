@@ -40,7 +40,7 @@ public sealed class TrashPurgeContentTests
         var list = await fixture.Service.CreateAsync("Einkauf", _ct);
         var task = await AddTaskWithContentAsync(fixture, list.Id, "Milch");
         await fixture.Service.DeleteAsync(list.Id, _ct);
-        fixture.Clock.Advance(TimeSpan.FromDays(30));
+        fixture.Clock.Advance(TimeSpan.FromDays(30) + TimeSpan.FromSeconds(1));
 
         await fixture.Trash.PurgeExpiredAsync(_ct);
 

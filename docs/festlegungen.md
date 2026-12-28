@@ -27,7 +27,11 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 ## Sync
 
 - **Regel:** Die letzte Aenderung gewinnt, einzeln je Feld (`Stamped<T>`). Bei gleichem Zeitstempel gewinnt
-  die alphabetisch groessere Geraete-ID, danach die groessere `changeId` (siehe "Abgleich").
+  die alphabetisch groessere Geraete-ID (siehe "Abgleich").
+- **Streng monotone Zeitstempel:** Ein Geraet schreibt dasselbe Feld nie zweimal mit gleichem Zeitstempel. Ist der
+  neue Zeitstempel nicht groesser als der bisherige des Feldes, gilt der bisherige plus ein Schritt von einer
+  Mikrosekunde (`StampClock` in der Domain). Die App nutzt das fuer jedes `Stamped<T>`, der Server fuer
+  jede Aenderung ueber die REST-API (je Feld, also auch je Sitzung bzw. Token).
 - **Uhren:** Der Server begrenzt Zeitstempel, die mehr als 5 Minuten in der Zukunft liegen, auf seine
   eigene Zeit.
 - **Notizen:** Die unterlegene Fassung wird 30 Tage aufgehoben und kann wiederhergestellt werden.
@@ -56,11 +60,10 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   ueber die REST-API die vom Server erzeugte UUIDv7 der Sitzung bzw. des Zugriffstokens. Beide Herkuenfte
   teilen sich denselben Raum und werden fuer den Tie-Break als Zeichenkette verglichen. Der Tie-Break setzt
   verschiedene Geraete-IDs voraus. Das ist nicht garantiert, aber die Kollisionswahrscheinlichkeit zufaellig
-  erzeugter UUIDv7 ist vernachlaessigbar. Sind auch `deviceId` gleich (dasselbe Geraet sendet zwei Aenderungen
-  desselben Feldes mit gleichem `changedAt`, etwa bei grober Zeitstempelpraezision oder durch einen Client-Fehler),
-  entscheidet als letzter Tie-Break die `changeId` (als Zeichenkette verglichen, die groessere gewinnt). Sie ist je
-  Aenderung eindeutig; eine Wiederholung mit derselben `changeId` wird ohnehin ignoriert. Damit ist die
-  Zusammenfuehrung immer eindeutig und auf allen Geraeten und dem Server gleich. Aenderungen ueber die REST-API
+  erzeugter UUIDv7 ist vernachlaessigbar. Ein Geraet schreibt dasselbe Feld nie zweimal mit gleichem
+  Zeitstempel (siehe "Streng monotone Zeitstempel"); einen weiteren Tie-Break gibt es nicht. Die `changeId` dient
+  nur der Erkennung wiederholter Sendungen und entscheidet nie ueber den Gewinner. Damit ist die
+  Zusammenfuehrung eindeutig und auf allen Geraeten und dem Server gleich. Aenderungen ueber die REST-API
   erhalten vom Server ebenfalls eine `changeId` (UUIDv7).
 - **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API, dazu das reservierte
   `deleted`, siehe unten), `value` (JSON-Wert), `changedAt`, `deviceId`. Eine normale Loeschung ist eine Aenderung
@@ -185,7 +188,10 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   PATCH auf geloeschte Eintraege ergibt 404.
 - **DELETE und Wiederherstellen:** DELETE setzt `deleted`. Geloeschtes liefert die API nie aus.
   `POST …/{id}/restore` stellt aus dem Papierkorb wieder her. Fehlt die Liste einer Aufgabe, kommt sie in den Eingang.
-- **Kaskade wie in der App:** Eine geloeschte Liste nimmt ihre Aufgaben mit in den Papierkorb.
+- **Geloeschte Liste (Leseregel, in App und Server gleich):** Loeschen und Wiederherstellen einer Liste aendern ihre
+  Aufgaben nicht. "Im Papierkorb" heisst fuer eine Aufgabe: `deleted` der Aufgabe **oder** ihre Liste ist geloescht.
+  Im Papierkorb der App erscheint eine geloeschte Liste mit ihren Aufgaben als Gruppe; daraus laesst sich nur die
+  Liste als Ganzes wiederherstellen. Selbst geloeschte Aufgaben bleiben einzeln wiederherstellbar.
   Ein geloeschter Ordner nimmt **nichts** mit, seine Listen bekommen `folderId = null`.
 - **Filter:** `due=today` (heute faellig **und** ueberfaellig, nur offene), `due=overdue`.
   Massgeblich ist die Zeitzone des Kontos.

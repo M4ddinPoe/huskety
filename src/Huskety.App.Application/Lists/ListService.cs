@@ -43,19 +43,11 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         }, cancellationToken);
     }
 
-    /// <summary>
-    /// Reaktiviert den Eingang samt der Aufgaben, die beim Loeschen des Eingangs mitgeloescht wurden
-    /// (gleicher Loeschzeitpunkt). Einzeln vorher geloeschte Aufgaben bleiben geloescht.
-    /// </summary>
+    /// <summary>Reaktiviert den Eingang; seine Aufgaben sind damit wieder da, sie wurden beim Loeschen nicht veraendert.</summary>
     private async Task<TodoList> RestoreInboxAsync(TodoList deleted, CancellationToken cancellationToken)
     {
-        var now = time.GetUtcNow();
-        var cascaded = (await tasks.ListByListAsync(deleted.Id, cancellationToken))
-            .Where(t => t.Deleted.Value && !t.IsPurged && t.Deleted.UpdatedAt == deleted.Deleted.UpdatedAt)
-            .Select(t => t.Restore(now))
-            .ToList();
-        var inbox = deleted.Restore(now);
-        await lists.SaveWithTasksAsync(inbox, cascaded, cancellationToken);
+        var inbox = deleted.Restore(time.GetUtcNow());
+        await lists.SaveAsync(inbox, cancellationToken);
         return inbox;
     }
 
@@ -122,11 +114,7 @@ internal sealed class ListService(ITodoListRepository lists, ITaskRepository tas
         gate.RunAsync(async () =>
         {
             var list = await RequireAsync(id, cancellationToken);
-            var now = time.GetUtcNow();
-            var deleted = (await tasks.ListActiveByListAsync(id, cancellationToken))
-                .Select(t => t.MarkDeleted(now))
-                .ToList();
-            await lists.SaveWithTasksAsync(list.MarkDeleted(now), deleted, cancellationToken);
+            await lists.SaveAsync(list.MarkDeleted(time.GetUtcNow()), cancellationToken);
             return true;
         }, cancellationToken);
 
