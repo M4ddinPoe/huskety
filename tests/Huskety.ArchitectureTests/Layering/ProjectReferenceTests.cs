@@ -5,13 +5,13 @@ namespace Huskety.ArchitectureTests.Layering;
 /// <summary>Erlaubte ProjectReferences je Projekt unter src/ (Onion-Architektur aus CLAUDE.md).</summary>
 public sealed class ProjectReferenceTests
 {
-    private const string Domain = "Huskety.Domain";
-    private const string Contracts = "Huskety.Contracts";
-    private const string AppApplication = "Huskety.App.Application";
-    private const string AppInfrastructure = "Huskety.App.Infrastructure";
-    private const string AppUi = "Huskety.App";
-    private const string ServerApplication = "Huskety.Server.Application";
-    private const string ServerInfrastructure = "Huskety.Server.Infrastructure";
+    private const string _domain = "Huskety.Domain";
+    private const string _contracts = "Huskety.Contracts";
+    private const string _appApplication = "Huskety.App.Application";
+    private const string _appInfrastructure = "Huskety.App.Infrastructure";
+    private const string _appUi = "Huskety.App";
+    private const string _serverApplication = "Huskety.Server.Application";
+    private const string _serverInfrastructure = "Huskety.Server.Infrastructure";
 
     /// <summary>
     /// Jedes Projekt unter src/ steht hier mit den Projekten, die es referenzieren darf.
@@ -20,21 +20,21 @@ public sealed class ProjectReferenceTests
     public static readonly IReadOnlyDictionary<string, string[]> AllowedReferences = new Dictionary<string, string[]>
     {
         // Domain
-        [Domain] = [],
+        [_domain] = [],
         // Domain-nah
-        [Contracts] = [],
+        [_contracts] = [],
         // Application
-        [AppApplication] = [Domain, Contracts],
-        [ServerApplication] = [Domain, Contracts],
+        [_appApplication] = [_domain, _contracts],
+        [_serverApplication] = [_domain, _contracts],
         // Infrastructure
-        [AppInfrastructure] = [AppApplication, Domain, Contracts],
-        [ServerInfrastructure] = [ServerApplication, Domain, Contracts],
+        [_appInfrastructure] = [_appApplication, _domain, _contracts],
+        [_serverInfrastructure] = [_serverApplication, _domain, _contracts],
         // UI: nie direkt Domain, nie Infrastructure
-        [AppUi] = [AppApplication, Contracts],
+        [_appUi] = [_appApplication, _contracts],
         // Koepfe und Composition Roots
-        ["Huskety.App.Desktop"] = [AppUi, AppApplication, AppInfrastructure, Contracts],
-        ["Huskety.App.Android"] = [AppUi, AppApplication, AppInfrastructure, Contracts],
-        ["Huskety.Server.Api"] = [ServerApplication, ServerInfrastructure, Domain, Contracts],
+        ["Huskety.App.Desktop"] = [_appUi, _appApplication, _appInfrastructure, _contracts],
+        ["Huskety.App.Android"] = [_appUi, _appApplication, _appInfrastructure, _contracts],
+        ["Huskety.Server.Api"] = [_serverApplication, _serverInfrastructure, _domain, _contracts],
     };
 
     private static Dictionary<string, string> SourceProjects() =>

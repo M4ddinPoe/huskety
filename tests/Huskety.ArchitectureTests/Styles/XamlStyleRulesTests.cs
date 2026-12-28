@@ -7,7 +7,7 @@ namespace Huskety.ArchitectureTests.Styles;
 /// <summary>XAML-Regeln aus CLAUDE.md (Abschnitt UI-Styles) fuer die Views und Styles in src/Huskety.App.</summary>
 public sealed partial class XamlStyleRulesTests
 {
-    private const string ColorsFile = "Colors.axaml";
+    private const string _colorsFile = "Colors.axaml";
 
     /// <summary>Views ohne x:DataType, jeweils mit Begruendung. Neue Eintraege nur, wenn die View keine Bindings hat.</summary>
     private static readonly Dictionary<string, string> _viewsWithoutDataType = new(StringComparer.Ordinal)
@@ -49,7 +49,7 @@ public sealed partial class XamlStyleRulesTests
     public void Xaml_AusserhalbVonColors_EnthaeltKeineHexFarben()
     {
         var violations = XamlFiles.All()
-            .Where(path => Path.GetFileName(path) != ColorsFile)
+            .Where(path => Path.GetFileName(path) != _colorsFile)
             .SelectMany(path => XamlFiles.Load(path).DescendantNodes()
                 .SelectMany(node => node switch
                 {
