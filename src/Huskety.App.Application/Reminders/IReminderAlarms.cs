@@ -21,4 +21,10 @@ public interface IReminderAlarms
     /// Danach wird neu geplant.
     /// </summary>
     Task FireAsync(Guid taskId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Nach dem Einschalten des Geraets: meldet die Erinnerungen der letzten 24 Stunden, deren Alarm noch gesetzt war und
+    /// daher nicht ausgeloest hat. Bereits gemeldete erscheinen nicht noch einmal. Danach wird neu geplant.
+    /// </summary>
+    Task CatchUpAsync(CancellationToken cancellationToken);
 }

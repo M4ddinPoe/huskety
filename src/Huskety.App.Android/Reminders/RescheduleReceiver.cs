@@ -42,6 +42,7 @@ public sealed class RescheduleReceiver : BroadcastReceiver
             TimeZoneInfo.ClearCachedData();
         }
 
-        ReceiverWork.Run(GoAsync(), alarms.RescheduleAsync);
+        // Nach dem Einschalten erscheinen zuerst die verpassten Erinnerungen der letzten 24 Stunden (US-501c).
+        ReceiverWork.Run(GoAsync(), action == Intent.ActionBootCompleted ? alarms.CatchUpAsync : alarms.RescheduleAsync);
     }
 }

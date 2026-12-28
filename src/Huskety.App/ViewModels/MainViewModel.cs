@@ -151,7 +151,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         IsSettingsOpen = false;
         NotifyShown();
-        _ = _loader.ShowSelectedAsync();
+        _showing = _loader.ShowSelectedAsync();
         if (Today is not { IsSelected: true })
         {
             _ = Today?.ReloadAsync();

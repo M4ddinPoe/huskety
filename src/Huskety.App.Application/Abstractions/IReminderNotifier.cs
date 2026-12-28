@@ -8,5 +8,5 @@ namespace Huskety.App.Application.Abstractions;
 /// </summary>
 public interface IReminderNotifier
 {
-    Task NotifyAsync(PlannedReminderDto reminder, CancellationToken cancellationToken);
+    Task NotifyAsync(ReminderNoticeDto notice, CancellationToken cancellationToken);
 }

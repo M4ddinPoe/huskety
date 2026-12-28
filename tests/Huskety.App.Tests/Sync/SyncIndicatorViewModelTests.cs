@@ -208,10 +208,13 @@ internal sealed class FakeSyncService : ISyncService
         return Task.CompletedTask;
     }
 
+    /// <summary>Ersetzt den Abgleich, etwa durch einen Abbruch.</summary>
+    public Func<CancellationToken, Task>? OnSyncNow { get; set; }
+
     public Task SyncNowAsync(CancellationToken cancellationToken)
     {
         Runs++;
-        return Task.CompletedTask;
+        return OnSyncNow?.Invoke(cancellationToken) ?? Task.CompletedTask;
     }
 
     public Task RefreshStatusAsync(CancellationToken cancellationToken) => Task.CompletedTask;

@@ -13,7 +13,7 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
 
     private readonly IReminderPlanner _planner;
     private readonly IAlarmScheduler _alarms;
-    private readonly IReminderNotifier _notifier;
+    private readonly ReminderNotices _notices;
     private readonly ISyncService _sync;
     private readonly LocalDataSignal _signal;
     private readonly TimeProvider _time;
@@ -24,11 +24,11 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
     private int _disposed;
 
     public ReminderAlarms(
-        IReminderPlanner planner, IAlarmScheduler alarms, IReminderNotifier notifier, ISyncService sync, LocalDataSignal signal, TimeProvider time)
+        IReminderPlanner planner, IAlarmScheduler alarms, ReminderNotices notices, ISyncService sync, LocalDataSignal signal, TimeProvider time)
     {
         _planner = planner;
         _alarms = alarms;
-        _notifier = notifier;
+        _notices = notices;
         _sync = sync;
         _signal = signal;
         _time = time;
@@ -75,7 +75,20 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
         var due = await _planner.GetMissedAsync(MissedReminderWindows.Android, cancellationToken);
         if (due.FirstOrDefault(reminder => reminder.TaskId == taskId) is { } reminder)
         {
-            await _notifier.NotifyAsync(reminder, cancellationToken);
+            await _notices.NotifyAsync(reminder, cancellationToken);
+        }
+
+        await RescheduleAsync(cancellationToken);
+    }
+
+    public async Task CatchUpAsync(CancellationToken cancellationToken)
+    {
+        // Ausgeloeste Alarme hat der Plan danach schon entfernt; uebrig sind die, die das ausgeschaltete Geraet verpasst hat.
+        var pending = _alarms.ScheduledTaskIds.ToHashSet();
+        var missed = await _planner.GetMissedAsync(MissedReminderWindows.Android, cancellationToken);
+        foreach (var reminder in missed.Where(reminder => pending.Contains(reminder.TaskId)))
+        {
+            await _notices.NotifyAsync(reminder, cancellationToken);
         }
 
         await RescheduleAsync(cancellationToken);

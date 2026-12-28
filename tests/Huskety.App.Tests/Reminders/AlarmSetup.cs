@@ -27,7 +27,9 @@ internal sealed class AlarmSetup : IDisposable
         Lists = new ListService(lists, tasks, _gate, fixture.Clock);
         Tasks = new TaskService(tasks, lists, _gate, fixture.Clock);
         Reminders = new ReminderService(tasks, _gate, fixture.Clock);
-        Alarms = new ReminderAlarms(PlannerSetup.Create(fixture), Scheduler, Notifier, Sync, signal, fixture.Clock);
+        var notices = new ReminderNotices(tasks, lists, Notifier);
+        Alarms = new ReminderAlarms(PlannerSetup.Create(fixture), Scheduler, notices, Sync, signal, fixture.Clock);
+        Actions = new ReminderActions(Tasks, Sync);
     }
 
     public ListFixture Fixture { get; }
@@ -45,6 +47,8 @@ internal sealed class AlarmSetup : IDisposable
     public FakeSyncService Sync { get; } = new();
 
     public ReminderAlarms Alarms { get; }
+
+    public ReminderActions Actions { get; }
 
     public Guid ListId { get; private set; }
 

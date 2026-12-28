@@ -23,6 +23,13 @@ internal sealed class FakeAlarmScheduler : IAlarmScheduler
         }
     }
 
+    /// <summary>Wie auf dem Geraet: die Aufgaben des zuletzt gesetzten Plans, ohne Plan die vorgegebenen.</summary>
+    public IReadOnlyCollection<Guid> ScheduledTaskIds =>
+        Plans.Count == 0 ? ScheduledBefore : Last.Reminders.Select(reminder => reminder.TaskId).ToList();
+
+    /// <summary>Was vor dem Ausschalten noch gesetzt war.</summary>
+    public IReadOnlyCollection<Guid> ScheduledBefore { get; set; } = [];
+
     public AlarmPlan Last => Plans[^1];
 
     public IReadOnlyList<string> LastTitles => Last.Reminders.Select(reminder => reminder.Title).ToList();

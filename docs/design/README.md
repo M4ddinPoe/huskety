@@ -178,6 +178,9 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - Ungenaue Erinnerungen (US-501b): Nur Android ohne Berechtigung fuer genaue Alarme. In den App-Einstellungen unter
   "Darstellung" eine `noticeBanner` mit Info-Symbol, Titel "Erinnerungen koennen sich verspaeten" (`itemTitle`) und
   Erklaerung mit dem Weg in die Android-Einstellungen (`meta`).
+- Erinnerungsmeldung (US-501c): Nur Android, Systemmeldung im Kanal "Erinnerungen". Ueberschrift ist der Aufgabentitel,
+  darunter der Listenname (Eingang in der Sprache der App), eine Aktion "Erledigt". Symbol in der Statusleiste ist der
+  einfarbig weisse Umriss des Kopfes aus `docs/design/icon/huskety.svg` (`ic_stat_reminder`), sonst gestaltet Android.
 - Lokale Aufgaben uebernehmen (US-409): Nach der ersten Anmeldung eines Kontos mit lokalen Eintraegen steht unter dem
   `appBanner` eine `noticeBanner` mit Info-Symbol, Titel (`itemTitle`), Text mit der Zahl der Aufgaben (`meta`) und den
   Knoepfen "Uebernehmen" (`primary`) und "Verwerfen" (`secondary`). "Verwerfen" fragt in derselben Leiste ueber ein

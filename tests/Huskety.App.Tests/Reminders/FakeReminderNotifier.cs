@@ -5,11 +5,11 @@ namespace Huskety.App.Tests.Reminders;
 
 internal sealed class FakeReminderNotifier : IReminderNotifier
 {
-    public List<PlannedReminderDto> Notified { get; } = [];
+    public List<ReminderNoticeDto> Notified { get; } = [];
 
-    public Task NotifyAsync(PlannedReminderDto reminder, CancellationToken cancellationToken)
+    public Task NotifyAsync(ReminderNoticeDto notice, CancellationToken cancellationToken)
     {
-        Notified.Add(reminder);
+        Notified.Add(notice);
         return Task.CompletedTask;
     }
 }

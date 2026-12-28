@@ -126,6 +126,12 @@ public static class Strings
 
     public static string ReminderLoadFailed => Get(nameof(ReminderLoadFailed));
 
+    public static string ReminderChannelName => Get(nameof(ReminderChannelName));
+
+    public static string ReminderChannelDescription => Get(nameof(ReminderChannelDescription));
+
+    public static string ReminderNotificationDone => Get(nameof(ReminderNotificationDone));
+
     public static string DateHintDue => Get(nameof(DateHintDue));
 
     public static string DateHintDueTime => Get(nameof(DateHintDueTime));

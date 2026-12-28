@@ -64,6 +64,27 @@ public sealed class ReminderAlarmsCompositionTests : IDisposable
     }
 
     [Fact]
+    public async Task AddReminderAlarms_ErlaubnisVomKopf_WirdBeimSetzenEinerErinnerungErfragt()
+    {
+        var permission = new CountingPermission();
+        await using var provider = new ServiceCollection()
+            .AddSingleton<IDatabasePathProvider>(_database)
+            .AddAppInfrastructure()
+            .AddAppApplication()
+            .AddReminderAlarms()
+            .AddSingleton<INotificationPermission>(permission)
+            .BuildServiceProvider();
+        var list = await provider.GetRequiredService<IListService>().CreateAsync("Liste", _none);
+        var task = await provider.GetRequiredService<ITaskService>().AddAsync(list.Id, "Anruf", _none);
+
+        await provider.GetRequiredService<IReminderService>()
+            .SetAsync(task.Id, ReminderDto.At(new DateOnly(2030, 1, 1), new TimeOnly(9, 0)), _none);
+
+        Assert.Equal(1, permission.Requests);
+        Assert.NotNull(provider.GetService<IReminderActions>());
+    }
+
+    [Fact]
     public void AddReminderAlarms_OhneInfrastructure_NenntDieFehlendeRegistrierung()
     {
         var services = new ServiceCollection();
