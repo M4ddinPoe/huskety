@@ -25,12 +25,12 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
         return new SyncTransaction(transaction);
     }
 
-    public async Task<IReadOnlySet<Guid>> KnownChangesAsync(
+    public async Task<IReadOnlyDictionary<Guid, DateTimeOffset?>> KnownChangesAsync(
         Guid ownerId, IReadOnlyCollection<Guid> changeIds, CancellationToken cancellationToken) =>
         (await db.AppliedChanges
             .Where(change => change.OwnerId == ownerId && changeIds.Contains(change.ChangeId))
-            .Select(change => change.ChangeId)
-            .ToListAsync(cancellationToken)).ToHashSet();
+            .Select(change => new { change.ChangeId, change.ClampedAt })
+            .ToListAsync(cancellationToken)).ToDictionary(change => change.ChangeId, change => change.ClampedAt);
 
     public async Task<IReadOnlySet<(Guid Id, string Kind)>> PurgedAsync(
         Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>

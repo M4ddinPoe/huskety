@@ -48,7 +48,7 @@ public sealed class SyncPullEntryTests
 
         public Task<ISyncTransaction> BeginAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-        public Task<IReadOnlySet<Guid>> KnownChangesAsync(Guid ownerId, IReadOnlyCollection<Guid> changeIds, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyDictionary<Guid, DateTimeOffset?>> KnownChangesAsync(Guid ownerId, IReadOnlyCollection<Guid> changeIds, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlySet<(Guid Id, string Kind)>> PurgedAsync(

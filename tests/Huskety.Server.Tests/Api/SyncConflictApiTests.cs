@@ -23,6 +23,21 @@ public sealed class SyncConflictApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Push_WiederholungEinerBegrenztenAenderung_MeldetDenBegrenztenZeitstempelErneut()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
+        var id = Guid.CreateVersion7();
+        var changeId = Guid.CreateVersion7();
+        var change = TaskChange(id, "title", "Zukunft", T0.AddDays(2), changeId);
+
+        await server.Anna.PushAsync("geraet-a", change);
+        var repeated = await server.Anna.PushAsync("geraet-a", change);
+
+        Assert.Equal(SyncKinds.Accepted, repeated.Results.Single().Status);
+        Assert.Equal(T0, repeated.Results.Single().ChangedAt);
+    }
+
+    [Fact]
     public async Task Push_ZeitstempelInnerhalbVon5Minuten_BleibtUnveraendertUndOhneChangedAtInDerAntwort()
     {
         await using var server = await ApiTestServer.StartAsync(postgres, _clock);

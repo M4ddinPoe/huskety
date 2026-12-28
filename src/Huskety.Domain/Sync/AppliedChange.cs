@@ -13,10 +13,14 @@ public sealed class AppliedChange
 
     public DateTimeOffset AppliedAt { get; private set; }
 
-    public static AppliedChange Create(Guid changeId, Guid ownerId, DateTimeOffset appliedAt) => new()
+    /// <summary>Der vom Server begrenzte Zeitstempel, falls er den gesendeten ersetzt hat (sonst <c>null</c>).</summary>
+    public DateTimeOffset? ClampedAt { get; private set; }
+
+    public static AppliedChange Create(Guid changeId, Guid ownerId, DateTimeOffset appliedAt, DateTimeOffset? clampedAt = null) => new()
     {
         ChangeId = changeId,
         OwnerId = ownerId,
         AppliedAt = appliedAt,
+        ClampedAt = clampedAt,
     };
 }

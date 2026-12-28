@@ -12,12 +12,16 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
     private const long _ticksPerMicrosecond = 10;
 
     private long _clamped;
-    private readonly HashSet<Guid> _known = [];
+    private readonly Dictionary<Guid, DateTimeOffset?> _known = [];
     private readonly HashSet<(Guid Id, string Kind)> _purged = [];
 
     public async Task<IReadOnlyList<ChangeResult>> RunAsync(IReadOnlyList<SyncChange> changes, CancellationToken cancellationToken)
     {
-        _known.UnionWith(await sync.KnownChangesAsync(ownerId, changes.Select(change => change.ChangeId).ToList(), cancellationToken));
+        foreach (var (changeId, clampedAt) in await sync.KnownChangesAsync(ownerId, changes.Select(change => change.ChangeId).ToList(), cancellationToken))
+        {
+            _known[changeId] = clampedAt;
+        }
+
         _purged.UnionWith(await sync.PurgedAsync(ownerId, changes.Select(change => change.Id).Distinct().ToList(), cancellationToken));
         await kinds.PreloadAsync(ownerId, changes.Select(change => change.Id).Distinct().ToList(), cancellationToken);
         var results = new List<ChangeResult>(changes.Count);
@@ -32,21 +36,23 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
     private async Task<ChangeResult> ApplyAsync(SyncChange change, CancellationToken cancellationToken)
     {
         // Bekannt (etwa nach einem Abbruch vor der Bestaetigung): ignorieren und trotzdem bestaetigen.
-        if (!_known.Add(change.ChangeId))
+        // Der begrenzte Zeitstempel der ersten Antwort wird mitgeliefert, falls die App sie nie erhalten hat.
+        if (_known.TryGetValue(change.ChangeId, out var knownClamp))
         {
-            return new(change.ChangeId, SyncKinds.Accepted, null);
+            return new(change.ChangeId, SyncKinds.Accepted, null, knownClamp);
         }
 
         var (at, clamped) = EffectiveTime(change);
         var reason = await ReasonAsync(change, at, cancellationToken);
         if (reason is not null)
         {
-            _known.Remove(change.ChangeId);
             return new(change.ChangeId, SyncKinds.Rejected, reason);
         }
 
-        sync.Add(AppliedChange.Create(change.ChangeId, ownerId, now));
-        return new(change.ChangeId, SyncKinds.Accepted, null, clamped ? at : null);
+        DateTimeOffset? clampedAt = clamped ? at : null;
+        _known[change.ChangeId] = clampedAt;
+        sync.Add(AppliedChange.Create(change.ChangeId, ownerId, now, clampedAt));
+        return new(change.ChangeId, SyncKinds.Accepted, null, clampedAt);
     }
 
     /// <summary>
@@ -73,10 +79,10 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
             return SyncReasons.UnknownKind;
         }
 
-        // Fuer endgueltig entfernte Eintraege werden spaetere Aenderungen derselben Art ignoriert.
+        // Fuer endgueltig entfernte Eintraege wird nichts angewendet; die App darf die Aenderung verwerfen.
         if (_purged.Contains((change.Id, kind.Name)))
         {
-            return null;
+            return SyncReasons.Purged;
         }
 
         if (change.Field == SyncKinds.PurgedField)

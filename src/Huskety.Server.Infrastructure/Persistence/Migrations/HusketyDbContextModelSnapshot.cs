@@ -173,6 +173,10 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("applied_at");
 
+                    b.Property<DateTimeOffset?>("ClampedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("clamped_at");
+
                     b.HasKey("OwnerId", "ChangeId");
 
                     b.HasIndex("AppliedAt");
