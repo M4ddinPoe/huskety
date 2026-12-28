@@ -66,6 +66,9 @@ internal sealed class SqliteTaskRepository(ISqliteConnectionFactory connections)
             new SqliteParameter("@Day", day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)),
             cancellationToken);
 
+    public async Task<IReadOnlyList<TodoTask>> ListOpenWithReminderAsync(CancellationToken cancellationToken) =>
+        await QueryAsync("WHERE Deleted = 0 AND Completed = 0 AND ReminderAt IS NOT NULL", null, cancellationToken);
+
     protected override void Bind(SqliteParameters parameters, TodoTask entity)
     {
         parameters.Add("Id", entity.Id);

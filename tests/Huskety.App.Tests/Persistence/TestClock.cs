@@ -12,4 +12,6 @@ internal sealed class TestClock : TimeProvider
     public override DateTimeOffset GetUtcNow() => _now;
 
     public void Advance(TimeSpan span) => _now += span;
+
+    public void Set(DateTimeOffset now) => _now = now;
 }
