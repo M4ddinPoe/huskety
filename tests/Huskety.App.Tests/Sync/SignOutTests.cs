@@ -16,7 +16,7 @@ public sealed class SignOutTests : IDisposable
     private static readonly string[] _tables =
     [
         "Folders", "TodoLists", "TodoTasks", "Steps", "ListMembers",
-        "sync_pending", "sync_rejected", "sync_state", "note_version_counts",
+        "sync_pending", "sync_rejected", "sync_state", "note_version_counts", "shown_reminders",
     ];
 
     private readonly SyncFixture _sync = new();

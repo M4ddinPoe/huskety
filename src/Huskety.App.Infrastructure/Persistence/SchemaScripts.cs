@@ -11,7 +11,7 @@ internal static class SchemaScripts
 {
     public static IReadOnlyList<string> All { get; } =
         [_initial, _listAppearance, _folders, _inbox, _due, _taskSort, _completedSection, TaskFieldsScript.Sql, SyncSchemaScript.Sql, RejectedSchemaScript.Sql,
-        NoteVersionCountScript.Sql];
+        NoteVersionCountScript.Sql, ShownRemindersScript.Sql];
 
     /// <summary>US-312: Ob der Bereich der erledigten Aufgaben je Liste aufgeklappt ist (0 = eingeklappt) mit eigenem Zeitstempel.</summary>
     private const string _completedSection = """

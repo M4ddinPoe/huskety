@@ -181,6 +181,12 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - Erinnerungsmeldung (US-501c): Nur Android, Systemmeldung im Kanal "Erinnerungen". Ueberschrift ist der Aufgabentitel,
   darunter der Listenname (Eingang in der Sprache der App), eine Aktion "Erledigt". Symbol in der Statusleiste ist der
   einfarbig weisse Umriss des Kopfes aus `docs/design/icon/huskety.svg` (`ic_stat_reminder`), sonst gestaltet Android.
+- `noticeBanner` Variante "Erinnerung" (US-502a): Am Desktop unter dem `appBanner`, auf Windows und macOS immer, auf Linux
+  nur ohne Benachrichtigungsdienst (sonst Systemmeldung mit Aufgabentitel und Listenname). Hintergrund `AccentSubtle`,
+  links Lucide `bell` in 20, dann Aufgabentitel (`itemTitle`) und darunter der Listenname (`meta`, Eingang in der
+  Sprache der App), rechts die Knoepfe "Oeffnen" (`primary`, oeffnet die Aufgabe und schliesst die Leiste) und
+  "Schliessen" (`secondary`). Hoechstens 3 Leisten untereinander, Abstand 8; weitere warten und ruecken nach, sobald
+  eine geschlossen wird. Eine Aufgabe steht hoechstens einmal da. Die Leisten bleiben bis zum Schliessen stehen.
 - Lokale Aufgaben uebernehmen (US-409): Nach der ersten Anmeldung eines Kontos mit lokalen Eintraegen steht unter dem
   `appBanner` eine `noticeBanner` mit Info-Symbol, Titel (`itemTitle`), Text mit der Zahl der Aufgaben (`meta`) und den
   Knoepfen "Uebernehmen" (`primary`) und "Verwerfen" (`secondary`). "Verwerfen" fragt in derselben Leiste ueber ein

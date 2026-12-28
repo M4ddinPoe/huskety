@@ -132,6 +132,12 @@ public static class Strings
 
     public static string ReminderNotificationDone => Get(nameof(ReminderNotificationDone));
 
+    public static string ReminderBannerLabel => Get(nameof(ReminderBannerLabel));
+
+    public static string ReminderBannerOpen => Get(nameof(ReminderBannerOpen));
+
+    public static string ReminderBannerClose => Get(nameof(ReminderBannerClose));
+
     public static string DateHintDue => Get(nameof(DateHintDue));
 
     public static string DateHintDueTime => Get(nameof(DateHintDueTime));

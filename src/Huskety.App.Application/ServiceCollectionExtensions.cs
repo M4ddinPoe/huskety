@@ -58,6 +58,20 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>
+    /// Fuer den Desktop (US-502a): registriert <see cref="IDesktopReminders"/>, die bei geoeffneter App jede Minute meldet, was seit
+    /// <paramref name="startedAt"/> faellig wurde. <see cref="IReminderNotifier"/> kommt vom Kopf, <see cref="IShownReminderStore"/>
+    /// aus der Infrastructure.
+    /// </summary>
+    public static IServiceCollection AddDesktopReminders(this IServiceCollection services, DateTimeOffset startedAt)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<ReminderNotices>();
+        services.AddSingleton(new DesktopReminderStart(startedAt));
+        services.AddSingleton<IDesktopReminders, DesktopReminderLoop>();
+        return services;
+    }
+
     private static void Decorate<TService>(IServiceCollection services, Func<TService, IServiceProvider, TService> wrap)
         where TService : class
     {
