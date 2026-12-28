@@ -348,6 +348,12 @@
   <data name="SettingsShortcuts" xml:space="preserve">
     <value>Keyboard: Ctrl+N new task (in a list),Ctrl+T Today, Ctrl+, settings, Esc close details</value>
   </data>
+  <data name="InexactAlarmsTitle" xml:space="preserve">
+    <value>Reminders may be late</value>
+  </data>
+  <data name="InexactAlarmsDetail" xml:space="preserve">
+    <value>Huskety is not allowed to set exact alarms. Reminders still arrive, but possibly a few minutes late. Allow "Alarms &amp; reminders" for Huskety in the Android settings.</value>
+  </data>
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>The state of this section could not be saved.</value>
   </data>

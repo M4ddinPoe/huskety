@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Sync;
 using Huskety.App.Resources;
 using Huskety.App.ViewModels;
@@ -109,6 +110,8 @@ public sealed class App : Avalonia.Application
         _ = viewModel.RestoreNavigationAsync(restore);
         _ = viewModel.Trash?.InitializeAsync();
         AppServices.Provider?.GetService<ISyncScheduler>()?.Start();
+        // Nur Android registriert Alarme des Systems (US-501b).
+        AppServices.Provider?.GetService<IReminderAlarms>()?.Start();
     }
 
     private void ApplyTheme(ThemeMode mode) => RequestedThemeVariant = mode switch

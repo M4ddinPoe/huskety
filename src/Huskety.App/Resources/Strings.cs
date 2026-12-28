@@ -233,6 +233,10 @@ public static class Strings
 
     public static string SettingsShortcuts => Get(nameof(SettingsShortcuts));
 
+    public static string InexactAlarmsTitle => Get(nameof(InexactAlarmsTitle));
+
+    public static string InexactAlarmsDetail => Get(nameof(InexactAlarmsDetail));
+
     public static string AccountTitle => Get(nameof(AccountTitle));
 
     public static string AccountLocalMode => Get(nameof(AccountLocalMode));

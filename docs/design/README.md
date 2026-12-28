@@ -175,6 +175,9 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
   mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
   auf die Dateiablage des Tokens (Linux ohne Secret Service).
+- Ungenaue Erinnerungen (US-501b): Nur Android ohne Berechtigung fuer genaue Alarme. In den App-Einstellungen unter
+  "Darstellung" eine `noticeBanner` mit Info-Symbol, Titel "Erinnerungen koennen sich verspaeten" (`itemTitle`) und
+  Erklaerung mit dem Weg in die Android-Einstellungen (`meta`).
 - Lokale Aufgaben uebernehmen (US-409): Nach der ersten Anmeldung eines Kontos mit lokalen Eintraegen steht unter dem
   `appBanner` eine `noticeBanner` mit Info-Symbol, Titel (`itemTitle`), Text mit der Zahl der Aufgaben (`meta`) und den
   Knoepfen "Uebernehmen" (`primary`) und "Verwerfen" (`secondary`). "Verwerfen" fragt in derselben Leiste ueber ein
