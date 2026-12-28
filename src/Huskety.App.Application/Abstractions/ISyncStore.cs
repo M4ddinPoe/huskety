@@ -68,6 +68,23 @@ public interface ISyncStore
 
     Task SaveLastSyncAsync(string key, DateTimeOffset at, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// US-409: Muss der Nutzer fuer das Konto noch waehlen, was mit den lokalen Eintraegen geschieht? Liefert dann die Zahl
+    /// der lokalen Aufgaben (ohne Papierkorb), sonst <c>null</c>. Gibt es lokal nichts (ausser dem Eingang), gilt die Wahl
+    /// als getroffen und wird gespeichert. Die Wahl haengt am Abgleichszustand des Kontos und gilt nach dem Abmelden neu.
+    /// </summary>
+    Task<int?> CountUndecidedAsync(string key, CancellationToken cancellationToken);
+
+    /// <summary>"Uebernehmen": merkt die Wahl. Die lokalen Eintraege sind schon mit ihren IDs vorgemerkt und gehen beim Abgleich hinaus.</summary>
+    Task AdoptLocalAsync(string key, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// "Verwerfen": entfernt in einer Transaktion alle lokalen Ordner, Listen (ausser dem Eingang), Aufgaben samt Schritten
+    /// sowie die Warteschlange und merkt die Wahl. Danach holt der Abgleich den Stand des Kontos. Ist die Wahl schon getroffen,
+    /// geschieht nichts.
+    /// </summary>
+    Task DiscardLocalAsync(string key, CancellationToken cancellationToken);
+
     /// <summary>Nach dem Abmelden: vergisst den Abgleichszustand und merkt alle Daten fuer das naechste Konto zum Senden vor.</summary>
     Task ClearAsync(CancellationToken cancellationToken);
 }

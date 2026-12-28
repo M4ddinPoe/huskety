@@ -14,6 +14,11 @@ internal sealed partial class SyncService
             return;
         }
 
+        if (await AwaitsChoiceAsync(credentials, cancellationToken))
+        {
+            return;
+        }
+
         Update(_status with { IsSyncing = true });
         var error = await PushAllAsync(credentials, cancellationToken);
         var discarded = await DiscardFinalAsync(cancellationToken);

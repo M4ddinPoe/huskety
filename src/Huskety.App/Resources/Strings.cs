@@ -440,6 +440,20 @@ public static class Strings
 
     public static string NoteVersionEmpty => Get(nameof(NoteVersionEmpty));
 
+    public static string LocalDataTitle => Get(nameof(LocalDataTitle));
+
+    public static string LocalDataOne => Get(nameof(LocalDataOne));
+
+    public static string LocalDataMany => Get(nameof(LocalDataMany));
+
+    public static string LocalDataAdopt => Get(nameof(LocalDataAdopt));
+
+    public static string LocalDataDiscard => Get(nameof(LocalDataDiscard));
+
+    public static string LocalDataConfirm => Get(nameof(LocalDataConfirm));
+
+    public static string LocalDataConfirmButton => Get(nameof(LocalDataConfirmButton));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

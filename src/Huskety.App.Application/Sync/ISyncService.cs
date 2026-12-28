@@ -38,6 +38,15 @@ public interface ISyncService
     /// <summary>Verwirft die abgelehnte Aenderung bewusst: Die App holt den Serverstand des Feldes (auch spaeter, wenn es jetzt nicht geht).</summary>
     Task DiscardAsync(SyncRejection rejection, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// US-409: Uebernimmt die lokalen Eintraege in das Konto (mit ihren IDs, gleichnamige Listen bleiben getrennt, der Eingang
+    /// wird zusammengelegt) und gleicht ab. Ohne Konto geschieht nichts.
+    /// </summary>
+    Task AdoptLocalAsync(CancellationToken cancellationToken);
+
+    /// <summary>US-409: Verwirft die lokalen Eintraege (die Oberflaeche hat vorher nachgefragt) und holt den Stand des Kontos.</summary>
+    Task DiscardLocalAsync(CancellationToken cancellationToken);
+
     /// <summary>Aktualisiert den Stand aus der lokalen Warteschlange, ohne den Server zu fragen.</summary>
     Task RefreshStatusAsync(CancellationToken cancellationToken);
 }
