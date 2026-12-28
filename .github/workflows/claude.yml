@@ -26,7 +26,7 @@ jobs:
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude') &&
         github.event.review.user.type != 'Bot')
-    runs-on: [self-hosted, homeserver]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     # Bewusst ohne --max-turns: Die Action vergleicht das Limit mit der Zahl der Werkzeugergebnisse statt der
     # Runden und meldet fertige Laeufe als Fehler (anthropics/claude-code-action#1795). Grenze ist timeout-minutes.
