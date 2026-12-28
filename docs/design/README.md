@@ -36,6 +36,7 @@ Alle Werte gehoeren nach `App/Styles/Colors.axaml`, jeweils als `…Color` und `
 | `TodayText`         | `#9A5B00` | Kachel "Heute", Symbol                                  |
 | `OnDark`            | `#FFFFFF` | Text auf `Banner` und `ScanCard` (je ca. 15 : 1)        |
 | `OnDarkSecondary`   | `#C9D6E3` | Untertitel auf `Banner` und `ScanCard` (ca. 11 : 1)     |
+| `DangerOnDark`      | `#FF8A80` | Fehlersymbol auf `Banner`, in beiden Themen gleich      |
 
 App-Symbol fuer Fenster, Taskleiste, Dock und Startbildschirm: Quelle ist `icon/huskety.svg` (Husky auf
 `LogoTile`). Nach Aenderungen `swift docs/design/icon/generate.swift` ausfuehren (nur macOS) und
@@ -128,8 +129,10 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   (`bannerButton`, Radius 12, Hintergrund Weiss mit 10 % Deckkraft): oeffnet und schliesst die App-Einstellungen.
 - `syncIndicator`: Knopf 44 × 44 im `appBanner` links vom Zahnrad, nur mit angemeldetem Konto.
   Lucide-Symbole in 20: `cloud-check` (abgeglichen, `OnDarkSecondary`), `cloud-upload` (ausstehend, `Accent`),
-  `cloud-alert` (Fehler, `Danger` des dunklen Themas `#FF8A80`, auf `Banner` lesbar). Keine Animation.
+  `cloud-alert` (Fehler, `DangerOnDark`, auf `Banner` lesbar; im Paket `Lucide.Avalonia` heisst es
+  `CloudExclamationPoint`). Keine Animation.
   `AutomationProperties.Name` nennt den Zustand. Antippen zeigt letzte Abgleichzeit und gegebenenfalls den Fehler.
+  Der Zustand ist nie nur Farbe: jeder Zustand hat ein eigenes Symbol und der Text steht im Flyout.
 - `smartTile`: Kachel fuer "Heute" und "Eingang" in einer Zeile: farbiges Symbol 36 × 36 (Radius 12),
   Name, Zahl rechts.
 - Papierkorb (US-313): Eintrag unten in der Seitenleiste, am Smartphone unter der Listenuebersicht, gebaut wie

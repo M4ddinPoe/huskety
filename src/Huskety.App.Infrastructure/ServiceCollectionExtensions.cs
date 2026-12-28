@@ -2,6 +2,7 @@ using Huskety.App.Application.Abstractions;
 using Huskety.App.Infrastructure.Account;
 using Huskety.App.Infrastructure.Persistence;
 using Huskety.App.Infrastructure.Recognition;
+using Huskety.App.Infrastructure.Sync;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -28,6 +29,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ITaskRepository, SqliteTaskRepository>();
         services.AddSingleton<IStepRepository, SqliteStepRepository>();
         services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
+        services.AddSingleton<ISyncStore, SqliteSyncStore>();
+        services.AddSingleton<IDeviceIdProvider, FileDeviceId>();
         services.AddSingleton<ILanguageSettings, FileLanguageSettings>();
         services.AddSingleton<IThemeSettings, FileThemeSettings>();
         services.AddAccountInfrastructure();

@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.ViewModels.Lists;
 using Huskety.App.ViewModels.Settings;
+using Huskety.App.ViewModels.Sync;
 using Huskety.App.ViewModels.Tasks;
 using Huskety.App.ViewModels.Today;
 using Huskety.App.ViewModels.Trash;
@@ -26,9 +27,10 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _isNarrow;
 
     public MainViewModel(ListsViewModel lists, TasksViewModel tasks, TodayViewModel? today = null,
-        TrashViewModel? trash = null, SettingsViewModel? settings = null)
+        TrashViewModel? trash = null, SettingsViewModel? settings = null, SyncIndicatorViewModel? sync = null)
     {
         Settings = settings;
+        Sync = sync;
         Lists = lists;
         Tasks = tasks;
         Today = today;

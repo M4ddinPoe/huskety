@@ -1,0 +1,22 @@
+<UserControl
+    x:Class="Huskety.App.Views.SyncFlyoutView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Sync"
+    x:DataType="vm:SyncIndicatorViewModel">
+    <StackPanel Classes="syncFlyout">
+        <TextBlock Classes="sectionTitle" Text="{Binding StateText}" />
+        <TextBlock Classes="meta" Text="{x:Static res:Strings.SyncLastSync}" />
+        <TextBlock Text="{Binding LastSyncText}" TextWrapping="Wrap" />
+        <TextBlock
+            Classes="meta"
+            IsVisible="{Binding HasError}"
+            Text="{Binding ErrorText}"
+            TextWrapping="Wrap" />
+        <Button
+            Classes="secondary"
+            Command="{Binding SyncNowCommand}"
+            Content="{x:Static res:Strings.SyncNow}" />
+    </StackPanel>
+</UserControl>

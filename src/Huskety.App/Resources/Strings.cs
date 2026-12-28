@@ -332,6 +332,86 @@ public static class Strings
     public static string Format(string name, params object[] arguments) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), arguments);
 
+    public static string SyncStateSynced => Get(nameof(SyncStateSynced));
+
+    public static string SyncStatePending => Get(nameof(SyncStatePending));
+
+    public static string SyncStateError => Get(nameof(SyncStateError));
+
+    public static string SyncStateSyncing => Get(nameof(SyncStateSyncing));
+
+    public static string SyncLastSync => Get(nameof(SyncLastSync));
+
+    public static string SyncNever => Get(nameof(SyncNever));
+
+    public static string SyncAgoNow => Get(nameof(SyncAgoNow));
+
+    public static string SyncAgoMinutes => Get(nameof(SyncAgoMinutes));
+
+    public static string SyncAgoHours => Get(nameof(SyncAgoHours));
+
+    public static string SyncAgoDays => Get(nameof(SyncAgoDays));
+
+    public static string SyncLastFormat => Get(nameof(SyncLastFormat));
+
+    public static string SyncErrorNetwork => Get(nameof(SyncErrorNetwork));
+
+    public static string SyncErrorSession => Get(nameof(SyncErrorSession));
+
+    public static string SyncErrorServer => Get(nameof(SyncErrorServer));
+
+    public static string SyncNow => Get(nameof(SyncNow));
+
+    public static string SyncRejectedTitle => Get(nameof(SyncRejectedTitle));
+
+    public static string SyncRejectedDetail => Get(nameof(SyncRejectedDetail));
+
+    public static string SyncRejectedMore => Get(nameof(SyncRejectedMore));
+
+    public static string SyncUnsyncedTitle => Get(nameof(SyncUnsyncedTitle));
+
+    public static string SyncUnsyncedHint => Get(nameof(SyncUnsyncedHint));
+
+    public static string SyncUnsyncedItem => Get(nameof(SyncUnsyncedItem));
+
+    public static string SyncRetry => Get(nameof(SyncRetry));
+
+    public static string SyncDiscard => Get(nameof(SyncDiscard));
+
+    public static string SyncActionFailed => Get(nameof(SyncActionFailed));
+
+    public static string SyncReasonInvalid => Get(nameof(SyncReasonInvalid));
+
+    public static string SyncReasonGone => Get(nameof(SyncReasonGone));
+
+    public static string SyncReasonOther => Get(nameof(SyncReasonOther));
+
+    public static string SyncDismiss => Get(nameof(SyncDismiss));
+
+    public static string SyncFieldName => Get(nameof(SyncFieldName));
+
+    public static string SyncFieldTitle => Get(nameof(SyncFieldTitle));
+
+    public static string SyncFieldNote => Get(nameof(SyncFieldNote));
+
+    public static string SyncFieldList => Get(nameof(SyncFieldList));
+
+    public static string SyncFieldDue => Get(nameof(SyncFieldDue));
+
+    public static string SyncFieldReminder => Get(nameof(SyncFieldReminder));
+
+    public static string SyncFieldCompleted => Get(nameof(SyncFieldCompleted));
+
+    public static string SyncFieldOrder => Get(nameof(SyncFieldOrder));
+
+    public static string SyncFieldAppearance => Get(nameof(SyncFieldAppearance));
+
+    public static string SyncFieldFolder => Get(nameof(SyncFieldFolder));
+
+    public static string SyncFieldSort => Get(nameof(SyncFieldSort));
+
+    public static string SyncFieldTrash => Get(nameof(SyncFieldTrash));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

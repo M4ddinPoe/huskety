@@ -8,8 +8,17 @@ using Huskety.Contracts;
 namespace Huskety.App.Infrastructure.Account;
 
 /// <summary>REST-Client fuer die Konto-Endpunkte. Fehler werden anhand von Status und Problem-<c>type</c> uebersetzt, nie anhand des Textes.</summary>
-internal sealed class HttpAccountApi(HttpClient http) : IAccountApi
+internal sealed class HttpAccountApi(HttpClient http) : IAccountApi, ISyncApi
 {
+    private const int _pullPageSize = 500;
+
+    public Task<ApiResult<PushResponse>> PushAsync(Uri server, string token, PushRequest request, CancellationToken cancellationToken) =>
+        SendAsync<PushResponse>(server, HttpMethod.Post, ApiRoutes.SyncPush, token, request, cancellationToken);
+
+    public Task<ApiResult<PullResponse>> PullAsync(Uri server, string token, long cursor, CancellationToken cancellationToken) =>
+        SendAsync<PullResponse>(
+            server, HttpMethod.Get, $"{ApiRoutes.SyncPull}?cursor={cursor}&limit={_pullPageSize}", token, null, cancellationToken);
+
     public Task<ApiResult<InfoResponse>> GetInfoAsync(Uri server, CancellationToken cancellationToken) =>
         SendAsync<InfoResponse>(server, HttpMethod.Get, ApiRoutes.Info, null, null, cancellationToken);
 

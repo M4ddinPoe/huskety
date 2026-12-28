@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Sync;
 using Huskety.App.Resources;
 using Huskety.App.ViewModels;
 using Huskety.App.Views;
@@ -74,6 +75,7 @@ public sealed class App : Avalonia.Application
 
         _ = viewModel.RestoreNavigationAsync(restore);
         _ = viewModel.Trash?.InitializeAsync();
+        AppServices.Provider?.GetService<ISyncScheduler>()?.Start();
     }
 
     private void ApplyTheme(ThemeMode mode) => RequestedThemeVariant = mode switch

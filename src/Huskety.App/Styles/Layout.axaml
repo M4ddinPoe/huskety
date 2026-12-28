@@ -200,6 +200,23 @@
         <Setter Property="StrokeWidth" Value="2" />
         <Setter Property="Foreground" Value="{ReflectionBinding $parent[Button].Foreground}" />
     </Style>
+    <Style Selector="lucide|LucideIcon.glyph.syncSynced">
+        <Setter Property="Foreground" Value="{DynamicResource OnDarkSecondaryBrush}" />
+    </Style>
+    <Style Selector="lucide|LucideIcon.glyph.syncPending">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="lucide|LucideIcon.glyph.syncError">
+        <Setter Property="Foreground" Value="{DynamicResource DangerOnDarkBrush}" />
+    </Style>
+    <Style Selector="StackPanel.bannerActions">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="StackPanel.syncFlyout">
+        <Setter Property="Width" Value="{StaticResource SizeSyncFlyout}" />
+        <Setter Property="Spacing" Value="{StaticResource Space8}" />
+    </Style>
     <Style Selector="lucide|LucideIcon.navIcon">
         <Setter Property="Size" Value="{StaticResource SizeIcon}" />
         <Setter Property="StrokeWidth" Value="2" />

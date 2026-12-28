@@ -5,9 +5,6 @@ namespace Huskety.App.Application.Reminders;
 
 internal sealed class ReminderService(ITaskRepository tasks, WriteGate gate, TimeProvider time) : IReminderService
 {
-    /// <summary>Uhrzeit, auf die sich "Minuten vor der Faelligkeit" bezieht, wenn die Faelligkeit nur einen Tag hat.</summary>
-    internal static readonly TimeOnly DefaultDueTime = new(9, 0);
-
     public async Task<ReminderDto?> GetAsync(Guid taskId, CancellationToken cancellationToken)
     {
         var task = await tasks.FindAsync(taskId, cancellationToken);
@@ -44,7 +41,7 @@ internal sealed class ReminderService(ITaskRepository tasks, WriteGate gate, Tim
             }
 
             return task.DueDate.Value is { } day
-                ? day.ToDateTime(task.DueTime.Value ?? DefaultDueTime).AddMinutes(-minutes)
+                ? day.ToDateTime(task.DueTime.Value ?? DueDefaults.TimeWithoutClock).AddMinutes(-minutes)
                 : throw new ArgumentException("Eine Erinnerung vor der Faelligkeit braucht einen Faelligkeitstag.", nameof(reminder));
         }
 

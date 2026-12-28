@@ -1,3 +1,5 @@
+using Huskety.App.Infrastructure.Sync;
+
 namespace Huskety.App.Infrastructure.Persistence;
 
 /// <summary>
@@ -8,59 +10,7 @@ namespace Huskety.App.Infrastructure.Persistence;
 internal static class SchemaScripts
 {
     public static IReadOnlyList<string> All { get; } =
-        [_initial, _listAppearance, _folders, _inbox, _due, _taskSort, _completedSection, _taskFields];
-
-    /// <summary>
-    /// US-406 (Vorbereitung): Notiz und Erinnerung werden Felder der Aufgabe (je eine, wie auf dem Server), jeweils mit
-    /// Zeitstempel des alten Eintrags. Die Erinnerung ist immer ein fester Zeitpunkt (Text "yyyy-MM-ddTHH:mm:ss");
-    /// eine relative Erinnerung wird einmalig ausgerechnet (Faelligkeit minus Minuten, ohne Uhrzeit gilt 09:00).
-    /// Je abgleichbarem Feld kommt die Geraete-ID des Schreibers dazu (NULL = dieses Geraet).
-    /// </summary>
-    private const string _taskFields = """
-        ALTER TABLE TodoTasks ADD COLUMN Note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE TodoTasks ADD COLUMN NoteUpdatedAt INTEGER NOT NULL DEFAULT 0;
-        ALTER TABLE TodoTasks ADD COLUMN ReminderAt TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN ReminderAtUpdatedAt INTEGER NOT NULL DEFAULT 0;
-        UPDATE TodoTasks SET
-            Note = COALESCE((SELECT CASE WHEN n.Deleted = 0 THEN n.Text ELSE '' END FROM Notes n
-                WHERE n.TaskId = TodoTasks.Id ORDER BY n.Deleted, n.TextUpdatedAt DESC, n.Id DESC LIMIT 1), ''),
-            NoteUpdatedAt = COALESCE((SELECT MAX(n.TextUpdatedAt, n.DeletedUpdatedAt) FROM Notes n
-                WHERE n.TaskId = TodoTasks.Id ORDER BY n.Deleted, n.TextUpdatedAt DESC, n.Id DESC LIMIT 1), CreatedAt);
-        UPDATE TodoTasks SET
-            ReminderAt = (SELECT CASE
-                    WHEN r.Deleted <> 0 THEN NULL
-                    WHEN r.TriggerMinutesBefore IS NOT NULL THEN
-                        CASE WHEN TodoTasks.DueDate IS NULL THEN NULL ELSE
-                            strftime('%Y-%m-%dT%H:%M:%S', TodoTasks.DueDate || ' ' || COALESCE(TodoTasks.DueTime, '09:00:00'),
-                                '-' || r.TriggerMinutesBefore || ' minutes') END
-                    WHEN r.TriggerDate IS NOT NULL AND r.TriggerTime IS NOT NULL THEN r.TriggerDate || 'T' || r.TriggerTime
-                    ELSE NULL END
-                FROM Reminders r WHERE r.TaskId = TodoTasks.Id ORDER BY r.Deleted, r.TriggerUpdatedAt DESC, r.Id DESC LIMIT 1),
-            ReminderAtUpdatedAt = COALESCE((SELECT MAX(r.TriggerUpdatedAt, r.DeletedUpdatedAt) FROM Reminders r
-                WHERE r.TaskId = TodoTasks.Id ORDER BY r.Deleted, r.TriggerUpdatedAt DESC, r.Id DESC LIMIT 1), CreatedAt);
-        DROP TABLE Notes;
-        DROP TABLE Reminders;
-        ALTER TABLE Folders ADD COLUMN TitleDeviceId TEXT NULL;
-        ALTER TABLE Folders ADD COLUMN SortOrderDeviceId TEXT NULL;
-        ALTER TABLE Folders ADD COLUMN CollapsedDeviceId TEXT NULL;
-        ALTER TABLE Folders ADD COLUMN DeletedDeviceId TEXT NULL;
-        ALTER TABLE TodoLists ADD COLUMN TitleDeviceId TEXT NULL;
-        ALTER TABLE TodoLists ADD COLUMN SortOrderDeviceId TEXT NULL;
-        ALTER TABLE TodoLists ADD COLUMN DeletedDeviceId TEXT NULL;
-        ALTER TABLE TodoLists ADD COLUMN ColorDeviceId TEXT NULL;
-        ALTER TABLE TodoLists ADD COLUMN IconDeviceId TEXT NULL;
-        ALTER TABLE TodoLists ADD COLUMN FolderIdDeviceId TEXT NULL;
-        ALTER TABLE TodoLists ADD COLUMN SortDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN ListIdDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN TitleDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN DueDateDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN DueTimeDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN CompletedDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN SortOrderDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN DeletedDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN NoteDeviceId TEXT NULL;
-        ALTER TABLE TodoTasks ADD COLUMN ReminderAtDeviceId TEXT NULL;
-        """;
+        [_initial, _listAppearance, _folders, _inbox, _due, _taskSort, _completedSection, TaskFieldsScript.Sql, SyncSchemaScript.Sql, RejectedSchemaScript.Sql];
 
     /// <summary>US-312: Ob der Bereich der erledigten Aufgaben je Liste aufgeklappt ist (0 = eingeklappt) mit eigenem Zeitstempel.</summary>
     private const string _completedSection = """

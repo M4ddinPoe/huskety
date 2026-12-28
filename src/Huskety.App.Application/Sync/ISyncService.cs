@@ -1,0 +1,34 @@
+namespace Huskety.App.Application.Sync;
+
+/// <summary>
+/// Gleicht lokale Aenderungen mit dem Server ab: erst senden, dann abholen. Ohne Konto geschieht nichts.
+/// Die Oberflaeche wartet nie darauf, die Aenderungen sind schon vorher lokal gespeichert.
+/// </summary>
+public interface ISyncService
+{
+    SyncStatus Status { get; }
+
+    /// <summary>Wird ausgeloest, wenn sich <see cref="Status"/> aendert.</summary>
+    event EventHandler? StatusChanged;
+
+    /// <summary>
+    /// Wird ausgeloest, wenn Aenderungen mit endgueltigem Grund automatisch verworfen und auf den Serverstand gesetzt wurden.
+    /// Alle anderen abgelehnten Aenderungen bleiben in der Liste <see cref="GetUnsyncedAsync"/>.
+    /// </summary>
+    event EventHandler<IReadOnlyList<SyncRejection>>? Discarded;
+
+    /// <summary>Gleicht jetzt ab. Laeuft schon ein Abgleich, kehrt der Aufruf sofort zurueck.</summary>
+    Task SyncNowAsync(CancellationToken cancellationToken);
+
+    /// <summary>Die Liste "Nicht abgeglichen": abgelehnte Aenderungen, ueber die der Nutzer entscheidet.</summary>
+    Task<IReadOnlyList<SyncRejection>> GetUnsyncedAsync(CancellationToken cancellationToken);
+
+    /// <summary>Sendet die abgelehnte Aenderung mit dem aktuellen lokalen Wert erneut und gleicht ab.</summary>
+    Task RetryAsync(SyncRejection rejection, CancellationToken cancellationToken);
+
+    /// <summary>Verwirft die abgelehnte Aenderung bewusst: Die App holt den Serverstand des Feldes (auch spaeter, wenn es jetzt nicht geht).</summary>
+    Task DiscardAsync(SyncRejection rejection, CancellationToken cancellationToken);
+
+    /// <summary>Aktualisiert den Stand aus der lokalen Warteschlange, ohne den Server zu fragen.</summary>
+    Task RefreshStatusAsync(CancellationToken cancellationToken);
+}

@@ -49,6 +49,71 @@ public sealed class TaskFieldsMigrationTests : IDisposable
     }
 
     [Fact]
+    public async Task MigrateAsync_MehrereGeloeschteNotizen_TraegtDenZuletztGeloeschtenZeitpunkt()
+    {
+        var taskId = await PrepareTaskAsync(null, null);
+        await ExecuteAsync($"INSERT INTO Notes VALUES ('{Guid.NewGuid()}', 1, '{taskId}', 'A', 500, 1, 900)");
+        await ExecuteAsync($"INSERT INTO Notes VALUES ('{Guid.NewGuid()}', 2, '{taskId}', 'B', 600, 1, 700)");
+
+        var task = await MigrateAndLoadAsync(taskId);
+
+        Assert.Equal(string.Empty, task.Note.Value);
+        Assert.Equal(new DateTimeOffset(900, TimeSpan.Zero), task.Note.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task MigrateAsync_MehrereAktiveNotizen_WerdenInErstellreihenfolgeMitLeerzeileVerbunden()
+    {
+        var taskId = await PrepareTaskAsync(null, null);
+        await ExecuteAsync($"INSERT INTO Notes VALUES ('{Guid.NewGuid()}', 20, '{taskId}', 'Zweite', 800, 0, 100)");
+        await ExecuteAsync($"INSERT INTO Notes VALUES ('{Guid.NewGuid()}', 10, '{taskId}', 'Erste', 500, 0, 100)");
+
+        var task = await MigrateAndLoadAsync(taskId);
+
+        Assert.Equal("Erste\n\nZweite", task.Note.Value);
+        Assert.Equal(new DateTimeOffset(800, TimeSpan.Zero), task.Note.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task MigrateAsync_MehrereAktiveErinnerungen_BehaeltDieNaechsteZukuenftige()
+    {
+        var taskId = await PrepareTaskAsync(null, null);
+        await DropActiveReminderIndexAsync();
+        await InsertReminderAsync(taskId, deleted: false, "'2020-01-01', '09:00:00', NULL");
+        await InsertReminderAsync(taskId, deleted: false, "'2098-05-01', '09:00:00', NULL");
+        await InsertReminderAsync(taskId, deleted: false, "'2099-05-01', '09:00:00', NULL");
+
+        var task = await MigrateAndLoadAsync(taskId);
+
+        Assert.Equal(new DateTime(2098, 5, 1, 9, 0, 0), task.ReminderAt.Value);
+    }
+
+    [Fact]
+    public async Task MigrateAsync_MehrereAktiveErinnerungenAlleVergangen_BehaeltDieZuletztFaellige()
+    {
+        var taskId = await PrepareTaskAsync(null, null);
+        await DropActiveReminderIndexAsync();
+        await InsertReminderAsync(taskId, deleted: false, "'2020-01-01', '09:00:00', NULL");
+        await InsertReminderAsync(taskId, deleted: false, "'2021-01-01', '09:00:00', NULL");
+
+        var task = await MigrateAndLoadAsync(taskId);
+
+        Assert.Equal(new DateTime(2021, 1, 1, 9, 0, 0), task.ReminderAt.Value);
+    }
+
+    [Fact]
+    public async Task MigrateAsync_AktiveUndGeloeschteErinnerung_BehaeltDieAktive()
+    {
+        var taskId = await PrepareTaskAsync(null, null);
+        await InsertReminderAsync(taskId, deleted: false, "'2099-05-01', '09:00:00', NULL");
+        await InsertReminderAsync(taskId, deleted: true, "'2098-01-01', '09:00:00', NULL");
+
+        var task = await MigrateAndLoadAsync(taskId);
+
+        Assert.Equal(new DateTime(2099, 5, 1, 9, 0, 0), task.ReminderAt.Value);
+    }
+
+    [Fact]
     public async Task MigrateAsync_AufgabeOhneNotizUndErinnerung_BekommtErstellzeitAlsStempel()
     {
         var taskId = await PrepareTaskAsync(null, null);
@@ -138,6 +203,8 @@ public sealed class TaskFieldsMigrationTests : IDisposable
     private Task InsertReminderAsync(Guid taskId, bool deleted, string trigger) => ExecuteAsync(
         "INSERT INTO Reminders (Id, CreatedAt, TaskId, Deleted, DeletedUpdatedAt, TriggerDate, TriggerTime, TriggerMinutesBefore, TriggerUpdatedAt) "
         + $"VALUES ('{Guid.NewGuid()}', 1, '{taskId}', {(deleted ? 1 : 0)}, {(deleted ? 800 : 5)}, {trigger}, 700)");
+
+    private Task DropActiveReminderIndexAsync() => ExecuteAsync("DROP INDEX UX_Reminders_TaskId_Active");
 
     private async Task ExecuteAsync(string sql)
     {

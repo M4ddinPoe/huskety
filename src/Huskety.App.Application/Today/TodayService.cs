@@ -1,4 +1,5 @@
 using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Lists;
 using Huskety.Domain.Todos;
 
 namespace Huskety.App.Application.Today;
@@ -35,7 +36,7 @@ internal sealed class TodayService(ITaskRepository tasks, ITodoListRepository li
         list.Id,
         list.Title.Value,
         list.IsInbox,
-        list.Color.Value,
+        ListPalette.DisplayColor(list.Color.Value),
         list.Icon.Value,
         task.DueDate.Value.GetValueOrDefault(),
         task.DueTime.Value,

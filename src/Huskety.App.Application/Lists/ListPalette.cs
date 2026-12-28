@@ -28,6 +28,9 @@ public static partial class ListPalette
 
     public static bool IsValidColor([NotNullWhen(true)] string? color) => color is not null && HexColor().IsMatch(color);
 
+    /// <summary>Anzeigefarbe: ein vom Server uebernommener unbekannter Farbschluessel wird gespeichert, aber als Grau gezeigt.</summary>
+    public static string DisplayColor(string color) => IsValidColor(color) ? color : Colors[3];
+
     public static bool IsValidIcon(string? icon) => icon is not null && Icons.Contains(icon);
 
     /// <summary>
