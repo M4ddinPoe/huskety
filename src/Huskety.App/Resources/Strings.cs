@@ -412,6 +412,34 @@ public static class Strings
 
     public static string SyncFieldTrash => Get(nameof(SyncFieldTrash));
 
+    public static string NoteVersionHintOne => Get(nameof(NoteVersionHintOne));
+
+    public static string NoteVersionHintMany => Get(nameof(NoteVersionHintMany));
+
+    public static string NoteVersionShow => Get(nameof(NoteVersionShow));
+
+    public static string NoteVersionsTitle => Get(nameof(NoteVersionsTitle));
+
+    public static string NoteVersionsCurrent => Get(nameof(NoteVersionsCurrent));
+
+    public static string NoteVersionsRestore => Get(nameof(NoteVersionsRestore));
+
+    public static string NoteVersionsClose => Get(nameof(NoteVersionsClose));
+
+    public static string NoteVersionsLoading => Get(nameof(NoteVersionsLoading));
+
+    public static string NoteVersionsOffline => Get(nameof(NoteVersionsOffline));
+
+    public static string NoteVersionsGone => Get(nameof(NoteVersionsGone));
+
+    public static string NoteVersionsFailed => Get(nameof(NoteVersionsFailed));
+
+    public static string NoteVersionsEmpty => Get(nameof(NoteVersionsEmpty));
+
+    public static string NoteVersionUnknownDevice => Get(nameof(NoteVersionUnknownDevice));
+
+    public static string NoteVersionEmpty => Get(nameof(NoteVersionEmpty));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

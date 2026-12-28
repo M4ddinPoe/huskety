@@ -1,3 +1,7 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Notes;
+using Huskety.App.Application.Reminders;
+using Huskety.App.Application.Tasks;
 using Huskety.App.ViewModels;
 using Huskety.App.ViewModels.Lists;
 using Huskety.App.ViewModels.Settings;
@@ -15,7 +19,15 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddAppViewModels(this IServiceCollection services)
     {
         services.AddSingleton<ListsViewModel>();
-        services.AddSingleton<TasksViewModel>();
+        services.AddSingleton(provider => new TasksViewModel(
+            provider.GetRequiredService<ITaskService>(),
+            provider.GetService<INoteService>(),
+            provider.GetService<IReminderService>(),
+            provider.GetService<IDateRecognizer>(),
+            provider.GetService<TimeProvider>())
+        {
+            NoteVersions = provider.GetService<INoteVersionService>(),
+        });
         services.AddSingleton<TodayViewModel>();
         services.AddSingleton<TrashViewModel>();
         services.AddSingleton<ThemeSettingsViewModel>();

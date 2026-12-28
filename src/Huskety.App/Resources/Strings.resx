@@ -615,4 +615,46 @@
   <data name="SyncFieldTrash" xml:space="preserve">
     <value>Trash</value>
   </data>
+  <data name="NoteVersionHintOne" xml:space="preserve">
+    <value>There is 1 other version</value>
+  </data>
+  <data name="NoteVersionHintMany" xml:space="preserve">
+    <value>There are {0} other versions</value>
+  </data>
+  <data name="NoteVersionShow" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="NoteVersionsTitle" xml:space="preserve">
+    <value>Versions</value>
+  </data>
+  <data name="NoteVersionsCurrent" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="NoteVersionsRestore" xml:space="preserve">
+    <value>Restore this version</value>
+  </data>
+  <data name="NoteVersionsClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="NoteVersionsLoading" xml:space="preserve">
+    <value>Loading versions …</value>
+  </data>
+  <data name="NoteVersionsOffline" xml:space="preserve">
+    <value>Versions are only available with a connection.</value>
+  </data>
+  <data name="NoteVersionsGone" xml:space="preserve">
+    <value>This version is no longer available.</value>
+  </data>
+  <data name="NoteVersionsFailed" xml:space="preserve">
+    <value>The versions could not be loaded or restored.</value>
+  </data>
+  <data name="NoteVersionsEmpty" xml:space="preserve">
+    <value>There are no other versions.</value>
+  </data>
+  <data name="NoteVersionUnknownDevice" xml:space="preserve">
+    <value>Unknown device</value>
+  </data>
+  <data name="NoteVersionEmpty" xml:space="preserve">
+    <value>(empty)</value>
+  </data>
 </root>

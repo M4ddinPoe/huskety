@@ -116,7 +116,7 @@ internal sealed partial class SqliteSyncStore : ISyncStore
     {
         await using var connection = await _connections.OpenAsync(cancellationToken);
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
-        await ExecuteAsync(connection, transaction, "DELETE FROM sync_state; DELETE FROM sync_pending; DELETE FROM sync_rejected;", cancellationToken);
+        await ExecuteAsync(connection, transaction, "DELETE FROM sync_state; DELETE FROM sync_pending; DELETE FROM sync_rejected; DELETE FROM note_version_counts;", cancellationToken);
         await ExecuteAsync(connection, transaction, SyncSchemaScript.RequeueSql, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }

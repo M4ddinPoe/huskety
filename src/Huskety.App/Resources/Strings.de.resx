@@ -615,4 +615,46 @@
   <data name="SyncFieldTrash" xml:space="preserve">
     <value>Papierkorb</value>
   </data>
+  <data name="NoteVersionHintOne" xml:space="preserve">
+    <value>Es gibt 1 andere Fassung</value>
+  </data>
+  <data name="NoteVersionHintMany" xml:space="preserve">
+    <value>Es gibt {0} andere Fassungen</value>
+  </data>
+  <data name="NoteVersionShow" xml:space="preserve">
+    <value>Ansehen</value>
+  </data>
+  <data name="NoteVersionsTitle" xml:space="preserve">
+    <value>Fassungen</value>
+  </data>
+  <data name="NoteVersionsCurrent" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="NoteVersionsRestore" xml:space="preserve">
+    <value>Diese Fassung wiederherstellen</value>
+  </data>
+  <data name="NoteVersionsClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="NoteVersionsLoading" xml:space="preserve">
+    <value>Fassungen werden geladen …</value>
+  </data>
+  <data name="NoteVersionsOffline" xml:space="preserve">
+    <value>Fassungen sind nur mit Verbindung abrufbar.</value>
+  </data>
+  <data name="NoteVersionsGone" xml:space="preserve">
+    <value>Diese Fassung gibt es nicht mehr.</value>
+  </data>
+  <data name="NoteVersionsFailed" xml:space="preserve">
+    <value>Die Fassungen konnten nicht geladen oder wiederhergestellt werden.</value>
+  </data>
+  <data name="NoteVersionsEmpty" xml:space="preserve">
+    <value>Es gibt keine anderen Fassungen.</value>
+  </data>
+  <data name="NoteVersionUnknownDevice" xml:space="preserve">
+    <value>Unbekanntes Gerät</value>
+  </data>
+  <data name="NoteVersionEmpty" xml:space="preserve">
+    <value>(leer)</value>
+  </data>
 </root>

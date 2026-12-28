@@ -102,6 +102,7 @@ Werte nach `App/Styles/Typography.axaml`. Die Dateien liegen in `App/Assets/Font
 | `subtitle`     | 15      | 400     | Datum unter dem Seitentitel, `TextSecondary` |
 | `counter`      | 14      | 700     | Zaehler der Listen, `TextSecondary` (Smartphone 15, 400) |
 | `sectionTitle` | 14      | 800     | Ordner und Gruppen, Farbe `TextSecondary`    |
+| `hintText`     | 14      | 700     | Text in `noteVersionHint`, Farbe `AccentText` |
 | `meta`         | 13      | 400     | Uhrzeit, Notiz-Symbol, "Erstellt am"         |
 | `overdue`      | 13      | 700     | "Seit gestern", Farbe `Danger`               |
 | `tabLabel`     | 12      | 800     | Beschriftung der Tab-Leiste                  |
@@ -117,7 +118,8 @@ Werte nach `App/Styles/Spacing.axaml`. Raster in 4er-Schritten, dazu 14 fuer Zei
 - Eingabefeld 50 hoch, Tab-Leiste 56, Plus-Knopf 58, Checkbox 24 (Rand 2)
 - Listensymbole: 32 in Listen, 26 in der Seitenleiste, 24 in Gruppenkoepfen
 - Symbole: Linien, Strichstaerke 2, runde Enden, 20 Standard, 18 in Listen und Menues, 14 in Metadaten
-- Schatten (`#16263D` mit 20 % Deckkraft, in `Colors.axaml`) nur fuer `fab`, die gezogene Zeile und den ueberlagerten Detailbereich
+- Schatten (`#16263D` mit 20 % Deckkraft, in `Colors.axaml`) nur fuer `fab`, die gezogene Zeile, den ueberlagerten Detailbereich
+  und den Dialog "Fassungen" am Desktop
 
 ## Bausteine
 
@@ -169,6 +171,18 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
   mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
   auf die Dateiablage des Tokens (Linux ohne Secret Service).
+- `noteVersionHint` (US-407): In den Details direkt unter der Notiz, nur wenn der Server andere Fassungen aufhebt
+  (Sync-Feld `noteVersionCount`, auch offline). Hintergrund `AccentSubtle`, Radius 12, Padding wie `noticeBanner`.
+  Links Lucide `history` in 18 (im Paket `Lucide.Avalonia` heisst es `RotateCcwClock`), dann der Text "Es gibt 1 andere
+  Fassung" bzw. "Es gibt 2 andere Fassungen" (14, 700, `AccentText`), rechts der Knopf "Ansehen" (`secondary`).
+- Ansicht "Fassungen" (US-407): `panel` ueber der Inhaltsflaeche. Am Desktop ein Dialog (Breite 640, zentriert,
+  Abstand 20 oben und unten, Schatten wie der ueberlagerte Detailbereich), am Smartphone eine eigene Seite ueber die
+  volle Breite ohne Schatten. Oben `headline` "Fassungen", darunter die Liste der Fassungen (hoechstens 200 hoch,
+  scrollt): je Zeile Geraet (`itemTitle`), Datum (`meta`) und erste Zeile (`body`, gekuerzt); ausgewaehlt mit
+  `AccentSubtle`, Radius 14. Darunter der Vergleich der gewaehlten Fassung: am Desktop nebeneinander, am Smartphone
+  untereinander, links bzw. oben jeweils "Aktuell"; je Seite `sectionTitle` und der Text in einer `noteCard`.
+  Unten "Diese Fassung wiederherstellen" (`primary`) und "Schliessen" (`secondary`). Offline, bei Fehlern oder ohne
+  Fassungen steht statt Liste und Vergleich ein Hinweis (`meta`), offline "Fassungen sind nur mit Verbindung abrufbar".
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.
