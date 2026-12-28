@@ -7,7 +7,7 @@ namespace Huskety.App.Infrastructure.Sync;
 
 internal sealed partial class SqliteSyncStore
 {
-    public async Task ApplyPullAsync(
+    public async Task<bool> ApplyPullAsync(
         string key,
         IReadOnlyList<PulledChange> changes,
         long? cursor,
@@ -22,22 +22,25 @@ internal sealed partial class SqliteSyncStore
         // laufen danach ohne Luecke, und die Ausloeser merken die abgeholten Werte nicht zum Senden vor.
         await ExecuteAsync(connection, transaction, "UPDATE sync_gate SET Suppress = 1", cancellationToken);
         var context = new SyncContext(deviceId, forced);
+        var changed = false;
         foreach (var change in changes.Where(IsNoteVersionCount))
         {
             await ApplyNoteVersionCountAsync(connection, transaction, change, cancellationToken);
+            changed = true;
         }
 
         foreach (var group in changes.Where(change => !IsNoteVersionCount(change)).GroupBy(change => (change.Kind, change.Id)))
         {
             if (_kinds.TryGetValue(group.Key.Kind, out var kind))
             {
-                await kind.ApplyAsync(connection, transaction, group.Key.Id, group.ToList(), context, cancellationToken);
+                changed |= await kind.ApplyAsync(connection, transaction, group.Key.Id, group.ToList(), context, cancellationToken);
             }
         }
 
         await SaveCursorAsync(connection, transaction, key, cursor, cancellationToken);
         await ExecuteAsync(connection, transaction, "UPDATE sync_gate SET Suppress = 0", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        return changed;
     }
 
     public async Task ResetAsync(string key, CancellationToken cancellationToken)

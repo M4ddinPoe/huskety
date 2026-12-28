@@ -18,7 +18,7 @@ public sealed class NoteVersionCountPullTests : IDisposable
 
     private SqliteNoteVersionCounts Counts => new(_sync.Connections);
 
-    private Task ApplyAsync(params PulledChange[] changes) =>
+    private Task<bool> ApplyAsync(params PulledChange[] changes) =>
         _sync.Store.ApplyPullAsync("server|anna", changes, 3, _own, new HashSet<FieldRef>(), _sync.Token);
 
     private static PulledChange Count(Guid id, long value, DateTimeOffset at) =>

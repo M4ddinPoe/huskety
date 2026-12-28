@@ -85,12 +85,13 @@ internal sealed partial class SyncService
                 }
 
                 await _store.ResetAsync(credentials.Key, cancellationToken);
+                _remoteChanged = true;
                 cursor = 0;
                 continue;
             }
 
             var save = start is null ? page.NextCursor : (long?)null;
-            await _store.ApplyPullAsync(credentials.Key, page.Changes, save, _devices.DeviceId, forced, cancellationToken);
+            _remoteChanged |= await _store.ApplyPullAsync(credentials.Key, page.Changes, save, _devices.DeviceId, forced, cancellationToken);
             cursor = page.NextCursor;
             if (!page.HasMore)
             {

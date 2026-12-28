@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
@@ -24,10 +25,41 @@ public sealed class App : Avalonia.Application
         if (ApplicationLifetime is ISingleViewApplicationLifetime
             && TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
         {
-            activatable.Activated += (_, _) => _current?.Today?.Refresh();
+            activatable.Activated += (_, args) =>
+            {
+                _current?.Today?.Refresh();
+                if (args.Kind == ActivationKind.Background)
+                {
+                    SetForeground(true);
+                }
+            };
+            // Android: Im Hintergrund ist die Live-Verbindung getrennt (US-408).
+            activatable.Deactivated += (_, args) =>
+            {
+                if (args.Kind == ActivationKind.Background)
+                {
+                    SetForeground(false);
+                }
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void SetForeground(bool foreground) =>
+        AppServices.Provider?.GetService<ISyncScheduler>()?.SetForeground(foreground);
+
+    /// <summary>Desktop: minimiert oder geschlossen ist die Live-Verbindung getrennt (US-408).</summary>
+    private static void TrackForeground(Window window)
+    {
+        window.PropertyChanged += (_, args) =>
+        {
+            if (args.Property == Window.WindowStateProperty)
+            {
+                SetForeground(window.WindowState != WindowState.Minimized);
+            }
+        };
+        window.Closed += (_, _) => SetForeground(false);
     }
 
     private static MainViewModel CreateViewModel()
@@ -50,6 +82,7 @@ public sealed class App : Avalonia.Application
                 {
                     desktop.MainWindow = new MainWindow();
                     desktop.MainWindow.Activated += (_, _) => _current?.Today?.Refresh();
+                    TrackForeground(desktop.MainWindow);
                 }
 
                 desktop.MainWindow.DataContext = viewModel;

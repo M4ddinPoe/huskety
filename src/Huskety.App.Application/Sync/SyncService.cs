@@ -14,6 +14,10 @@ internal sealed partial class SyncService : ISyncService, IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile SyncStatus _status = SyncStatus.Initial;
     private volatile bool _hadAccount;
+    private int _requested;
+
+    /// <summary>Hat der laufende Abgleich Aenderungen anderer Geraete uebernommen? Nur unter <see cref="_gate"/> benutzt.</summary>
+    private bool _remoteChanged;
 
     public SyncService(
         ISyncCredentials credentials,
@@ -37,15 +41,30 @@ internal sealed partial class SyncService : ISyncService, IDisposable
 
     public event EventHandler<IReadOnlyList<SyncRejection>>? Discarded;
 
+    public event EventHandler? RemoteChangesApplied;
+
     public SyncStatus Status => _status;
 
     public async Task SyncNowAsync(CancellationToken cancellationToken)
     {
-        if (!await _gate.WaitAsync(0, cancellationToken))
+        // Wer den Abgleich nicht bekommt, hinterlaesst die Anfrage: Der laufende Abgleich prueft sie nach dem Freigeben.
+        Interlocked.Exchange(ref _requested, 1);
+        while (Volatile.Read(ref _requested) == 1 && await _gate.WaitAsync(0, cancellationToken))
         {
-            return;
+            try
+            {
+                Interlocked.Exchange(ref _requested, 0);
+                await RunGuardedAsync(cancellationToken);
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
+    }
 
+    private async Task RunGuardedAsync(CancellationToken cancellationToken)
+    {
         try
         {
             await RunAsync(cancellationToken);
@@ -63,7 +82,12 @@ internal sealed partial class SyncService : ISyncService, IDisposable
         }
         finally
         {
-            _gate.Release();
+            // Auch nach einem Fehler: Was schon uebernommen wurde, soll die Oberflaeche zeigen.
+            if (_remoteChanged)
+            {
+                _remoteChanged = false;
+                RemoteChangesApplied?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 

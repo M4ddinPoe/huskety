@@ -156,6 +156,8 @@ internal sealed class FakeSyncService : ISyncService
 
     public event EventHandler<IReadOnlyList<SyncRejection>>? Discarded;
 
+    public event EventHandler? RemoteChangesApplied;
+
     public List<SyncRejection> Unsynced { get; set; } = [];
 
     public List<SyncRejection> Retried { get; } = [];
@@ -169,6 +171,8 @@ internal sealed class FakeSyncService : ISyncService
     }
 
     public void Discard(SyncRejection rejection) => Discarded?.Invoke(this, [rejection]);
+
+    public void ApplyRemote() => RemoteChangesApplied?.Invoke(this, EventArgs.Empty);
 
 
     public Task<IReadOnlyList<SyncRejection>> GetUnsyncedAsync(CancellationToken cancellationToken) =>
