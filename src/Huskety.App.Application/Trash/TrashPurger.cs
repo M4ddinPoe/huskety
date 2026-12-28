@@ -23,24 +23,13 @@ internal sealed class TrashPurger(ITaskRepository tasks, ITodoListRepository lis
     }
 
     /// <summary>
-    /// Loescht die Listen endgueltig samt ihrer nicht selbst geloeschten Aufgaben (sie lagen mit der Liste im
-    /// Papierkorb). Einzeln vorher geloeschte Aufgaben behalten ihre eigene Frist im Papierkorb.
+    /// Loescht die Listen endgueltig. Ihre Aufgaben bleiben unveraendert: Das Loeschen einer Liste aendert sie nicht
+    /// (Leseregel), und ein Loeschen mit frischem Zeitstempel wuerde auf dem Server die Schutzregel "purged wirkt nur auf
+    /// geloeschte Eintraege" umgehen, falls ein anderes Geraet die Liste inzwischen wiederhergestellt hat. Einzeln
+    /// geloeschte Aufgaben behalten ihre eigene Frist im Papierkorb.
     /// </summary>
     public async Task PurgeListsAsync(IReadOnlyList<TodoList> victims, CancellationToken cancellationToken)
     {
-        if (victims.Count == 0)
-        {
-            return;
-        }
-
-        var owned = new List<TodoTask>();
-        foreach (var list in victims)
-        {
-            owned.AddRange((await tasks.ListByListAsync(list.Id, cancellationToken))
-                .Where(task => TrashRules.IsInTrashedList(task, list)));
-        }
-
-        await PurgeTasksAsync(owned, cancellationToken);
         var now = time.GetUtcNow();
         foreach (var list in victims)
         {

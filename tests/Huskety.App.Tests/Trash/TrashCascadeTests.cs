@@ -28,7 +28,7 @@ public sealed class TrashCascadeTests
     }
 
     [Fact]
-    public async Task PurgeExpiredAsync_AbgelaufeneListeMitAufgaben_LoeschtListeAufgabenUndNotizen()
+    public async Task PurgeExpiredAsync_AbgelaufeneListeMitAktiverAufgabe_LoeschtNurDieListe()
     {
         using var fixture = await ListFixture.CreateAsync();
         var list = await fixture.Service.CreateAsync("Einkauf", _ct);
@@ -41,8 +41,10 @@ public sealed class TrashCascadeTests
 
         Assert.Equal(1, purged);
         Assert.True((await fixture.Lists.FindAsync(list.Id, _ct))!.IsPurged);
-        Assert.True((await fixture.Tasks.FindAsync(task.Id, _ct))!.IsPurged);
-        Assert.Equal(string.Empty, (await fixture.Tasks.FindAsync(task.Id, _ct))!.Note.Value);
+        var kept = (await fixture.Tasks.FindAsync(task.Id, _ct))!;
+        Assert.False(kept.IsPurged);
+        Assert.False(kept.Deleted.Value);
+        Assert.Equal("Vertraulich", kept.Note.Value);
         var trash = await fixture.Trash.GetTrashAsync(_ct);
         Assert.Empty(trash.Lists);
         Assert.Empty(trash.Tasks);
