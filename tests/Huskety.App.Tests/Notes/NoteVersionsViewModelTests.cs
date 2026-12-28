@@ -121,7 +121,7 @@ public sealed class NoteVersionsViewModelTests
         Assert.False(Versions.IsOpen);
         Assert.Equal(["get", "save:Entwurf", "restore", "get"], _notes.Calls);
         Assert.Equal("Alte Fassung", _note.Text);
-        Assert.Equal(1, _sync.Runs);
+        Assert.Equal(2, _sync.Runs);
         Assert.Equal(1, _note.VersionCount);
         Assert.True(_hasNote[^1]);
     }
@@ -139,6 +139,37 @@ public sealed class NoteVersionsViewModelTests
         Assert.True(Versions.IsOpen);
         Assert.Equal(Strings.NoteVersionsGone, Versions.Message);
         Assert.Equal("Aktueller Text", _note.Text);
+    }
+
+    [Fact]
+    public async Task OpenCommand_WaehrendDesLadensGeschlossen_VerwirftSpaetesErgebnis()
+    {
+        _api.Versions.Add(FakeNoteVersionApi.Version("Alt", _now));
+        _api.ListGate = new TaskCompletionSource();
+        var open = Versions.OpenCommand.ExecuteAsync(null);
+
+        Versions.CloseCommand.Execute(null);
+        _api.ListGate.SetResult();
+        await open;
+
+        Assert.False(Versions.IsOpen);
+        Assert.Empty(Versions.Items);
+        Assert.False(Versions.HasSelection);
+    }
+
+    [Fact]
+    public async Task OpenCommand_ZweimalGleichzeitig_ZeigtFassungenNurEinmal()
+    {
+        _api.Versions.Add(FakeNoteVersionApi.Version("Alt", _now));
+        _api.ListGate = new TaskCompletionSource();
+        var first = Versions.OpenCommand.ExecuteAsync(null);
+        var second = Versions.OpenCommand.ExecuteAsync(null);
+
+        _api.ListGate.SetResult();
+        await Task.WhenAll(first, second);
+
+        Assert.Single(Versions.Items);
+        Assert.False(Versions.IsBusy);
     }
 
     [Fact]

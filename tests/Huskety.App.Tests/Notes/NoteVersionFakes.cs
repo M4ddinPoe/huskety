@@ -17,11 +17,22 @@ internal sealed class FakeNoteVersionApi : INoteVersionApi
     /// <summary>Wird beim Wiederherstellen aufgerufen, z. B. um den Abgleich nachzubilden.</summary>
     public Action? OnRestore { get; set; }
 
-    public Task<ApiResult<IReadOnlyList<NoteVersionResponse>>> ListNoteVersionsAsync(
-        Uri server, string token, Guid taskId, CancellationToken cancellationToken) =>
-        Task.FromResult(ListFailure == ApiFailure.None
-            ? new ApiResult<IReadOnlyList<NoteVersionResponse>>(Versions.ToList(), ApiFailure.None)
-            : new ApiResult<IReadOnlyList<NoteVersionResponse>>(null, ListFailure));
+    /// <summary>Haelt das Laden an, bis der Test es freigibt; null laedt sofort.</summary>
+    public TaskCompletionSource? ListGate { get; set; }
+
+    public async Task<ApiResult<IReadOnlyList<NoteVersionResponse>>> ListNoteVersionsAsync(
+        Uri server, string token, Guid taskId, CancellationToken cancellationToken)
+    {
+        var versions = Versions.ToList();
+        if (ListGate is { } gate)
+        {
+            await gate.Task;
+        }
+
+        return ListFailure == ApiFailure.None
+            ? new ApiResult<IReadOnlyList<NoteVersionResponse>>(versions, ApiFailure.None)
+            : new ApiResult<IReadOnlyList<NoteVersionResponse>>(null, ListFailure);
+    }
 
     public Task<ApiResult<bool>> RestoreNoteVersionAsync(
         Uri server, string token, Guid taskId, Guid versionId, CancellationToken cancellationToken)

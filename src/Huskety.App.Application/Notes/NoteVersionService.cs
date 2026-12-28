@@ -38,6 +38,9 @@ internal sealed class NoteVersionService(
             return NoteVersionStatus.Offline;
         }
 
+        // Vorher abgleichen, damit ein lokal gespeicherter Entwurf vor der Wiederherstellung beim Server ankommt und dort
+        // als Fassung erhalten bleibt, statt die wiederhergestellte Notiz spaeter zu ueberschreiben.
+        await sync.SyncNowAsync(cancellationToken);
         var result = await api.RestoreNoteVersionAsync(access.Server, access.Token, taskId, versionId, cancellationToken);
         if (!result.IsSuccess)
         {

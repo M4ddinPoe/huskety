@@ -73,27 +73,30 @@ public sealed class NoteVersionServiceTests
     }
 
     [Fact]
-    public async Task RestoreAsync_Erfolg_GleichtDanachAb()
+    public async Task RestoreAsync_Erfolg_GleichtDavorUndDanachAb()
     {
         var task = Guid.CreateVersion7();
         var version = Guid.CreateVersion7();
+        var runsAtRestore = -1;
+        _api.OnRestore = () => runsAtRestore = _sync.Runs;
 
         var status = await _service.RestoreAsync(task, version, Token);
 
         Assert.Equal(NoteVersionStatus.Ok, status);
         Assert.Equal([(task, version)], _api.Restored);
-        Assert.Equal(1, _sync.Runs);
+        Assert.Equal(1, runsAtRestore);
+        Assert.Equal(2, _sync.Runs);
     }
 
     [Fact]
-    public async Task RestoreAsync_FassungAbgelaufen_MeldetNotFoundOhneAbgleich()
+    public async Task RestoreAsync_FassungAbgelaufen_MeldetNotFoundOhneAbgleichDanach()
     {
         _api.RestoreFailure = ApiFailure.NotFound;
 
         var status = await _service.RestoreAsync(Guid.CreateVersion7(), Guid.CreateVersion7(), Token);
 
         Assert.Equal(NoteVersionStatus.NotFound, status);
-        Assert.Equal(0, _sync.Runs);
+        Assert.Equal(1, _sync.Runs);
     }
 
     [Fact]

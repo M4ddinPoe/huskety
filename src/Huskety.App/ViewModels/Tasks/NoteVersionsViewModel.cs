@@ -15,6 +15,7 @@ public sealed partial class NoteVersionsViewModel : ObservableObject
     private readonly Guid _taskId;
     private readonly INoteVersionService _service;
     private readonly NoteViewModel _note;
+    private int _load;
 
     [ObservableProperty]
     private bool _isOpen;
@@ -48,10 +49,14 @@ public sealed partial class NoteVersionsViewModel : ObservableObject
 
     public bool HasSelection => Selected is not null;
 
-    /// <summary>Oeffnet die Ansicht und laedt die Fassungen; "Aktuell" ist der Text, den die Notiz gerade zeigt.</summary>
+    /// <summary>
+    /// Oeffnet die Ansicht und laedt die Fassungen; "Aktuell" ist der Text, den die Notiz gerade zeigt.
+    /// Nur das Ergebnis des juengsten Oeffnens wird gezeigt, ein aelteres oder nach dem Schliessen eintreffendes verfaellt.
+    /// </summary>
     [RelayCommand]
     private async Task OpenAsync()
     {
+        var load = ++_load;
         CurrentText = _note.Text;
         Items.Clear();
         Selected = null;
@@ -60,24 +65,38 @@ public sealed partial class NoteVersionsViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            Show(await _service.ListAsync(_taskId, CancellationToken.None));
+            var list = await _service.ListAsync(_taskId, CancellationToken.None);
+            if (load == _load)
+            {
+                Show(list);
+            }
         }
         catch (Exception)
         {
-            Message = Strings.NoteVersionsFailed;
+            if (load == _load)
+            {
+                Message = Strings.NoteVersionsFailed;
+            }
         }
         finally
         {
-            IsBusy = false;
+            if (load == _load)
+            {
+                IsBusy = false;
+            }
         }
     }
 
     [RelayCommand]
-    private void Close() => IsOpen = false;
+    private void Close()
+    {
+        _load++;
+        IsOpen = false;
+    }
 
     /// <summary>
-    /// Speichert zuerst einen offenen Entwurf, damit er vor der Wiederherstellung gesendet wird und auf dem Server als
-    /// Fassung erhalten bleibt, statt die wiederhergestellte Notiz spaeter mit neuerem Zeitstempel zu ueberschreiben.
+    /// Speichert zuerst einen offenen Entwurf; der Dienst gleicht vor der Wiederherstellung ab, damit er auf dem Server
+    /// als Fassung erhalten bleibt, statt die wiederhergestellte Notiz spaeter zu ueberschreiben.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private async Task RestoreAsync()
