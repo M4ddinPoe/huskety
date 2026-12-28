@@ -80,7 +80,8 @@ public interface ISyncStore
 
     /// <summary>
     /// "Verwerfen": entfernt in einer Transaktion alle lokalen Ordner, Listen (ausser dem Eingang), Aufgaben samt Schritten
-    /// sowie die Warteschlange und merkt die Wahl. Danach holt der Abgleich den Stand des Kontos.
+    /// sowie die Warteschlange und merkt die Wahl. Danach holt der Abgleich den Stand des Kontos. Ist die Wahl schon getroffen,
+    /// geschieht nichts.
     /// </summary>
     Task DiscardLocalAsync(string key, CancellationToken cancellationToken);
 

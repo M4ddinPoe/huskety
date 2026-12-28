@@ -64,10 +64,16 @@ internal sealed partial class SqliteSyncStore
         await ExecuteAsync(connection, null, _decidedSql, cancellationToken, ("@Key", key));
     }
 
+    /// <summary>Wirkt nur, solange die Wahl offen ist: Nach "Uebernehmen" entfernt ein spaetes "Verwerfen" nichts mehr.</summary>
     public async Task DiscardLocalAsync(string key, CancellationToken cancellationToken)
     {
         await using var connection = await _connections.OpenAsync(cancellationToken);
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        if (await CountAsync(connection, transaction, "SELECT COUNT(*) FROM sync_state WHERE Key = @Key", key, cancellationToken) > 0)
+        {
+            return;
+        }
+
         await ExecuteAsync(connection, transaction, _discardSql, cancellationToken, ("@Inbox", InboxId));
         await ExecuteAsync(connection, transaction, _decidedSql, cancellationToken, ("@Key", key));
         await transaction.CommitAsync(cancellationToken);

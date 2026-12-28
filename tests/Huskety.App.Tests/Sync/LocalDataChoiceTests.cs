@@ -186,6 +186,18 @@ public sealed class LocalDataChoiceTests : IDisposable
     }
 
     [Fact]
+    public async Task DiscardLocalAsync_NachDemUebernehmen_EntferntNichts()
+    {
+        var task = await SaveTaskAsync(_inbox);
+        using var service = Create();
+        await service.AdoptLocalAsync(_sync.Token);
+
+        await service.DiscardLocalAsync(_sync.Token);
+
+        Assert.NotNull(await _sync.Tasks.FindAsync(task.Id, _sync.Token));
+    }
+
+    [Fact]
     public async Task CountUndecidedAsync_NachDemAbmelden_FragtFuerDasNaechsteKontoErneut()
     {
         await SaveTaskAsync(_inbox);

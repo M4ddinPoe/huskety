@@ -49,7 +49,12 @@ internal sealed partial class SyncService
             return false;
         }
 
-        Update(_status with { State = SyncState.Pending, IsSyncing = false, Error = SyncErrorKind.None, LocalTasks = count });
+        var waiting = _status with { State = SyncState.Pending, IsSyncing = false, Error = SyncErrorKind.None, LocalTasks = count };
+        if (waiting != _status)
+        {
+            Update(waiting);
+        }
+
         return true;
     }
 }
