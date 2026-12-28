@@ -34,7 +34,8 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
             return new(change.ChangeId, SyncKinds.Accepted, null);
         }
 
-        var reason = await ReasonAsync(change, cancellationToken);
+        var (at, clamped) = EffectiveTime(change);
+        var reason = await ReasonAsync(change, at, cancellationToken);
         if (reason is not null)
         {
             _known.Remove(change.ChangeId);
@@ -42,11 +43,18 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
         }
 
         sync.Add(AppliedChange.Create(change.ChangeId, ownerId, now));
-        return new(change.ChangeId, SyncKinds.Accepted, null);
+        return new(change.ChangeId, SyncKinds.Accepted, null, clamped ? at : null);
+    }
+
+    /// <summary>Zeitstempel mehr als 5 Minuten in der Zukunft setzt der Server auf seine eigene Zeit.</summary>
+    private (DateTimeOffset At, bool Clamped) EffectiveTime(SyncChange change)
+    {
+        var at = new DateTimeOffset(change.ChangedAt.UtcDateTime).StorageTruncated();
+        return at > now + SyncKinds.MaxClockAhead ? (now, true) : (at, false);
     }
 
     /// <summary>Wendet die Aenderung an. Gibt den Grund der Ablehnung zurueck, bei Erfolg <c>null</c>.</summary>
-    private async Task<string?> ReasonAsync(SyncChange change, CancellationToken cancellationToken)
+    private async Task<string?> ReasonAsync(SyncChange change, DateTimeOffset at, CancellationToken cancellationToken)
     {
         if (kinds.Find(change.Kind ?? string.Empty) is not { } kind)
         {
@@ -64,7 +72,6 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
             return await PurgeAsync(kind, change, cancellationToken);
         }
 
-        var at = new DateTimeOffset(change.ChangedAt.UtcDateTime).StorageTruncated();
         return await kind.ApplyAsync(ownerId, change, at, device, cancellationToken);
     }
 

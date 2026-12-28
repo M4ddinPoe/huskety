@@ -60,6 +60,16 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
     {
         var removed = await PurgeAsync(
             db.Folders.Where(item => item.Deleted.Value && item.Deleted.ChangedAt < deletedBefore), SyncKinds.Folder, now, batchSize, cancellationToken);
+        // Die Aufgaben einer Liste gehen mit ihr: zuerst sie, dann die Liste selbst (jeweils mit Loeschmarkierung).
+        removed += await PurgeAsync(
+            db.Tasks.Where(task => db.Lists.Any(list => list.Id == task.ListId.Value
+                && list.OwnerId == task.OwnerId
+                && list.Deleted.Value
+                && list.Deleted.ChangedAt < deletedBefore)),
+            SyncKinds.Task,
+            now,
+            batchSize,
+            cancellationToken);
         removed += await PurgeAsync(
             db.Lists.Where(item => item.Deleted.Value && item.Deleted.ChangedAt < deletedBefore), SyncKinds.List, now, batchSize, cancellationToken);
         removed += await PurgeAsync(
