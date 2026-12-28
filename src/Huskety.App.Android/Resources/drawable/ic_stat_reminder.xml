@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- US-501c: Symbol der Erinnerungsmeldung in der Statusleiste. Umriss des Kopfes aus docs/design/icon/huskety.svg,
+     einfarbig weiss, wie Android es fuer Symbole der Statusleiste verlangt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="80"
+    android:viewportHeight="80">
+  <group android:translateX="2">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10.5,2 C11,0 13,0 15,2 L28,16.5 C34,15 42,15 48,16.5 L61,2 C63,0 65,0 65.5,2 C69,14 70.5,25 70.5,36 L75,48 C70,63 52,78 38,78 C24,78 6,63 1,48 L6,36 C6,25 7,14 10.5,2 Z" />
+  </group>
+</vector>

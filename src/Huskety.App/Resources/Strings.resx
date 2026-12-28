@@ -189,6 +189,15 @@
   <data name="ReminderLoadFailed" xml:space="preserve">
     <value>The reminder could not be loaded.</value>
   </data>
+  <data name="ReminderChannelName" xml:space="preserve">
+    <value>Reminders</value>
+  </data>
+  <data name="ReminderChannelDescription" xml:space="preserve">
+    <value>Reminders for your tasks, with the option to mark them as done.</value>
+  </data>
+  <data name="ReminderNotificationDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
   <data name="DateHintDue" xml:space="preserve">
     <value>Due: {0}</value>
   </data>

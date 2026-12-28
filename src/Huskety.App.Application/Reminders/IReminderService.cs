@@ -1,6 +1,9 @@
 namespace Huskety.App.Application.Reminders;
 
-/// <summary>Setzt und liest die Erinnerung einer Aufgabe (hoechstens eine). Gemeldet wird sie erst in einer spaeteren Etappe.</summary>
+/// <summary>
+/// Setzt und liest die Erinnerung einer Aufgabe (hoechstens eine). Gemeldet wird sie ueber <see cref="IReminderAlarms"/>;
+/// beim Setzen fragt der Kopf, falls noetig, nach der Erlaubnis fuer Meldungen.
+/// </summary>
 public interface IReminderService
 {
     /// <summary>Groesster Abstand vor der Faelligkeit in Minuten (30 Tage).</summary>

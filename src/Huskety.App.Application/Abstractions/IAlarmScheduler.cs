@@ -9,6 +9,12 @@ public interface IAlarmScheduler
     bool CanScheduleExact { get; }
 
     /// <summary>
+    /// Die Aufgaben, deren Erinnerungsalarm zuletzt gesetzt und seitdem nicht durch einen neuen Plan ersetzt wurde. Bleibt
+    /// ueber einen Neustart des Geraets erhalten; so zeigt sich danach, welche Alarme im ausgeschalteten Zustand verpasst wurden.
+    /// </summary>
+    IReadOnlyCollection<Guid> ScheduledTaskIds { get; }
+
+    /// <summary>
     /// Setzt genau die Alarme aus <paramref name="plan"/> und hebt alle anderen bisher gesetzten Erinnerungsalarme auf.
     /// Ein Alarm fuer eine Aufgabe, die schon einen hat, ersetzt den alten.
     /// </summary>

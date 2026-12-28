@@ -3,7 +3,9 @@ using Android.Runtime;
 using Avalonia.Android;
 using Huskety.App.Android.Reminders;
 using Huskety.App.Application;
+using Huskety.App.Application.Abstractions;
 using Huskety.App.Infrastructure;
+using Huskety.App.Resources;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Huskety.App.Android;
@@ -29,6 +31,8 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<App>
             .AddAppViewModels()
             .AddAndroidReminders(this)
             .BuildServiceProvider());
+        // Meldungen entstehen auch ohne Oberflaeche und sollen trotzdem in der gewaehlten Sprache erscheinen.
+        LanguageCatalog.Apply(AppServices.Provider?.GetService<ILanguageSettings>()?.Language);
         base.OnCreate();
     }
 }

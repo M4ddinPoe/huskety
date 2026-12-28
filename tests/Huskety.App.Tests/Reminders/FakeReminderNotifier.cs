@@ -5,11 +5,19 @@ namespace Huskety.App.Tests.Reminders;
 
 internal sealed class FakeReminderNotifier : IReminderNotifier
 {
-    public List<PlannedReminderDto> Notified { get; } = [];
+    public List<ReminderNoticeDto> Notified { get; } = [];
 
-    public Task NotifyAsync(PlannedReminderDto reminder, CancellationToken cancellationToken)
+    /// <summary>Meldungen zu diesen Titeln scheitern, wie eine vom System abgelehnte Meldung.</summary>
+    public HashSet<string> FailingTitles { get; } = [];
+
+    public Task NotifyAsync(ReminderNoticeDto notice, CancellationToken cancellationToken)
     {
-        Notified.Add(reminder);
+        if (FailingTitles.Contains(notice.Title))
+        {
+            throw new InvalidOperationException("Meldung abgelehnt.");
+        }
+
+        Notified.Add(notice);
         return Task.CompletedTask;
     }
 }

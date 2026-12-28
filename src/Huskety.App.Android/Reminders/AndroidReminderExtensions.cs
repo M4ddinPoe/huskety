@@ -6,11 +6,12 @@ namespace Huskety.App.Android.Reminders;
 
 internal static class AndroidReminderExtensions
 {
-    /// <summary>Alarme ueber den AlarmManager und vorlaeufig ein Notifier, der nur ins Log schreibt.</summary>
+    /// <summary>Alarme ueber den AlarmManager, Meldungen im Kanal "Erinnerungen" und die Frage nach der Erlaubnis dafuer.</summary>
     public static IServiceCollection AddAndroidReminders(this IServiceCollection services, Context context)
     {
         services.AddSingleton<IAlarmScheduler>(new AndroidAlarmScheduler(context));
-        services.AddSingleton<IReminderNotifier, LogReminderNotifier>();
+        services.AddSingleton<IReminderNotifier>(new AndroidReminderNotifier(context));
+        services.AddSingleton<INotificationPrompt>(new AndroidNotificationPrompt(context));
         return services;
     }
 }

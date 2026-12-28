@@ -29,6 +29,9 @@ internal sealed class AndroidAlarmScheduler(Context context) : IAlarmScheduler
         }
     }
 
+    public IReadOnlyCollection<Guid> ScheduledTaskIds =>
+        LoadScheduled().Select(id => Guid.TryParse(id, out var taskId) ? taskId : Guid.Empty).Where(id => id != Guid.Empty).ToList();
+
     private AlarmManager Alarms =>
         context.GetSystemService(Context.AlarmService).JavaCast<AlarmManager>()
         ?? throw new InvalidOperationException("Der AlarmManager ist nicht verfuegbar.");

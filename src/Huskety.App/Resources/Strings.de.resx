@@ -198,6 +198,15 @@
   <data name="ReminderLoadFailed" xml:space="preserve">
     <value>Die Erinnerung konnte nicht geladen werden.</value>
   </data>
+  <data name="ReminderChannelName" xml:space="preserve">
+    <value>Erinnerungen</value>
+  </data>
+  <data name="ReminderChannelDescription" xml:space="preserve">
+    <value>Erinnerungen an deine Aufgaben, die sich direkt abhaken lassen.</value>
+  </data>
+  <data name="ReminderNotificationDone" xml:space="preserve">
+    <value>Erledigt</value>
+  </data>
   <data name="TodayTitle" xml:space="preserve">
     <value>Heute</value>
   </data>

@@ -3,5 +3,7 @@
   <!-- US-501b: Erinnerungen als genaue Alarme, nach dem Neustart des Geraets neu geplant. -->
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- US-501c: Meldungen ab Android 13; erfragt beim ersten Setzen einer Erinnerung, nicht beim Start. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <application android:label="Huskety" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon" android:allowBackup="true" />
 </manifest>

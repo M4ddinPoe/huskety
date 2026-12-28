@@ -16,9 +16,50 @@ namespace Huskety.App;
 
 public sealed class App : Avalonia.Application
 {
+    private static (Guid ListId, Guid TaskId)? _pendingOpen;
     private MainViewModel? _current;
+    private Task _navigation = Task.CompletedTask;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    /// <summary>
+    /// Oeffnet eine Aufgabe, zum Beispiel nach dem Antippen einer Erinnerungsmeldung. Steht die Oberflaeche noch nicht, wird
+    /// sie nach dem Aufbau geoeffnet. Aus dem UI-Thread aufrufen.
+    /// </summary>
+    public static void OpenTask(Guid listId, Guid taskId)
+    {
+        if (Current is App { _current: not null } app)
+        {
+            _ = app.OpenTaskAsync(listId, taskId);
+            return;
+        }
+
+        _pendingOpen = (listId, taskId);
+    }
+
+    private static (Guid ListId, Guid TaskId)? TakePendingOpen()
+    {
+        var open = _pendingOpen;
+        _pendingOpen = null;
+        return open;
+    }
+
+    private async Task OpenTaskAsync(Guid listId, Guid taskId)
+    {
+        var viewModel = _current;
+        try
+        {
+            await _navigation;
+            if (viewModel is not null && ReferenceEquals(viewModel, _current))
+            {
+                await viewModel.OpenTaskAsync(listId, taskId);
+            }
+        }
+        catch (Exception)
+        {
+            // Laden fehlgeschlagen: die Oberflaeche zeigt den Stand, den sie hat; der Nutzer kann die Aufgabe selbst oeffnen.
+        }
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -32,6 +73,8 @@ public sealed class App : Avalonia.Application
                 if (args.Kind == ActivationKind.Background)
                 {
                     SetForeground(true);
+                    // Im Hintergrund kann eine Meldung Aufgaben abgehakt haben (US-501c).
+                    _ = _current?.ShowRemoteChangesAsync();
                 }
             };
             // Android: Im Hintergrund ist die Live-Verbindung getrennt (US-408).
@@ -107,7 +150,12 @@ public sealed class App : Avalonia.Application
             theme.ThemeChanged += (_, _) => ApplyTheme(theme.Mode);
         }
 
-        _ = viewModel.RestoreNavigationAsync(restore);
+        _navigation = viewModel.RestoreNavigationAsync(restore);
+        if (TakePendingOpen() is { } open)
+        {
+            _ = OpenTaskAsync(open.ListId, open.TaskId);
+        }
+
         _ = viewModel.Trash?.InitializeAsync();
         AppServices.Provider?.GetService<ISyncScheduler>()?.Start();
         // Nur Android registriert Alarme des Systems (US-501b).

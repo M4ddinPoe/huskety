@@ -39,7 +39,8 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Fuer Koepfe mit Alarmen des Systems (Android): registriert <see cref="IReminderAlarms"/> und meldet jedes lokale Speichern
+    /// Fuer Koepfe mit Alarmen des Systems (Android): registriert <see cref="IReminderAlarms"/>, die Aktionen der Meldung
+    /// (<see cref="IReminderActions"/>) und meldet jedes lokale Speichern
     /// von Aufgaben und Listen, damit neu geplant wird. Nach <c>AddAppInfrastructure</c> aufrufen; <see cref="IAlarmScheduler"/>
     /// und <see cref="IReminderNotifier"/> kommen vom Kopf.
     /// </summary>
@@ -51,7 +52,9 @@ public static class ServiceCollectionExtensions
             new SignalingTaskRepository(inner, provider.GetRequiredService<LocalDataSignal>()));
         Decorate<ITodoListRepository>(services, (inner, provider) =>
             new SignalingListRepository(inner, provider.GetRequiredService<LocalDataSignal>()));
+        services.AddSingleton<ReminderNotices>();
         services.AddSingleton<IReminderAlarms, ReminderAlarms>();
+        services.AddSingleton<IReminderActions, ReminderActions>();
         return services;
     }
 
