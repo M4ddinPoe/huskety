@@ -52,17 +52,22 @@ public sealed class ReminderBannersViewModel : ObservableObject
         OnPropertyChanged(nameof(HasAny));
     }
 
+    /// <summary>Oeffnet nur, solange die Leiste noch steht; ein zweiter Klick oeffnet nicht noch einmal.</summary>
     private void Open(ReminderBannerViewModel banner)
     {
-        Close(banner);
-        _openTask(banner.ListId, banner.TaskId);
+        if (Remove(banner))
+        {
+            _openTask(banner.ListId, banner.TaskId);
+        }
     }
 
-    private void Close(ReminderBannerViewModel banner)
+    private void Close(ReminderBannerViewModel banner) => Remove(banner);
+
+    private bool Remove(ReminderBannerViewModel banner)
     {
         if (!Visible.Remove(banner))
         {
-            return;
+            return false;
         }
 
         if (_waiting.Count > 0)
@@ -70,9 +75,10 @@ public sealed class ReminderBannersViewModel : ObservableObject
             var next = _waiting[0];
             _waiting.RemoveAt(0);
             Add(next);
-            return;
+            return true;
         }
 
         OnPropertyChanged(nameof(HasAny));
+        return true;
     }
 }
