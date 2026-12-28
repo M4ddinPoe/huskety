@@ -17,4 +17,8 @@
     <ProjectReference Include="../Huskety.Server.Application/Huskety.Server.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Huskety.Server.Tests" />
+  </ItemGroup>
+
 </Project>

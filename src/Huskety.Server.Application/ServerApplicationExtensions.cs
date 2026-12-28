@@ -31,6 +31,7 @@ public static class ServerApplicationExtensions
         services.AddScoped<IAccountUseCase, AccountUseCase>();
         services.AddScoped<ISyncUseCase, SyncUseCase>();
         services.AddScoped<ISyncMaintenanceUseCase, SyncMaintenanceUseCase>();
+        services.AddScoped<IChangeEventsUseCase, ChangeEventsUseCase>();
         return services;
     }
 }

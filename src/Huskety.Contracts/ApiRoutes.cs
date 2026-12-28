@@ -55,5 +55,7 @@ public static class ApiRoutes
 
     public const string SyncPull = Base + "/sync/pull";
 
+    public const string Events = Base + "/events";
+
     public const string OpenApi = Base + "/openapi.json";
 }
