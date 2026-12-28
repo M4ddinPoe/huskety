@@ -36,4 +36,36 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<INoteVersionService, NoteVersionService>();
         return services;
     }
+
+    /// <summary>
+    /// Fuer Koepfe mit Alarmen des Systems (Android): registriert <see cref="IReminderAlarms"/> und meldet jedes lokale Speichern
+    /// von Aufgaben und Listen, damit neu geplant wird. Nach <c>AddAppInfrastructure</c> aufrufen; <see cref="IAlarmScheduler"/>
+    /// und <see cref="IReminderNotifier"/> kommen vom Kopf.
+    /// </summary>
+    public static IServiceCollection AddReminderAlarms(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<LocalDataSignal>();
+        Decorate<ITaskRepository>(services, (inner, provider) =>
+            new SignalingTaskRepository(inner, provider.GetRequiredService<LocalDataSignal>()));
+        Decorate<ITodoListRepository>(services, (inner, provider) =>
+            new SignalingListRepository(inner, provider.GetRequiredService<LocalDataSignal>()));
+        services.AddSingleton<IReminderAlarms, ReminderAlarms>();
+        return services;
+    }
+
+    private static void Decorate<TService>(IServiceCollection services, Func<TService, IServiceProvider, TService> wrap)
+        where TService : class
+    {
+        var original = services.LastOrDefault(descriptor => descriptor.ServiceType == typeof(TService))
+            ?? throw new InvalidOperationException($"{typeof(TService).Name} ist nicht registriert; zuerst AddAppInfrastructure aufrufen.");
+        services.Remove(original);
+        services.AddSingleton(provider => wrap(Create<TService>(original, provider), provider));
+    }
+
+    private static TService Create<TService>(ServiceDescriptor descriptor, IServiceProvider provider)
+        where TService : class =>
+        (TService)(descriptor.ImplementationInstance
+            ?? descriptor.ImplementationFactory?.Invoke(provider)
+            ?? ActivatorUtilities.CreateInstance(provider, descriptor.ImplementationType!));
 }

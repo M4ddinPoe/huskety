@@ -348,6 +348,12 @@
   <data name="SettingsShortcuts" xml:space="preserve">
     <value>Tastatur: Strg+N neue Aufgabe (in einer Liste),Strg+T Heute, Strg+, Einstellungen, Esc Details schließen</value>
   </data>
+  <data name="InexactAlarmsTitle" xml:space="preserve">
+    <value>Erinnerungen können sich verspäten</value>
+  </data>
+  <data name="InexactAlarmsDetail" xml:space="preserve">
+    <value>Huskety darf keine genauen Alarme stellen. Erinnerungen kommen trotzdem, aber eventuell einige Minuten später. Erlaube „Wecker und Erinnerungen“ für Huskety in den Android-Einstellungen.</value>
+  </data>
   <data name="CompletedSaveFailed" xml:space="preserve">
     <value>Der Zustand des Bereichs konnte nicht gespeichert werden.</value>
   </data>

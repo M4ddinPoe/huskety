@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Reminders;
 using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Settings;
@@ -9,22 +10,26 @@ namespace Huskety.App.ViewModels.Settings;
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly ILanguageSettings _settings;
+    private readonly IReminderAlarms? _alarms;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowInexactAlarmsHint))]
     private bool _isOpen;
 
     [ObservableProperty]
     private LanguageChoice _selectedLanguage;
 
-    public SettingsViewModel(ILanguageSettings settings, ThemeSettingsViewModel theme, AccountViewModel? account = null)
-        : this(settings, LanguageCatalog.Available(), theme, account)
+    public SettingsViewModel(
+        ILanguageSettings settings, ThemeSettingsViewModel theme, AccountViewModel? account = null, IReminderAlarms? alarms = null)
+        : this(settings, LanguageCatalog.Available(), theme, account, alarms)
     {
     }
 
     public SettingsViewModel(ILanguageSettings settings, IReadOnlyList<string> languages,
-        ThemeSettingsViewModel? theme = null, AccountViewModel? account = null)
+        ThemeSettingsViewModel? theme = null, AccountViewModel? account = null, IReminderAlarms? alarms = null)
     {
         _settings = settings;
+        _alarms = alarms;
         Theme = theme;
         Account = account;
         Languages =
@@ -49,6 +54,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     public AccountViewModel? Account { get; }
 
     public bool HasAccount => Account is not null;
+
+    /// <summary>
+    /// Android ohne Berechtigung fuer genaue Alarme: Erinnerungen koennen sich verspaeten. Wird beim Oeffnen neu gelesen, weil
+    /// der Nutzer die Berechtigung in den Systemeinstellungen jederzeit aendern kann.
+    /// </summary>
+    public bool ShowInexactAlarmsHint => _alarms is { ExactAlarmsAllowed: false };
 
     [RelayCommand]
     private void Toggle() => IsOpen = !IsOpen;
