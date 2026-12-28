@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Huskety.Server.Tests;
 
-/// <summary>Sammelt die Log-Meldungen, damit Tests den Einrichtungscode aus dem Server-Log lesen koennen.</summary>
+/// <summary>Sammelt die Log-Meldungen, damit Tests die Server-Logs pruefen koennen.</summary>
 internal sealed class CapturingLoggerProvider : ILoggerProvider
 {
     private readonly ConcurrentQueue<string> _messages = new();
