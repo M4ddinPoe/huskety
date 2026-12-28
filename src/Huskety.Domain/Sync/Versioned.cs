@@ -1,3 +1,5 @@
+using Huskety.Domain.Todos;
+
 namespace Huskety.Domain.Sync;
 
 /// <summary>
@@ -6,8 +8,9 @@ namespace Huskety.Domain.Sync;
 /// </summary>
 public readonly record struct Versioned<T>(T Value, DateTimeOffset ChangedAt, string Device)
 {
+    /// <summary>Setzt einen geaenderten Wert. Der Zeitstempel ist streng monoton je Feld (siehe <see cref="StampClock"/>).</summary>
     public Versioned<T> Set(T value, DateTimeOffset now, string device) =>
-        EqualityComparer<T>.Default.Equals(Value, value) ? this : new(value, now, device);
+        EqualityComparer<T>.Default.Equals(Value, value) ? this : new(value, StampClock.Next(now, ChangedAt), device);
 
     /// <summary>Uebernimmt die Aenderung nur, wenn sie neuer ist. Bei gleichem Zeitstempel gewinnt die groessere Geraete-ID.</summary>
     public Versioned<T> Merge(T value, DateTimeOffset at, string device)
