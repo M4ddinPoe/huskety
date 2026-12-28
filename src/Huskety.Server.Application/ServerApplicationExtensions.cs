@@ -1,5 +1,6 @@
 using Huskety.Server.Application.Accounts;
 using Huskety.Server.Application.Auth;
+using Huskety.Server.Application.Ntfy;
 using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
 using Huskety.Server.Application.Sync;
@@ -29,6 +30,7 @@ public static class ServerApplicationExtensions
         services.AddScoped<ITaskUseCase, TaskUseCase>();
         services.AddScoped<INoteVersionUseCase, NoteVersionUseCase>();
         services.AddScoped<IAccountUseCase, AccountUseCase>();
+        services.AddScoped<INtfySettingsUseCase, NtfySettingsUseCase>();
         services.AddScoped<ISyncUseCase, SyncUseCase>();
         services.AddScoped<ISyncMaintenanceUseCase, SyncMaintenanceUseCase>();
         services.AddScoped<IChangeEventsUseCase, ChangeEventsUseCase>();

@@ -45,6 +45,11 @@ services:
       # Nur von diesen Adressen gelten X-Forwarded-*-Header. Das Gateway des Compose-Netzes ist die
       # Adresse, unter der ein Proxy auf dem Host den Server erreicht.
       HUSKETY_TRUSTED_PROXIES: ${HUSKETY_TRUSTED_PROXIES:-172.30.0.1}
+      # ntfy-Server fuer Konten ohne eigene Adresse, z. B. https://ntfy.sh. Leer: jedes Konto gibt seine Adresse an.
+      HUSKETY_NTFY_DEFAULT_URL: ${HUSKETY_NTFY_DEFAULT_URL:-}
+    volumes:
+      # Schluessel, mit denen ntfy-Tokens verschluesselt sind. Ohne sie sind gespeicherte Tokens unbrauchbar: mitsichern.
+      - keys:/data/keys
     ports:
       - "127.0.0.1:8080:8080"
     networks:
@@ -52,6 +57,7 @@ services:
 
 volumes:
   db-data:
+  keys:
 
 networks:
   huskety:

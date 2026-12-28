@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <!-- EF Core und Relational direkt, damit das Design-Paket (PrivateAssets) keine abweichende Version nach aussen traegt. -->
+    <!-- Verschluesselung der ntfy-Tokens (docs/festlegungen.md, "Geheimnisse"). -->
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />

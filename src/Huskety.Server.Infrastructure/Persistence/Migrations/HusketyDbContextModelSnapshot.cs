@@ -63,6 +63,45 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("access_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Huskety.Domain.Accounts.NtfySettings", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("HideTitle")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hide_title");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("last_error");
+
+                    b.Property<string>("ProtectedToken")
+                        .HasColumnType("text")
+                        .HasColumnName("protected_token");
+
+                    b.Property<string>("ServerUrl")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("server_url");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("topic");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("ntfy_settings", (string)null);
+                });
+
             modelBuilder.Entity("Huskety.Domain.Accounts.Session", b =>
                 {
                     b.Property<Guid>("Id")
@@ -735,6 +774,15 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.HasOne("Huskety.Domain.Accounts.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Huskety.Domain.Accounts.NtfySettings", b =>
+                {
+                    b.HasOne("Huskety.Domain.Accounts.User", null)
+                        .WithOne()
+                        .HasForeignKey("Huskety.Domain.Accounts.NtfySettings", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
