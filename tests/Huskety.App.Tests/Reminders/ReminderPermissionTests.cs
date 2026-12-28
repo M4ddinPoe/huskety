@@ -14,7 +14,7 @@ public sealed class ReminderPermissionTests
     {
         using var fixture = await ListFixture.CreateAsync();
         using var gate = new WriteGate();
-        var permission = new CountingPermission();
+        var permission = new CountingPrompt();
         var service = new ReminderService(fixture.Tasks, gate, fixture.Clock, permission);
         var task = await fixture.AddTaskAsync((await fixture.Service.CreateAsync("Liste", _none)).Id);
 
@@ -28,7 +28,7 @@ public sealed class ReminderPermissionTests
     {
         using var fixture = await ListFixture.CreateAsync();
         using var gate = new WriteGate();
-        var permission = new CountingPermission();
+        var permission = new CountingPrompt();
         var service = new ReminderService(fixture.Tasks, gate, fixture.Clock, permission);
         var task = await fixture.AddTaskAsync((await fixture.Service.CreateAsync("Liste", _none)).Id);
 
@@ -42,7 +42,7 @@ public sealed class ReminderPermissionTests
     {
         using var fixture = await ListFixture.CreateAsync();
         using var gate = new WriteGate();
-        var permission = new CountingPermission();
+        var permission = new CountingPrompt();
         var service = new ReminderService(fixture.Tasks, gate, fixture.Clock, permission);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>

@@ -9,7 +9,7 @@ namespace Huskety.App.Android.Reminders;
 /// Fragt ab Android 13 nach POST_NOTIFICATIONS, wenn der Nutzer zum ersten Mal eine Erinnerung setzt. Gefragt wird nur einmal;
 /// wer ablehnt, kann die Meldungen spaeter in den Android-Einstellungen der App erlauben. Aeltere Versionen brauchen keine Frage.
 /// </summary>
-internal sealed class AndroidNotificationPermission(Context context) : INotificationPermission
+internal sealed class AndroidNotificationPrompt(Context context) : INotificationPrompt
 {
     private const int RequestCode = 501;
     private const string PreferencesName = "huskety.reminders";

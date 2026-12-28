@@ -3,7 +3,7 @@ using Huskety.App.Application.Abstractions;
 namespace Huskety.App.Tests.Reminders;
 
 /// <summary>Zaehlt, wie oft nach der Erlaubnis fuer Meldungen gefragt wurde.</summary>
-internal sealed class CountingPermission : INotificationPermission
+internal sealed class CountingPrompt : INotificationPrompt
 {
     public int Requests { get; private set; }
 

@@ -11,7 +11,7 @@ internal static class AndroidReminderExtensions
     {
         services.AddSingleton<IAlarmScheduler>(new AndroidAlarmScheduler(context));
         services.AddSingleton<IReminderNotifier>(new AndroidReminderNotifier(context));
-        services.AddSingleton<INotificationPermission>(new AndroidNotificationPermission(context));
+        services.AddSingleton<INotificationPrompt>(new AndroidNotificationPrompt(context));
         return services;
     }
 }

@@ -4,7 +4,7 @@ using Huskety.Domain.Todos;
 namespace Huskety.App.Application.Reminders;
 
 internal sealed class ReminderService(
-    ITaskRepository tasks, WriteGate gate, TimeProvider time, INotificationPermission? permission = null) : IReminderService
+    ITaskRepository tasks, WriteGate gate, TimeProvider time, INotificationPrompt? prompt = null) : IReminderService
 {
     public async Task<ReminderDto?> GetAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -19,11 +19,11 @@ internal sealed class ReminderService(
         if (reminder is not null)
         {
             // Erst mit der ersten Erinnerung braucht die App Meldungen (US-501c).
-            permission?.RequestOnce();
+            prompt?.RequestOnce();
         }
     }
 
-    private Task SaveAsync(Guid taskId, ReminderDto? reminder, CancellationToken cancellationToken) =>
+    private Task<bool> SaveAsync(Guid taskId, ReminderDto? reminder, CancellationToken cancellationToken) =>
         gate.RunAsync(async () =>
         {
             var task = await tasks.FindAsync(taskId, cancellationToken);

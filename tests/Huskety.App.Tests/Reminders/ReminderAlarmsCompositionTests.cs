@@ -66,13 +66,13 @@ public sealed class ReminderAlarmsCompositionTests : IDisposable
     [Fact]
     public async Task AddReminderAlarms_ErlaubnisVomKopf_WirdBeimSetzenEinerErinnerungErfragt()
     {
-        var permission = new CountingPermission();
+        var permission = new CountingPrompt();
         await using var provider = new ServiceCollection()
             .AddSingleton<IDatabasePathProvider>(_database)
             .AddAppInfrastructure()
             .AddAppApplication()
             .AddReminderAlarms()
-            .AddSingleton<INotificationPermission>(permission)
+            .AddSingleton<INotificationPrompt>(permission)
             .BuildServiceProvider();
         var list = await provider.GetRequiredService<IListService>().CreateAsync("Liste", _none);
         var task = await provider.GetRequiredService<ITaskService>().AddAsync(list.Id, "Anruf", _none);
