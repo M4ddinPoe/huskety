@@ -20,4 +20,7 @@ public static class ProblemTypes
     public const string LoginLocked = "https://huskety.app/problems/login-locked";
 
     public const string PasswordChangeRequired = "https://huskety.app/problems/password-change-required";
+
+    /// <summary>Ein ausgehender Aufruf (KI, ntfy) zielte auf eine gesperrte, interne Adresse.</summary>
+    public const string OutboundBlocked = "https://huskety.app/problems/outbound-blocked";
 }

@@ -3,10 +3,12 @@ using Huskety.Server.Application.Startup;
 
 namespace Huskety.Server.Api.Composition;
 
-/// <summary>Wandelt eine kommaseparierte Liste aus IPs und CIDR-Netzen (HUSKETY_TRUSTED_PROXIES) um.</summary>
-internal static class TrustedProxyParser
+/// <summary>
+/// Wandelt eine kommagetrennte Liste aus IPs und CIDR-Netzen um (HUSKETY_TRUSTED_PROXIES, HUSKETY_OUTBOUND_ALLOW).
+/// </summary>
+internal static class NetworkListParser
 {
-    public static IReadOnlyList<IPNetwork> Parse(string? value)
+    public static IReadOnlyList<IPNetwork> Parse(string? value, string key)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -15,11 +17,11 @@ internal static class TrustedProxyParser
 
         return value
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(ParseEntry)
+            .Select(entry => ParseEntry(entry, key))
             .ToList();
     }
 
-    private static IPNetwork ParseEntry(string entry)
+    private static IPNetwork ParseEntry(string entry, string key)
     {
         if (IPNetwork.TryParse(entry, out var network))
         {
@@ -31,7 +33,6 @@ internal static class TrustedProxyParser
             return new IPNetwork(address, address.GetAddressBytes().Length * 8);
         }
 
-        throw new StartupException(
-            $"{HusketySettingsReader.TrustedProxiesKey} enthaelt einen ungueltigen Eintrag: {entry}");
+        throw new StartupException($"{key} enthaelt einen ungueltigen Eintrag: {entry}");
     }
 }
