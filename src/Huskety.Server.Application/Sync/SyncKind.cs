@@ -11,7 +11,8 @@ internal sealed class SyncKind<T>(
     SyncScope scope,
     Func<Guid, Guid, DateTimeOffset, T> placeholder,
     Func<string, SyncValue, DateTimeOffset, string, Prepared<T>> prepare,
-    Func<T, IEnumerable<PulledChange>> read) : ISyncKind
+    Func<T, IEnumerable<PulledChange>> read,
+    Func<Guid, Guid, DateTimeOffset, CancellationToken, Task>? afterPurge = null) : ISyncKind
     where T : class, IOwnedRecord
 {
     private readonly Dictionary<Guid, T> _loaded = [];
@@ -75,9 +76,7 @@ internal sealed class SyncKind<T>(
 
         if (record is not null)
         {
-            store.Remove(record);
-            _loaded.Remove(id);
-            _absent.Add(id);
+            Forget(record);
         }
         else if (scope.TakenIds.Contains(id))
         {
@@ -87,11 +86,36 @@ internal sealed class SyncKind<T>(
 
         scope.Sync.Add(Tombstone.Create(id, ownerId, name, now));
         scope.TakenIds.Add(id);
+        if (afterPurge is not null)
+        {
+            await afterPurge(ownerId, id, now, cancellationToken);
+        }
+
         return null;
     }
 
+    /// <summary>Entfernt einen geladenen Eintrag ohne Pruefung des Papierkorbs (Folge der Entfernung seiner Liste), mit Loeschmarkierung.</summary>
+    public void PurgeWithParent(T record, DateTimeOffset now)
+    {
+        Forget(record);
+        scope.Sync.Add(Tombstone.Create(record.Id, record.OwnerId, name, now));
+        scope.TakenIds.Add(record.Id);
+    }
+
+    public async Task<DateTimeOffset?> LatestStampAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
+        await LoadAsync(ownerId, id, cancellationToken) is { } record
+            ? read(record).Select(change => (DateTimeOffset?)change.ChangedAt).Max()
+            : null;
+
     public IEnumerable<PulledChange> Read(object item) =>
         item is T record ? Pulled.WithoutUnset(read(record)) : [];
+
+    private void Forget(T record)
+    {
+        store.Remove(record);
+        _loaded.Remove(record.Id);
+        _absent.Add(record.Id);
+    }
 
     private async Task<T?> LoadAsync(Guid ownerId, Guid id, CancellationToken cancellationToken)
     {

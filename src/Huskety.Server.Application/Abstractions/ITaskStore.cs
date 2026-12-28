@@ -10,4 +10,7 @@ public interface ITaskStore : ITodoStore<StoredTask>
     /// </summary>
     Task<IReadOnlyList<StoredTask>> PageAsync(
         Guid ownerId, TaskFilter filter, Guid? after, int take, CancellationToken cancellationToken);
+
+    /// <summary>Alle Aufgaben einer Liste, auch im Papierkorb.</summary>
+    Task<IReadOnlyList<StoredTask>> ByListAsync(Guid ownerId, Guid listId, CancellationToken cancellationToken);
 }

@@ -42,7 +42,7 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
             return new(change.ChangeId, SyncKinds.Accepted, null, knownClamp);
         }
 
-        var (at, clamped) = EffectiveTime(change);
+        var (at, clamped) = await EffectiveTimeAsync(change, cancellationToken);
         var reason = await ReasonAsync(change, at, cancellationToken);
         if (reason is not null)
         {
@@ -60,7 +60,7 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
     /// Pushs bekommt eine Mikrosekunde mehr als die vorige: So bleibt die Reihenfolge der Aenderungen desselben Feldes
     /// erhalten und die neuere gewinnt (kein Gleichstand).
     /// </summary>
-    private (DateTimeOffset At, bool Clamped) EffectiveTime(SyncChange change)
+    private async Task<(DateTimeOffset At, bool Clamped)> EffectiveTimeAsync(SyncChange change, CancellationToken cancellationToken)
     {
         var at = new DateTimeOffset(change.ChangedAt.UtcDateTime).StorageTruncated();
         if (at <= now + SyncKinds.MaxClockAhead)
@@ -68,7 +68,18 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
             return (at, false);
         }
 
-        return (now.AddTicks(_clamped++ * _ticksPerMicrosecond), true);
+        // Ein begrenzter Zeitstempel war vor der Begrenzung neuer als jeder erlaubte. Liegt am Eintrag schon ein Zeitstempel
+        // zwischen "jetzt" und der Toleranz, kommt die begrenzte Aenderung knapp darueber: Sonst verlore sie auf dem Server,
+        // obwohl sie auf dem sendenden Geraet (mit dem Original) gewonnen hat, und die Staende liefen dauerhaft auseinander.
+        var candidate = now.AddTicks(_clamped++ * _ticksPerMicrosecond);
+        if (kinds.Find(change.Kind ?? string.Empty) is { } kind
+            && await kind.LatestStampAsync(ownerId, change.Id, cancellationToken) is { } latest
+            && latest >= candidate)
+        {
+            candidate = latest.AddTicks(_ticksPerMicrosecond);
+        }
+
+        return (candidate, true);
     }
 
     /// <summary>Wendet die Aenderung an. Gibt den Grund der Ablehnung zurueck, bei Erfolg <c>null</c>.</summary>

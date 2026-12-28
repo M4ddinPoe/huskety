@@ -62,6 +62,39 @@ public sealed class SyncConflictApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Push_BegrenzteAenderungGegenZukunftsstempelInnerhalbDerToleranz_GewinntAufDemServerWieLokal()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
+        var id = Guid.CreateVersion7();
+        await server.Anna.PushAsync("geraet-a", TaskChange(id, "title", "A", T0.AddMinutes(3)));
+
+        var response = await server.Anna.PushAsync("geraet-b", TaskChange(id, "title", "B", T0.AddDays(3)));
+
+        var stamp = (await server.Anna.PullAsync()).Field(id, "title");
+        Assert.Equal("B", stamp.Text());
+        Assert.True(stamp.ChangedAt > T0.AddMinutes(3));
+        Assert.Equal(stamp.ChangedAt, response.Results.Single().ChangedAt);
+    }
+
+    [Fact]
+    public async Task Push_EndgueltigEntfernenEinerListe_EntferntIhreAufgabenMitUndLegtLoeschmarkierungenAn()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres, _clock);
+        var list = await server.Anna.NewListAsync("Liste");
+        var task = await server.Anna.NewTaskAsync("Aufgabe", list.Id);
+        await server.Anna.DeleteApiAsync(ApiClientExtensions.ListUrl(list.Id));
+
+        var response = await server.Anna.PushAsync("geraet-a", Change(SyncKinds.List, list.Id, "purged", true, T0));
+
+        Assert.Equal(SyncKinds.Accepted, response.Results.Single().Status);
+        var pull = await server.Anna.PullAsync();
+        Assert.Equal("purged", pull.Field(task.Id, "purged").Field);
+        Assert.Equal("purged", pull.Field(list.Id, "purged").Field);
+        var late = await server.Anna.PushAsync("geraet-a", TaskChange(task.Id, "title", "Spaet", T0));
+        Assert.Equal("purged", late.Results.Single().Reason);
+    }
+
+    [Fact]
     public async Task Push_AenderungNachDemLoeschen_BleibtGeloeschtUndIstNachDemWiederherstellenSichtbar()
     {
         await using var server = await ApiTestServer.StartAsync(postgres, _clock);

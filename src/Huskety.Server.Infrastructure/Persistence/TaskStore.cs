@@ -10,6 +10,9 @@ internal sealed class TaskStore(HusketyDbContext db) : TodoStore<StoredTask>(db)
         Guid ownerId, TaskFilter filter, Guid? after, int take, CancellationToken cancellationToken) =>
         await Paged(Filtered(Alive(ownerId), filter), after, take).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<StoredTask>> ByListAsync(Guid ownerId, Guid listId, CancellationToken cancellationToken) =>
+        await Db.Tasks.Where(task => task.OwnerId == ownerId && task.ListId.Value == listId).ToListAsync(cancellationToken);
+
     /// <summary>Nicht im Papierkorb: weder die Aufgabe selbst noch ihre Liste ist geloescht.</summary>
     protected override IQueryable<StoredTask> Alive(Guid ownerId) =>
         Db.Tasks.Where(task => task.OwnerId == ownerId
