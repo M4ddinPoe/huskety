@@ -54,11 +54,15 @@ internal sealed class NoteVersionStore(HusketyDbContext db) : INoteVersionStore
         var removedIds = removed.Select(version => version.Id).ToList();
         var taskIds = removed.Select(version => version.TaskId).Distinct().ToList();
         var tasks = await db.Tasks.Where(task => taskIds.Contains(task.Id)).ToListAsync(cancellationToken);
+        var remaining = (await db.NoteVersions
+                .Where(version => taskIds.Contains(version.TaskId) && !removedIds.Contains(version.Id))
+                .GroupBy(version => version.TaskId)
+                .Select(group => new { TaskId = group.Key, Count = group.Count() })
+                .ToListAsync(cancellationToken))
+            .ToDictionary(group => group.TaskId, group => group.Count);
         foreach (var task in tasks)
         {
-            var remaining = await db.NoteVersions.CountAsync(
-                version => version.TaskId == task.Id && !removedIds.Contains(version.Id), cancellationToken);
-            task.SetNoteVersionCount(remaining, now);
+            task.SetNoteVersionCount(remaining.GetValueOrDefault(task.Id), now);
         }
     }
 }

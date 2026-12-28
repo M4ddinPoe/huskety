@@ -29,7 +29,7 @@ public sealed class HusketyDbContext(DbContextOptions<HusketyDbContext> options)
     {
         ChangeTracker.DetectChanges();
         NoteVersionKeeper.Collect(this);
-        if (!ChangeNumbers.AnyPending(this))
+        if (!ChangeNumbers.AnyPending(this) && !NoteVersionKeeper.AnyNew(this))
         {
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }

@@ -36,13 +36,13 @@ public sealed class NoteVersion
 
     public static NoteVersion Create(
         Guid id, StoredTask task, string text, DateTimeOffset changedAt, string device, DateTimeOffset keptAt) => new()
-    {
-        Id = id,
-        TaskId = task.Id,
-        OwnerId = task.OwnerId,
-        Text = text,
-        ChangedAt = changedAt,
-        Device = device,
-        KeptAt = keptAt,
-    };
+        {
+            Id = id,
+            TaskId = task.Id,
+            OwnerId = task.OwnerId,
+            Text = text,
+            ChangedAt = changedAt,
+            Device = device,
+            KeptAt = keptAt,
+        };
 }

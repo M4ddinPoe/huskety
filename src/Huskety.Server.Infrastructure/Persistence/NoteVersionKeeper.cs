@@ -19,6 +19,10 @@ internal static class NoteVersionKeeper
         }
     }
 
+    /// <summary>Ob neue Fassungen anstehen. Auch ohne geaenderte Aufgabe (die Zahl bleibt bei zehn) muss dann getrimmt werden.</summary>
+    public static bool AnyNew(HusketyDbContext db) =>
+        db.ChangeTracker.Entries<NoteVersion>().Any(entry => entry.State == EntityState.Added);
+
     public static async Task TrimAsync(HusketyDbContext db, CancellationToken cancellationToken)
     {
         var added = db.ChangeTracker.Entries<NoteVersion>().Where(entry => entry.State == EntityState.Added).ToList();

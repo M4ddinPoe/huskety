@@ -33,6 +33,19 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Uhren:** Der Server begrenzt Zeitstempel, die mehr als 5 Minuten in der Zukunft liegen, auf seine
   eigene Zeit.
 - **Notizen:** Die unterlegene Fassung wird 30 Tage aufgehoben und kann wiederhergestellt werden.
+  - Aufgehoben wird, wenn ein Notizwert von einem anderen Geraet ueberschrieben wird oder wenn eine eingehende
+    Aenderung verliert (aelter als der gespeicherte Wert). Ueberschreibt dasselbe Geraet seine eigene Notiz, wird nichts
+    aufgehoben. Das gilt auch fuer `PATCH` ueber die REST-API (Geraet = Sitzung). Allein der Server entscheidet.
+  - Hoechstens 10 Fassungen je Aufgabe, die aelteste faellt weg. Der taegliche Job entfernt Fassungen 30 Tage nach dem
+    Aufheben. Wird die Aufgabe endgueltig entfernt, gehen ihre Fassungen mit.
+  - `GET /api/v1/tasks/{id}/note-versions` liefert `id`, `text`, `changedAt`, `deviceId`, `deviceName` (Name der Sitzung,
+    falls es sie noch gibt) und `expiresAt`. `POST /api/v1/tasks/{id}/note-versions/{versionId}/restore` (Policy `write`)
+    setzt die Fassung als neue Aenderung mit aktuellem Zeitstempel und der Kennung der Sitzung; die bis dahin aktuelle
+    Notiz wird selbst aufgehoben, die wiederhergestellte Fassung ist danach keine mehr. Aufgaben im Papierkorb gelten
+    als nicht vorhanden.
+  - Die Aufgabe hat das nur lesbare Sync-Feld `noteVersionCount` (Geraete-ID = `server`). Der Server setzt es beim
+    Aufheben und Ablaufen, die App sendet es nie. So zeigt die App "Andere Fassung vorhanden" auch offline; die
+    Fassungen selbst laedt sie erst beim Oeffnen.
 - **Loeschen schlaegt Aendern:** Eine geloeschte Aufgabe bleibt geloescht, auch wenn sie
   anderswo spaeter geaendert wurde. Die Aenderung wird gespeichert und ist nach dem Wiederherstellen sichtbar.
   Einen eigenen Hinweis im Papierkorb gibt es nicht.
