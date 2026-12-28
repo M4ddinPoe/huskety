@@ -114,7 +114,10 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
 
     private void OnDiscarded(object? sender, IReadOnlyList<SyncRejection> e) => RequestInBackground();
 
-    private void RequestInBackground() => Background = RunInBackgroundAsync();
+    /// <summary>
+    /// Eigener Thread, weil SQLite und der AlarmManager synchron arbeiten: Sonst liefe das Planen im Schreibvorgang der Oberflaeche mit.
+    /// </summary>
+    private void RequestInBackground() => Background = Task.Run(RunInBackgroundAsync);
 
     private async Task RunInBackgroundAsync()
     {
