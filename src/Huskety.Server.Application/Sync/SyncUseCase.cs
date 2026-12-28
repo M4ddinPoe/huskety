@@ -38,7 +38,7 @@ internal sealed class SyncUseCase(IFolderStore folders, IListStore lists, ITaskS
         }
 
         await using var transaction = await sync.BeginAsync(actor.UserId, cancellationToken);
-        var run = new PushRun(actor.UserId, request.DeviceId, new SyncKindSet(folders, lists, tasks, sync), sync, time.StorageNow());
+        var run = new PushRun(actor.UserId, request.DeviceId, new SyncKindSet(folders, lists, tasks, sync, time), sync, time.StorageNow());
         var results = await run.RunAsync(request.Changes!, cancellationToken);
         await sync.SaveAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -90,7 +90,7 @@ internal sealed class SyncUseCase(IFolderStore folders, IListStore lists, ITaskS
     {
         var entries = await sync.EntriesAfterAsync(ownerId, start, size + 1, cancellationToken);
         var page = entries.Take(size).ToList();
-        var kinds = new SyncKindSet(folders, lists, tasks, sync);
+        var kinds = new SyncKindSet(folders, lists, tasks, sync, time);
         var changes = page.SelectMany(entry => entry.Item is { } item ? kinds.Read(item) : []).ToList();
         return new PullResponse(changes, page.Count == 0 ? start : page[^1].Number, entries.Count > size, false);
     }

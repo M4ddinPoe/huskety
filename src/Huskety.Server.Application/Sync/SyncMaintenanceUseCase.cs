@@ -1,9 +1,10 @@
+using Huskety.Domain.Sync;
 using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Todos;
 
 namespace Huskety.Server.Application.Sync;
 
-internal sealed class SyncMaintenanceUseCase(ISyncStore sync, TimeProvider time) : ISyncMaintenanceUseCase
+internal sealed class SyncMaintenanceUseCase(ISyncStore sync, INoteVersionStore noteVersions, TimeProvider time) : ISyncMaintenanceUseCase
 {
     private const int _batchSize = 500;
     private const int _accountBatchSize = 20;
@@ -20,6 +21,14 @@ internal sealed class SyncMaintenanceUseCase(ISyncStore sync, TimeProvider time)
             removed = await sync.PurgeDeletedAsync(now - _trashRetention, now, _batchSize, cancellationToken);
         }
         while (removed > 0);
+
+        // Aufgehobene Notizfassungen: 30 Tage ab dem Aufheben. Die Fassungen entfernter Aufgaben gingen schon mit ihnen.
+        int expired;
+        do
+        {
+            expired = await noteVersions.ExpireAsync(now - NoteVersion.Retention, now, _batchSize, cancellationToken);
+        }
+        while (expired > 0);
 
         int pruned;
         do

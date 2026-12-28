@@ -27,6 +27,7 @@ public static class ServerApplicationExtensions
         services.AddScoped<IFolderUseCase, FolderUseCase>();
         services.AddScoped<IListUseCase, ListUseCase>();
         services.AddScoped<ITaskUseCase, TaskUseCase>();
+        services.AddScoped<INoteVersionUseCase, NoteVersionUseCase>();
         services.AddScoped<IAccountUseCase, AccountUseCase>();
         services.AddScoped<ISyncUseCase, SyncUseCase>();
         services.AddScoped<ISyncMaintenanceUseCase, SyncMaintenanceUseCase>();
