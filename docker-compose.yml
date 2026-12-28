@@ -6,7 +6,10 @@
 # Der Server lauscht nur auf 127.0.0.1:8080 per HTTP. HTTPS und Zertifikate uebernimmt ein
 # Reverse Proxy auf dem Host, ein Beispiel liegt in deploy/nginx/huskety.conf.
 # Den Einrichtungscode fuer das Admin-Konto zeigt: docker compose exec server cat /tmp/huskety-setup-code
-# (Der Code steht bewusst nicht im Log.)
+# (Der Code steht bewusst nicht im Log.) Er gilt 30 Minuten ab Serverstart, danach erzeugt erst ein
+# Neustart einen neuen: docker compose restart server
+# Nach 5 falschen Codes ist die Quelladresse 15 Minuten gesperrt. Steht ein Proxy nicht in
+# HUSKETY_TRUSTED_PROXIES, haben alle Anfragen seine Adresse, und die Sperre trifft dann alle.
 
 services:
   db:

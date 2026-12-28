@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Huskety.Contracts;
 using Npgsql;
 
@@ -60,6 +61,7 @@ public sealed class SetupAndLoginTests(PostgresFixture postgres)
 
         Assert.NotEmpty(log.Messages);
         Assert.DoesNotContain(log.Messages, message => message.Contains(code, StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(log.Messages, message => Regex.IsMatch(message, @"bis \d{2}:\d{2} UTC"));
     }
 
     [Fact]
@@ -91,6 +93,7 @@ public sealed class SetupAndLoginTests(PostgresFixture postgres)
 
         var locked = await SetupAsync(client, SetupCodeFrom(codeFile));
         Assert.Equal(HttpStatusCode.TooManyRequests, locked.StatusCode);
+        Assert.Equal(TimeSpan.FromMinutes(15), locked.Headers.RetryAfter?.Delta);
     }
 
     [Fact]

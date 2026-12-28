@@ -254,7 +254,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Einmal-Passwoerter:** Vergibt der Server beim Anlegen eines Kontos und beim Zuruecksetzen. 16 Zeichen aus
   `ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789` (ohne die verwechselbaren `I`, `L`, `O`, `i`, `l`, `o`,
   `0`, `1`; beide Schreibweisen sind ausgeschlossen),
-  erzeugt mit `RandomNumberGenerator` (Umsetzung in #65).
+  erzeugt mit `RandomNumberGenerator`.
   Nur einmal angezeigt, nie geloggt. Danach muss das Konto sein Passwort aendern (`MustChangePassword`).
 - **Ausstehender Passwortwechsel:** Der Login gelingt und liefert `mustChangePassword: true`. Bis zum Wechsel
   darf die Sitzung nur den Passwortwechsel und `POST /api/v1/auth/logout` aufrufen (Abmelden muss immer gehen).
@@ -342,7 +342,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   nur solange kein Admin existiert. Er gilt 30 Minuten ab Erzeugung (Serverstart); danach wird er wie ein
   falscher Code abgelehnt, der Server schreibt einen Hinweis ohne Code auf die Konsole, und ein Neustart
   erzeugt einen neuen Code. So bleibt ein in Container- oder journald-Logs gelandeter Code nicht dauerhaft
-  verwendbar (Umsetzung in #65). Er gelangt in keinen anderen Log-Kanal und wird nie gespeichert (nur im
+  verwendbar. Er gelangt in keinen anderen Log-Kanal und wird nie gespeichert (nur im
   Speicher). Eingabe ohne Bindestriche und ohne Unterscheidung von Gross- und
   Kleinschreibung erlaubt. Vergleich mit `CryptographicOperations.FixedTimeEquals`.
 - **Fehlversuche:** Hoechstens 5 falsche Codes je Quelladresse (IPv6: je /64-Netz, hinter Proxy die
@@ -350,7 +350,7 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   gesperrt. Es gibt keine globale Sperre, damit Unbefugte die Einrichtung nicht fuer alle blockieren koennen.
   Wer die Konsole liest, kennt den Code ohnehin; davor schuetzt die Sperre nicht, sondern der Zugriff auf den
   Server. Gegen verteiltes Raten schuetzt die Codelaenge (12 Zeichen aus 31, rund 59 Bit). Ein Neustart
-  erzeugt einen neuen Code und setzt die Zaehler zurueck. (Umsetzung in #65)
+  erzeugt einen neuen Code und setzt die Zaehler zurueck.
 
 ## Tests und CI
 
