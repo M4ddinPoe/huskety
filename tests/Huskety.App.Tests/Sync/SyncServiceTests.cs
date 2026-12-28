@@ -167,6 +167,63 @@ public sealed class SyncServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SyncNowAsync_WaehrendEinesLaufsAngefragt_GleichtDanachEinmalNachOhneZuWarten()
+    {
+        using var service = Create();
+        var during = Task.CompletedTask;
+        _api.OnPull = cursor =>
+        {
+            // Eine Meldung des Servers trifft mitten im Abgleich ein: Der Aufruf kehrt sofort zurueck.
+            if (_api.Pulls.Count == 1)
+            {
+                during = service.SyncNowAsync(_sync.Token);
+            }
+
+            return new ApiResult<PullResponse>(new PullResponse([], cursor, false, false), ApiFailure.None);
+        };
+
+        await service.SyncNowAsync(_sync.Token);
+
+        Assert.True(during.IsCompleted);
+        Assert.Equal(2, _api.Pulls.Count);
+    }
+
+    [Fact]
+    public async Task SyncNowAsync_FremdeAenderungUebernommen_MeldetRemoteChangesApplied()
+    {
+        var id = Guid.CreateVersion7();
+        var at = _sync.Clock.GetUtcNow();
+        _api.OnPull = _ => new ApiResult<PullResponse>(
+            new PullResponse([SyncFixture.Pulled("task", id, "title", "Brot", at, _other)], 1, false, false), ApiFailure.None);
+        using var service = Create();
+        var raised = 0;
+        service.RemoteChangesApplied += (_, _) => raised++;
+
+        await service.SyncNowAsync(_sync.Token);
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public async Task SyncNowAsync_NurEigeneAenderungenZurueck_MeldetKeineFremdenAenderungen()
+    {
+        await SaveTaskAsync();
+        _api.OnPull = _ => new ApiResult<PullResponse>(
+            new PullResponse([.. _api.Pushes.SelectMany(push => push.Changes).Select(Echo)], 9, false, false), ApiFailure.None);
+        using var service = Create();
+        var raised = 0;
+        service.RemoteChangesApplied += (_, _) => raised++;
+
+        await service.SyncNowAsync(_sync.Token);
+
+        Assert.Single(_api.Pushes);
+        Assert.Equal(0, raised);
+    }
+
+    private static PulledChange Echo(SyncChange change) =>
+        new(change.Kind, change.Id, change.Field, change.Value, change.ChangedAt, _own.ToString("D"));
+
+    [Fact]
     public async Task RefreshStatusAsync_VorgemerkteAenderungen_ZeigtAusstehend()
     {
         await SaveTaskAsync();
