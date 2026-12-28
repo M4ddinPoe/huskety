@@ -16,6 +16,12 @@ jobs:
       startsWith(github.event.review.user.login, 'm4ddin-vibe-reviewer')
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Bewusst ohne --max-turns: Die Action vergleicht das Limit mit der Zahl der Werkzeugergebnisse statt der
+    # Runden und meldet fertige Laeufe als Fehler (anthropics/claude-code-action#1795). Grenze ist timeout-minutes.
+    env:
+      # Die Action endet, sobald Claude seine Antwort beendet; Hintergrundbefehle gingen dabei verloren.
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+      BASH_DEFAULT_TIMEOUT_MS: "900000"   # 15 Minuten statt 2, sonst brechen Build und Tests ab
     permissions:
       contents: write
       pull-requests: write
@@ -54,12 +60,12 @@ jobs:
             Suche zu jedem Fehler nach derselben Ursache an anderen Stellen des PRs und behebe sie gleich mit.
             Prüfe vor dem Push deine Änderungen mit .github/pr-checkliste.md.
             Führe Shell-Befehle einzeln aus, nur die freigegebenen, ohne cd, && oder ;.
-            Pipes in head, tail, grep oder wc sind erlaubt. Führe vorhandene Tests aus. Committe die Änderungen auf den aktuellen
+            Pipes in head, tail, grep oder wc sind erlaubt. Führe vorhandene Tests aus.
+            Warte jeden Build und Test ab und beende deine Antwort nicht vorher: Mit ihr endet der ganze Lauf. Committe die Änderungen auf den aktuellen
             Branch und pushe. Schreibe abschließend mit
             gh pr comment ${{ github.event.pull_request.number }} --body "..." einen kurzen PR-Kommentar,
             was du geändert hast bzw. warum du einen Punkt nicht umgesetzt hast.
           claude_args: >-
-            --max-turns 80
             --allowedTools "Bash(git *),Bash(gh pr comment *),Bash(head *),Bash(tail *),Bash(grep *),Bash(wc *),Bash(ls *),Edit,Read,Write,${{ steps.toolchain.outputs.allowed-tools }}"
 
       # Hat Claude nichts gepusht (Einwaende gegen das Review oder Fehler), startet Vibe nicht erneut
