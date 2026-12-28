@@ -212,7 +212,7 @@ public sealed class TrashServiceTests
         var list = await fixture.Service.CreateAsync("Einkauf", _ct);
         var task = await fixture.TaskService.AddAsync(list.Id, "Milch", _ct);
         await fixture.TaskService.DeleteAsync(task.Id, _ct);
-        fixture.Clock.Advance(TimeSpan.FromDays(30));
+        fixture.Clock.Advance(TimeSpan.FromDays(30) + TimeSpan.FromSeconds(1));
 
         var purged = await fixture.Trash.PurgeExpiredAsync(_ct);
 
