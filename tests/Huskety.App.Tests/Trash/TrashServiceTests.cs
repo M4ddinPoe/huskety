@@ -190,7 +190,7 @@ public sealed class TrashServiceTests
     }
 
     [Fact]
-    public async Task DeleteListPermanentlyAsync_AktiveAufgabeInListe_BleibtUnveraendert()
+    public async Task DeleteListPermanentlyAsync_AktiveAufgabeInListe_WirdMitgeloescht()
     {
         using var fixture = await ListFixture.CreateAsync();
         var list = await fixture.Service.CreateAsync("Einkauf", _ct);
@@ -201,9 +201,7 @@ public sealed class TrashServiceTests
 
         await fixture.Trash.DeleteListPermanentlyAsync(list.Id, _ct);
 
-        var kept = (await fixture.Tasks.FindAsync(synced.Id, _ct))!;
-        Assert.False(kept.IsPurged);
-        Assert.False(kept.Deleted.Value);
+        Assert.True((await fixture.Tasks.FindAsync(synced.Id, _ct))!.IsPurged);
         Assert.Empty((await fixture.Trash.GetTrashAsync(_ct)).Tasks);
     }
 

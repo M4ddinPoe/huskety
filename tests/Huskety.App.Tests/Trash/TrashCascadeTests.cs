@@ -3,12 +3,11 @@ using Huskety.Domain.Todos;
 
 namespace Huskety.App.Tests.Trash;
 
-/// <summary>Bestand aus der alten Kaskade: Aufgaben, die einzeln mit dem Eingang geloescht wurden, bleiben einzeln im Papierkorb.</summary>
 public sealed class TrashCascadeTests
 {
     private static readonly CancellationToken _ct = CancellationToken.None;
 
-    /// <summary>Legt zwei Eingangsaufgaben an und loescht den Eingang samt beiden einzeln, wie es die alte Kaskade tat.</summary>
+    /// <summary>Legt zwei Eingangsaufgaben an und loescht den Eingang samt beiden, wie es ein Sync tut.</summary>
     private static async Task<(Guid InboxId, TodoTask First, TodoTask Second)> DeleteInboxWithTasksAsync(ListFixture fixture)
     {
         var inboxId = TodoList.InboxIdFor(LocalUser.Id);
@@ -28,7 +27,7 @@ public sealed class TrashCascadeTests
     }
 
     [Fact]
-    public async Task PurgeExpiredAsync_AbgelaufeneListeMitAktiverAufgabe_LoeschtNurDieListe()
+    public async Task PurgeExpiredAsync_AbgelaufeneListeMitAufgaben_LoeschtListeAufgabenUndNotizen()
     {
         using var fixture = await ListFixture.CreateAsync();
         var list = await fixture.Service.CreateAsync("Einkauf", _ct);
@@ -41,17 +40,15 @@ public sealed class TrashCascadeTests
 
         Assert.Equal(1, purged);
         Assert.True((await fixture.Lists.FindAsync(list.Id, _ct))!.IsPurged);
-        var kept = (await fixture.Tasks.FindAsync(task.Id, _ct))!;
-        Assert.False(kept.IsPurged);
-        Assert.False(kept.Deleted.Value);
-        Assert.Equal("Vertraulich", kept.Note.Value);
+        Assert.True((await fixture.Tasks.FindAsync(task.Id, _ct))!.IsPurged);
+        Assert.Equal(string.Empty, (await fixture.Tasks.FindAsync(task.Id, _ct))!.Note.Value);
         var trash = await fixture.Trash.GetTrashAsync(_ct);
         Assert.Empty(trash.Lists);
         Assert.Empty(trash.Tasks);
     }
 
     [Fact]
-    public async Task GetListsAsync_EingangGeloeschtUndAufgabeEndgueltigGeloescht_BelebtNichtsEinzelnGeloeschtes()
+    public async Task GetListsAsync_EingangGeloeschtUndAufgabeEndgueltigGeloescht_BelebtDieLeicheNicht()
     {
         using var fixture = await ListFixture.CreateAsync();
         var (_, first, second) = await DeleteInboxWithTasksAsync(fixture);
@@ -60,11 +57,11 @@ public sealed class TrashCascadeTests
         await fixture.Service.GetListsAsync(_ct);
 
         Assert.True((await fixture.Tasks.FindAsync(first.Id, _ct))!.IsPurged);
-        Assert.True((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
+        Assert.False((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
     }
 
     [Fact]
-    public async Task RestoreTaskAsync_EingangGeloescht_HoltDenEingangUndNurDieseAufgabeZurueck()
+    public async Task RestoreTaskAsync_EingangGeloescht_HoltAuchDieAnderenMitgeloeschtenAufgabenZurueck()
     {
         using var fixture = await ListFixture.CreateAsync();
         var (inboxId, first, second) = await DeleteInboxWithTasksAsync(fixture);
@@ -73,7 +70,7 @@ public sealed class TrashCascadeTests
 
         Assert.False((await fixture.Lists.FindAsync(inboxId, _ct))!.Deleted.Value);
         Assert.False((await fixture.Tasks.FindAsync(first.Id, _ct))!.Deleted.Value);
-        Assert.True((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
+        Assert.False((await fixture.Tasks.FindAsync(second.Id, _ct))!.Deleted.Value);
     }
 
     [Fact]

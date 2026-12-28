@@ -17,8 +17,7 @@ public sealed class TaskServiceListDeleteRaceTests
         var delete = Task.Run(() => fixture.Service.DeleteAsync(list.Id, _none), TestContext.Current.CancellationToken);
         await Task.WhenAll(adds.Append(delete));
 
-        var deletedAt = (await fixture.Lists.FindAsync(list.Id, _none))!.Deleted.UpdatedAt;
-        Assert.All(await fixture.Tasks.ListByListAsync(list.Id, _none), task => Assert.True(task.CreatedAt <= deletedAt));
+        Assert.Empty(await fixture.Tasks.ListActiveByListAsync(list.Id, _none));
     }
 
     [Fact]
@@ -31,7 +30,7 @@ public sealed class TaskServiceListDeleteRaceTests
         await fixture.Service.DeleteAsync(list.Id, _none);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => fixture.TaskService.SetCompletedAsync(task.Id, true, _none));
-        Assert.False((await fixture.Tasks.FindAsync(task.Id, _none))!.Completed.Value);
+        Assert.Empty(await fixture.Tasks.ListActiveByListAsync(list.Id, _none));
     }
 
     [Fact]

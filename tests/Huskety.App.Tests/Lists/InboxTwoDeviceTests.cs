@@ -31,7 +31,7 @@ public sealed class InboxTwoDeviceTests
         var task = await deviceA.TaskService.AddAsync(inboxId, "Milch", _none);
         await CopyInboxAsync(deviceA, deviceB, inboxId, task.Id);
         deviceA.Clock.Advance(TimeSpan.FromMinutes(1));
-        await DeleteInboxAsync(deviceA, inboxId);
+        await DeleteInboxCascadingAsync(deviceA, inboxId, task.Id);
         await CopyInboxAsync(deviceA, deviceB, inboxId, task.Id);
         deviceB.Clock.Advance(TimeSpan.FromMinutes(5));
 
@@ -44,7 +44,7 @@ public sealed class InboxTwoDeviceTests
     }
 
     [Fact]
-    public async Task GetListsAsync_EingangGeloescht_EinzelnGeloeschteAufgabeBleibtGeloescht()
+    public async Task GetListsAsync_EingangMitKaskadeGeloescht_StelltNurMitgeloeschteAufgabenWiederHer()
     {
         using var fixture = await ListFixture.CreateAsync();
         var inboxId = (await fixture.Service.GetListsAsync(_none))[0].Id;
@@ -53,7 +53,7 @@ public sealed class InboxTwoDeviceTests
         fixture.Clock.Advance(TimeSpan.FromMinutes(1));
         await fixture.TaskService.DeleteAsync(early.Id, _none);
         fixture.Clock.Advance(TimeSpan.FromMinutes(1));
-        await DeleteInboxAsync(fixture, inboxId);
+        await DeleteInboxCascadingAsync(fixture, inboxId, cascaded.Id);
         fixture.Clock.Advance(TimeSpan.FromMinutes(1));
 
         await fixture.Service.GetListsAsync(_none);
@@ -96,10 +96,12 @@ public sealed class InboxTwoDeviceTests
         await to.Tasks.SaveAsync((await from.Tasks.FindAsync(taskId, _none))!, _none);
     }
 
-    /// <summary>Loescht den Eingang, wie es das Loeschen oder ein Sync tut: nur die Liste, ihre Aufgaben bleiben unveraendert.</summary>
-    private static async Task DeleteInboxAsync(ListFixture fixture, Guid inboxId)
+    /// <summary>Simuliert einen aelteren Stand: Eingang samt Aufgaben mit gleichem Zeitpunkt soft-geloescht.</summary>
+    private static async Task DeleteInboxCascadingAsync(ListFixture fixture, Guid inboxId, Guid taskId)
     {
+        var now = fixture.Clock.GetUtcNow();
         var inbox = (await fixture.Lists.FindAsync(inboxId, _none))!;
-        await fixture.Lists.SaveAsync(inbox.MarkDeleted(fixture.Clock.GetUtcNow()), _none);
+        var task = (await fixture.Tasks.FindAsync(taskId, _none))!;
+        await fixture.Lists.SaveWithTasksAsync(inbox.MarkDeleted(now), [task.MarkDeleted(now)], _none);
     }
 }

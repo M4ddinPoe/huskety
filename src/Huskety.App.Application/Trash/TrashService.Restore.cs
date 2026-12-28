@@ -40,10 +40,14 @@ internal sealed partial class TrashService
         return task.MoveToList(inboxId, max is { } last ? last + _sortStep : 0, now).Restore(now);
     }
 
-    /// <summary>Stellt die Liste her, ihre Aufgaben sind damit wieder da; ein fehlender Ordner wird zur obersten Ebene.</summary>
+    /// <summary>Stellt die Liste samt der mit ihr geloeschten Aufgaben her; ein fehlender Ordner wird zur obersten Ebene.</summary>
     private async Task RestoreListCoreAsync(TodoList list, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
+        var cascaded = (await tasks.ListByListAsync(list.Id, cancellationToken))
+            .Where(task => TrashRules.IsCascadedWith(task, list))
+            .Select(task => task.Restore(now))
+            .ToList();
         var restored = list.Restore(now);
         if (restored.FolderId.Value is { } folderId && !await FolderExistsAsync(folderId, cancellationToken))
         {
@@ -51,7 +55,7 @@ internal sealed partial class TrashService
             restored = restored.MoveToFolder(null, now).MoveTo(next, now);
         }
 
-        await lists.SaveAsync(restored, cancellationToken);
+        await lists.SaveWithTasksAsync(restored, cascaded, cancellationToken);
     }
 
     private async Task<bool> FolderExistsAsync(Guid folderId, CancellationToken cancellationToken) =>

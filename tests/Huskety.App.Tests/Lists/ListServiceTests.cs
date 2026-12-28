@@ -100,7 +100,7 @@ public sealed class ListServiceTests
     }
 
     [Fact]
-    public async Task DeleteAsync_ListeMitAufgaben_MarkiertNurDieListeAlsGeloescht()
+    public async Task DeleteAsync_ListeMitAufgaben_MarkiertListeUndAufgabenAlsGeloescht()
     {
         using var fixture = await ListFixture.CreateAsync();
         var created = await fixture.Service.CreateAsync("A", _none);
@@ -110,7 +110,7 @@ public sealed class ListServiceTests
 
         Assert.Empty(await fixture.UserListsAsync());
         Assert.True((await fixture.Lists.FindAsync(created.Id, _none))!.Deleted.Value);
-        Assert.Equal(task.Id, (await fixture.Tasks.ListActiveByListAsync(created.Id, _none)).Single().Id);
+        Assert.True((await fixture.Tasks.FindAsync(task.Id, _none))!.Deleted.Value);
     }
 
     [Fact]

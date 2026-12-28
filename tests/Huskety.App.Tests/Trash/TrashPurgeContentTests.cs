@@ -34,7 +34,7 @@ public sealed class TrashPurgeContentTests
     }
 
     [Fact]
-    public async Task PurgeExpiredAsync_ListeMitAktiverAufgabe_LaesstSchritteUndErinnerungenUnberuehrt()
+    public async Task PurgeExpiredAsync_ListeMitAktiverAufgabe_LoeschtSchritteUndErinnerungen()
     {
         using var fixture = await ListFixture.CreateAsync();
         var list = await fixture.Service.CreateAsync("Einkauf", _ct);
@@ -44,12 +44,12 @@ public sealed class TrashPurgeContentTests
 
         await fixture.Trash.PurgeExpiredAsync(_ct);
 
-        Assert.NotEqual(string.Empty, Assert.Single(await fixture.Steps.ListByTaskAsync(task.Id, _ct)).Title.Value);
-        Assert.NotNull(await fixture.ReminderService.GetAsync(task.Id, _ct));
+        Assert.Equal(string.Empty, Assert.Single(await fixture.Steps.ListByTaskAsync(task.Id, _ct)).Title.Value);
+        Assert.Null(await fixture.ReminderService.GetAsync(task.Id, _ct));
     }
 
     [Fact]
-    public async Task EmptyAsync_ListeUndEinzelnGeloeschteAufgabeImPapierkorb_LoeschtListeUndEinzelneAufgabe()
+    public async Task EmptyAsync_ListeUndEinzelnGeloeschteAufgabeImPapierkorb_LoeschtBeidesEndgueltig()
     {
         using var fixture = await ListFixture.CreateAsync();
         var list = await fixture.Service.CreateAsync("Einkauf", _ct);
@@ -63,8 +63,7 @@ public sealed class TrashPurgeContentTests
 
         Assert.True((await fixture.Lists.FindAsync(list.Id, _ct))!.IsPurged);
         Assert.True((await fixture.Tasks.FindAsync(single.Id, _ct))!.IsPurged);
-        Assert.False((await fixture.Tasks.FindAsync(other.Id, _ct))!.IsPurged);
-        Assert.False((await fixture.Tasks.FindAsync(other.Id, _ct))!.Deleted.Value);
+        Assert.True((await fixture.Tasks.FindAsync(other.Id, _ct))!.IsPurged);
         Assert.Equal(string.Empty, Assert.Single(await fixture.Steps.ListByTaskAsync(single.Id, _ct)).Title.Value);
         var trash = await fixture.Trash.GetTrashAsync(_ct);
         Assert.Empty(trash.Lists);
