@@ -1,3 +1,4 @@
+using System.Globalization;
 using Huskety.Contracts;
 using Huskety.Server.Api.Endpoints;
 using Huskety.Server.Application.Configuration;
@@ -56,14 +57,16 @@ internal static partial class HusketyHost
             return;
         }
 
-        SetupCodeFile.Write(path, setupCode);
-        LogSetupCodeIssued(app.Logger, path);
+        SetupCodeFile.Write(path, setupCode.Code);
+        var validUntil = setupCode.ExpiresAt.ToUniversalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
+        LogSetupCodeIssued(app.Logger, path, validUntil);
+        SetupCodeExpiry.Schedule(app, setupCode.ExpiresAt);
     }
 
     [LoggerMessage(
         Level = LogLevel.Warning,
-        Message = "Es gibt noch keinen Admin. Der Einrichtungscode steht in der Datei {Path} (gilt einmal und nur bis zum Neustart)")]
-    private static partial void LogSetupCodeIssued(ILogger logger, string path);
+        Message = "Es gibt noch keinen Admin. Der Einrichtungscode steht in der Datei {Path} (gilt einmal, bis {ValidUntil} UTC)")]
+    private static partial void LogSetupCodeIssued(ILogger logger, string path, string validUntil);
 
     [LoggerMessage(Level = LogLevel.Critical, Message = "Huskety kann nicht starten: {Reason}")]
     private static partial void LogStartupFailed(ILogger logger, string reason);

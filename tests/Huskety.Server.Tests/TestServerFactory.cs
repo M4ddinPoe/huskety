@@ -1,3 +1,4 @@
+using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -47,6 +48,7 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
 
     private sealed class NoBootstrap : IServerBootstrap
     {
-        public Task<string?> RunAsync(CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+        public Task<IssuedSetupCode?> RunAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IssuedSetupCode?>(null);
     }
 }

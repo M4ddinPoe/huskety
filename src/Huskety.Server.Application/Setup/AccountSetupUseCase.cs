@@ -12,31 +12,33 @@ internal sealed class AccountSetupUseCase(
     public async Task<bool> IsAdminRequiredAsync(CancellationToken cancellationToken) =>
         !await users.AnyAdminAsync(cancellationToken);
 
-    public async Task<SetupOutcome> CompleteAsync(
-        string code,
-        string userName,
-        string password,
-        CancellationToken cancellationToken)
+    public async Task<SetupResult> CompleteAsync(SetupInput input, CancellationToken cancellationToken)
     {
         if (await users.AnyAdminAsync(cancellationToken))
         {
-            return SetupOutcome.AlreadyCompleted;
+            return new SetupResult(SetupOutcome.AlreadyCompleted);
         }
 
-        if (!AccountRules.IsValidUserName(userName) || !AccountRules.IsValidPassword(password))
+        if (!AccountRules.IsValidUserName(input.UserName) || !AccountRules.IsValidPassword(input.Password))
         {
-            return SetupOutcome.InputInvalid;
+            return new SetupResult(SetupOutcome.InputInvalid);
         }
 
-        switch (gate.Redeem(code))
+        var check = gate.Redeem(input.Code, input.Source);
+        switch (check.Check)
         {
             case SetupCodeCheck.Wrong:
-                return SetupOutcome.CodeInvalid;
+                return new SetupResult(SetupOutcome.CodeInvalid, NewLock: check.NewLock);
             case SetupCodeCheck.Locked:
-                return SetupOutcome.CodeLocked;
+                return new SetupResult(SetupOutcome.CodeLocked, check.RetryAfter);
         }
 
-        var admin = User.Create(userName, passwords.Hash(password), UserRole.Admin, time.GetUtcNow());
+        return new SetupResult(await CreateAdminAsync(input, cancellationToken));
+    }
+
+    private async Task<SetupOutcome> CreateAdminAsync(SetupInput input, CancellationToken cancellationToken)
+    {
+        var admin = User.Create(input.UserName, passwords.Hash(input.Password), UserRole.Admin, time.GetUtcNow());
         try
         {
             return await users.TryAddFirstAdminAsync(admin, cancellationToken)

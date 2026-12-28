@@ -1,4 +1,5 @@
 using Huskety.Server.Api.Composition;
+using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -50,6 +51,7 @@ public sealed class HusketyHostTests : IDisposable
 
     private sealed class FailingBootstrap(Exception failure) : IServerBootstrap
     {
-        public Task<string?> RunAsync(CancellationToken cancellationToken) => Task.FromException<string?>(failure);
+        public Task<IssuedSetupCode?> RunAsync(CancellationToken cancellationToken) =>
+            Task.FromException<IssuedSetupCode?>(failure);
     }
 }

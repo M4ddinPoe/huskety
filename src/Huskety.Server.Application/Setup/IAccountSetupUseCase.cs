@@ -5,5 +5,5 @@ public interface IAccountSetupUseCase
 {
     Task<bool> IsAdminRequiredAsync(CancellationToken cancellationToken);
 
-    Task<SetupOutcome> CompleteAsync(string code, string userName, string password, CancellationToken cancellationToken);
+    Task<SetupResult> CompleteAsync(SetupInput input, CancellationToken cancellationToken);
 }

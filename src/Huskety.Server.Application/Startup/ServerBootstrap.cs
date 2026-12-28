@@ -8,7 +8,7 @@ internal sealed class ServerBootstrap(
     IUserRepository users,
     ISetupCodeGate gate) : IServerBootstrap
 {
-    public async Task<string?> RunAsync(CancellationToken cancellationToken)
+    public async Task<IssuedSetupCode?> RunAsync(CancellationToken cancellationToken)
     {
         await migrator.MigrateAsync(cancellationToken);
         return await users.AnyAdminAsync(cancellationToken) ? null : gate.Issue();
