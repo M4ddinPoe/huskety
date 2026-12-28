@@ -70,8 +70,16 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
             now,
             batchSize,
             cancellationToken);
+        // Eine Liste wird erst entfernt, wenn keine Aufgabe mehr auf sie zeigt. Sind es mehr als ein Stapel, bleibt sie fuer
+        // den naechsten Lauf stehen, und ihre Aufgaben bleiben so auffindbar (keine verwaisten Zeilen).
         removed += await PurgeAsync(
-            db.Lists.Where(item => item.Deleted.Value && item.Deleted.ChangedAt < deletedBefore), SyncKinds.List, now, batchSize, cancellationToken);
+            db.Lists.Where(item => item.Deleted.Value
+                && item.Deleted.ChangedAt < deletedBefore
+                && !db.Tasks.Any(task => task.ListId.Value == item.Id && task.OwnerId == item.OwnerId)),
+            SyncKinds.List,
+            now,
+            batchSize,
+            cancellationToken);
         removed += await PurgeAsync(
             db.Tasks.Where(item => item.Deleted.Value && item.Deleted.ChangedAt < deletedBefore), SyncKinds.Task, now, batchSize, cancellationToken);
         return removed;

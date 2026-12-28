@@ -9,6 +9,9 @@ namespace Huskety.Server.Application.Sync;
 /// <summary>Ein Push: wendet die Aenderungen der Reihe nach an. Gilt nur fuer einen Aufruf.</summary>
 internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, ISyncStore sync, DateTimeOffset now)
 {
+    private const long _ticksPerMicrosecond = 10;
+
+    private long _clamped;
     private readonly HashSet<Guid> _known = [];
     private readonly HashSet<(Guid Id, string Kind)> _purged = [];
 
@@ -46,11 +49,20 @@ internal sealed class PushRun(Guid ownerId, string device, SyncKindSet kinds, IS
         return new(change.ChangeId, SyncKinds.Accepted, null, clamped ? at : null);
     }
 
-    /// <summary>Zeitstempel mehr als 5 Minuten in der Zukunft setzt der Server auf seine eigene Zeit.</summary>
+    /// <summary>
+    /// Zeitstempel mehr als 5 Minuten in der Zukunft setzt der Server auf seine eigene Zeit. Jede begrenzte Aenderung eines
+    /// Pushs bekommt eine Mikrosekunde mehr als die vorige: So bleibt die Reihenfolge der Aenderungen desselben Feldes
+    /// erhalten und die neuere gewinnt (kein Gleichstand).
+    /// </summary>
     private (DateTimeOffset At, bool Clamped) EffectiveTime(SyncChange change)
     {
         var at = new DateTimeOffset(change.ChangedAt.UtcDateTime).StorageTruncated();
-        return at > now + SyncKinds.MaxClockAhead ? (now, true) : (at, false);
+        if (at <= now + SyncKinds.MaxClockAhead)
+        {
+            return (at, false);
+        }
+
+        return (now.AddTicks(_clamped++ * _ticksPerMicrosecond), true);
     }
 
     /// <summary>Wendet die Aenderung an. Gibt den Grund der Ablehnung zurueck, bei Erfolg <c>null</c>.</summary>
