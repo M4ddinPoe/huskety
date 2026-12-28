@@ -7,7 +7,7 @@ public sealed class MissedRemindersTests
 {
     private static readonly CancellationToken _none = CancellationToken.None;
 
-    private static IReadOnlyList<string> Titles(IReadOnlyList<MissedReminderDto> missed) =>
+    private static List<string> Titles(IReadOnlyList<MissedReminderDto> missed) =>
         missed.Select(reminder => reminder.Notice.Title).ToList();
 
     [Fact]

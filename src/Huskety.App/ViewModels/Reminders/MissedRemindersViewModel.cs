@@ -54,20 +54,37 @@ public sealed partial class MissedRemindersViewModel : ObservableObject
         }
 
         _attached = true;
+        IReadOnlyList<MissedReminderDto> found;
         try
         {
-            var found = await missed.FindAsync(CancellationToken.None);
-            foreach (var reminder in found)
-            {
-                Items.Add(new MissedReminderItemViewModel(reminder.Notice, CompleteAsync, Open));
-            }
+            found = await missed.FindAsync(CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Lesefehler oder Neuaufbau der Dienste waehrend des Lesens: Der naechste Aufbau versucht es erneut.
+            _attached = false;
+            return;
+        }
 
-            Changed();
+        foreach (var reminder in found)
+        {
+            Items.Add(new MissedReminderItemViewModel(reminder.Notice, CompleteAsync, Open));
+        }
+
+        Changed();
+        await MarkShownAsync(missed, found);
+    }
+
+    /// <summary>Scheitert das Merken, erscheinen die Erinnerungen beim naechsten Start lieber erneut, als verloren zu gehen.</summary>
+    private static async Task MarkShownAsync(IMissedReminders missed, IReadOnlyList<MissedReminderDto> found)
+    {
+        try
+        {
             await missed.MarkShownAsync(found, CancellationToken.None);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // Lesefehler der lokalen Datenbank: Ohne Merken erscheinen die Erinnerungen beim naechsten Start erneut.
+            // Schreibfehler der lokalen Datenbank: Die Leiste steht trotzdem.
         }
     }
 
@@ -79,7 +96,10 @@ public sealed partial class MissedRemindersViewModel : ObservableObject
         Changed();
     }
 
-    /// <summary>Hakt ab und nimmt die Aufgabe aus dem Flyout; gibt es sie nicht mehr, verschwindet sie nur.</summary>
+    /// <summary>
+    /// Hakt ab und nimmt die Aufgabe aus dem Flyout; gibt es sie nicht mehr, verschwindet sie nur. Andere Speicherfehler gehen an
+    /// die Zeile, die dann stehen bleibt.
+    /// </summary>
     private async Task CompleteAsync(MissedReminderItemViewModel item)
     {
         var tasks = _tasks ?? throw new InvalidOperationException("AttachAsync wurde nicht aufgerufen.");
@@ -93,9 +113,22 @@ public sealed partial class MissedRemindersViewModel : ObservableObject
         }
 
         Remove(item);
-        if (_refresh is { } refresh)
+        await RefreshAsync();
+    }
+
+    /// <summary>Gespeichert ist schon; ein Fehler beim Neuladen der Ansichten zaehlt nicht als Fehler des Abhakens.</summary>
+    private async Task RefreshAsync()
+    {
+        try
         {
-            await refresh();
+            if (_refresh is { } refresh)
+            {
+                await refresh();
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Die Ansichten zeigen den alten Stand, bis sie das naechste Mal laden.
         }
     }
 
