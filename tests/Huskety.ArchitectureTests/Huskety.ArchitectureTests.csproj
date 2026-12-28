@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Die Koepfe (App.Desktop, App.Android) fehlen bewusst: Sie duerfen alles referenzieren, und Android
+       laesst sich ohne Workload nicht bauen. Ihre ProjectReferences prueft ProjectReferenceTests trotzdem. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Huskety.Domain/Huskety.Domain.csproj" />
+    <ProjectReference Include="../../src/Huskety.Contracts/Huskety.Contracts.csproj" />
+    <ProjectReference Include="../../src/Huskety.App.Application/Huskety.App.Application.csproj" />
+    <ProjectReference Include="../../src/Huskety.App.Infrastructure/Huskety.App.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Huskety.App/Huskety.App.csproj" />
+    <ProjectReference Include="../../src/Huskety.Server.Application/Huskety.Server.Application.csproj" />
+    <ProjectReference Include="../../src/Huskety.Server.Infrastructure/Huskety.Server.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Huskety.Server.Api/Huskety.Server.Api.csproj" />
+  </ItemGroup>
+
+</Project>
