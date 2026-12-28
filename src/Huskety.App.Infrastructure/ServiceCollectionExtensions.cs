@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IStepRepository, SqliteStepRepository>();
         services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
         services.AddSingleton<ISyncStore, SqliteSyncStore>();
+        services.AddSingleton<INoteVersionCounts, SqliteNoteVersionCounts>();
         services.AddSingleton<IDeviceIdProvider, FileDeviceId>();
         services.AddSingleton<ILanguageSettings, FileLanguageSettings>();
         services.AddSingleton<IThemeSettings, FileThemeSettings>();

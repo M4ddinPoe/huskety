@@ -17,6 +17,7 @@ internal static class AccountInfrastructureExtensions
         services.AddSingleton(_ => new HttpAccountApi(CreateClient()));
         services.AddSingleton<IAccountApi>(provider => provider.GetRequiredService<HttpAccountApi>());
         services.AddSingleton<ISyncApi>(provider => provider.GetRequiredService<HttpAccountApi>());
+        services.AddSingleton<INoteVersionApi>(provider => provider.GetRequiredService<HttpAccountApi>());
         return services;
     }
 

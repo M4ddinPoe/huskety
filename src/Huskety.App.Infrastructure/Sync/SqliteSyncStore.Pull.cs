@@ -22,7 +22,12 @@ internal sealed partial class SqliteSyncStore
         // laufen danach ohne Luecke, und die Ausloeser merken die abgeholten Werte nicht zum Senden vor.
         await ExecuteAsync(connection, transaction, "UPDATE sync_gate SET Suppress = 1", cancellationToken);
         var context = new SyncContext(deviceId, forced);
-        foreach (var group in changes.GroupBy(change => (change.Kind, change.Id)))
+        foreach (var change in changes.Where(IsNoteVersionCount))
+        {
+            await ApplyNoteVersionCountAsync(connection, transaction, change, cancellationToken);
+        }
+
+        foreach (var group in changes.Where(change => !IsNoteVersionCount(change)).GroupBy(change => (change.Kind, change.Id)))
         {
             if (_kinds.TryGetValue(group.Key.Kind, out var kind))
             {
@@ -43,6 +48,9 @@ internal sealed partial class SqliteSyncStore
         await DeleteUnsentAsync(connection, transaction, "Folders", SyncKinds.Folder, null, cancellationToken);
         await DeleteUnsentAsync(connection, transaction, "TodoLists", SyncKinds.List, inbox, cancellationToken);
         await DeleteUnsentAsync(connection, transaction, "TodoTasks", SyncKinds.Task, null, cancellationToken);
+
+        // Der vollstaendige Stand liefert die Zahl der Fassungen neu mit.
+        await ExecuteAsync(connection, transaction, "DELETE FROM note_version_counts", cancellationToken);
         await SaveCursorAsync(connection, transaction, key, 0, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
