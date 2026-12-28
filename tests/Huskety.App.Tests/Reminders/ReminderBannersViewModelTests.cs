@@ -94,6 +94,23 @@ public sealed class ReminderBannersViewModelTests
         banners.Show(notice with { Title = "A neu" });
 
         Assert.Single(banners.Visible);
+        Assert.Equal("A neu", banners.Visible[0].Title);
+    }
+
+    [Fact]
+    public void Show_GleicheAufgabeWartend_ErsetztDieWartende()
+    {
+        var banners = Create();
+        var others = Enumerable.Range(0, ReminderBannersViewModel.MaxVisible).Select(i => Notice($"X{i}")).ToList();
+        others.ForEach(banners.Show);
+        var waiting = Notice("W");
+
+        banners.Show(waiting);
+        banners.Show(waiting with { Title = "W neu" });
+        banners.Visible[0].CloseCommand.Execute(null);
+
+        Assert.Equal(1, banners.Visible.Count(banner => banner.TaskId == waiting.TaskId));
+        Assert.Equal("W neu", banners.Visible.Single(banner => banner.TaskId == waiting.TaskId).Title);
     }
 
     [Fact]

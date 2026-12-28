@@ -32,7 +32,7 @@ public sealed class ReminderBannersViewModel : ObservableObject
     public void Show(ReminderNoticeDto notice)
     {
         ArgumentNullException.ThrowIfNull(notice);
-        if (Visible.Any(banner => banner.TaskId == notice.TaskId) || _waiting.Exists(waiting => waiting.TaskId == notice.TaskId))
+        if (Replace(notice))
         {
             return;
         }
@@ -44,6 +44,26 @@ public sealed class ReminderBannersViewModel : ObservableObject
         }
 
         _waiting.Add(notice);
+    }
+
+    /// <summary>Steht die Aufgabe schon da (etwa nach Verschieben), ersetzt die neue Erinnerung die alte an derselben Stelle.</summary>
+    private bool Replace(ReminderNoticeDto notice)
+    {
+        var index = Visible.ToList().FindIndex(banner => banner.TaskId == notice.TaskId);
+        if (index >= 0)
+        {
+            Visible[index] = new ReminderBannerViewModel(notice, Open, Close);
+            return true;
+        }
+
+        var waitingIndex = _waiting.FindIndex(waiting => waiting.TaskId == notice.TaskId);
+        if (waitingIndex < 0)
+        {
+            return false;
+        }
+
+        _waiting[waitingIndex] = notice;
+        return true;
     }
 
     private void Add(ReminderNoticeDto notice)
