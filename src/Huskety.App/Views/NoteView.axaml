@@ -49,6 +49,24 @@
                 </md:MarkdownScrollViewer>
             </Border>
         </StackPanel>
+        <Border Classes="noteVersionHint" IsVisible="{Binding HasVersions}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <lucide:LucideIcon
+                    Grid.Column="0"
+                    Classes="hintIcon"
+                    Kind="RotateCcwClock" />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="hintText"
+                    Text="{Binding VersionHintText}"
+                    TextWrapping="Wrap" />
+                <Button
+                    Grid.Column="2"
+                    Classes="secondary"
+                    Command="{Binding Versions.OpenCommand}"
+                    Content="{x:Static res:Strings.NoteVersionShow}" />
+            </Grid>
+        </Border>
         <TextBlock
             Classes="error"
             IsVisible="{Binding LoadFailed}"

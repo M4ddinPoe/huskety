@@ -398,6 +398,53 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusField}" />
         <Setter Property="Padding" Value="{StaticResource PaddingNote}" />
     </Style>
+    <!--  US-407: Hinweis "Andere Fassung vorhanden" unter der Notiz und die Ansicht "Fassungen".  -->
+    <Style Selector="Border.noteVersionHint">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
+        <Setter Property="Padding" Value="{StaticResource PaddingBanner}" />
+        <Setter Property="Margin" Value="{StaticResource MarginHint}" />
+    </Style>
+    <Style Selector="Border.noteVersionHint Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="lucide|LucideIcon.hintIcon">
+        <Setter Property="Size" Value="{StaticResource SizeIconMedium}" />
+        <Setter Property="StrokeWidth" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Panel.dialogHost">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.panel.versionsDialog">
+        <Setter Property="Width" Value="{StaticResource SizeVersionsDialog}" />
+        <Setter Property="Margin" Value="{StaticResource MarginDialog}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="BoxShadow" Value="{StaticResource ShadowOverlay}" />
+    </Style>
+    <Style Selector="Grid.page.narrow Border.panel.versionsDialog">
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="Grid.versions">
+        <Setter Property="RowSpacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="ListBox.versionList">
+        <Setter Property="MaxHeight" Value="{StaticResource SizeVersionList}" />
+    </Style>
+    <Style Selector="UniformGrid.compare">
+        <Setter Property="Columns" Value="2" />
+    </Style>
+    <Style Selector="Grid.page.narrow UniformGrid.compare">
+        <Setter Property="Columns" Value="1" />
+    </Style>
+    <Style Selector="UniformGrid.compare &gt; StackPanel">
+        <Setter Property="Margin" Value="{StaticResource MarginCompare}" />
+        <Setter Property="Spacing" Value="{StaticResource Space8}" />
+    </Style>
     <Style Selector="Grid.detailFooter">
         <Setter Property="Margin" Value="{StaticResource MarginDetailFooter}" />
     </Style>

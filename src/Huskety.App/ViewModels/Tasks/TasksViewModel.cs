@@ -45,6 +45,9 @@ public sealed partial class TasksViewModel(
     [ObservableProperty]
     private bool _addFailed;
 
+    /// <summary>Aufgehobene Notizfassungen (US-407); ohne Dienst zeigen die Details keinen Hinweis.</summary>
+    public INoteVersionService? NoteVersions { get; init; }
+
     /// <summary>Die erkannte Faelligkeit im eingetippten Titel, sichtbar vor dem Speichern.</summary>
     public DateHintViewModel Hint { get; } = new(recognizer);
 
@@ -370,7 +373,7 @@ public sealed partial class TasksViewModel(
 
         if (notes is not null)
         {
-            item.AttachNote(new NoteViewModel(task.Id, notes, NoteChanged));
+            item.AttachNote(new NoteViewModel(task.Id, notes, NoteChanged, NoteVersions));
         }
 
         var reminder = reminders is null ? null : new ReminderViewModel(task.Id, reminders, task.DueDate is not null, clock);

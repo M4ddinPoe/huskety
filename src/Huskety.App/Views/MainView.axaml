@@ -248,6 +248,13 @@
                 IsVisible="{Binding Settings.IsOpen, FallbackValue=False}">
                 <v:AppSettingsView DataContext="{Binding Settings}" />
             </Panel>
+            <Panel
+                Grid.Column="0"
+                Grid.ColumnSpan="3"
+                Classes="dialogHost"
+                IsVisible="{Binding Tasks.Selected.Note.Versions.IsOpen, FallbackValue=False}">
+                <v:NoteVersionsView DataContext="{Binding Tasks.Selected.Note.Versions}" />
+            </Panel>
         </Grid>
         <v:TabBarView Grid.Row="2" IsVisible="{Binding IsNarrow}" />
     </Grid>

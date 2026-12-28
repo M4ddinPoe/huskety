@@ -1,0 +1,74 @@
+<UserControl
+    x:Class="Huskety.App.Views.NoteVersionsView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Tasks"
+    x:DataType="vm:NoteVersionsViewModel">
+    <Border Classes="panel versionsDialog">
+        <Grid Classes="versions" RowDefinitions="Auto,Auto,Auto,*,Auto">
+            <TextBlock
+                Grid.Row="0"
+                Classes="headline"
+                Text="{x:Static res:Strings.NoteVersionsTitle}" />
+            <TextBlock
+                Grid.Row="1"
+                Classes="meta"
+                IsVisible="{Binding HasMessage}"
+                Text="{Binding Message}"
+                TextWrapping="Wrap" />
+            <ListBox
+                Grid.Row="2"
+                Classes="versionList"
+                IsVisible="{Binding HasSelection}"
+                ItemsSource="{Binding Items}"
+                SelectedItem="{Binding Selected}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NoteVersionItemViewModel">
+                        <StackPanel>
+                            <TextBlock Classes="itemTitle" Text="{Binding DeviceText}" />
+                            <TextBlock Classes="meta" Text="{Binding DateText}" />
+                            <TextBlock
+                                Classes="body"
+                                Text="{Binding FirstLine}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <ScrollViewer Grid.Row="3" IsVisible="{Binding HasSelection}">
+                <UniformGrid Classes="compare">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.NoteVersionsCurrent}" />
+                        <Border Classes="noteCard">
+                            <TextBlock
+                                Classes="body"
+                                Text="{Binding CurrentText}"
+                                TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle" Text="{Binding Selected.DeviceText, FallbackValue=''}" />
+                        <TextBlock Classes="meta" Text="{Binding Selected.DateText, FallbackValue=''}" />
+                        <Border Classes="noteCard">
+                            <TextBlock
+                                Classes="body"
+                                Text="{Binding Selected.Text, FallbackValue=''}"
+                                TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </UniformGrid>
+            </ScrollViewer>
+            <StackPanel Grid.Row="4" Classes="inline">
+                <Button
+                    Classes="primary"
+                    Command="{Binding RestoreCommand}"
+                    Content="{x:Static res:Strings.NoteVersionsRestore}" />
+                <Button
+                    Classes="secondary"
+                    Command="{Binding CloseCommand}"
+                    Content="{x:Static res:Strings.NoteVersionsClose}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
