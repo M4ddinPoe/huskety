@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   sync:
-    runs-on: [self-hosted, homeserver]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
