@@ -18,8 +18,9 @@ public interface ISyncService
     event EventHandler<IReadOnlyList<SyncRejection>>? Discarded;
 
     /// <summary>
-    /// Wird ausgeloest, wenn ein Abgleich Aenderungen von anderen Geraeten lokal uebernommen hat (US-408); die Oberflaeche
-    /// laedt dann neu. Kommt auf einem Hintergrund-Thread.
+    /// Wird ausgeloest, wenn ein Abgleich Aenderungen von anderen Geraeten lokal uebernommen hat (US-408) oder die lokalen Daten
+    /// ersetzt bzw. beim Abmelden geloescht wurden (US-409, US-410); die Oberflaeche laedt dann neu. Kann auf einem
+    /// Hintergrund-Thread kommen.
     /// </summary>
     event EventHandler? RemoteChangesApplied;
 

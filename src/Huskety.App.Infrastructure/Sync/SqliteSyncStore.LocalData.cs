@@ -6,7 +6,7 @@ namespace Huskety.App.Infrastructure.Sync;
 
 /// <summary>
 /// US-409: Die Wahl "uebernehmen" oder "verwerfen" bei der ersten Anmeldung eines Kontos. Getroffen ist sie, sobald es fuer das
-/// Konto eine Zeile in <c>sync_state</c> gibt; nach dem Abmelden (<see cref="ClearAsync"/>) faellt sie mit dem Zustand weg.
+/// Konto eine Zeile in <c>sync_state</c> gibt; nach dem Abmelden (<see cref="EraseAsync"/>) faellt sie mit dem Zustand weg.
 /// </summary>
 internal sealed partial class SqliteSyncStore
 {

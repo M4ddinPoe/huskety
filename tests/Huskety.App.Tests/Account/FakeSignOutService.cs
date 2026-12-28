@@ -10,16 +10,18 @@ internal sealed class FakeSignOutService : ISignOutService
 
     public Exception? Failure { get; set; }
 
+    /// <summary>Haelt das Abmelden an, bis die Aufgabe abgeschlossen wird (fuer Tests paralleler Klicks).</summary>
+    public Task Hold { get; set; } = Task.CompletedTask;
+
     public Task<int> CountUnsentAsync(CancellationToken cancellationToken) => Task.FromResult(Unsent);
 
-    public Task SignOutAsync(CancellationToken cancellationToken)
+    public async Task SignOutAsync(CancellationToken cancellationToken)
     {
+        SignOuts++;
+        await Hold;
         if (Failure is not null)
         {
-            return Task.FromException(Failure);
+            throw Failure;
         }
-
-        SignOuts++;
-        return Task.CompletedTask;
     }
 }

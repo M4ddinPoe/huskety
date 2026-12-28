@@ -140,7 +140,10 @@ internal sealed partial class SyncService : ISyncService, IDisposable
         StatusChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Beim Abmelden vergisst der Abgleich den Zustand des Kontos; die Daten bleiben und gehen beim naechsten Konto komplett hinaus.</summary>
+    /// <summary>
+    /// Geht das Konto ohne <see cref="SignOutAsync"/> verloren, vergisst der Abgleich dessen Zustand; die Daten bleiben und gehen
+    /// beim naechsten Konto komplett hinaus. Nach <see cref="SignOutAsync"/> (US-410) ist schon alles geloescht.
+    /// </summary>
     private void OnAccountChanged(object? sender, EventArgs e)
     {
         if (_account.State != AccountState.LocalOnly)

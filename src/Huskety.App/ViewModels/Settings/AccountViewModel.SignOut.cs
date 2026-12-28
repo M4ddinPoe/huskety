@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Huskety.App.Application.Account;
 using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Settings;
@@ -42,13 +43,26 @@ public sealed partial class AccountViewModel
     [RelayCommand]
     private void CancelSignOut() => IsConfirmingSignOut = false;
 
+    /// <summary>
+    /// Scheitert nach dem Loeschen nur das Entfernen des Tokens, ist das Konto trotzdem lokal vergessen: Geraete und Tokens
+    /// verschwinden dann ebenfalls, die Fehlermeldung zeigt <see cref="GuardAsync"/>.
+    /// </summary>
     private async Task SignOutNowAsync(CancellationToken token)
     {
         IsConfirmingSignOut = false;
-        await _signOut.SignOutAsync(token);
-        Devices.Clear();
-        Tokens.Clear();
         Message = string.Empty;
+        try
+        {
+            await _signOut.SignOutAsync(token);
+        }
+        finally
+        {
+            if (_account.State != AccountState.SignedIn)
+            {
+                Devices.Clear();
+                Tokens.Clear();
+            }
+        }
     }
 
     /// <summary>Waehrend einer Aktion sind die Knoepfe gesperrt; ein zweiter Klick startet nichts Neues.</summary>

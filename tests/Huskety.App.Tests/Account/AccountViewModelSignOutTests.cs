@@ -79,6 +79,23 @@ public sealed class AccountViewModelSignOutTests
     }
 
     [Fact]
+    public async Task ConfirmSignOutCommand_AbmeldenLaeuftNoch_StartetKeinZweitesAbmelden()
+    {
+        var hold = new TaskCompletionSource();
+        _signOut.Hold = hold.Task;
+        var viewModel = Create();
+
+        var first = viewModel.SignOutCommand.ExecuteAsync(null);
+        await viewModel.ConfirmSignOutCommand.ExecuteAsync(null);
+        Assert.True(viewModel.IsBusy);
+        hold.SetResult();
+        await first;
+
+        Assert.Equal(1, _signOut.SignOuts);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact]
     public async Task EndDeviceCommand_EigenesGeraet_MeldetUeberDasVollstaendigeAbmeldenAb()
     {
         _signOut.Unsent = 1;
