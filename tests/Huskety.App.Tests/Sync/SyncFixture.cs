@@ -24,6 +24,8 @@ internal sealed class SyncFixture : IDisposable
 
     public TestClock Clock { get; }
 
+    public ISqliteConnectionFactory Connections => _database.Connections;
+
     public SqliteTaskRepository Tasks { get; }
 
     public SqliteTodoListRepository Lists { get; }
