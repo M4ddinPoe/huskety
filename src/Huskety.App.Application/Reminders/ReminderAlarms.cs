@@ -21,6 +21,7 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
     private readonly CancellationTokenSource _cancellation = new();
     private int _requested;
     private int _started;
+    private int _disposed;
 
     public ReminderAlarms(
         IReminderPlanner planner, IAlarmScheduler alarms, IReminderNotifier notifier, ISyncService sync, LocalDataSignal signal, TimeProvider time)
@@ -82,6 +83,11 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
 
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) == 1)
+        {
+            return;
+        }
+
         _signal.Changed -= OnChanged;
         _sync.RemoteChangesApplied -= OnChanged;
         _sync.Discarded -= OnDiscarded;
