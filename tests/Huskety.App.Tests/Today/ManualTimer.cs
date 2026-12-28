@@ -4,6 +4,8 @@ internal sealed class ManualTimer(TimerCallback callback, object? state, TimeSpa
 {
     public TimeSpan DueTime { get; private set; } = dueTime;
 
+    public TimeSpan Period { get; set; } = Timeout.InfiniteTimeSpan;
+
     public bool IsDisposed { get; private set; }
 
     public void Fire() => callback(state);

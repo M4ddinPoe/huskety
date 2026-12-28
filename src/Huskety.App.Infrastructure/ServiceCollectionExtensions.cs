@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IListMemberRepository, SqliteListMemberRepository>();
         services.AddSingleton<ISyncStore, SqliteSyncStore>();
         services.AddSingleton<INoteVersionCounts, SqliteNoteVersionCounts>();
+        services.AddSingleton<IShownReminderStore, SqliteShownReminderStore>();
         services.AddSingleton<IDeviceIdProvider, FileDeviceId>();
         services.AddSingleton<ILanguageSettings, FileLanguageSettings>();
         services.AddSingleton<IThemeSettings, FileThemeSettings>();

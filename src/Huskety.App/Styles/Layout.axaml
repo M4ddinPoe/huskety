@@ -539,6 +539,9 @@
     <Style Selector="Border.noticeBanner Button">
         <Setter Property="Margin" Value="{StaticResource MarginBannerAction}" />
     </Style>
+    <Style Selector="Border.noticeBanner.reminder">
+        <Setter Property="Margin" Value="{StaticResource MarginBanner}" />
+    </Style>
     <Style Selector="StackPanel.accountSection Grid.deviceRow">
         <Setter Property="Margin" Value="{StaticResource MarginBanner}" />
     </Style>

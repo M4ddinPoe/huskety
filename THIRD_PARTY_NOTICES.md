@@ -23,6 +23,12 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 |-------------------------------------------|--------------------|---------------------------------------------|
 | Xamarin.AndroidX.Core (Abhaengigkeit von Avalonia.Android) | Apache-2.0 | `NotificationCompat` fuer Erinnerungsmeldungen (US-501c), ohne Google Play Services |
 
+## App: Desktop
+
+| Paket                                     | Lizenz             | Verwendung                                  |
+|-------------------------------------------|--------------------|---------------------------------------------|
+| Tmds.DBus.Protocol (Abhaengigkeit von Avalonia.FreeDesktop, direkt referenziert) | MIT | Linux-Systemmeldungen ueber `org.freedesktop.Notifications` (US-502a) |
+
 ## Tests (App und Server)
 
 | Paket                                     | Lizenz             | Verwendung                                  |

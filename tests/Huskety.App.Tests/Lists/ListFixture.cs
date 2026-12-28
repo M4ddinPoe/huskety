@@ -32,6 +32,8 @@ internal sealed class ListFixture : IDisposable
             Tasks, Lists, FolderRepository, new TrashPurger(Tasks, Lists, Steps, Clock), _gate, Clock);
     }
 
+    public ISqliteConnectionFactory Connections => _database.Connections;
+
     public SqliteStepRepository Steps { get; }
 
     public TrashService Trash { get; }

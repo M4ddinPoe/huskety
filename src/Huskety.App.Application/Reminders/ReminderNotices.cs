@@ -12,9 +12,22 @@ internal sealed class ReminderNotices(ITaskRepository tasks, ITodoListRepository
     /// </summary>
     public async Task NotifyAsync(IReadOnlyCollection<PlannedReminderDto> reminders, CancellationToken cancellationToken)
     {
+        var delivery = await DeliverAsync(reminders, cancellationToken);
+        if (delivery.FirstFailure is { } failure)
+        {
+            ExceptionDispatchInfo.Throw(failure);
+        }
+    }
+
+    /// <summary>
+    /// Wie <see cref="NotifyAsync"/>, wirft aber nicht: Das Ergebnis nennt die tatsaechlich gemeldeten Erinnerungen und den ersten
+    /// Fehler. Erinnerungen, deren Aufgabe nicht mehr offen ist oder deren Liste fehlt, gelten nicht als gemeldet.
+    /// </summary>
+    public async Task<ReminderDelivery> DeliverAsync(IReadOnlyCollection<PlannedReminderDto> reminders, CancellationToken cancellationToken)
+    {
         if (reminders.Count == 0)
         {
-            return;
+            return new ReminderDelivery([], null);
         }
 
         var open = (await tasks.ListOpenWithReminderAsync(cancellationToken))
@@ -23,31 +36,34 @@ internal sealed class ReminderNotices(ITaskRepository tasks, ITodoListRepository
         var shown = (await lists.ListAsync(cancellationToken))
             .Where(list => !list.Deleted.Value)
             .ToDictionary(list => list.Id);
+        var delivered = new List<PlannedReminderDto>();
         var failures = new List<Exception>();
         foreach (var reminder in reminders)
         {
             if (open.TryGetValue(reminder.TaskId, out var task) && shown.TryGetValue(task.ListId.Value, out var list))
             {
                 var notice = new ReminderNoticeDto(task.Id, list.Id, task.Title.Value, list.Title.Value, list.IsInbox);
-                await TryNotifyAsync(notice, failures, cancellationToken);
+                if (await TryNotifyAsync(notice, failures, cancellationToken))
+                {
+                    delivered.Add(reminder);
+                }
             }
         }
 
-        if (failures.Count > 0)
-        {
-            ExceptionDispatchInfo.Throw(failures[0]);
-        }
+        return new ReminderDelivery(delivered, failures.FirstOrDefault());
     }
 
-    private async Task TryNotifyAsync(ReminderNoticeDto notice, List<Exception> failures, CancellationToken cancellationToken)
+    private async Task<bool> TryNotifyAsync(ReminderNoticeDto notice, List<Exception> failures, CancellationToken cancellationToken)
     {
         try
         {
             await notifier.NotifyAsync(notice, cancellationToken);
+            return true;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             failures.Add(exception);
+            return false;
         }
     }
 }

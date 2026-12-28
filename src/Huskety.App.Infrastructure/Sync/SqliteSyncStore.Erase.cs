@@ -20,6 +20,7 @@ internal sealed partial class SqliteSyncStore
         DELETE FROM sync_rejected;
         DELETE FROM sync_state;
         DELETE FROM note_version_counts;
+        DELETE FROM shown_reminders;
         """;
 
     public async Task EraseAsync(CancellationToken cancellationToken)
