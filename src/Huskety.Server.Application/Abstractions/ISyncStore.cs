@@ -14,7 +14,8 @@ public interface ISyncStore
     /// </summary>
     Task<ISyncTransaction> BeginAsync(Guid ownerId, CancellationToken cancellationToken);
 
-    Task<IReadOnlySet<Guid>> KnownChangesAsync(Guid ownerId, IReadOnlyCollection<Guid> changeIds, CancellationToken cancellationToken);
+    /// <summary>Welche der Aenderungen kennt der Server schon? Je Id der begrenzte Zeitstempel, falls er die Zeit begrenzt hat.</summary>
+    Task<IReadOnlyDictionary<Guid, DateTimeOffset?>> KnownChangesAsync(Guid ownerId, IReadOnlyCollection<Guid> changeIds, CancellationToken cancellationToken);
 
     /// <summary>Welche der Eintraege wurden endgueltig entfernt? Je Id mit der Art: nur diese Art gilt als entfernt.</summary>
     Task<IReadOnlySet<(Guid Id, string Kind)>> PurgedAsync(Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);

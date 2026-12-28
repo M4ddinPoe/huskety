@@ -14,3 +14,4 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 | Testcontainers.PostgreSql (nur Tests)     | MIT                | PostgreSQL fuer Integrationstests           |
 | SSH.NET (nur Tests, Abhaengigkeit von Testcontainers) | MIT    | auf eine Version ohne bekannte Luecke angehoben |
 | Microsoft.AspNetCore.Mvc.Testing (nur Tests) | MIT             | Server in Tests starten                     |
+| FsCheck (nur Tests)                       | BSD-3-Clause       | Eigenschaftstests der Zusammenfuehrung      |

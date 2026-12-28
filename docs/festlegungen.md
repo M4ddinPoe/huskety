@@ -5,6 +5,8 @@ Widerspricht ein Issue diesem Dokument: nachfragen, nicht raten.
 
 Aenderungen an diesem Dokument nur per eigenem Pull Request, nie nebenbei in einer Story.
 
+Grosse Stories duerfen nach Absprache im Issue auf mehrere PRs verteilt werden.
+
 Punkte mit **(vorlaeufig)** sind noch nicht bestaetigt. Sie gelten, bis sie bestaetigt oder geaendert
 sind, und werden dann ohne den Zusatz weitergefuehrt.
 
@@ -31,8 +33,17 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 - **Uhren:** Der Server begrenzt Zeitstempel, die mehr als 5 Minuten in der Zukunft liegen, auf seine
   eigene Zeit.
 - **Notizen:** Die unterlegene Fassung wird 30 Tage aufgehoben und kann wiederhergestellt werden.
-- **Loeschen schlaegt Aendern (vorlaeufig):** Eine geloeschte Aufgabe bleibt geloescht, auch wenn sie
-  anderswo spaeter geaendert wurde. Die Aenderung ist im Papierkorb sichtbar.
+- **Loeschen schlaegt Aendern:** Eine geloeschte Aufgabe bleibt geloescht, auch wenn sie
+  anderswo spaeter geaendert wurde. Die Aenderung wird gespeichert und ist nach dem Wiederherstellen sichtbar.
+  Einen eigenen Hinweis im Papierkorb gibt es nicht.
+- **Zu weit vorgehende Uhr:** Begrenzt der Server einen Zeitstempel, speichert er den begrenzten Wert und liefert
+  ihn im Pull aus. Die Push-Antwort `accepted` traegt dann das optionale Feld `changedAt` mit diesem Wert, die App
+  uebernimmt ihn sofort lokal. Fehlt das Feld, wurde nichts begrenzt.
+- **Geloeschte Liste:** Es gibt keine abgeleiteten Schreibvorgaenge, weder in der App noch auf dem Server.
+  "Im Papierkorb" heisst ueberall: `task.deleted` **oder** die Liste der Aufgabe ist geloescht. Das gilt fuer
+  App-Ansichten und die REST-API, die solche Aufgaben nicht ausliefert. Wird die Liste wiederhergestellt, sind
+  ihre Aufgaben wieder da. Entfernt der Server-Job eine Liste endgueltig, entfernt er ihre Aufgaben mit und
+  legt fuer sie Loeschmarkierungen an.
 - **Wiederholte Sendungen:** Jede Aenderung hat eine eigene ID. Der Server merkt sie sich 90 Tage (so
   lange wie die Aenderungsdatensaetze, siehe "Aufbewahrung") und ignoriert Wiederholungen.
 - **Loeschmarkierungen:** Bleiben 90 Tage nach dem endgueltigen Entfernen (siehe "Aufbewahrung"). Ein Geraet, das laenger offline
@@ -185,7 +196,8 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   PATCH auf geloeschte Eintraege ergibt 404.
 - **DELETE und Wiederherstellen:** DELETE setzt `deleted`. Geloeschtes liefert die API nie aus.
   `POST …/{id}/restore` stellt aus dem Papierkorb wieder her. Fehlt die Liste einer Aufgabe, kommt sie in den Eingang.
-- **Kaskade wie in der App:** Eine geloeschte Liste nimmt ihre Aufgaben mit in den Papierkorb.
+- **Kaskade:** Eine geloeschte Liste nimmt ihre Aufgaben mit in den Papierkorb, ohne dass diese geaendert werden
+  (siehe "Geloeschte Liste" unter "Sync").
   Ein geloeschter Ordner nimmt **nichts** mit, seine Listen bekommen `folderId = null`.
 - **Filter:** `due=today` (heute faellig **und** ueberfaellig, nur offene), `due=overdue`.
   Massgeblich ist die Zeitzone des Kontos.

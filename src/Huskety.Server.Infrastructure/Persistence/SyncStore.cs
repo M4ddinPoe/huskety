@@ -25,12 +25,12 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
         return new SyncTransaction(transaction);
     }
 
-    public async Task<IReadOnlySet<Guid>> KnownChangesAsync(
+    public async Task<IReadOnlyDictionary<Guid, DateTimeOffset?>> KnownChangesAsync(
         Guid ownerId, IReadOnlyCollection<Guid> changeIds, CancellationToken cancellationToken) =>
         (await db.AppliedChanges
             .Where(change => change.OwnerId == ownerId && changeIds.Contains(change.ChangeId))
-            .Select(change => change.ChangeId)
-            .ToListAsync(cancellationToken)).ToHashSet();
+            .Select(change => new { change.ChangeId, change.ClampedAt })
+            .ToListAsync(cancellationToken)).ToDictionary(change => change.ChangeId, change => change.ClampedAt);
 
     public async Task<IReadOnlySet<(Guid Id, string Kind)>> PurgedAsync(
         Guid ownerId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
@@ -60,8 +60,26 @@ internal sealed class SyncStore(HusketyDbContext db) : ISyncStore
     {
         var removed = await PurgeAsync(
             db.Folders.Where(item => item.Deleted.Value && item.Deleted.ChangedAt < deletedBefore), SyncKinds.Folder, now, batchSize, cancellationToken);
+        // Die Aufgaben einer Liste gehen mit ihr: zuerst sie, dann die Liste selbst (jeweils mit Loeschmarkierung).
         removed += await PurgeAsync(
-            db.Lists.Where(item => item.Deleted.Value && item.Deleted.ChangedAt < deletedBefore), SyncKinds.List, now, batchSize, cancellationToken);
+            db.Tasks.Where(task => db.Lists.Any(list => list.Id == task.ListId.Value
+                && list.OwnerId == task.OwnerId
+                && list.Deleted.Value
+                && list.Deleted.ChangedAt < deletedBefore)),
+            SyncKinds.Task,
+            now,
+            batchSize,
+            cancellationToken);
+        // Eine Liste wird erst entfernt, wenn keine Aufgabe mehr auf sie zeigt. Sind es mehr als ein Stapel, bleibt sie fuer
+        // den naechsten Lauf stehen, und ihre Aufgaben bleiben so auffindbar (keine verwaisten Zeilen).
+        removed += await PurgeAsync(
+            db.Lists.Where(item => item.Deleted.Value
+                && item.Deleted.ChangedAt < deletedBefore
+                && !db.Tasks.Any(task => task.ListId.Value == item.Id && task.OwnerId == item.OwnerId)),
+            SyncKinds.List,
+            now,
+            batchSize,
+            cancellationToken);
         removed += await PurgeAsync(
             db.Tasks.Where(item => item.Deleted.Value && item.Deleted.ChangedAt < deletedBefore), SyncKinds.Task, now, batchSize, cancellationToken);
         return removed;

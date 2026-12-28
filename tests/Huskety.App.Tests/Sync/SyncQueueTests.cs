@@ -94,6 +94,23 @@ public sealed class SyncQueueTests : IDisposable
     }
 
     [Fact]
+    public async Task AcknowledgeAsync_ServerHatZeitstempelBegrenzt_UebernimmtWertLokalOhneNeuesVormerken()
+    {
+        var task = NewTask();
+        await _sync.Tasks.SaveAsync(task, _sync.Token);
+        var sent = await _sync.Store.PrepareBatchAsync(500, _sync.Token);
+        var capped = _sync.Clock.GetUtcNow().AddDays(-2);
+        var results = sent.Select(change => new ChangeResult(
+            change.ChangeId, SyncKinds.Accepted, null, change.Field == "title" ? capped : null)).ToList();
+
+        await _sync.Store.AcknowledgeAsync(results, _sync.Token);
+
+        var stored = await _sync.Tasks.FindAsync(task.Id, _sync.Token);
+        Assert.Equal(capped, stored!.Title.UpdatedAt);
+        Assert.Equal(0, await _sync.Store.CountPendingAsync(_sync.Token));
+    }
+
+    [Fact]
     public async Task AcknowledgeAsync_Abgelehnt_LiefertAblehnungMerktSieDauerhaftUndLeertDieWarteschlange()
     {
         await _sync.Tasks.SaveAsync(NewTask(), _sync.Token);

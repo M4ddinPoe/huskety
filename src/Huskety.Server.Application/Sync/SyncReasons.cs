@@ -9,4 +9,5 @@ internal static class SyncReasons
     public const string UnknownReference = "unknownReference";
     public const string IdTaken = "idTaken";
     public const string NotDeleted = "notDeleted";
+    public const string Purged = "purged";
 }

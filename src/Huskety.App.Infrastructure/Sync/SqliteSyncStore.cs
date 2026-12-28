@@ -75,6 +75,7 @@ internal sealed partial class SqliteSyncStore : ISyncStore
             }
             else
             {
+                await AdoptServerTimeAsync(connection, transaction, marker, result.ChangedAt, cancellationToken);
                 await ForgetRejectionAsync(connection, transaction, new SyncRejection(marker.Kind, marker.Id, marker.Field, string.Empty), cancellationToken);
             }
         }

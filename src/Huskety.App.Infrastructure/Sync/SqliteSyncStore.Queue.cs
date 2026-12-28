@@ -120,6 +120,30 @@ internal sealed partial class SqliteSyncStore
 
     private static DateTimeOffset PurgeTime(EntitySnapshot snapshot) => snapshot.Fields.Values.Max(field => field.At);
 
+    /// <summary>
+    /// Hat der Server den Zeitstempel einer vorgehenden Uhr begrenzt, gilt lokal derselbe Wert. Sonst wuerde dieses Geraet mit dem
+    /// zu spaeten Zeitstempel spaetere Aenderungen anderer Geraete dauerhaft ueberstimmen. Die Sperre verhindert erneutes Vormerken.
+    /// </summary>
+    private static async Task AdoptServerTimeAsync(
+        SqliteConnection connection, SqliteTransaction transaction, Marker marker, DateTimeOffset? serverTime, CancellationToken cancellationToken)
+    {
+        var field = SyncField.All.FirstOrDefault(item => item.Kind == marker.Kind && item.Name == marker.Field);
+        if (serverTime is null || field is null)
+        {
+            return;
+        }
+
+        await ExecuteAsync(connection, transaction, "UPDATE sync_gate SET Suppress = 1", cancellationToken);
+        await ExecuteAsync(
+            connection,
+            transaction,
+            $"UPDATE {field.Table} SET {field.Column}UpdatedAt = @At WHERE Id = @Id AND {field.Column}UpdatedAt > @At",
+            cancellationToken,
+            ("@At", serverTime.Value.UtcTicks),
+            ("@Id", marker.Id.ToString("D")));
+        await ExecuteAsync(connection, transaction, "UPDATE sync_gate SET Suppress = 0", cancellationToken);
+    }
+
     private static async Task AssignAsync(SqliteConnection connection, Marker marker, CancellationToken cancellationToken) =>
         await ExecuteAsync(
             connection,

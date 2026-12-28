@@ -73,7 +73,7 @@ public sealed class SyncPushIdTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Push_EndgueltigEntfernenEinerUnbekanntenId_LegtEineLoeschspurAnUndIgnoriertSpaetereAenderungen()
+    public async Task Push_EndgueltigEntfernenEinerUnbekanntenId_LegtEineLoeschspurAnUndLehntSpaetereAenderungenMitPurgedAb()
     {
         await using var server = await ApiTestServer.StartAsync(postgres);
         var id = Guid.CreateVersion7();
@@ -83,7 +83,8 @@ public sealed class SyncPushIdTests(PostgresFixture postgres)
 
         var pull = await server.Anna.PullAsync();
         Assert.Equal(SyncKinds.Accepted, purge.Results.Single().Status);
-        Assert.Equal(SyncKinds.Accepted, late.Results.Single().Status);
+        Assert.Equal(SyncKinds.Rejected, late.Results.Single().Status);
+        Assert.Equal("purged", late.Results.Single().Reason);
         Assert.Equal([(id, "purged")], pull.Changes.Select(change => (change.Id, change.Field)));
         Assert.Equal(HttpStatusCode.NotFound, (await server.Anna.GetApiAsync(ApiClientExtensions.TaskUrl(id))).StatusCode);
     }
