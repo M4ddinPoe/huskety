@@ -17,6 +17,12 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 | Microsoft.AspNetCore.Mvc.Testing (nur Tests) | MIT             | Server in Tests starten                     |
 | FsCheck (nur Tests)                       | BSD-3-Clause       | Eigenschaftstests der Zusammenfuehrung      |
 
+## App: Android
+
+| Paket                                     | Lizenz             | Verwendung                                  |
+|-------------------------------------------|--------------------|---------------------------------------------|
+| Xamarin.AndroidX.Core (Abhaengigkeit von Avalonia.Android) | Apache-2.0 | `NotificationCompat` fuer Erinnerungsmeldungen (US-501c), ohne Google Play Services |
+
 ## Tests (App und Server)
 
 | Paket                                     | Lizenz             | Verwendung                                  |

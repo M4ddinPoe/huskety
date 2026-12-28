@@ -70,28 +70,14 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
         }
     }
 
-    public async Task FireAsync(Guid taskId, CancellationToken cancellationToken)
-    {
-        var due = await _planner.GetMissedAsync(MissedReminderWindows.Android, cancellationToken);
-        if (due.FirstOrDefault(reminder => reminder.TaskId == taskId) is { } reminder)
-        {
-            await _notices.NotifyAsync(reminder, cancellationToken);
-        }
+    public Task FireAsync(Guid taskId, CancellationToken cancellationToken) =>
+        NotifyThenRescheduleAsync(reminder => reminder.TaskId == taskId, cancellationToken);
 
-        await RescheduleAsync(cancellationToken);
-    }
-
-    public async Task CatchUpAsync(CancellationToken cancellationToken)
+    public Task CatchUpAsync(CancellationToken cancellationToken)
     {
         // Ausgeloeste Alarme hat der Plan danach schon entfernt; uebrig sind die, die das ausgeschaltete Geraet verpasst hat.
         var pending = _alarms.ScheduledTaskIds.ToHashSet();
-        var missed = await _planner.GetMissedAsync(MissedReminderWindows.Android, cancellationToken);
-        foreach (var reminder in missed.Where(reminder => pending.Contains(reminder.TaskId)))
-        {
-            await _notices.NotifyAsync(reminder, cancellationToken);
-        }
-
-        await RescheduleAsync(cancellationToken);
+        return NotifyThenRescheduleAsync(reminder => pending.Contains(reminder.TaskId), cancellationToken);
     }
 
     public void Dispose()
@@ -107,6 +93,20 @@ internal sealed class ReminderAlarms : IReminderAlarms, IDisposable
         _cancellation.Cancel();
         _cancellation.Dispose();
         _running.Dispose();
+    }
+
+    /// <summary>Meldet die faelligen Erinnerungen, die <paramref name="due"/> auswaehlt; neu geplant wird auch, wenn das Melden scheitert.</summary>
+    private async Task NotifyThenRescheduleAsync(Func<PlannedReminderDto, bool> due, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var missed = await _planner.GetMissedAsync(MissedReminderWindows.Android, cancellationToken);
+            await _notices.NotifyAsync(missed.Where(due).ToList(), cancellationToken);
+        }
+        finally
+        {
+            await RescheduleAsync(cancellationToken);
+        }
     }
 
     private async Task PlanOnceAsync(CancellationToken cancellationToken)

@@ -62,6 +62,37 @@ public sealed class ReminderAlarmsCatchUpTests
     }
 
     [Fact]
+    public async Task CatchUpAsync_EineMeldungScheitert_MeldetDieUebrigenUndPlantTrotzdemNeu()
+    {
+        using var setup = await AlarmSetup.CreateAsync();
+        await setup.AddAsync("Kaputt", TimeSpan.FromHours(1));
+        var other = await setup.AddAsync("Heil", TimeSpan.FromHours(2));
+        await setup.AddAsync("Spaeter", TimeSpan.FromHours(30));
+        await setup.Alarms.RescheduleAsync(_none);
+        setup.Notifier.FailingTitles.Add("Kaputt");
+        setup.Fixture.Clock.Advance(TimeSpan.FromHours(3));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => setup.Alarms.CatchUpAsync(_none));
+
+        Assert.Equal(other, Assert.Single(setup.Notifier.Notified).TaskId);
+        Assert.Equal(["Spaeter"], setup.Scheduler.LastTitles);
+    }
+
+    [Fact]
+    public async Task FireAsync_MeldungScheitert_PlantTrotzdemNeu()
+    {
+        using var setup = await AlarmSetup.CreateAsync();
+        var id = await setup.AddAsync("Kaputt", TimeSpan.FromHours(1));
+        await setup.AddAsync("Spaeter", TimeSpan.FromHours(4));
+        setup.Notifier.FailingTitles.Add("Kaputt");
+        setup.Fixture.Clock.Advance(TimeSpan.FromHours(1));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => setup.Alarms.FireAsync(id, _none));
+
+        Assert.Equal(["Spaeter"], setup.Scheduler.LastTitles);
+    }
+
+    [Fact]
     public async Task CatchUpAsync_InzwischenErledigt_MeldetNichts()
     {
         using var setup = await AlarmSetup.CreateAsync();
