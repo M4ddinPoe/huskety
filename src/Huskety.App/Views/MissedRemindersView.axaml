@@ -1,0 +1,70 @@
+<UserControl
+    x:Class="Huskety.App.Views.MissedRemindersView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Reminders"
+    x:DataType="vm:MissedRemindersViewModel">
+    <Border AutomationProperties.Name="{x:Static res:Strings.MissedRemindersTitle}" Classes="noticeBanner reminder">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <lucide:LucideIcon Classes="glyph" Kind="Bell" />
+            <TextBlock
+                Grid.Column="1"
+                Classes="itemTitle"
+                Text="{Binding CountText}"
+                TextWrapping="Wrap" />
+            <Button
+                x:Name="ShowButton"
+                Grid.Column="2"
+                Classes="primary"
+                Content="{x:Static res:Strings.MissedRemindersShow}">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Classes="missedReminders">
+                            <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.MissedRemindersTitle}" />
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MissedReminderItemViewModel">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <CheckBox
+                                                Grid.Column="0"
+                                                Command="{Binding ToggleCommand}"
+                                                IsChecked="{Binding IsCompleted}"
+                                                ToolTip.Tip="{x:Static res:Strings.ToggleTask}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock
+                                                    Classes="itemTitle"
+                                                    Text="{Binding Title}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="meta"
+                                                    Text="{Binding ListName}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="error"
+                                                    IsVisible="{Binding SaveFailed}"
+                                                    Text="{x:Static res:Strings.TaskSaveFailed}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="2"
+                                                Classes="secondary"
+                                                Command="{Binding OpenCommand}"
+                                                Content="{x:Static res:Strings.ReminderBannerOpen}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button
+                Grid.Column="3"
+                Classes="secondary"
+                Command="{Binding DismissCommand}"
+                Content="{x:Static res:Strings.ReminderBannerClose}" />
+        </Grid>
+    </Border>
+</UserControl>

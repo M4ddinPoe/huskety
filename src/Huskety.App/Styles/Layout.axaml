@@ -542,6 +542,13 @@
     <Style Selector="Border.noticeBanner.reminder">
         <Setter Property="Margin" Value="{StaticResource MarginBanner}" />
     </Style>
+    <Style Selector="StackPanel.missedReminders">
+        <Setter Property="Width" Value="{StaticResource SizeMissedRemindersFlyout}" />
+        <Setter Property="Spacing" Value="{StaticResource Space8}" />
+    </Style>
+    <Style Selector="StackPanel.missedReminders Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
+    </Style>
     <Style Selector="StackPanel.accountSection Grid.deviceRow">
         <Setter Property="Margin" Value="{StaticResource MarginBanner}" />
     </Style>

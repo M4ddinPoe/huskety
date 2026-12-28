@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Sync;
+using Huskety.App.Application.Tasks;
 using Huskety.App.Resources;
 using Huskety.App.ViewModels;
 using Huskety.App.Views;
@@ -162,6 +163,18 @@ public sealed class App : Avalonia.Application
         AppServices.Provider?.GetService<IReminderAlarms>()?.Start();
         // Nur der Desktop meldet bei geoeffneter App selbst (US-502a).
         AppServices.Provider?.GetService<IDesktopReminders>()?.Start();
+        ShowMissedReminders(viewModel);
+    }
+
+    /// <summary>Nur der Desktop zeigt beim Start, woran er erinnert haette (US-502b); gelesen wird nur beim ersten Aufbau.</summary>
+    private static void ShowMissedReminders(MainViewModel viewModel)
+    {
+        if (viewModel.MissedReminders is { } missed
+            && AppServices.Provider?.GetService<IMissedReminders>() is { } reminders
+            && AppServices.Provider.GetService<ITaskService>() is { } tasks)
+        {
+            _ = missed.AttachAsync(reminders, tasks, viewModel.ShowRemoteChangesAsync);
+        }
     }
 
     private void ApplyTheme(ThemeMode mode) => RequestedThemeVariant = mode switch

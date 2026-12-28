@@ -20,6 +20,9 @@ public sealed partial class MainViewModel
     /// <summary>Die Leisten "Erinnerung" im Fenster (Desktop, US-502a); null ohne Meldungen im Fenster (Android).</summary>
     public ReminderBannersViewModel? Reminders { get; init; }
 
+    /// <summary>Die Leiste der verpassten Erinnerungen (Desktop, US-502b); null auf Android.</summary>
+    public MissedRemindersViewModel? MissedReminders { get; init; }
+
     /// <summary>Wahr, wenn das Zahnrad etwas oeffnen kann.</summary>
     public bool HasSettings => Settings is not null;
 }

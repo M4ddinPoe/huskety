@@ -63,6 +63,19 @@ public sealed class DesktopRemindersCompositionTests : IDisposable
             .BuildServiceProvider();
 
         Assert.Null(provider.GetRequiredService<MainViewModel>().Reminders);
+        Assert.Null(provider.GetRequiredService<MainViewModel>().MissedReminders);
         Assert.Null(provider.GetService<IDesktopReminders>());
+        Assert.Null(provider.GetService<IMissedReminders>());
+    }
+
+    [Fact]
+    public async Task AddDesktopReminders_VerpassteErinnerungen_LiestSieUndZeigtDieLeisteDesKopfs()
+    {
+        await using var provider = BuildProvider();
+
+        var missed = await provider.GetRequiredService<IMissedReminders>().FindAsync(CancellationToken.None);
+
+        Assert.Empty(missed);
+        Assert.Same(_notices.Missed, provider.GetRequiredService<MainViewModel>().MissedReminders);
     }
 }
