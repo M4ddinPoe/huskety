@@ -102,6 +102,28 @@
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
 
+    <!--  Liste der Notizfassungen (US-407): Auswahl wie eine ausgewaehlte Aufgabe.  -->
+    <Style Selector="ListBox.versionList">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.versionList ListBoxItem">
+        <Setter Property="Padding" Value="{StaticResource PaddingTaskRow}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusRow}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.versionList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.versionList ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="ListBox.versionList ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+
     <!--  Zeilen und Kacheln: Die ganze Breite ist anklickbar, der Inhalt beginnt links.  -->
     <Style Selector="Button.rowSelect">
         <Setter Property="Background" Value="Transparent" />

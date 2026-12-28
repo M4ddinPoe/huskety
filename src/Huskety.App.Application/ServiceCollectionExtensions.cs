@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISyncCredentials>(provider => (AccountService)provider.GetRequiredService<IAccountService>());
         services.AddSingleton<ISyncService, SyncService>();
         services.AddSingleton<ISyncScheduler, SyncScheduler>();
+        services.AddSingleton<INoteVersionService, NoteVersionService>();
         return services;
     }
 }

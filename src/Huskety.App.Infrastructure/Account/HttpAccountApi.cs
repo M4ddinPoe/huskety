@@ -8,9 +8,24 @@ using Huskety.Contracts;
 namespace Huskety.App.Infrastructure.Account;
 
 /// <summary>REST-Client fuer die Konto-Endpunkte. Fehler werden anhand von Status und Problem-<c>type</c> uebersetzt, nie anhand des Textes.</summary>
-internal sealed class HttpAccountApi(HttpClient http) : IAccountApi, ISyncApi
+internal sealed class HttpAccountApi(HttpClient http) : IAccountApi, ISyncApi, INoteVersionApi
 {
     private const int _pullPageSize = 500;
+
+    public async Task<ApiResult<IReadOnlyList<NoteVersionResponse>>> ListNoteVersionsAsync(
+        Uri server, string token, Guid taskId, CancellationToken cancellationToken)
+    {
+        var result = await SendAsync<List<NoteVersionResponse>>(
+            server, HttpMethod.Get, NoteVersionsPath(taskId), token, null, cancellationToken);
+        return new ApiResult<IReadOnlyList<NoteVersionResponse>>(result.Value, result.Failure, result.RetryAfter);
+    }
+
+    public Task<ApiResult<bool>> RestoreNoteVersionAsync(
+        Uri server, string token, Guid taskId, Guid versionId, CancellationToken cancellationToken) =>
+        SendEmptyAsync(
+            server, HttpMethod.Post, NoteVersionsPath(taskId) + "/" + versionId.ToString("D") + "/restore", token, null, cancellationToken);
+
+    private static string NoteVersionsPath(Guid taskId) => ApiRoutes.Tasks + "/" + taskId.ToString("D") + "/note-versions";
 
     public Task<ApiResult<PushResponse>> PushAsync(Uri server, string token, PushRequest request, CancellationToken cancellationToken) =>
         SendAsync<PushResponse>(server, HttpMethod.Post, ApiRoutes.SyncPush, token, request, cancellationToken);

@@ -71,8 +71,20 @@ public sealed partial class NoteViewModel : ObservableObject
         }
     }
 
-    /// <summary>Laedt und oeffnet die Notiz fuer die Details; ist sie schon offen, bleibt der Entwurf unveraendert.</summary>
-    public Task OpenAsync() => IsOpen ? Task.CompletedTask : ToggleOpenAsync();
+    /// <summary>
+    /// Laedt und oeffnet die Notiz fuer die Details; ist sie schon offen, bleibt der Entwurf unveraendert.
+    /// Die Zahl der anderen Fassungen wird jedes Mal neu gelesen, eine offen gebliebene Ansicht "Fassungen" geschlossen.
+    /// </summary>
+    public async Task OpenAsync()
+    {
+        Versions?.CloseCommand.Execute(null);
+        if (!IsOpen)
+        {
+            await ToggleOpenAsync();
+        }
+
+        await RefreshVersionCountAsync();
+    }
 
     private async Task ToggleOpenCoreAsync()
     {
