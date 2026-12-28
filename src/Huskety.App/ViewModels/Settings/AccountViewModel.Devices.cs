@@ -33,8 +33,9 @@ public sealed partial class AccountViewModel
         }
     });
 
+    /// <summary>Das eigene Geraet abzumelden ist dasselbe wie "Abmelden", samt Warnung und Loeschen der lokalen Daten.</summary>
     [RelayCommand]
-    private Task EndDeviceAsync(DeviceItemViewModel device) => GuardAsync(async token =>
+    private Task EndDeviceAsync(DeviceItemViewModel device) => device.IsCurrent ? SignOutAsync() : GuardAsync(async token =>
     {
         var result = await _account.EndDeviceAsync(device.Device, token);
         if (result != AccountActionResult.Success)
@@ -45,13 +46,6 @@ public sealed partial class AccountViewModel
         }
 
         Message = string.Empty;
-        if (device.IsCurrent)
-        {
-            Devices.Clear();
-            Tokens.Clear();
-            return;
-        }
-
         await LoadDevicesAsync(token);
     });
 

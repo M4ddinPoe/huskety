@@ -85,6 +85,16 @@ public interface ISyncStore
     /// </summary>
     Task DiscardLocalAsync(string key, CancellationToken cancellationToken);
 
-    /// <summary>Nach dem Abmelden: vergisst den Abgleichszustand und merkt alle Daten fuer das naechste Konto zum Senden vor.</summary>
+    /// <summary>
+    /// Konto ohne Abmelden verloren (etwa ein Speicherfehler beim Anmelden): vergisst den Abgleichszustand und merkt alle Daten
+    /// fuer das naechste Konto zum Senden vor. Beim Abmelden gilt stattdessen <see cref="EraseAsync"/>.
+    /// </summary>
     Task ClearAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// US-410: Abmelden. Entfernt in einer Transaktion alle Ordner, Listen (auch den Eingang), Aufgaben samt Schritten, Notizen,
+    /// Erinnerungen und Listenmitgliedern sowie Warteschlange, abgelehnte Aenderungen und Abgleichszustand. Danach ist die Datenbank wie bei einer neuen
+    /// Installation; die Geraete-ID bleibt.
+    /// </summary>
+    Task EraseAsync(CancellationToken cancellationToken);
 }

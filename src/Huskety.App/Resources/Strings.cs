@@ -454,6 +454,14 @@ public static class Strings
 
     public static string LocalDataConfirmButton => Get(nameof(LocalDataConfirmButton));
 
+    public static string AccountSignOutUnsentTitle => Get(nameof(AccountSignOutUnsentTitle));
+
+    public static string AccountSignOutUnsentOne => Get(nameof(AccountSignOutUnsentOne));
+
+    public static string AccountSignOutUnsentMany => Get(nameof(AccountSignOutUnsentMany));
+
+    public static string AccountSignOutConfirmButton => Get(nameof(AccountSignOutConfirmButton));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

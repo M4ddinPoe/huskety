@@ -91,7 +91,31 @@
             <Button
                 Classes="secondary"
                 Command="{Binding SignOutCommand}"
-                Content="{x:Static res:Strings.AccountSignOut}" />
+                Content="{x:Static res:Strings.AccountSignOut}"
+                IsEnabled="{Binding !IsBusy}" />
+            <Border Classes="confirmBanner" IsVisible="{Binding IsConfirmingSignOut}">
+                <StackPanel Classes="stack">
+                    <TextBlock
+                        Classes="itemTitle"
+                        Text="{x:Static res:Strings.AccountSignOutUnsentTitle}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Classes="meta"
+                        Text="{Binding UnsentText}"
+                        TextWrapping="Wrap" />
+                    <StackPanel Classes="inline">
+                        <Button
+                            Classes="danger"
+                            Command="{Binding ConfirmSignOutCommand}"
+                            Content="{x:Static res:Strings.AccountSignOutConfirmButton}"
+                            IsEnabled="{Binding !IsBusy}" />
+                        <Button
+                            Classes="secondary"
+                            Command="{Binding CancelSignOutCommand}"
+                            Content="{x:Static res:Strings.Cancel}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </StackPanel>
         <Border Classes="noticeBanner error" IsVisible="{Binding HasMessage}">
             <Grid ColumnDefinitions="Auto,*">

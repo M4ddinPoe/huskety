@@ -167,6 +167,10 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Hinweis zum lokalen Modus, Serveradresse, Name, Passwort, Geraetename, "Anmelden". Angemeldet: "Angemeldet als
   Name auf Server", Passwort aendern und die Geraeteliste (Name, zuletzt genutzt, `iconButton` zum Abmelden).
   Der lokale Modus ist ein gueltiger Zustand, beim ersten Start gibt es keinen Dialog.
+- Abmelden (US-410): "Abmelden" (`secondary`) und der Abmelde-Knopf beim eigenen Geraet loeschen die Daten des Kontos vom
+  Geraet. Sind noch Aenderungen nicht uebertragen, steht darunter ein `confirmBanner` mit Titel (`itemTitle`), Text mit der
+  Zahl der Aenderungen (`meta`) und den Knoepfen "Trotzdem abmelden" (`danger`) und "Abbrechen" (`secondary`). Ohne
+  ausstehende Aenderungen meldet die App ohne Nachfrage ab.
 - `noticeBanner` (US-403): Hinweisleiste mit Symbol, Text und optionaler Aktion, Radius 12. Hintergrund `AccentSubtle`
   fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
   mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
