@@ -138,6 +138,14 @@ public static class Strings
 
     public static string ReminderBannerClose => Get(nameof(ReminderBannerClose));
 
+    public static string MissedRemindersOne => Get(nameof(MissedRemindersOne));
+
+    public static string MissedRemindersMany => Get(nameof(MissedRemindersMany));
+
+    public static string MissedRemindersShow => Get(nameof(MissedRemindersShow));
+
+    public static string MissedRemindersTitle => Get(nameof(MissedRemindersTitle));
+
     public static string DateHintDue => Get(nameof(DateHintDue));
 
     public static string DateHintDueTime => Get(nameof(DateHintDueTime));

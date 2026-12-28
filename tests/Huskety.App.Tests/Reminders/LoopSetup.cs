@@ -53,6 +53,10 @@ internal sealed class LoopSetup : IDisposable
         return loop;
     }
 
+    /// <summary>Die verpassten Erinnerungen vor dem Start (US-502b) mit demselben Start und Speicher.</summary>
+    public MissedReminders NewMissed() =>
+        new(PlannerSetup.Create(Fixture), new ReminderNoticeLookup(Fixture.Tasks, Fixture.Lists), Store, new DesktopReminderStart(StartedAt), Clock);
+
     /// <summary>Legt eine Aufgabe mit Erinnerung zur Wanduhrzeit Start plus <paramref name="fromStart"/> an.</summary>
     public async Task<Guid> AddAsync(string title, TimeSpan fromStart)
     {
