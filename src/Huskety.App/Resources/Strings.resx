@@ -678,4 +678,16 @@
   <data name="LocalDataConfirmButton" xml:space="preserve">
     <value>Discard for good</value>
   </data>
+  <data name="AccountSignOutUnsentTitle" xml:space="preserve">
+    <value>Not everything is on the server yet</value>
+  </data>
+  <data name="AccountSignOutUnsentOne" xml:space="preserve">
+    <value>1 change has not been sent yet. Signing out deletes all data of the account from this device, so the change will be lost.</value>
+  </data>
+  <data name="AccountSignOutUnsentMany" xml:space="preserve">
+    <value>{0} changes have not been sent yet. Signing out deletes all data of the account from this device, so the changes will be lost.</value>
+  </data>
+  <data name="AccountSignOutConfirmButton" xml:space="preserve">
+    <value>Sign out anyway</value>
+  </data>
 </root>

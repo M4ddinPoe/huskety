@@ -5,16 +5,25 @@ namespace Huskety.App.Application.Account;
 
 internal sealed partial class AccountService
 {
+    /// <summary>
+    /// Das Konto wird lokal immer vergessen, auch wenn der Widerruf beim Server scheitert oder abgebrochen wird: Abmelden
+    /// geht auch offline.
+    /// </summary>
     public async Task SignOutAsync(CancellationToken cancellationToken)
     {
-        if (await CredentialsAsync(cancellationToken) is { } credentials)
+        try
         {
-            // Ohne Netz bleibt die Sitzung auf dem Server bestehen; sie laeuft nach 90 Tagen aus
-            // und laesst sich von einem anderen Geraet abmelden.
-            await api.LogoutAsync(credentials.Server, credentials.Token, cancellationToken);
+            if (await CredentialsAsync(cancellationToken) is { } credentials)
+            {
+                // Ohne Netz bleibt die Sitzung auf dem Server bestehen; sie laeuft nach 90 Tagen aus
+                // und laesst sich von einem anderen Geraet abmelden.
+                await api.LogoutAsync(credentials.Server, credentials.Token, cancellationToken);
+            }
         }
-
-        await ForgetAsync(cancellationToken);
+        finally
+        {
+            await ForgetAsync(CancellationToken.None);
+        }
     }
 
     public async Task<AccountActionResult> ChangePasswordAsync(

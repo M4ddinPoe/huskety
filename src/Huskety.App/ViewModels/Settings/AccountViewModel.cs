@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Security.Cryptography;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,6 +12,7 @@ namespace Huskety.App.ViewModels.Settings;
 public sealed partial class AccountViewModel : ObservableObject, IDisposable
 {
     private readonly IAccountService _account;
+    private readonly ISignOutService _signOut;
     private readonly CancellationTokenSource _cancellation = new();
 
     [ObservableProperty]
@@ -39,9 +41,10 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isBusy;
 
-    public AccountViewModel(IAccountService account)
+    public AccountViewModel(IAccountService account, ISignOutService signOut)
     {
         _account = account;
+        _signOut = signOut;
         Tokens = new AccessTokensViewModel(account);
         ServerAddress = account.ServerAddress ?? string.Empty;
         UserName = account.UserName ?? string.Empty;
@@ -76,7 +79,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Fuehrt eine Aktion aus und meldet Fehler des Speichers oder der Dateien als Nachricht statt als Absturz.
+    /// Fuehrt eine Aktion aus und meldet Fehler des Speichers, der Dateien oder der lokalen Datenbank als Nachricht statt als Absturz.
     /// Ein Abbruch ist kein Fehler und bleibt still.
     /// </summary>
     private async Task GuardAsync(Func<CancellationToken, Task> action)
@@ -89,7 +92,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
         {
             // Die App wird beendet oder die Anfrage wurde abgebrochen: nichts anzeigen.
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecretStoreException or CryptographicException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecretStoreException or CryptographicException or DbException)
         {
             Message = Strings.AccountErrorFailed;
         }
@@ -117,15 +120,6 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void CancelConfirmation() => NeedsConfirmation = false;
-
-    [RelayCommand]
-    private Task SignOutAsync() => GuardAsync(async token =>
-    {
-        await _account.SignOutAsync(token);
-        Devices.Clear();
-        Tokens.Clear();
-        Message = string.Empty;
-    });
 
     private async Task RunSignInAsync(bool confirmed)
     {

@@ -678,4 +678,16 @@
   <data name="LocalDataConfirmButton" xml:space="preserve">
     <value>Endgültig verwerfen</value>
   </data>
+  <data name="AccountSignOutUnsentTitle" xml:space="preserve">
+    <value>Noch nicht alles ist auf dem Server</value>
+  </data>
+  <data name="AccountSignOutUnsentOne" xml:space="preserve">
+    <value>1 Änderung wurde noch nicht übertragen. Beim Abmelden werden alle Daten des Kontos von diesem Gerät gelöscht, die Änderung geht dann verloren.</value>
+  </data>
+  <data name="AccountSignOutUnsentMany" xml:space="preserve">
+    <value>{0} Änderungen wurden noch nicht übertragen. Beim Abmelden werden alle Daten des Kontos von diesem Gerät gelöscht, die Änderungen gehen dann verloren.</value>
+  </data>
+  <data name="AccountSignOutConfirmButton" xml:space="preserve">
+    <value>Trotzdem abmelden</value>
+  </data>
 </root>

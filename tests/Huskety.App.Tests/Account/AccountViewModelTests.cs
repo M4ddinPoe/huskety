@@ -8,8 +8,9 @@ namespace Huskety.App.Tests.Account;
 public sealed class AccountViewModelTests
 {
     private readonly FakeAccountService _account = new();
+    private readonly FakeSignOutService _signOut = new();
 
-    private AccountViewModel Create() => new(_account) { Password = "geheimes-passwort" };
+    private AccountViewModel Create() => new(_account, _signOut) { Password = "geheimes-passwort" };
 
     [Theory]
     [InlineData(SignInResult.InvalidAddress)]

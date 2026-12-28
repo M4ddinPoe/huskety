@@ -113,10 +113,20 @@ internal sealed class FakeAccountApi : IAccountApi
             : new ApiResult<LoginResponse>(null, LoginFailure));
     }
 
+    /// <summary>Ohne Verbindung meldet die echte Anbindung <see cref="ApiFailure.Network"/>, ein Abbruch wirft.</summary>
+    public ApiFailure LogoutFailure { get; set; }
+
+    public bool LogoutCanceled { get; set; }
+
     public Task<ApiResult<bool>> LogoutAsync(Uri server, string token, CancellationToken cancellationToken)
     {
         Logouts++;
-        return Task.FromResult(new ApiResult<bool>(true, ApiFailure.None));
+        if (LogoutCanceled)
+        {
+            throw new OperationCanceledException();
+        }
+
+        return Task.FromResult(new ApiResult<bool>(LogoutFailure == ApiFailure.None, LogoutFailure));
     }
 
     public Task<ApiResult<bool>> ChangePasswordAsync(

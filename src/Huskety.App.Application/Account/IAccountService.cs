@@ -20,14 +20,20 @@ public interface IAccountService
 
     Task<SignInResult> SignInAsync(SignInRequest request, CancellationToken cancellationToken);
 
-    /// <summary>Meldet dieses Geraet ab. Lokale Daten bleiben; ohne Netz wird das Token trotzdem entfernt.</summary>
+    /// <summary>
+    /// Widerruft das Token beim Server und entfernt es vom Geraet; ohne Netz wird es nur lokal entfernt. Die lokalen Daten
+    /// loescht erst <see cref="ISignOutService.SignOutAsync"/>, das die Oberflaeche zum Abmelden verwendet.
+    /// </summary>
     Task SignOutAsync(CancellationToken cancellationToken);
 
     Task<AccountActionResult> ChangePasswordAsync(string currentPassword, string newPassword, CancellationToken cancellationToken);
 
     Task<DeviceList> ListDevicesAsync(CancellationToken cancellationToken);
 
-    /// <summary>Meldet ein Geraet ab. Das eigene Geraet abzumelden wirkt wie <see cref="SignOutAsync"/>.</summary>
+    /// <summary>
+    /// Meldet ein anderes Geraet ab. Das eigene Geraet abzumelden wirkt wie <see cref="SignOutAsync"/>; die Oberflaeche nutzt
+    /// dafuer <see cref="ISignOutService.SignOutAsync"/>, damit auch die lokalen Daten geloescht werden.
+    /// </summary>
     Task<AccountActionResult> EndDeviceAsync(DeviceDto device, CancellationToken cancellationToken);
 
     Task<AccessTokenList> ListAccessTokensAsync(CancellationToken cancellationToken);

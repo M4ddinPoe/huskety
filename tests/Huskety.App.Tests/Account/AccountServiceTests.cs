@@ -149,4 +149,32 @@ public sealed class AccountServiceTests
         Assert.Empty(_secrets.Values);
         Assert.Equal(AccountState.LocalOnly, service.State);
     }
+
+    [Fact]
+    public async Task SignOutAsync_OhneVerbindung_EntferntTokenNurLokal()
+    {
+        var service = Create();
+        await service.SignInAsync(Request(), _ct);
+        _api.LogoutFailure = ApiFailure.Network;
+
+        await service.SignOutAsync(_ct);
+
+        Assert.Equal(1, _api.Logouts);
+        Assert.Empty(_secrets.Values);
+        Assert.Null(_settings.ServerAddress);
+        Assert.Equal(AccountState.LocalOnly, service.State);
+    }
+
+    [Fact]
+    public async Task SignOutAsync_AbbruchBeimWiderruf_VergisstKontoTrotzdem()
+    {
+        var service = Create();
+        await service.SignInAsync(Request(), _ct);
+        _api.LogoutCanceled = true;
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => service.SignOutAsync(_ct));
+
+        Assert.Empty(_secrets.Values);
+        Assert.Equal(AccountState.LocalOnly, service.State);
+    }
 }
