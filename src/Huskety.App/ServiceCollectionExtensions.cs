@@ -2,8 +2,10 @@ using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
+using Huskety.App.Reminders;
 using Huskety.App.ViewModels;
 using Huskety.App.ViewModels.Lists;
+using Huskety.App.ViewModels.Reminders;
 using Huskety.App.ViewModels.Settings;
 using Huskety.App.ViewModels.Sync;
 using Huskety.App.ViewModels.Tasks;
@@ -34,7 +36,28 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AccountViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<SyncIndicatorViewModel>();
-        services.AddSingleton<MainViewModel>();
+        services.AddSingleton(provider => new MainViewModel(
+            provider.GetRequiredService<ListsViewModel>(),
+            provider.GetRequiredService<TasksViewModel>(),
+            provider.GetService<TodayViewModel>(),
+            provider.GetService<TrashViewModel>(),
+            provider.GetService<SettingsViewModel>(),
+            provider.GetService<SyncIndicatorViewModel>())
+        {
+            Reminders = provider.GetService<ReminderBannersViewModel>(),
+        });
+        return services;
+    }
+
+    /// <summary>
+    /// Desktop (US-502a): Erinnerungen ueber <paramref name="notices"/>, die Leisten im Fenster zeigt das Hauptfenster.
+    /// <paramref name="notices"/> legt der Kopf einmal an; der Container gibt die Instanzen beim Neuaufbau nicht frei.
+    /// </summary>
+    public static IServiceCollection AddDesktopReminderNotices(this IServiceCollection services, DesktopReminderNotices notices)
+    {
+        ArgumentNullException.ThrowIfNull(notices);
+        services.AddSingleton(notices.Banners);
+        services.AddSingleton(notices.Notifier);
         return services;
     }
 }

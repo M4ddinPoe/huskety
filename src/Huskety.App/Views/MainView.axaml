@@ -6,6 +6,7 @@
     xmlns:res="using:Huskety.App.Resources"
     xmlns:v="using:Huskety.App.Views"
     xmlns:vm="using:Huskety.App.ViewModels"
+    xmlns:vmr="using:Huskety.App.ViewModels.Reminders"
     xmlns:vms="using:Huskety.App.ViewModels.Sync"
     x:DataType="vm:MainViewModel">
     <UserControl.KeyBindings>
@@ -166,6 +167,37 @@
                         Content="{x:Static res:Strings.SettingsOpen}" />
                 </Grid>
             </Border>
+            <ItemsControl IsVisible="{Binding Reminders.HasAny, FallbackValue=False}" ItemsSource="{Binding Reminders.Visible}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vmr:ReminderBannerViewModel">
+                        <Border AutomationProperties.Name="{x:Static res:Strings.ReminderBannerLabel}" Classes="noticeBanner reminder">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                <lucide:LucideIcon Classes="glyph" Kind="Bell" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock
+                                        Classes="itemTitle"
+                                        Text="{Binding Title}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Classes="meta"
+                                        Text="{Binding ListName}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button
+                                    Grid.Column="2"
+                                    Classes="primary"
+                                    Command="{Binding OpenCommand}"
+                                    Content="{x:Static res:Strings.ReminderBannerOpen}" />
+                                <Button
+                                    Grid.Column="3"
+                                    Classes="secondary"
+                                    Command="{Binding CloseCommand}"
+                                    Content="{x:Static res:Strings.ReminderBannerClose}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
         <Grid
             Grid.Row="1"

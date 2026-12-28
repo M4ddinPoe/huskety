@@ -160,6 +160,8 @@ public sealed class App : Avalonia.Application
         AppServices.Provider?.GetService<ISyncScheduler>()?.Start();
         // Nur Android registriert Alarme des Systems (US-501b).
         AppServices.Provider?.GetService<IReminderAlarms>()?.Start();
+        // Nur der Desktop meldet bei geoeffneter App selbst (US-502a).
+        AppServices.Provider?.GetService<IDesktopReminders>()?.Start();
     }
 
     private void ApplyTheme(ThemeMode mode) => RequestedThemeVariant = mode switch

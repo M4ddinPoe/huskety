@@ -11,6 +11,8 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <!-- Linux-Systemmeldungen (US-502a); dieselbe Version, die Avalonia.FreeDesktop schon mitbringt. -->
+    <PackageReference Include="Tmds.DBus.Protocol" />
   </ItemGroup>
 
   <ItemGroup>

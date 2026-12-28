@@ -1,4 +1,5 @@
 using Huskety.App.Resources;
+using Huskety.App.ViewModels.Reminders;
 using Huskety.App.ViewModels.Settings;
 using Huskety.App.ViewModels.Sync;
 
@@ -15,6 +16,9 @@ public sealed partial class MainViewModel
 
     /// <summary>Das Abgleich-Symbol im Banner; null, wenn die App ohne Abgleich zusammengesetzt wurde.</summary>
     public SyncIndicatorViewModel? Sync { get; }
+
+    /// <summary>Die Leisten "Erinnerung" im Fenster (Desktop, US-502a); null ohne Meldungen im Fenster (Android).</summary>
+    public ReminderBannersViewModel? Reminders { get; init; }
 
     /// <summary>Wahr, wenn das Zahnrad etwas oeffnen kann.</summary>
     public bool HasSettings => Settings is not null;
