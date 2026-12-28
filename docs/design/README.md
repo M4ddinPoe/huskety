@@ -171,6 +171,10 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
   mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
   auf die Dateiablage des Tokens (Linux ohne Secret Service).
+- Lokale Aufgaben uebernehmen (US-409): Nach der ersten Anmeldung eines Kontos mit lokalen Eintraegen steht unter dem
+  `appBanner` eine `noticeBanner` mit Info-Symbol, Titel (`itemTitle`), Text mit der Zahl der Aufgaben (`meta`) und den
+  Knoepfen "Uebernehmen" (`primary`) und "Verwerfen" (`secondary`). "Verwerfen" fragt in derselben Leiste ueber ein
+  `confirmBanner` mit `danger`-Knopf und "Abbrechen" (`secondary`) nach. Bis zur Wahl gleicht die App nicht ab.
 - `noteVersionHint` (US-407): In den Details direkt unter der Notiz, nur wenn der Server andere Fassungen aufhebt
   (Sync-Feld `noteVersionCount`, auch offline). Hintergrund `AccentSubtle`, Radius 12, Padding wie `noticeBanner`.
   Links Lucide `history` in 18 (im Paket `Lucide.Avalonia` heisst es `RotateCcwClock`), dann der Text "Es gibt 1 andere

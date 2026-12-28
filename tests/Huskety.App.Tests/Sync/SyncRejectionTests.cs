@@ -20,7 +20,7 @@ public sealed class SyncRejectionTests : IDisposable
 
     public void Dispose() => _sync.Dispose();
 
-    private SyncService Create() => new(_credentials, _api, _sync.Store, new FakeDeviceId(_own), new FakeAccount(), _sync.Clock);
+    private SyncService Create() => new(_credentials, _api, _sync.Adopted(), new FakeDeviceId(_own), new FakeAccount(), _sync.Clock);
 
     private async Task<TodoTask> SetUpAsync()
     {

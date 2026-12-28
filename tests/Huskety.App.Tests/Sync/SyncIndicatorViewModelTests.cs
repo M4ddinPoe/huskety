@@ -192,6 +192,22 @@ internal sealed class FakeSyncService : ISyncService
         return Task.CompletedTask;
     }
 
+    public int Adopted { get; private set; }
+
+    public int DiscardedLocal { get; private set; }
+
+    public Task AdoptLocalAsync(CancellationToken cancellationToken)
+    {
+        Adopted++;
+        return Task.CompletedTask;
+    }
+
+    public Task DiscardLocalAsync(CancellationToken cancellationToken)
+    {
+        DiscardedLocal++;
+        return Task.CompletedTask;
+    }
+
     public Task SyncNowAsync(CancellationToken cancellationToken)
     {
         Runs++;

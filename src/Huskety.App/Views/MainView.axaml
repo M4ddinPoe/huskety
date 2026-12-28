@@ -61,6 +61,49 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <Border Classes="noticeBanner" IsVisible="{Binding Sync.HasLocalChoice, FallbackValue=False}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                    <StackPanel Grid.Column="1" Classes="stack">
+                        <TextBlock
+                            Classes="itemTitle"
+                            Text="{x:Static res:Strings.LocalDataTitle}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Classes="meta"
+                            Text="{Binding Sync.LocalChoiceText}"
+                            TextWrapping="Wrap" />
+                        <StackPanel Classes="inline" IsVisible="{Binding !Sync.IsConfirmingDiscardLocal, FallbackValue=False}">
+                            <Button
+                                Classes="primary"
+                                Command="{Binding Sync.AdoptLocalCommand}"
+                                Content="{x:Static res:Strings.LocalDataAdopt}" />
+                            <Button
+                                Classes="secondary"
+                                Command="{Binding Sync.DiscardLocalCommand}"
+                                Content="{x:Static res:Strings.LocalDataDiscard}" />
+                        </StackPanel>
+                        <Border Classes="confirmBanner" IsVisible="{Binding Sync.IsConfirmingDiscardLocal, FallbackValue=False}">
+                            <StackPanel Classes="stack">
+                                <TextBlock
+                                    Classes="itemTitle"
+                                    Text="{x:Static res:Strings.LocalDataConfirm}"
+                                    TextWrapping="Wrap" />
+                                <StackPanel Classes="inline">
+                                    <Button
+                                        Classes="danger"
+                                        Command="{Binding Sync.ConfirmDiscardLocalCommand}"
+                                        Content="{x:Static res:Strings.LocalDataConfirmButton}" />
+                                    <Button
+                                        Classes="secondary"
+                                        Command="{Binding Sync.CancelDiscardLocalCommand}"
+                                        Content="{x:Static res:Strings.Cancel}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
             <Border Classes="noticeBanner" IsVisible="{Binding Sync.HasUnsynced, FallbackValue=False}">
                 <StackPanel>
                     <TextBlock Classes="itemTitle" Text="{x:Static res:Strings.SyncUnsyncedTitle}" />

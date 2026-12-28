@@ -657,4 +657,25 @@
   <data name="NoteVersionEmpty" xml:space="preserve">
     <value>(empty)</value>
   </data>
+  <data name="LocalDataTitle" xml:space="preserve">
+    <value>What should happen to the tasks on this device?</value>
+  </data>
+  <data name="LocalDataOne" xml:space="preserve">
+    <value>There is 1 task on this device. If you keep it, your account will have its existing lists and the new ones. Lists with the same name are not merged; the inbox is.</value>
+  </data>
+  <data name="LocalDataMany" xml:space="preserve">
+    <value>There are {0} tasks on this device. If you keep them, your account will have its existing lists and the new ones. Lists with the same name are not merged; the inbox is.</value>
+  </data>
+  <data name="LocalDataAdopt" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="LocalDataDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="LocalDataConfirm" xml:space="preserve">
+    <value>Really discard the tasks, lists and folders on this device? They will be removed from this device and cannot be restored. Afterwards the app shows the tasks of your account.</value>
+  </data>
+  <data name="LocalDataConfirmButton" xml:space="preserve">
+    <value>Discard for good</value>
+  </data>
 </root>
