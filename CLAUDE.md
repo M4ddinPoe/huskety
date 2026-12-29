@@ -14,7 +14,8 @@ Huskety is a self-hosted, open-source todo app inspired by Wunderlist (AGPL-3.0)
 
 Workflow: Claude Code opens one pull request per story. Mistral Vibe reviews it, and review comments are addressed in the same PR.
 CI (`.github/workflows/ci.yml`) builds and tests every PR; Vibe merges only when CI is green.
-The Windows and macOS desktop builds run weekly, on demand and on `v*` tags (`.github/workflows/desktop.yml`), not on every PR.
+The Windows and macOS desktop builds run weekly and on demand (`.github/workflows/desktop.yml`), not on every PR.
+A `v*` tag on `main` builds and publishes a release (`.github/workflows/release.yml`); only the maintainer creates tags.
 
 **Vor jedem Abschluss einer Aenderung: `./build.sh` muss gruen sein.** Das gilt fuer App und Server gleichermassen.
 
@@ -35,6 +36,7 @@ im Zweifel der Story vor. Widerspricht eine Story den Festlegungen: nachfragen, 
 | `./build.sh run`      | Desktop-App starten                                                |
 | `./build.sh server`   | Server mit PostgreSQL per `docker compose up` lokal starten        |
 | `./build.sh android`  | Android-App bauen (APK)                                            |
+| `./build.sh package <ziel> [version]` | Paket zum Verteilen nach `artifacts/release`       |
 
 ## Projektstruktur
 

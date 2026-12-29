@@ -5,6 +5,8 @@
 
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG TARGETARCH
+# Beim Release aus dem Tag gesetzt, sonst gilt die Version aus Directory.Build.props.
+ARG VERSION=
 WORKDIR /src
 
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
@@ -19,7 +21,8 @@ RUN case "$TARGETARCH" in \
         *) RID=linux-x64 ;; \
     esac \
     && dotnet publish src/Huskety.Server.Api/Huskety.Server.Api.csproj \
-        --configuration Release --runtime "$RID" --no-self-contained --output /app
+        --configuration Release --runtime "$RID" --no-self-contained --output /app \
+        ${VERSION:+-p:Version=$VERSION}
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app

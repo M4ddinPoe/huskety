@@ -6,8 +6,8 @@
 #            weil Testcontainers Linux-Container braucht (macOS-Runner haben kein Docker, Windows nur
 #            Windows-Container).
 # - Android: APK bauen.
-# Windows und macOS baut desktop.yml nur woechentlich, von Hand und bei Release-Tags: Die Runner sind
-# teuer (macOS kostet je Minute rund das Zehnfache von Linux).
+# Windows und macOS baut desktop.yml nur woechentlich und von Hand: Die Runner sind teuer (macOS kostet
+# je Minute rund das Zehnfache von Linux). Pakete fuer Releases baut release.yml.
 # Solange es die Projekte noch nicht gibt (vor US-301), wird uebersprungen statt rot zu werden.
 name: CI
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Huskety – Build-Skript fuer App und Server.
-# Aufruf: ./build.sh [all|style|test|arch|format|run|server|android|help]
+# Aufruf: ./build.sh [all|style|test|arch|format|run|server|android|package|help]
 set -euo pipefail
  
 cd "$(dirname "$0")"
@@ -114,6 +114,71 @@ build_android() {
     find "$ANDROID_PROJECT/bin/Release" -name '*-Signed.apk' -print
 }
  
+# Signiert mit dem Release-Schluessel, wenn ANDROID_KEYSTORE gesetzt ist, sonst mit dem Debug-Schluessel.
+# Das Passwort liest MSBuild selbst aus der Umgebung, damit es weder in der Prozessliste noch im Log steht.
+package_android() {
+    local version="$1" output="$2"
+    local options=(--configuration Release "-p:Version=$version" "-p:ApplicationVersion=${VERSION_CODE:-1}")
+    has_android_workload || fail "Android-Workload fehlt: dotnet workload install android"
+    if [[ -n "${ANDROID_KEYSTORE:-}" ]]; then
+        [[ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ]] || fail "ANDROID_KEYSTORE_PASSWORD fehlt."
+        options+=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$ANDROID_KEYSTORE"
+            "-p:AndroidSigningKeyAlias=${ANDROID_KEY_ALIAS:-huskety}"
+            -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
+            -p:AndroidSigningKeyPass=env:ANDROID_KEYSTORE_PASSWORD)
+    else
+        warn "ANDROID_KEYSTORE fehlt, das APK ist nur mit dem Debug-Schluessel signiert und nicht zum Verteilen."
+    fi
+    dotnet publish "$ANDROID_PROJECT" "${options[@]}"
+    cp "$ANDROID_PROJECT"/bin/Release/net*-android/publish/*-Signed.apk "$output/Huskety-$version-android.apk"
+}
+
+# Das App-Bundle legt der Build an (siehe Desktop-csproj). Ohne Signatur ueber das ganze Bundle meldet
+# macOS die App nach dem Herunterladen als beschaedigt; "-" signiert ohne Apple-Zertifikat.
+package_macos() {
+    local rid="$1" version="$2" stage="$3"
+    [[ "$(uname -s)" == "Darwin" ]] || fail "macOS-Pakete lassen sich nur auf macOS bauen."
+    dotnet build "$DESKTOP_PROJECT" --configuration Release --runtime "$rid" --self-contained "-p:Version=$version"
+    ditto "$DESKTOP_PROJECT/bin/Release/macOS/Huskety.app" "$stage/Huskety.app"
+    codesign --force --deep --sign - "$stage/Huskety.app"
+    codesign --verify --deep --strict "$stage/Huskety.app"
+}
+
+package_desktop() {
+    local rid="$1" version="$2" output="$3"
+    local name="Huskety-$version-${rid/osx/macos}"
+    local stage="artifacts/stage/$name"
+    rm -rf "$stage"
+    mkdir -p "$stage"
+    if [[ "$rid" == osx-* ]]; then
+        package_macos "$rid" "$version" "$stage"
+    else
+        dotnet publish "$DESKTOP_PROJECT" --configuration Release --runtime "$rid" --self-contained \
+            "-p:Version=$version" --output "$stage"
+    fi
+    cp LICENSE THIRD_PARTY_NOTICES.md "$stage/"
+    case "$rid" in
+        osx-*)   ditto -c -k --keepParent "$stage" "$output/$name.zip" ;;
+        win-*)   (cd artifacts/stage && zip -qr - "$name") >"$output/$name.zip" ;;
+        linux-*) tar -czf "$output/$name.tar.gz" -C artifacts/stage "$name" ;;
+    esac
+}
+
+# Baut ein Paket zum Verteilen nach artifacts/release. Ohne Version gilt die aus Directory.Build.props.
+package() {
+    local target="${1:-}" version="${2:-}"
+    local output="artifacts/release"
+    [[ -n "$version" ]] || version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)
+    mkdir -p "$output"
+    step "Paket $target, Version $version"
+    case "$target" in
+        android) package_android "$version" "$output" ;;
+        win-x64|linux-x64|linux-arm64|osx-x64|osx-arm64) package_desktop "$target" "$version" "$output" ;;
+        *) fail "Unbekanntes Ziel '$target'. Erlaubt: android, win-x64, linux-x64, linux-arm64, osx-x64, osx-arm64" ;;
+    esac
+    ls -lh "$output"
+}
+
 usage() {
     sed -n '2,3p' "$0" | sed 's/^# \{0,1\}//'
     cat <<'EOF'
@@ -126,6 +191,7 @@ usage() {
   run       Desktop-App starten
   server    Server mit PostgreSQL per docker compose starten
   android   Android-App bauen (APK)
+  package   Paket zum Verteilen: package <ziel> [version], z. B. package linux-x64 1.2.3
 EOF
 }
  
@@ -143,6 +209,7 @@ main() {
         run)     run_app ;;
         server)  run_server ;;
         android) build_android ;;
+        package) package "${2:-}" "${3:-}" ;;
         *) usage; fail "Unbekannter Befehl: $1" ;;
     esac
     step "Fertig"
