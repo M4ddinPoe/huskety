@@ -735,6 +735,9 @@
   <data name="NtfyDoubleHint" xml:space="preserve">
     <value>Ein Handy mit ntfy und Huskety meldet sich bei jeder Erinnerung doppelt: einmal von Huskety und einmal über ntfy.</value>
   </data>
+  <data name="BackgroundSyncHint" xml:space="preserve">
+    <value>Android entscheidet selbst, wann Huskety im Hintergrund abgleicht, meist etwa alle 15 Minuten, manchmal seltener. Erinnerungen, die du kurzfristig an einem anderen Gerät anlegst, kommen über ntfy zuverlässiger an.</value>
+  </data>
   <data name="NtfyServer" xml:space="preserve">
     <value>ntfy-Server</value>
   </data>
