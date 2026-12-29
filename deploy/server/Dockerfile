@@ -28,5 +28,8 @@ COPY --from=build /app ./
 # Nur HTTP, HTTPS uebernimmt der Reverse Proxy.
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
+# Schluessel fuer ASP.NET Data Protection (verschluesselte ntfy-Tokens). Als Volume einbinden und mitsichern.
+RUN mkdir -p /data/keys && chown "$APP_UID" /data/keys
+VOLUME /data/keys
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Huskety.Server.Api.dll"]

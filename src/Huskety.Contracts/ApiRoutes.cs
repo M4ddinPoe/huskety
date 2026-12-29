@@ -29,6 +29,10 @@ public static class ApiRoutes
 
     public const string Account = Base + "/account";
 
+    public const string AccountNtfy = Account + "/ntfy";
+
+    public const string AccountNtfyTest = AccountNtfy + "/test";
+
     public const string Folders = Base + "/folders";
 
     public const string FolderById = Folders + "/{id:guid}";

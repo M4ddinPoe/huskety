@@ -8,9 +8,11 @@ namespace Huskety.Server.Application.Configuration;
 /// <param name="DefaultTimeZone">HUSKETY_DEFAULT_TIMEZONE, IANA-Name, Standard UTC.</param>
 /// <param name="TrustedProxies">HUSKETY_TRUSTED_PROXIES, nur von diesen Adressen gelten Forwarded Headers.</param>
 /// <param name="OutboundAllow">HUSKETY_OUTBOUND_ALLOW, interne Ziele, die ausgehende Aufrufe trotzdem erreichen duerfen.</param>
+/// <param name="NtfyDefaultUrl">HUSKETY_NTFY_DEFAULT_URL, ntfy-Server fuer Konten ohne eigene Adresse.</param>
 public sealed record HusketySettings(
     string ConnectionString,
     Uri? PublicUrl,
     string DefaultTimeZone,
     IReadOnlyList<IPNetwork> TrustedProxies,
-    IReadOnlyList<IPNetwork> OutboundAllow);
+    IReadOnlyList<IPNetwork> OutboundAllow,
+    Uri? NtfyDefaultUrl = null);

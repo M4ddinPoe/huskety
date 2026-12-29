@@ -1,11 +1,12 @@
-using System.Net;
+using Huskety.Domain.Accounts;
 using Huskety.Server.Application.Configuration;
 using Huskety.Server.Application.Startup;
 
 namespace Huskety.Server.Api.Composition;
 
 /// <summary>
-/// Liest HUSKETY_DB, HUSKETY_PUBLIC_URL, HUSKETY_DEFAULT_TIMEZONE, HUSKETY_TRUSTED_PROXIES und HUSKETY_OUTBOUND_ALLOW.
+/// Liest HUSKETY_DB, HUSKETY_PUBLIC_URL, HUSKETY_DEFAULT_TIMEZONE, HUSKETY_TRUSTED_PROXIES, HUSKETY_OUTBOUND_ALLOW
+/// und HUSKETY_NTFY_DEFAULT_URL.
 /// </summary>
 internal static class HusketySettingsReader
 {
@@ -14,6 +15,7 @@ internal static class HusketySettingsReader
     public const string DefaultTimeZoneKey = "HUSKETY_DEFAULT_TIMEZONE";
     public const string TrustedProxiesKey = "HUSKETY_TRUSTED_PROXIES";
     public const string OutboundAllowKey = "HUSKETY_OUTBOUND_ALLOW";
+    public const string NtfyDefaultUrlKey = "HUSKETY_NTFY_DEFAULT_URL";
 
     public static HusketySettings Read(IConfiguration configuration)
     {
@@ -29,19 +31,33 @@ internal static class HusketySettingsReader
             ReadPublicUrl(configuration[PublicUrlKey]),
             ReadTimeZone(configuration[DefaultTimeZoneKey]),
             NetworkListParser.Parse(configuration[TrustedProxiesKey], TrustedProxiesKey),
-            NetworkListParser.Parse(configuration[OutboundAllowKey], OutboundAllowKey));
+            NetworkListParser.Parse(configuration[OutboundAllowKey], OutboundAllowKey),
+            ReadNtfyDefaultUrl(configuration[NtfyDefaultUrlKey]));
     }
 
-    private static Uri? ReadPublicUrl(string? value)
+    private static Uri? ReadPublicUrl(string? value) => ReadUrl(value, PublicUrlKey);
+
+    private static Uri? ReadNtfyDefaultUrl(string? value)
+    {
+        var url = ReadUrl(value, NtfyDefaultUrlKey);
+        if (url is not null && !NtfySettings.IsValidServerUrl(url.OriginalString))
+        {
+            throw new StartupException($"{NtfyDefaultUrlKey} darf keine Anmeldedaten, Abfrage oder Fragment enthalten.");
+        }
+
+        return url;
+    }
+
+    private static Uri? ReadUrl(string? value, string key)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
             return null;
         }
 
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var url) || url.Scheme is not ("http" or "https"))
+        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var url) || url.Scheme is not ("http" or "https"))
         {
-            throw new StartupException($"{PublicUrlKey} ist keine gueltige http(s)-Adresse.");
+            throw new StartupException($"{key} ist keine gueltige http(s)-Adresse.");
         }
 
         return url;

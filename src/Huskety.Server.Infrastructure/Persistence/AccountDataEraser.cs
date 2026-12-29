@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Huskety.Server.Infrastructure.Persistence;
 
 /// <summary>
-/// Loescht das Konto. Alle Daten des Kontos haengen per Fremdschluessel mit Cascade daran (heute die Sitzungen).
+/// Loescht das Konto. Alle Daten des Kontos haengen per Fremdschluessel mit Cascade daran (u. a. Sitzungen, ntfy-Anbindung).
 /// Neue Tabellen mit Nutzerdaten muessen dasselbe tun oder hier ergaenzt werden.
 /// </summary>
 internal sealed class AccountDataEraser(HusketyDbContext db) : IAccountDataEraser

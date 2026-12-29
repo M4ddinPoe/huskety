@@ -12,6 +12,8 @@ public sealed class HusketyDbContext(DbContextOptions<HusketyDbContext> options)
 
     public DbSet<AccessToken> AccessTokens => Set<AccessToken>();
 
+    public DbSet<NtfySettings> NtfySettings => Set<NtfySettings>();
+
     public DbSet<StoredFolder> Folders => Set<StoredFolder>();
 
     public DbSet<StoredList> Lists => Set<StoredList>();

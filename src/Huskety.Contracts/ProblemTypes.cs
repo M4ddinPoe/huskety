@@ -23,4 +23,10 @@ public static class ProblemTypes
 
     /// <summary>Ein ausgehender Aufruf (KI, ntfy) zielte auf eine gesperrte, interne Adresse.</summary>
     public const string OutboundBlocked = "https://huskety.app/problems/outbound-blocked";
+
+    /// <summary>Der ntfy-Server war nicht erreichbar oder hat die Nachricht nicht angenommen.</summary>
+    public const string NtfyUnreachable = "https://huskety.app/problems/ntfy-unreachable";
+
+    /// <summary>Der ntfy-Server hat das Token oder den Zugriff auf das Thema abgelehnt.</summary>
+    public const string NtfyUnauthorized = "https://huskety.app/problems/ntfy-unauthorized";
 }
