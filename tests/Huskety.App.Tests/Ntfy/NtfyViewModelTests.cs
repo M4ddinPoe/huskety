@@ -130,6 +130,35 @@ public sealed class NtfyViewModelTests
     }
 
     [Fact]
+    public async Task LoadAsync_EndetNachSpeichern_UeberschreibtGespeichertenStandNicht()
+    {
+        _api.Stored = new NtfySettingsResponse(null, "https://ntfy.example.org", "alt", false, false, null);
+        _api.GetGate = new TaskCompletionSource();
+        var viewModel = Create();
+        var loading = viewModel.LoadAsync(Token);
+        viewModel.Topic = "neu";
+
+        await viewModel.SaveCommand.ExecuteAsync(null);
+        _api.GetGate.SetResult();
+        await loading;
+
+        Assert.Equal("neu", viewModel.Topic);
+        Assert.Equal(Strings.NtfySaved, viewModel.Message);
+    }
+
+    [Fact]
+    public async Task SaveCommand_TokenSpeicherDefekt_ZeigtFehlerStattAbsturz()
+    {
+        var viewModel = new NtfyViewModel(new BrokenNtfyService()) { Topic = "huskety" };
+
+        await viewModel.SaveCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.ShowError);
+        Assert.Equal(Strings.AccountActionFailed, viewModel.Message);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact]
     public void MessageFor_JederFehler_HatEigeneMeldung()
     {
         var failures = Enum.GetValues<NtfyStatus>().Where(status => status != NtfyStatus.Success).ToList();

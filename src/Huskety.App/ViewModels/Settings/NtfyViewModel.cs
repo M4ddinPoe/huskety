@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Ntfy;
 using Huskety.App.Resources;
 
@@ -12,6 +13,9 @@ namespace Huskety.App.ViewModels.Settings;
 public sealed partial class NtfyViewModel(INtfyService ntfy) : ObservableObject, IDisposable
 {
     private readonly CancellationTokenSource _cancellation = new();
+
+    /// <summary>Zaehlt die Aktionen des Nutzers; ein Laden, das erst danach endet, ueberschreibt ihr Ergebnis nicht.</summary>
+    private int _generation;
 
     [ObservableProperty]
     private string _serverUrl = string.Empty;
@@ -64,7 +68,13 @@ public sealed partial class NtfyViewModel(INtfyService ntfy) : ObservableObject,
     /// <summary>Liest die gespeicherte Anbindung. Ohne Anbindung bleibt das Formular leer, ohne Meldung.</summary>
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
+        var generation = _generation;
         var result = await ntfy.LoadAsync(cancellationToken);
+        if (generation != _generation)
+        {
+            return;
+        }
+
         Apply(result.Settings);
         if (result.Status is not (NtfyStatus.Success or NtfyStatus.NotConfigured))
         {
@@ -75,6 +85,7 @@ public sealed partial class NtfyViewModel(INtfyService ntfy) : ObservableObject,
     /// <summary>Vergisst alles (Abmelden).</summary>
     public void Clear()
     {
+        _generation++;
         Apply(null);
         Message = string.Empty;
     }
@@ -164,6 +175,7 @@ public sealed partial class NtfyViewModel(INtfyService ntfy) : ObservableObject,
         }
 
         IsBusy = true;
+        _generation++;
         try
         {
             await action(_cancellation.Token);
@@ -171,6 +183,11 @@ public sealed partial class NtfyViewModel(INtfyService ntfy) : ObservableObject,
         catch (OperationCanceledException)
         {
             // Die App wird beendet: nichts anzeigen.
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecretStoreException)
+        {
+            // Der Token-Speicher des Geraets ist nicht lesbar oder schreibbar (etwa beim Ablauf der Anmeldung).
+            Show(Strings.AccountActionFailed, isError: true);
         }
         finally
         {

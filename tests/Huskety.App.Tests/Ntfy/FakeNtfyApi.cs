@@ -23,11 +23,20 @@ internal sealed class FakeNtfyApi : INtfyApi
 
     public List<string> Calls { get; } = [];
 
-    public Task<ApiResult<NtfySettingsResponse>> GetNtfyAsync(Uri server, string token, CancellationToken cancellationToken)
+    /// <summary>Haelt das Laden mit dem Stand vom Aufruf an, bis der Test es freigibt; null laedt sofort.</summary>
+    public TaskCompletionSource? GetGate { get; set; }
+
+    public async Task<ApiResult<NtfySettingsResponse>> GetNtfyAsync(Uri server, string token, CancellationToken cancellationToken)
     {
         Calls.Add("get");
-        var failure = GetFailure != ApiFailure.None ? GetFailure : Stored is null ? ApiFailure.NotFound : ApiFailure.None;
-        return Task.FromResult(new ApiResult<NtfySettingsResponse>(failure == ApiFailure.None ? Stored : null, failure));
+        var stored = Stored;
+        if (GetGate is { } gate)
+        {
+            await gate.Task;
+        }
+
+        var failure = GetFailure != ApiFailure.None ? GetFailure : stored is null ? ApiFailure.NotFound : ApiFailure.None;
+        return new ApiResult<NtfySettingsResponse>(failure == ApiFailure.None ? stored : null, failure);
     }
 
     public Task<ApiResult<NtfySettingsResponse>> PutNtfyAsync(
