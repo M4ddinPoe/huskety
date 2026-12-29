@@ -22,6 +22,7 @@ internal static class ServerCompositionExtensions
         services.AddHusketySecurity();
         services.AddHostedService<SyncMaintenanceService>();
         services.AddHostedService<ChangeListenerService>();
+        services.AddHostedService<ReminderDeliveryService>();
         // Unbekannte Felder im Rumpf sind Fehler (wie beim PATCH), damit Tippfehler nicht still ignoriert werden.
         services.ConfigureHttpJsonOptions(options => options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
         services.AddOpenApi(HusketyOpenApiTransformer.Version, options =>

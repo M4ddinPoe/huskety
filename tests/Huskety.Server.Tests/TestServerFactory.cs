@@ -1,3 +1,4 @@
+using Huskety.Server.Api.Composition;
 using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
 using Microsoft.AspNetCore.DataProtection;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Huskety.Server.Tests;
@@ -33,6 +35,10 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
             builder.ConfigureServices(services => services.Replace(ServiceDescriptor.Singleton(clock)));
         }
 
+        // Erinnerungen stoesst der Test selbst an, sonst liefe ein Durchgang zu unbestimmter Zeit dazwischen.
+        builder.ConfigureServices(services => services.Remove(services.Single(
+            descriptor => descriptor.ServiceType == typeof(IHostedService)
+                && descriptor.ImplementationType == typeof(ReminderDeliveryService))));
         // /data/keys gibt es nur im Container, jeder Test-Server bekommt ein eigenes Schluesselverzeichnis.
         builder.ConfigureServices(services => services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(KeysDirectory)));
         builder.ConfigureAppConfiguration((_, configuration) =>

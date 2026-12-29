@@ -7,7 +7,7 @@ using Huskety.Server.Application.Todos;
 namespace Huskety.Server.Application.Ntfy;
 
 internal sealed class NtfySettingsUseCase(
-    INtfySettingsStore store, ISecretProtector protector, INtfyClient client, HusketySettings settings, TimeProvider time)
+    INtfySettingsStore store, ISecretProtector protector, NtfyDispatch dispatch, HusketySettings settings, TimeProvider time)
     : INtfySettingsUseCase
 {
     public async Task<TodoResult<NtfySettingsResponse>> GetAsync(Guid userId, CancellationToken cancellationToken) =>
@@ -49,13 +49,14 @@ internal sealed class NtfySettingsUseCase(
             return NtfyTestOutcome.NotFound;
         }
 
-        if (EffectiveUrl(found) is not { } url)
+        if (dispatch.EffectiveUrl(found.ServerUrl) is not { } url)
         {
             return NtfyTestOutcome.NoServerUrl;
         }
 
-        var result = await SendAsync(found, new NtfyMessage(url, found.Topic, null, text.Title, text.Body), cancellationToken);
-        await store.RecordErrorAsync(userId, ErrorOf(result), cancellationToken);
+        var message = new NtfyMessage(url, found.Topic, null, text.Title, text.Body);
+        var result = await dispatch.SendAsync(found.ProtectedToken, message, cancellationToken);
+        await store.RecordErrorAsync(userId, NtfyDispatch.ErrorOf(result), cancellationToken);
         return result switch
         {
             NtfySendResult.Sent => NtfyTestOutcome.Sent,
@@ -65,33 +66,9 @@ internal sealed class NtfySettingsUseCase(
         };
     }
 
-    // Laesst sich ein gespeichertes Token nicht mehr entschluesseln (Schluessel verloren), wird nichts ohne Token gesendet.
-    private Task<NtfySendResult> SendAsync(NtfySettings found, NtfyMessage message, CancellationToken cancellationToken)
-    {
-        if (found.ProtectedToken is not { } protectedToken)
-        {
-            return client.SendAsync(message, cancellationToken);
-        }
-
-        return protector.Unprotect(protectedToken) is { } token
-            ? client.SendAsync(message with { Token = token }, cancellationToken)
-            : Task.FromResult(NtfySendResult.Unauthorized);
-    }
-
-    private static string? ErrorOf(NtfySendResult result) => result switch
-    {
-        NtfySendResult.Sent => null,
-        NtfySendResult.Unauthorized => ProblemTypes.NtfyUnauthorized,
-        NtfySendResult.Blocked => ProblemTypes.OutboundBlocked,
-        _ => ProblemTypes.NtfyUnreachable,
-    };
-
-    private Uri? EffectiveUrl(NtfySettings found) =>
-        found.ServerUrl is { } own ? new Uri(own, UriKind.Absolute) : settings.NtfyDefaultUrl;
-
     private NtfySettingsResponse ToResponse(NtfySettings found) => new(
         found.ServerUrl,
-        EffectiveUrl(found)?.OriginalString,
+        dispatch.EffectiveUrl(found.ServerUrl)?.OriginalString,
         found.Topic,
         found.ProtectedToken is not null,
         found.HideTitle,
