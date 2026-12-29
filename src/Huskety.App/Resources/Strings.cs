@@ -486,6 +486,60 @@ public static class Strings
 
     public static string AccountSignOutConfirmButton => Get(nameof(AccountSignOutConfirmButton));
 
+    public static string NtfyTitle => Get(nameof(NtfyTitle));
+
+    public static string NtfyIntro => Get(nameof(NtfyIntro));
+
+    public static string NtfyDoubleHint => Get(nameof(NtfyDoubleHint));
+
+    public static string NtfyServer => Get(nameof(NtfyServer));
+
+    public static string NtfyServerPlaceholder => Get(nameof(NtfyServerPlaceholder));
+
+    public static string NtfyServerDefault => Get(nameof(NtfyServerDefault));
+
+    public static string NtfyTopic => Get(nameof(NtfyTopic));
+
+    public static string NtfyToken => Get(nameof(NtfyToken));
+
+    public static string NtfyTokenStored => Get(nameof(NtfyTokenStored));
+
+    public static string NtfyTokenOptional => Get(nameof(NtfyTokenOptional));
+
+    public static string NtfyRemoveToken => Get(nameof(NtfyRemoveToken));
+
+    public static string NtfyHideTitle => Get(nameof(NtfyHideTitle));
+
+    public static string NtfyTest => Get(nameof(NtfyTest));
+
+    public static string NtfyDelete => Get(nameof(NtfyDelete));
+
+    public static string NtfyLastError => Get(nameof(NtfyLastError));
+
+    public static string NtfySaved => Get(nameof(NtfySaved));
+
+    public static string NtfyTestSent => Get(nameof(NtfyTestSent));
+
+    public static string NtfyTokenRemoved => Get(nameof(NtfyTokenRemoved));
+
+    public static string NtfyDeleted => Get(nameof(NtfyDeleted));
+
+    public static string NtfyErrorNotConfigured => Get(nameof(NtfyErrorNotConfigured));
+
+    public static string NtfyErrorServerUrl => Get(nameof(NtfyErrorServerUrl));
+
+    public static string NtfyErrorServerUrlRequired => Get(nameof(NtfyErrorServerUrlRequired));
+
+    public static string NtfyErrorTopic => Get(nameof(NtfyErrorTopic));
+
+    public static string NtfyErrorToken => Get(nameof(NtfyErrorToken));
+
+    public static string NtfyErrorBlocked => Get(nameof(NtfyErrorBlocked));
+
+    public static string NtfyErrorUnauthorized => Get(nameof(NtfyErrorUnauthorized));
+
+    public static string NtfyErrorUnreachable => Get(nameof(NtfyErrorUnreachable));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

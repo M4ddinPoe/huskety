@@ -175,6 +175,14 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
   mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
   auf die Dateiablage des Tokens (Linux ohne Secret Service).
+- Bereich "Benachrichtigungen" (US-503c): Im Konto-Bereich unter den Zugriffstokens, nur angemeldet, gebaut aus
+  vorhandenen Bausteinen. `sectionTitle`, kurze Erklaerung (`meta`), eine `noticeBanner` mit Info-Symbol und dem Hinweis,
+  dass sich ein Handy mit ntfy und Huskety doppelt meldet, bei einem letzten Fehler des Versands eine `noticeBanner error`.
+  Darunter Felder (`fieldLabel` und `TextBox`) fuer Server (Platzhalter: Standardadresse des Servers), Topic und Token
+  (verdeckt, Platzhalter "Token gespeichert" bzw. "Optional"), "Token entfernen" (`secondary`, nur mit Token), die
+  Checkbox "Titel ausblenden", dann "Speichern" (`primary`) und "Testnachricht senden" (`secondary`) nebeneinander und
+  "ntfy ausschalten" (`secondary`, nur eingerichtet). Ergebnisse als `noticeBanner` (Erfolg mit `check`) bzw.
+  `noticeBanner error`.
 - Ungenaue Erinnerungen (US-501b): Nur Android ohne Berechtigung fuer genaue Alarme. In den App-Einstellungen unter
   "Darstellung" eine `noticeBanner` mit Info-Symbol, Titel "Erinnerungen koennen sich verspaeten" (`itemTitle`) und
   Erklaerung mit dem Weg in die Android-Einstellungen (`meta`).

@@ -726,4 +726,85 @@
   <data name="AccountSignOutConfirmButton" xml:space="preserve">
     <value>Sign out anyway</value>
   </data>
+  <data name="NtfyTitle" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="NtfyIntro" xml:space="preserve">
+    <value>The Huskety server can also send reminders via ntfy, even when the app is closed. Subscribe to the topic in the ntfy app.</value>
+  </data>
+  <data name="NtfyDoubleHint" xml:space="preserve">
+    <value>A phone with both ntfy and Huskety reports each reminder twice: once from Huskety and once via ntfy.</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>ntfy server</value>
+  </data>
+  <data name="NtfyServerPlaceholder" xml:space="preserve">
+    <value>Empty: default address of the Huskety server</value>
+  </data>
+  <data name="NtfyServerDefault" xml:space="preserve">
+    <value>Default: {0}</value>
+  </data>
+  <data name="NtfyTopic" xml:space="preserve">
+    <value>Topic</value>
+  </data>
+  <data name="NtfyToken" xml:space="preserve">
+    <value>Access token</value>
+  </data>
+  <data name="NtfyTokenStored" xml:space="preserve">
+    <value>A token is stored. Leave empty to keep it.</value>
+  </data>
+  <data name="NtfyTokenOptional" xml:space="preserve">
+    <value>Optional, only for protected topics</value>
+  </data>
+  <data name="NtfyRemoveToken" xml:space="preserve">
+    <value>Remove token</value>
+  </data>
+  <data name="NtfyHideTitle" xml:space="preserve">
+    <value>Hide title (send reminders without the task title)</value>
+  </data>
+  <data name="NtfyTest" xml:space="preserve">
+    <value>Send test message</value>
+  </data>
+  <data name="NtfyDelete" xml:space="preserve">
+    <value>Turn off ntfy</value>
+  </data>
+  <data name="NtfyLastError" xml:space="preserve">
+    <value>The last delivery failed: {0}</value>
+  </data>
+  <data name="NtfySaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>Test message sent. It should appear shortly on every device subscribed to the topic.</value>
+  </data>
+  <data name="NtfyTokenRemoved" xml:space="preserve">
+    <value>The token has been removed.</value>
+  </data>
+  <data name="NtfyDeleted" xml:space="preserve">
+    <value>ntfy is turned off. The server no longer sends reminders via ntfy.</value>
+  </data>
+  <data name="NtfyErrorNotConfigured" xml:space="preserve">
+    <value>No ntfy settings are stored yet. Please save first.</value>
+  </data>
+  <data name="NtfyErrorServerUrl" xml:space="preserve">
+    <value>The ntfy address is invalid. Use an http or https address without user name, query or fragment, e.g. https://ntfy.sh.</value>
+  </data>
+  <data name="NtfyErrorServerUrlRequired" xml:space="preserve">
+    <value>This Huskety server has no default ntfy address. Please enter the address of your ntfy server.</value>
+  </data>
+  <data name="NtfyErrorTopic" xml:space="preserve">
+    <value>The topic needs 1 to 64 characters: letters, digits, - and _.</value>
+  </data>
+  <data name="NtfyErrorToken" xml:space="preserve">
+    <value>The token may have at most 200 characters, without spaces and only plain ASCII characters.</value>
+  </data>
+  <data name="NtfyErrorBlocked" xml:space="preserve">
+    <value>The Huskety server must not connect to this ntfy address because it is in an internal network. The administrator can allow it.</value>
+  </data>
+  <data name="NtfyErrorUnauthorized" xml:space="preserve">
+    <value>The ntfy server rejected the access token or access to the topic. Please check token and topic.</value>
+  </data>
+  <data name="NtfyErrorUnreachable" xml:space="preserve">
+    <value>The ntfy server could not be reached or did not accept the message. Please check the address.</value>
+  </data>
 </root>

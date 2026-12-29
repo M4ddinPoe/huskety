@@ -2,6 +2,7 @@ using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
 using Huskety.App.Application.Lists;
 using Huskety.App.Application.Notes;
+using Huskety.App.Application.Ntfy;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Sync;
 using Huskety.App.Application.Tasks;
@@ -35,6 +36,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<LiveUpdates>();
         services.AddSingleton<ISyncScheduler, SyncScheduler>();
         services.AddSingleton<INoteVersionService, NoteVersionService>();
+        services.AddSingleton<INtfyService, NtfyService>();
         return services;
     }
 

@@ -88,6 +88,9 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
             <v:AccessTokensSectionView DataContext="{Binding Tokens}" />
+            <StackPanel IsVisible="{Binding HasNtfy}">
+                <v:NtfySectionView DataContext="{Binding Ntfy}" />
+            </StackPanel>
             <Button
                 Classes="secondary"
                 Command="{Binding SignOutCommand}"

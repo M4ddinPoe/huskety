@@ -20,6 +20,10 @@ public sealed class HttpAccountApiTests
     [InlineData(HttpStatusCode.NotFound, null, ApiFailure.NotFound)]
     [InlineData(HttpStatusCode.BadRequest, null, ApiFailure.Validation)]
     [InlineData(HttpStatusCode.InternalServerError, null, ApiFailure.Other)]
+    [InlineData(HttpStatusCode.UnprocessableEntity, ProblemTypes.OutboundBlocked, ApiFailure.OutboundBlocked)]
+    [InlineData(HttpStatusCode.BadGateway, ProblemTypes.NtfyUnauthorized, ApiFailure.NtfyUnauthorized)]
+    [InlineData(HttpStatusCode.BadGateway, ProblemTypes.NtfyUnreachable, ApiFailure.NtfyUnreachable)]
+    [InlineData(HttpStatusCode.BadGateway, null, ApiFailure.Other)]
     public async Task LogoutAsync_Fehlerantwort_WirdAufApiFailureAbgebildet(HttpStatusCode status, string? type, ApiFailure expected)
     {
         var api = Create(_ => Respond(status, type is null ? "{}" : $"{{\"type\":\"{type}\"}}"));
