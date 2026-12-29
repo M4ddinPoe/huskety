@@ -33,10 +33,19 @@ internal sealed class ApiTestServer : IAsyncDisposable
     public static async Task<ApiTestServer> StartAsync(PostgresFixture postgres, TimeProvider? clock = null) =>
         await StartOnAsync(await postgres.CreateDatabaseAsync(), clock);
 
+    /// <summary>Startet einen Server mit weiteren Umgebungsvariablen (<see cref="TestServerFactory.Settings"/>).</summary>
+    public static async Task<ApiTestServer> StartAsync(PostgresFixture postgres, IReadOnlyDictionary<string, string?> settings) =>
+        await StartOnAsync(await postgres.CreateDatabaseAsync(), settings: settings);
+
     /// <summary>Startet einen Server auf einer vorhandenen Datenbank, etwa fuer einen Neustart; Anna und Bert melden sich neu an.</summary>
-    public static async Task<ApiTestServer> StartOnAsync(string connectionString, TimeProvider? clock = null)
+    public static async Task<ApiTestServer> StartOnAsync(
+        string connectionString, TimeProvider? clock = null, IReadOnlyDictionary<string, string?>? settings = null)
     {
-        var factory = new TestServerFactory(connectionString, useRealBootstrap: true) { Clock = clock };
+        var factory = new TestServerFactory(connectionString, useRealBootstrap: true)
+        {
+            Clock = clock,
+            Settings = settings ?? new Dictionary<string, string?>(),
+        };
         using var anonymous = factory.CreateClient();
         await AddUsersAsync(factory, "anna", "bert");
         return new ApiTestServer(factory, connectionString, await SignInAsync(factory, "anna"), await SignInAsync(factory, "bert"));

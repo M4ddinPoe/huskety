@@ -1,5 +1,6 @@
 using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +20,9 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
     /// <summary>Feste Uhr statt der Systemzeit, damit Tests rund um Datum und Uhrzeit nicht von der Tageszeit abhaengen.</summary>
     public TimeProvider? Clock { get; init; }
 
+    /// <summary>Weitere Umgebungsvariablen, etwa HUSKETY_OUTBOUND_ALLOW oder HUSKETY_NTFY_DEFAULT_URL.</summary>
+    public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         if (Clock is { } clock)
@@ -26,8 +30,10 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
             builder.ConfigureServices(services => services.Replace(ServiceDescriptor.Singleton(clock)));
         }
 
+        // Schluessel nur im Speicher: /data/keys gibt es nur im Container.
+        builder.ConfigureServices(services => services.AddDataProtection().UseEphemeralDataProtectionProvider());
         builder.ConfigureAppConfiguration((_, configuration) =>
-            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>(Settings)
             {
                 ["HUSKETY_DB"] = connectionString,
                 ["HUSKETY_SETUP_CODE_FILE"] = SetupCodeFile,
