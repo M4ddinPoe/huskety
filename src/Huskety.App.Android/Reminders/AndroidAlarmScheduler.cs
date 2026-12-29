@@ -13,8 +13,8 @@ namespace Huskety.App.Android.Reminders;
 /// </summary>
 internal sealed class AndroidAlarmScheduler(Context context) : IAlarmScheduler
 {
-    private const string PreferencesName = "huskety.reminders";
-    private const string ScheduledKey = "scheduled";
+    private const string _preferencesName = "huskety.reminders";
+    private const string _scheduledKey = "scheduled";
 
     public bool CanScheduleExact
     {
@@ -37,7 +37,7 @@ internal sealed class AndroidAlarmScheduler(Context context) : IAlarmScheduler
         ?? throw new InvalidOperationException("Der AlarmManager ist nicht verfuegbar.");
 
     private ISharedPreferences Preferences =>
-        context.GetSharedPreferences(PreferencesName, FileCreationMode.Private)
+        context.GetSharedPreferences(_preferencesName, FileCreationMode.Private)
         ?? throw new InvalidOperationException("Die Einstellungen der Erinnerungen sind nicht verfuegbar.");
 
     public Task ReplaceAsync(AlarmPlan plan, CancellationToken cancellationToken)
@@ -99,13 +99,13 @@ internal sealed class AndroidAlarmScheduler(Context context) : IAlarmScheduler
     }
 
     private HashSet<string> LoadScheduled() =>
-        new(Preferences.GetStringSet(ScheduledKey, null) ?? [], StringComparer.Ordinal);
+        new(Preferences.GetStringSet(_scheduledKey, null) ?? [], StringComparer.Ordinal);
 
     private void SaveScheduled(IEnumerable<string> taskIds)
     {
         using var editor = Preferences.Edit()
             ?? throw new InvalidOperationException("Die Einstellungen der Erinnerungen lassen sich nicht schreiben.");
-        editor.PutStringSet(ScheduledKey, taskIds.ToList());
+        editor.PutStringSet(_scheduledKey, taskIds.ToList());
         editor.Commit();
     }
 }
