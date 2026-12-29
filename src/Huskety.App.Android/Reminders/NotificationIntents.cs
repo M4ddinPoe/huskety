@@ -16,8 +16,8 @@ internal static class NotificationIntents
     /// <summary>Alle Meldungen tragen dieselbe Nummer; unterschieden werden sie ueber <see cref="Tag"/>.</summary>
     public const int NotificationId = 1;
 
-    private const string Scheme = "huskety-task";
-    private const string ListExtra = "de.huskety.app.extra.LIST_ID";
+    private const string _scheme = "huskety-task";
+    private const string _listExtra = "de.huskety.app.extra.LIST_ID";
 
     public static string Tag(Guid taskId) => "reminder:" + taskId.ToString("D");
 
@@ -26,7 +26,7 @@ internal static class NotificationIntents
         var intent = new Intent(context, typeof(MainActivity));
         intent.SetAction(OpenAction);
         intent.SetData(AddressOf(taskId));
-        intent.PutExtra(ListExtra, listId.ToString("D"));
+        intent.PutExtra(_listExtra, listId.ToString("D"));
         intent.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop | ActivityFlags.SingleTop);
         return PendingIntent.GetActivity(context, 0, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)
             ?? throw new InvalidOperationException("Die Meldung liess sich nicht anlegen.");
@@ -52,7 +52,7 @@ internal static class NotificationIntents
             return null;
         }
 
-        return TaskIdOf(intent) is { } taskId && Guid.TryParse(intent.GetStringExtra(ListExtra), out var listId)
+        return TaskIdOf(intent) is { } taskId && Guid.TryParse(intent.GetStringExtra(_listExtra), out var listId)
             ? (listId, taskId)
             : null;
     }
@@ -60,8 +60,8 @@ internal static class NotificationIntents
     /// <summary>Die Aufgabe der Aktion "Erledigt"; null bei allem anderen.</summary>
     public static Guid? DoneTaskIdOf(Intent intent) => intent.Action == DoneAction ? TaskIdOf(intent) : null;
 
-    private static AndroidUri? AddressOf(Guid taskId) => AndroidUri.Parse($"{Scheme}://task/{taskId:D}");
+    private static AndroidUri? AddressOf(Guid taskId) => AndroidUri.Parse($"{_scheme}://task/{taskId:D}");
 
     private static Guid? TaskIdOf(Intent intent) =>
-        intent.Data?.Scheme == Scheme && Guid.TryParse(intent.Data.LastPathSegment, out var id) ? id : null;
+        intent.Data?.Scheme == _scheme && Guid.TryParse(intent.Data.LastPathSegment, out var id) ? id : null;
 }

@@ -30,6 +30,12 @@ public interface ISyncService
     /// </summary>
     Task SyncNowAsync(CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Gleicht ab wie <see cref="SyncNowAsync"/> und mit derselben Sperre, wartet aber einen laufenden Abgleich ab, statt sofort
+    /// zurueckzukehren; danach gleicht er selbst ab. Kehrt erst zurueck, wenn dieser Abgleich fertig ist (US-504, Hintergrund).
+    /// </summary>
+    Task SyncAndWaitAsync(CancellationToken cancellationToken);
+
     /// <summary>Die Liste "Nicht abgeglichen": abgelehnte Aenderungen, ueber die der Nutzer entscheidet.</summary>
     Task<IReadOnlyList<SyncRejection>> GetUnsyncedAsync(CancellationToken cancellationToken);
 

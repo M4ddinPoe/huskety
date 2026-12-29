@@ -217,5 +217,8 @@ internal sealed class FakeSyncService : ISyncService
         return OnSyncNow?.Invoke(cancellationToken) ?? Task.CompletedTask;
     }
 
+    /// <summary>Wie <see cref="SyncNowAsync"/>; gezaehlt in <see cref="Runs"/>.</summary>
+    public Task SyncAndWaitAsync(CancellationToken cancellationToken) => SyncNowAsync(cancellationToken);
+
     public Task RefreshStatusAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

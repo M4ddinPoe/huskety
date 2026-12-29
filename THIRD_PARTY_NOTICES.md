@@ -24,6 +24,8 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 | Paket                                     | Lizenz             | Verwendung                                  |
 |-------------------------------------------|--------------------|---------------------------------------------|
 | Xamarin.AndroidX.Core (Abhaengigkeit von Avalonia.Android) | Apache-2.0 | `NotificationCompat` fuer Erinnerungsmeldungen (US-501c), ohne Google Play Services |
+| Xamarin.AndroidX.Work.Runtime             | Apache-2.0         | WorkManager: Abgleich im Hintergrund alle 15 Minuten (US-504), ohne Google Play Services |
+| Xamarin.AndroidX.Room.Runtime, Xamarin.AndroidX.Sqlite, Xamarin.AndroidX.Lifecycle.LiveData/.Service, Xamarin.KotlinX.AtomicFU (Abhaengigkeiten von Work.Runtime) | Apache-2.0 | Interne Ablage und Ablauf der Auftraege von WorkManager |
 
 ## App: Desktop
 

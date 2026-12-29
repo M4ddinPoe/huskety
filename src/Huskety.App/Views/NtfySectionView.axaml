@@ -22,6 +22,16 @@
                     TextWrapping="Wrap" />
             </Grid>
         </Border>
+        <Border Classes="noticeBanner" IsVisible="{Binding ShowBackgroundSyncHint}">
+            <Grid ColumnDefinitions="Auto,*">
+                <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="body"
+                    Text="{x:Static res:Strings.BackgroundSyncHint}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
         <Border Classes="noticeBanner error" IsVisible="{Binding HasLastError}">
             <Grid ColumnDefinitions="Auto,*">
                 <lucide:LucideIcon Classes="glyph" Kind="Info" />

@@ -10,7 +10,7 @@ namespace Huskety.App.ViewModels.Settings;
 /// Bereich "Benachrichtigungen" in den Einstellungen (US-503c): ntfy-Server, Topic, Token und "Titel ausblenden", dazu eine
 /// Testnachricht. Die Anbindung liegt nur auf dem Server, deshalb gibt es den Bereich nur bei angemeldetem Konto.
 /// </summary>
-public sealed partial class NtfyViewModel(INtfyService ntfy) : ObservableObject, IDisposable
+public sealed partial class NtfyViewModel(INtfyService ntfy, bool showBackgroundSyncHint = false) : ObservableObject, IDisposable
 {
     private readonly CancellationTokenSource _cancellation = new();
 
@@ -54,6 +54,9 @@ public sealed partial class NtfyViewModel(INtfyService ntfy) : ObservableObject,
 
     [ObservableProperty]
     private bool _isBusy;
+
+    /// <summary>Nur Android gleicht im Hintergrund ab (US-504): Der Hinweis erklaert, dass Android den Zeitpunkt bestimmt.</summary>
+    public bool ShowBackgroundSyncHint => showBackgroundSyncHint;
 
     public string TokenHint => HasToken ? Strings.NtfyTokenStored : Strings.NtfyTokenOptional;
 

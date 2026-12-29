@@ -492,6 +492,8 @@ public static class Strings
 
     public static string NtfyDoubleHint => Get(nameof(NtfyDoubleHint));
 
+    public static string BackgroundSyncHint => Get(nameof(BackgroundSyncHint));
+
     public static string NtfyServer => Get(nameof(NtfyServer));
 
     public static string NtfyServerPlaceholder => Get(nameof(NtfyServerPlaceholder));

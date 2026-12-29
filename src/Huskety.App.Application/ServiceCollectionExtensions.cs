@@ -43,8 +43,9 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Fuer Koepfe mit Alarmen des Systems (Android): registriert <see cref="IReminderAlarms"/>, die Aktionen der Meldung
     /// (<see cref="IReminderActions"/>) und meldet jedes lokale Speichern
-    /// von Aufgaben und Listen, damit neu geplant wird. Nach <c>AddAppInfrastructure</c> aufrufen; <see cref="IAlarmScheduler"/>
-    /// und <see cref="IReminderNotifier"/> kommen vom Kopf.
+    /// von Aufgaben und Listen, damit neu geplant wird. Dazu der Abgleich im Hintergrund (<see cref="IBackgroundSync"/>, US-504).
+    /// Nach <c>AddAppInfrastructure</c> aufrufen; <see cref="IAlarmScheduler"/>, <see cref="IReminderNotifier"/> und
+    /// <see cref="IBackgroundSyncLog"/> kommen vom Kopf (ohne eigenes Protokoll wird nicht protokolliert).
     /// </summary>
     public static IServiceCollection AddReminderAlarms(this IServiceCollection services)
     {
@@ -57,6 +58,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ReminderNotices>();
         services.AddSingleton<IReminderAlarms, ReminderAlarms>();
         services.AddSingleton<IReminderActions, ReminderActions>();
+        services.TryAddSingleton<IBackgroundSyncLog, SilentBackgroundSyncLog>();
+        services.AddSingleton<IBackgroundSync, BackgroundSync>();
         return services;
     }
 
