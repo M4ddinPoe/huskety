@@ -298,7 +298,6 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 | `HUSKETY_TRUSTED_PROXIES`  | nein    | IPs und CIDR-Netze, kommagetrennt. Leer: keine Forwarded Headers.        |
 | `HUSKETY_DEFAULT_TIMEZONE` | nein    | IANA-Name, Standard `UTC`. Ungueltiger Name: Server beendet sich.       |
 | `HUSKETY_OUTBOUND_ALLOW`   | nein    | IPs und CIDR-Netze, kommagetrennt, die ausgehende Aufrufe trotz Sperre erreichen duerfen (siehe "Ausgehende Verbindungen"). Leer: keine Freigaben. |
-| `HUSKETY_NTFY_DEFAULT_URL` | nein    | http(s)-Adresse des ntfy-Servers fuer Konten ohne eigene `serverUrl`, ohne Anmeldedaten, Abfrage und Fragment. Leer: jedes Konto gibt seine Adresse an. |
 
 - **CORS:** Aus. Die API wird nur von den eigenen Apps und von Skripten genutzt, nicht aus dem Browser.
 - **Fehlerhafte Konfiguration:** Der Server prueft alle Variablen beim Start, nennt jede fehlerhafte und
