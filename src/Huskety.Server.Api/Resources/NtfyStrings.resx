@@ -6,4 +6,5 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TestTitle" xml:space="preserve"><value>Huskety test message</value></data>
   <data name="TestMessage" xml:space="preserve"><value>Your ntfy connection works. Reminders will arrive here.</value></data>
+  <data name="ReminderHiddenTitle" xml:space="preserve"><value>A task is due</value></data>
 </root>

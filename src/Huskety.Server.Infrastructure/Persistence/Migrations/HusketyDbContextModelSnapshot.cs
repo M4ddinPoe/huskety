@@ -198,6 +198,48 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("Huskety.Domain.Reminders.ReminderDelivery", b =>
+                {
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_id");
+
+                    b.Property<DateTime>("ReminderAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("reminder_at");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("TaskId", "ReminderAt");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasFilter("status = 'Pending'");
+
+                    b.ToTable("reminder_deliveries", (string)null);
+                });
+
             modelBuilder.Entity("Huskety.Domain.Sync.AppliedChange", b =>
                 {
                     b.Property<Guid>("OwnerId")
@@ -792,6 +834,15 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.HasOne("Huskety.Domain.Accounts.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Huskety.Domain.Reminders.ReminderDelivery", b =>
+                {
+                    b.HasOne("Huskety.Domain.Sync.StoredTask", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

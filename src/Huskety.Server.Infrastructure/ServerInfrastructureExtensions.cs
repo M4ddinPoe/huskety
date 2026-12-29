@@ -38,6 +38,7 @@ public static class ServerInfrastructureExtensions
         services.AddOutboundHttp();
         services.AddScoped<INtfySettingsStore, NtfySettingsStore>();
         services.AddSingleton<INtfyClient, NtfyClient>();
+        services.AddScoped<IReminderDeliveryStore, ReminderDeliveryStore>();
         services.AddSecretProtection();
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         return services;
