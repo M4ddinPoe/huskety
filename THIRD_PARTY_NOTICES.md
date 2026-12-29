@@ -11,11 +11,13 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 | Microsoft.Extensions.Http                 | MIT                | `IHttpClientFactory` fuer ausgehende Aufrufe |
 | Microsoft.Extensions.Identity.Core        | MIT                | `PasswordHasher` (PBKDF2) fuer Passwoerter  |
 | Microsoft.AspNetCore.OpenApi (+ Microsoft.OpenApi) | MIT     | OpenAPI-Beschreibung der API aus dem Code   |
+| Microsoft.AspNetCore.DataProtection       | MIT                | Verschluesselung der ntfy-Tokens (US-503a)  |
 | dotnet-ef (Werkzeug)                      | MIT                | Migrationen erzeugen, nicht im Image        |
 | Testcontainers.PostgreSql (nur Tests)     | MIT                | PostgreSQL fuer Integrationstests           |
 | SSH.NET (nur Tests, Abhaengigkeit von Testcontainers) | MIT    | auf eine Version ohne bekannte Luecke angehoben |
 | Microsoft.AspNetCore.Mvc.Testing (nur Tests) | MIT             | Server in Tests starten                     |
 | FsCheck (nur Tests)                       | BSD-3-Clause       | Eigenschaftstests der Zusammenfuehrung      |
+| WireMock.Net.Minimal (nur Tests)          | Apache-2.0         | ntfy-Ersatz fuer die Testnachricht (US-503a) |
 
 ## App: Android
 

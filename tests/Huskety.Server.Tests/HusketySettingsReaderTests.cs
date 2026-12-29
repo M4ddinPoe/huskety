@@ -79,6 +79,28 @@ public sealed class HusketySettingsReaderTests
     }
 
     [Fact]
+    public void Read_NtfyStandardadresse_WirdUebernommen()
+    {
+        var config = Config(("HUSKETY_DB", "Host=db"), ("HUSKETY_NTFY_DEFAULT_URL", " https://ntfy.sh "));
+
+        Assert.Equal(new Uri("https://ntfy.sh"), HusketySettingsReader.Read(config).NtfyDefaultUrl);
+    }
+
+    [Theory]
+    [InlineData("kein-link")]
+    [InlineData("ftp://ntfy.sh")]
+    [InlineData("https://nutzer:pw@ntfy.sh")]
+    [InlineData("https://ntfy.sh/?x=1")]
+    public void Read_UngueltigeNtfyStandardadresse_BeendetMitMeldungZurVariable(string value)
+    {
+        var config = Config(("HUSKETY_DB", "Host=db"), ("HUSKETY_NTFY_DEFAULT_URL", value));
+
+        var exception = Assert.Throws<StartupException>(() => HusketySettingsReader.Read(config));
+
+        Assert.Contains("HUSKETY_NTFY_DEFAULT_URL", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Parse_IpUndNetz_LiefertBeideAlsNetz()
     {
         var proxies = NetworkListParser.Parse("10.0.0.5, 172.30.0.0/24", HusketySettingsReader.TrustedProxiesKey);

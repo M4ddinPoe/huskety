@@ -2,6 +2,7 @@ using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Configuration;
 using Huskety.Server.Application.Startup;
 using Huskety.Server.Infrastructure.Notifications;
+using Huskety.Server.Infrastructure.Ntfy;
 using Huskety.Server.Infrastructure.Outbound;
 using Huskety.Server.Infrastructure.Persistence;
 using Huskety.Server.Infrastructure.Security;
@@ -35,6 +36,10 @@ public static class ServerInfrastructureExtensions
         services.AddSingleton<IChangeFeed>(provider => provider.GetRequiredService<ChangeFeed>());
         services.AddSingleton<IChangeListener, PostgresChangeListener>();
         services.AddOutboundHttp();
+        services.AddScoped<INtfySettingsStore, NtfySettingsStore>();
+        services.AddSingleton<INtfyClient, NtfyClient>();
+        services.AddSecretProtection();
+        services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         return services;
     }
 
