@@ -18,12 +18,14 @@ internal sealed partial class ReminderDeliveryService(IServiceScopeFactory scope
     {
         try
         {
+            // Nicht im Start des Hosts laufen: Der erste Durchgang beginnt erst, wenn der Server schon antwortet.
+            await Task.Yield();
+            await RunOnceAsync(stoppingToken);
             using var timer = new PeriodicTimer(ReminderSchedule.Interval, Clock);
-            do
+            while (await timer.WaitForNextTickAsync(stoppingToken))
             {
                 await RunOnceAsync(stoppingToken);
             }
-            while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException)
         {

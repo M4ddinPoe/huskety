@@ -2,6 +2,8 @@ using Huskety.Domain.Reminders;
 using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Reminders;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using NpgsqlTypes;
 
 namespace Huskety.Server.Infrastructure.Persistence;
 
@@ -140,7 +142,16 @@ internal sealed class ReminderDeliveryStore(HusketyDbContext db) : IReminderDeli
 
     private static Guid[] TaskIds(IEnumerable<ReminderKey> keys) => [.. keys.Select(key => key.TaskId)];
 
-    private static DateTime[] Times(IEnumerable<ReminderKey> keys) => [.. keys.Select(key => Local(key.ReminderAt))];
+    // Lokale Zeiten ohne Zeitzone: EF Core typisiert DateTime sonst als timestamp with time zone.
+    private static NpgsqlParameter Times(IEnumerable<ReminderKey> keys) => new()
+    {
+        NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Timestamp,
+        Value = keys.Select(key => DateTime.SpecifyKind(key.ReminderAt, DateTimeKind.Unspecified)).ToArray(),
+    };
 
-    private static DateTime Local(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Unspecified);
+    private static NpgsqlParameter Local(DateTime value) => new()
+    {
+        NpgsqlDbType = NpgsqlDbType.Timestamp,
+        Value = DateTime.SpecifyKind(value, DateTimeKind.Unspecified),
+    };
 }
