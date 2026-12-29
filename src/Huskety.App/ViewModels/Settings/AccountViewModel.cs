@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
+using Huskety.App.Application.Ntfy;
 using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Settings;
@@ -41,11 +42,12 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isBusy;
 
-    public AccountViewModel(IAccountService account, ISignOutService signOut)
+    public AccountViewModel(IAccountService account, ISignOutService signOut, INtfyService? ntfy = null)
     {
         _account = account;
         _signOut = signOut;
         Tokens = new AccessTokensViewModel(account);
+        Ntfy = ntfy is null ? null : new NtfyViewModel(ntfy);
         ServerAddress = account.ServerAddress ?? string.Empty;
         UserName = account.UserName ?? string.Empty;
         _state = account.State;
@@ -58,10 +60,16 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     {
         _cancellation.Cancel();
         Tokens.Dispose();
+        Ntfy?.Dispose();
     }
 
     /// <summary>Der Bereich "Zugriffstokens", sichtbar nur bei angemeldetem Konto.</summary>
     public AccessTokensViewModel Tokens { get; }
+
+    /// <summary>Der Bereich "Benachrichtigungen" (ntfy), sichtbar nur bei angemeldetem Konto; null, wenn ohne ihn zusammengesetzt.</summary>
+    public NtfyViewModel? Ntfy { get; }
+
+    public bool HasNtfy => Ntfy is not null;
 
     /// <summary>Liest den Token-Speicher abseits der Oberflaeche und laedt danach die Geraete.</summary>
     private async Task InitializeAsync()
@@ -72,10 +80,20 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
             State = _account.State;
             if (State == AccountState.SignedIn)
             {
-                await LoadDevicesAsync(token);
-                await Tokens.LoadAsync(token);
+                await LoadSignedInAsync(token);
             }
         });
+    }
+
+    /// <summary>Laedt alles, was es nur mit Konto gibt: Geraete, Zugriffstokens und die ntfy-Anbindung.</summary>
+    private async Task LoadSignedInAsync(CancellationToken token)
+    {
+        await LoadDevicesAsync(token);
+        await Tokens.LoadAsync(token);
+        if (Ntfy is not null)
+        {
+            await Ntfy.LoadAsync(token);
+        }
     }
 
     /// <summary>
@@ -151,8 +169,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
 
         if (result == SignInResult.Success)
         {
-            await LoadDevicesAsync(token);
-            await Tokens.LoadAsync(token);
+            await LoadSignedInAsync(token);
         }
     }
 

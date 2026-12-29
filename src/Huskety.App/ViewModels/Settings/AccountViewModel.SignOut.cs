@@ -61,6 +61,7 @@ public sealed partial class AccountViewModel
             {
                 Devices.Clear();
                 Tokens.Clear();
+                Ntfy?.Clear();
             }
         }
     }

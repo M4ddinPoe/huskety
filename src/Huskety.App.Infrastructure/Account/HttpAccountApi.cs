@@ -8,7 +8,7 @@ using Huskety.Contracts;
 namespace Huskety.App.Infrastructure.Account;
 
 /// <summary>REST-Client fuer die Konto-Endpunkte. Fehler werden anhand von Status und Problem-<c>type</c> uebersetzt, nie anhand des Textes.</summary>
-internal sealed class HttpAccountApi(HttpClient http) : IAccountApi, ISyncApi, INoteVersionApi
+internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISyncApi, INoteVersionApi, INtfyApi
 {
     private const int _pullPageSize = 500;
 
@@ -140,6 +140,9 @@ internal sealed class HttpAccountApi(HttpClient http) : IAccountApi, ISyncApi, I
         var type = await ProblemTypeAsync(response, cancellationToken);
         var failure = (response.StatusCode, type) switch
         {
+            (_, ProblemTypes.OutboundBlocked) => ApiFailure.OutboundBlocked,
+            (_, ProblemTypes.NtfyUnauthorized) => ApiFailure.NtfyUnauthorized,
+            (_, ProblemTypes.NtfyUnreachable) => ApiFailure.NtfyUnreachable,
             (_, ProblemTypes.LoginLocked) or (HttpStatusCode.TooManyRequests, _) => ApiFailure.Locked,
             (_, ProblemTypes.InvalidCredentials) => ApiFailure.InvalidCredentials,
             (HttpStatusCode.Forbidden, ProblemTypes.PasswordChangeRequired) => ApiFailure.PasswordChangeRequired,

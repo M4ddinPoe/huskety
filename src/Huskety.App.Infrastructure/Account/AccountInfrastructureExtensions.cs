@@ -20,6 +20,9 @@ internal static class AccountInfrastructureExtensions
         services.AddSingleton<ISyncApi>(provider => provider.GetRequiredService<HttpAccountApi>());
         services.AddSingleton<INoteVersionApi>(provider => provider.GetRequiredService<HttpAccountApi>());
 
+        // Die Testnachricht wartet auf den Aufruf des Servers bei ntfy (dort bis 60 Sekunden): eigenes, laengeres Zeitlimit.
+        services.AddSingleton<INtfyApi>(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(90))));
+
         // Der Ereignisstrom bleibt offen: ohne Gesamtzeitlimit, Stille erkennt HttpSyncEvents selbst.
         services.AddSingleton<ISyncEvents>(provider =>
             new HttpSyncEvents(CreateClient(Timeout.InfiniteTimeSpan), provider.GetRequiredService<TimeProvider>()));
