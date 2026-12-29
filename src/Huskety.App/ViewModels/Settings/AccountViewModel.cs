@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
 using Huskety.App.Application.Ntfy;
+using Huskety.App.Application.Sync;
 using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Settings;
@@ -42,12 +43,14 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isBusy;
 
-    public AccountViewModel(IAccountService account, ISignOutService signOut, INtfyService? ntfy = null)
+    /// <param name="backgroundSync">Nur auf Android registriert; dann zeigt der Bereich "Benachrichtigungen" einen Hinweis dazu.</param>
+    public AccountViewModel(
+        IAccountService account, ISignOutService signOut, INtfyService? ntfy = null, IBackgroundSync? backgroundSync = null)
     {
         _account = account;
         _signOut = signOut;
         Tokens = new AccessTokensViewModel(account);
-        Ntfy = ntfy is null ? null : new NtfyViewModel(ntfy);
+        Ntfy = ntfy is null ? null : new NtfyViewModel(ntfy, backgroundSync is not null);
         ServerAddress = account.ServerAddress ?? string.Empty;
         UserName = account.UserName ?? string.Empty;
         _state = account.State;

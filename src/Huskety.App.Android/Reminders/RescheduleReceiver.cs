@@ -13,11 +13,11 @@ namespace Huskety.App.Android.Reminders;
     Intent.ActionTimeChanged,
     Intent.ActionTimezoneChanged,
     Intent.ActionMyPackageReplaced,
-    ExactAlarmPermissionChanged])]
+    _exactAlarmPermissionChanged])]
 public sealed class RescheduleReceiver : BroadcastReceiver
 {
     /// <summary><c>AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED</c>, ab Android 12.</summary>
-    private const string ExactAlarmPermissionChanged = "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED";
+    private const string _exactAlarmPermissionChanged = "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED";
 
     private static readonly HashSet<string> _actions =
     [
@@ -25,7 +25,7 @@ public sealed class RescheduleReceiver : BroadcastReceiver
         Intent.ActionTimeChanged,
         Intent.ActionTimezoneChanged,
         Intent.ActionMyPackageReplaced,
-        ExactAlarmPermissionChanged,
+        _exactAlarmPermissionChanged,
     ];
 
     public override void OnReceive(Context? context, Intent? intent)

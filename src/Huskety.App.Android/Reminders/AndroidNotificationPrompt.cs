@@ -11,9 +11,9 @@ namespace Huskety.App.Android.Reminders;
 /// </summary>
 internal sealed class AndroidNotificationPrompt(Context context) : INotificationPrompt
 {
-    private const int RequestCode = 501;
-    private const string PreferencesName = "huskety.reminders";
-    private const string AskedKey = "notificationPermissionAsked";
+    private const int _requestCode = 501;
+    private const string _preferencesName = "huskety.reminders";
+    private const string _askedKey = "notificationPermissionAsked";
 
     public void RequestOnce()
     {
@@ -24,19 +24,19 @@ internal sealed class AndroidNotificationPrompt(Context context) : INotification
         }
 
         var activity = ForegroundActivity.Current;
-        var preferences = context.GetSharedPreferences(PreferencesName, FileCreationMode.Private);
-        if (activity is null || preferences is null || preferences.GetBoolean(AskedKey, false))
+        var preferences = context.GetSharedPreferences(_preferencesName, FileCreationMode.Private);
+        if (activity is null || preferences is null || preferences.GetBoolean(_askedKey, false))
         {
             return;
         }
 
         using (var editor = preferences.Edit())
         {
-            editor?.PutBoolean(AskedKey, true);
+            editor?.PutBoolean(_askedKey, true);
             editor?.Commit();
         }
 
         string[] permissions = [Manifest.Permission.PostNotifications];
-        activity.RunOnUiThread(() => activity.RequestPermissions(permissions, RequestCode));
+        activity.RunOnUiThread(() => activity.RequestPermissions(permissions, _requestCode));
     }
 }

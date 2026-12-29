@@ -2,9 +2,12 @@ using Huskety.App.Application;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Lists;
 using Huskety.App.Application.Reminders;
+using Huskety.App.Application.Sync;
 using Huskety.App.Application.Tasks;
 using Huskety.App.Infrastructure;
+using Huskety.App.Tests.Account;
 using Huskety.App.Tests.Persistence;
+using Huskety.App.Tests.Sync;
 using Huskety.App.ViewModels.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -82,6 +85,44 @@ public sealed class ReminderAlarmsCompositionTests : IDisposable
 
         Assert.Equal(1, permission.Requests);
         Assert.NotNull(provider.GetService<IReminderActions>());
+    }
+
+    [Fact]
+    public async Task AddReminderAlarms_HintergrundabgleichOhneKonto_PlantNeuUndZeigtDenHinweis()
+    {
+        var log = new RecordingSyncLog();
+        await using var provider = new ServiceCollection()
+            .AddSingleton<IDatabasePathProvider>(_database)
+            .AddAppInfrastructure()
+            .AddAppApplication()
+            .AddReminderAlarms()
+            .AddAppViewModels()
+            .AddSingleton<IAlarmScheduler>(_scheduler)
+            .AddSingleton<IReminderNotifier, FakeReminderNotifier>()
+            .AddSingleton<IBackgroundSyncLog>(log)
+            .AddSingleton<ISecretStore, FakeSecretStore>()
+            .BuildServiceProvider();
+
+        await provider.GetRequiredService<IBackgroundSync>().RunAsync(_none);
+
+        Assert.Single(_scheduler.Plans);
+        Assert.Contains(log.Infos, message => message.Contains("kein Konto", StringComparison.Ordinal));
+        Assert.True(provider.GetRequiredService<AccountViewModel>().Ntfy?.ShowBackgroundSyncHint);
+    }
+
+    [Fact]
+    public async Task AddAppViewModels_OhneHintergrundabgleich_ZeigtKeinenHinweis()
+    {
+        await using var provider = new ServiceCollection()
+            .AddSingleton<IDatabasePathProvider>(_database)
+            .AddAppInfrastructure()
+            .AddAppApplication()
+            .AddAppViewModels()
+            .AddSingleton<ISecretStore, FakeSecretStore>()
+            .BuildServiceProvider();
+
+        Assert.Null(provider.GetService<IBackgroundSync>());
+        Assert.False(provider.GetRequiredService<AccountViewModel>().Ntfy?.ShowBackgroundSyncHint);
     }
 
     [Fact]

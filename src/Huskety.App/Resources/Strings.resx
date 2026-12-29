@@ -735,6 +735,9 @@
   <data name="NtfyDoubleHint" xml:space="preserve">
     <value>A phone with both ntfy and Huskety reports each reminder twice: once from Huskety and once via ntfy.</value>
   </data>
+  <data name="BackgroundSyncHint" xml:space="preserve">
+    <value>Android decides when Huskety syncs in the background, usually about every 15 minutes, sometimes less often. Reminders you add on another device shortly before they are due arrive more reliably via ntfy.</value>
+  </data>
   <data name="NtfyServer" xml:space="preserve">
     <value>ntfy server</value>
   </data>
