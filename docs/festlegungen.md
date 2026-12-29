@@ -86,6 +86,11 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Aenderung eindeutig; eine Wiederholung mit derselben `changeId` wird ohnehin ignoriert. Damit ist die
   Zusammenfuehrung immer eindeutig und auf allen Geraeten und dem Server gleich. Aenderungen ueber die REST-API
   erhalten vom Server ebenfalls eine `changeId` (UUIDv7).
+- **Platzhalter fuer "dieses Geraet" (App):** In der App-Domain traegt ein lokal geschriebener Wert `Guid.Empty` als
+  Geraete-ID (in SQLite `NULL`), damit die Domain keine Geraete-Argumente braucht. Aufgeloest wird der Platzhalter nur
+  in der Sync-Schicht (`SyncDevice`), vor dem Vergleich beim Zusammenfuehren. Abgeholte Werte speichern immer die echte
+  Geraete-ID des Absenders, zum Server geht nie `Guid.Empty`. Bei Gleichstand ergibt ein Wert mit Platzhalter dasselbe
+  Ergebnis, als stuende die echte ID im Feld.
 - **Format einer Aenderung (Push):** `changeId`, `kind` (`folder`, `list`, `task`), `id`, `field` (Namen wie in der API, dazu das reservierte
   `deleted`, siehe unten), `value` (JSON-Wert), `changedAt`, `deviceId`. Eine normale Loeschung ist eine Aenderung
   mit `field` = `"deleted"` und `value` = `true`, Wiederherstellen ist `value` = `false`; sie wird wie jedes Feld
@@ -322,6 +327,9 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 - **Android:** Immer lokaler Alarm, auch offline. ntfy kommt auf Wunsch zusaetzlich dazu.
 - **Desktop:** Nur bei geoeffneter App, verpasste Erinnerungen der letzten 7 Tage beim naechsten Start.
+- **Faelligkeit ohne Uhrzeit:** Eine Erinnerung ist immer ein fester Zeitpunkt. Wird eine Schnellwahl
+  ("30 Minuten vorher") bei einer Faelligkeit ohne Uhrzeit umgerechnet, gilt 09:00 (`DueDefaults.TimeWithoutClock`
+  in der Domain; `ReminderService` und Schema-Migration nutzen dieselbe Konstante).
 - **macOS (vorlaeufig):** In Version 1 nur ein Hinweis im Fenster, keine Systemmeldung.
 - **Mehrere Geraete (vorlaeufig):** Eine Erinnerung kann auf jedem Geraet erscheinen, auch wenn sie
   anderswo schon gesehen wurde.
