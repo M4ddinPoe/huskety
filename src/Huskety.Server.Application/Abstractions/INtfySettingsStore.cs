@@ -8,8 +8,11 @@ public interface INtfySettingsStore
     /// <summary>Liest die Anbindung des Kontos, ohne sie fuer Aenderungen zu verfolgen.</summary>
     Task<NtfySettings?> FindAsync(Guid userId, CancellationToken cancellationToken);
 
-    /// <summary>Legt die Anbindung an oder ersetzt sie, auch wenn zwei Anfragen gleichzeitig anlegen.</summary>
-    Task UpsertAsync(NtfySettings settings, CancellationToken cancellationToken);
+    /// <summary>
+    /// Legt die Anbindung an oder ersetzt sie, auch wenn zwei Anfragen gleichzeitig anlegen. Mit <paramref name="keepToken"/>
+    /// bleibt das gespeicherte Token in der Datenbank stehen, auch wenn es eine gleichzeitige Anfrage eben erst gesetzt hat.
+    /// </summary>
+    Task UpsertAsync(NtfySettings settings, bool keepToken, CancellationToken cancellationToken);
 
     /// <summary><c>false</c>, wenn das Konto keine Anbindung hatte.</summary>
     Task<bool> DeleteAsync(Guid userId, CancellationToken cancellationToken);

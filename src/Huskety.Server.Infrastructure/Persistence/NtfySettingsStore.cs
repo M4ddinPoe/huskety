@@ -10,7 +10,7 @@ internal sealed class NtfySettingsStore(HusketyDbContext db) : INtfySettingsStor
         db.NtfySettings.AsNoTracking().FirstOrDefaultAsync(settings => settings.UserId == userId, cancellationToken);
 
     // Ein Befehl statt Lesen und Schreiben: Zwei gleichzeitige erste PUTs ergeben so keinen Schluesselkonflikt.
-    public Task UpsertAsync(NtfySettings settings, CancellationToken cancellationToken) =>
+    public Task UpsertAsync(NtfySettings settings, bool keepToken, CancellationToken cancellationToken) =>
         db.Database.ExecuteSqlInterpolatedAsync(
             $"""
             INSERT INTO ntfy_settings (user_id, server_url, topic, protected_token, hide_title, last_error, updated_at)
@@ -19,7 +19,7 @@ internal sealed class NtfySettingsStore(HusketyDbContext db) : INtfySettingsStor
             ON CONFLICT (user_id) DO UPDATE SET
                 server_url = EXCLUDED.server_url,
                 topic = EXCLUDED.topic,
-                protected_token = EXCLUDED.protected_token,
+                protected_token = CASE WHEN {keepToken} THEN ntfy_settings.protected_token ELSE EXCLUDED.protected_token END,
                 hide_title = EXCLUDED.hide_title,
                 last_error = EXCLUDED.last_error,
                 updated_at = EXCLUDED.updated_at

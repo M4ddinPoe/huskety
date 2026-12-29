@@ -17,6 +17,9 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
     /// <summary>Ablage des Einrichtungscodes. Jeder Test-Server braucht eine eigene Datei.</summary>
     public string SetupCodeFile { get; } = Path.Combine(Path.GetTempPath(), $"huskety-setup-code-{Guid.NewGuid():N}");
 
+    /// <summary>Schluessel fuer Data Protection statt /data/keys.</summary>
+    public string KeysDirectory { get; } = Path.Combine(Path.GetTempPath(), $"huskety-keys-{Guid.NewGuid():N}");
+
     /// <summary>Feste Uhr statt der Systemzeit, damit Tests rund um Datum und Uhrzeit nicht von der Tageszeit abhaengen.</summary>
     public TimeProvider? Clock { get; init; }
 
@@ -30,8 +33,8 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
             builder.ConfigureServices(services => services.Replace(ServiceDescriptor.Singleton(clock)));
         }
 
-        // Schluessel nur im Speicher: /data/keys gibt es nur im Container.
-        builder.ConfigureServices(services => services.AddDataProtection().UseEphemeralDataProtectionProvider());
+        // /data/keys gibt es nur im Container, jeder Test-Server bekommt ein eigenes Schluesselverzeichnis.
+        builder.ConfigureServices(services => services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(KeysDirectory)));
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>(Settings)
             {

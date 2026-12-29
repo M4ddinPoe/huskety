@@ -35,7 +35,7 @@ internal sealed class NtfySettingsUseCase(
             entry.ChangeToken(token.Length == 0 ? null : protector.Protect(token));
         }
 
-        await store.UpsertAsync(entry, cancellationToken);
+        await store.UpsertAsync(entry, keepToken: request.Token is null, cancellationToken);
         return TodoResults.Ok(ToResponse(entry));
     }
 

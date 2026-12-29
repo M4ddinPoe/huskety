@@ -158,6 +158,7 @@ public sealed class NtfySettingsApiTests(PostgresFixture postgres)
             PutAsync(server.Anna, """{"serverUrl":"https://ntfy.example","topic":"zwei"}"""));
 
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
-        Assert.Contains((await server.Anna.GetFromJsonAsync<NtfySettingsResponse>(ApiRoutes.AccountNtfy, Ct))!.Topic, new[] { "eins", "zwei" });
+        var topic = (await server.Anna.GetFromJsonAsync<NtfySettingsResponse>(ApiRoutes.AccountNtfy, Ct))!.Topic;
+        Assert.True(topic is "eins" or "zwei", topic);
     }
 }
