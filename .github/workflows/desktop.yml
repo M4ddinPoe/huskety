@@ -1,7 +1,7 @@
 # Baut die Desktop-App auf Windows und macOS. Bewusst nicht je Pull Request (Kosten der Runner), sondern:
 # - woechentlich auf main
 # - von Hand: Actions -> Desktop -> Run workflow (Branch waehlbar)
-# - bei Release-Tags (v*)
+# Pakete fuer Releases baut release.yml.
 # Vibe Review wartet nur auf ci.yml, nicht auf diesen Workflow.
 name: Desktop
 
@@ -9,8 +9,6 @@ on:
   schedule:
     - cron: "17 4 * * 1"   # montags 04:17 UTC
   workflow_dispatch:
-  push:
-    tags: ["v*"]
 
 concurrency:
   group: desktop-${{ github.ref }}

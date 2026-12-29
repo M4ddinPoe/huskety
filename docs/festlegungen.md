@@ -368,6 +368,12 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
 
 ## Veroeffentlichung
 
+- **Release:** Ein Tag `v1.2.3` oder `v1.2.3-rc.1` auf `main` startet `.github/workflows/release.yml`. Er baut Pakete
+  fuer Android, Windows (x64), Linux und macOS (je x64 und arm64) und das Server-Image. Vorabversionen (`-rc.N`)
+  bekommen kein `latest`. Andere Schreibweisen lehnt der Workflow ab.
+- **Android-Schluessel:** Release-APKs sind immer mit demselben Schluessel signiert, sonst scheitern Updates und nicht
+  abgeglichene Aufgaben gehen beim Neuinstallieren verloren. Ohne hinterlegten Schluessel bricht das Release ab.
+  Die Android-Versionsnummer ergibt sich aus dem Tag (`.github/scripts/release-version.sh`).
 - **F-Droid frueh pruefen (vorlaeufig):** Gleich nach US-301 ein Probebau auf dem F-Droid-Buildserver.
 - **Abhaengigkeiten:** Nur freie Lizenzen, keine Google Play Services, kein Firebase, kein Tracking.
 - **Lizenzhinweise:** Jede neue Abhaengigkeit mit Lizenz in `THIRD_PARTY_NOTICES.md`.

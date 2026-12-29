@@ -20,6 +20,27 @@ Voraussetzung ist das .NET SDK 10 (siehe `global.json`). Fuer die Android-App zu
 
 Weitere Regeln und die Projektstruktur stehen in [CLAUDE.md](CLAUDE.md).
 
+## Release erstellen
+
+Einmalig einen Signaturschluessel fuer Android anlegen, sicher aufbewahren und als Secrets hinterlegen.
+`keytool` und `gh secret set` fragen das Passwort ab:
+
+```sh
+keytool -genkeypair -keystore ~/huskety-release.p12 -storetype PKCS12 -alias huskety \
+    -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Huskety"
+base64 < ~/huskety-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+Danach genuegt ein Tag auf `main`. Vorabversionen heissen `v1.2.3-rc.1`.
+
+```sh
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+Ein Probelauf ohne Veroeffentlichung startet mit `gh workflow run release.yml`.
+
 ## Lizenz
 
 Copyright (C) Martin Nommensen
