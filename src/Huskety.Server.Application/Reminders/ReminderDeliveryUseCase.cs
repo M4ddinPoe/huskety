@@ -36,7 +36,7 @@ internal sealed class ReminderDeliveryUseCase(
     private async Task AddDueAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         var (earliest, latest) = ReminderSchedule.LocalWindow(now);
-        var candidates = await store.FindCandidatesAsync(earliest, latest,settings.NtfyDefaultUrl is not null, cancellationToken);
+        var candidates = await store.FindCandidatesAsync(earliest, latest, settings.NtfyDefaultUrl is not null, cancellationToken);
         var due = candidates
             .Where(candidate => ReminderSchedule.IsDue(DueAt(candidate.Key.ReminderAt, candidate.TimeZone), now))
             .Select(candidate => candidate.Key)
