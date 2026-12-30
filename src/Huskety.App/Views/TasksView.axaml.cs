@@ -10,7 +10,8 @@ namespace Huskety.App.Views;
 /// <summary>
 /// Zeigt die Aufgaben. Eine Zeile laesst sich in der eigenen Reihenfolge ziehen: mit Maus oder Stift sofort,
 /// per Finger nach langem Druck (sonst wird gescrollt). Waehrend der Datumssortierung ist das Ziehen gesperrt.
-/// Die View ruft nur <c>ReorderAsync</c> auf.
+/// Beim Ziehen hebt sich die Zeile ab und folgt dem Zeiger, die anderen machen an der Zielposition Platz.
+/// Die View ruft nur <c>ReorderOpenAsync</c> auf.
 /// </summary>
 public sealed partial class TasksView : UserControl
 {
@@ -19,6 +20,7 @@ public sealed partial class TasksView : UserControl
 
     private readonly DispatcherTimer _pressTimer = new() { Interval = _longPress };
     private TaskItemViewModel? _dragged;
+    private RowDrag? _drag;
     private Point _dragStart;
     private IPointer? _pointer;
     private bool _armed;
@@ -33,6 +35,7 @@ public sealed partial class TasksView : UserControl
 
             // Der Finger gehoert nun dem Ziehen: Wer den Zeiger haelt, den scrollt die Liste nicht mit.
             _pointer?.Capture(this);
+            BeginDrag();
         };
         AddHandler(PointerPressedEvent, OnPointerPressed, handledEventsToo: true);
         AddHandler(PointerMovedEvent, OnPointerMoved, handledEventsToo: true);
@@ -72,16 +75,41 @@ public sealed partial class TasksView : UserControl
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_armed && _pointer == e.Pointer && e.Pointer.Type != PointerType.Touch && !ReferenceEquals(e.Pointer.Captured, this)
-            && Math.Abs(e.GetPosition(TaskItems).Y - _dragStart.Y) >= _dragThreshold)
+        var offset = e.GetPosition(TaskItems).Y - _dragStart.Y;
+        if (_armed && _pointer == e.Pointer && _drag is null && Math.Abs(offset) >= _dragThreshold)
         {
             e.Pointer.Capture(this);
+            BeginDrag();
         }
 
-        if (!_armed && _pressTimer.IsEnabled && Math.Abs(e.GetPosition(TaskItems).Y - _dragStart.Y) >= _dragThreshold)
+        if (!_armed && _pressTimer.IsEnabled && Math.Abs(offset) >= _dragThreshold)
         {
             CancelPending();
         }
+
+        if (_drag is not null && _pointer == e.Pointer)
+        {
+            _drag.MoveBy(offset);
+        }
+    }
+
+    /// <summary>Loest die Zeile optisch aus der Liste; ab jetzt zeigt die Liste, wo sie beim Loslassen landet.</summary>
+    private void BeginDrag()
+    {
+        if (!_armed || _drag is not null || _dragged is null || DataContext is not TasksViewModel tasks)
+        {
+            return;
+        }
+
+        var open = tasks.Sections.Open;
+        var index = open.IndexOf(_dragged);
+        if (index < 0)
+        {
+            return;
+        }
+
+        _drag = new RowDrag(Enumerable.Range(0, open.Count).Select(TaskItems.ContainerFromIndex).ToList(), index);
+        _drag.Begin();
     }
 
     private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -92,26 +120,33 @@ public sealed partial class TasksView : UserControl
         }
 
         var dragged = _dragged;
-        var armed = _armed;
-        var end = e.GetPosition(TaskItems);
-        var start = _dragStart;
+        var drag = _drag;
+        _drag = null;
         CancelPending();
-        if (!armed || dragged is null || DataContext is not TasksViewModel tasks)
+        if (drag is null || dragged is null || DataContext is not TasksViewModel tasks)
         {
             return;
         }
 
-        if (Math.Abs(end.Y - start.Y) >= _dragThreshold)
+        try
         {
-            var open = tasks.Sections.Open;
-            var index = DropIndex.Compute(RowCenters.Of(TaskItems, open.Count), open.IndexOf(dragged), end.Y);
-            await tasks.ReorderOpenAsync(dragged, index);
+            // Fehler beim Speichern meldet das ViewModel selbst (SortFailed); die Zeilen springen dann zurueck.
+            if (await drag.SettleAsync(cancel: false))
+            {
+                await tasks.ReorderOpenAsync(dragged, drag.Target);
+            }
+        }
+        finally
+        {
+            drag.Reset();
         }
     }
 
     private void CancelPending()
     {
         _pressTimer.Stop();
+        _drag?.Reset();
+        _drag = null;
         _dragged = null;
         _pointer = null;
         _armed = false;

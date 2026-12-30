@@ -514,6 +514,27 @@
     <Style Selector="ContentPresenter.dragged Border.listRow.selectedRow">
         <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
     </Style>
+    <!--  Ziehen einer Aufgabe: wie bei Listen, die Zeile hebt sich mit Schatten ab.  -->
+    <Style Selector="ContentPresenter Border.taskRow">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition
+                    Easing="CubicEaseOut"
+                    Property="RenderTransform"
+                    Duration="{StaticResource DurationDrag}" />
+                <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource DurationDrag}" />
+            </Transitions>
+        </Setter>
+        <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+    <Style Selector="ContentPresenter.dragged Border.taskRow, ContentPresenter.dragged Border.taskRow:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BoxShadow" Value="{StaticResource ShadowDrag}" />
+        <Setter Property="RenderTransform" Value="scale(1.02)" />
+    </Style>
+    <Style Selector="ContentPresenter.dragged Border.taskRow.selectedRow">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+    </Style>
     <Style Selector="Border.appBanner">
         <Setter Property="Height" Value="{StaticResource SizeAppBanner}" />
         <Setter Property="Background" Value="{DynamicResource BannerBrush}" />

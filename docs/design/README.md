@@ -248,4 +248,8 @@ Im Listenkopf sitzt rechts neben dem Titel der `sortButton` (Hintergrund `Surfac
 (Pfeile bzw. Kalender, mit Tooltip) und aktueller Sortierung ("Eigene Reihenfolge" oder "Nach Datum", 14, 700).
 Ein Klick schaltet um. Am Smartphone entfaellt der Text zugunsten des Listennamens, das Symbol bleibt.
 In der eigenen Reihenfolge lassen sich Zeilen ziehen (Maus und Stift sofort, Finger nach langem Druck).
+Dabei verhaelt sich die `taskRow` wie die `listRow` beim Ziehen: Sie hebt sich mit Schatten ab (Hintergrund `Surface`,
+leicht vergroessert) und folgt dem Zeiger, die anderen Aufgaben ruecken in 160 ms zur Seite und zeigen so die Luecke, in
+der sie beim Loslassen landet. Mit dem Finger hebt sich die Zeile ab, sobald der lange Druck erkannt ist, noch bevor sie
+bewegt wird; so ist der Ziehmodus sichtbar.
 Nach Datum ist das Ziehen gesperrt. Die Wahl gilt je Liste.
