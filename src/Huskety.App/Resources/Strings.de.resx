@@ -816,4 +816,79 @@
   <data name="AccountSignInSucceeded" xml:space="preserve">
     <value>Angemeldet. Dieses Gerät ist jetzt mit dem Server verbunden.</value>
   </data>
+  <data name="AiTitle" xml:space="preserve">
+    <value>KI</value>
+  </data>
+  <data name="AiIntro" xml:space="preserve">
+    <value>Zum Scannen handschriftlicher Listen nutzt Huskety einen KI-Anbieter mit OpenAI-kompatibler API. Hier kannst du einen eigenen Zugang eintragen. Der Schlüssel liegt nur verschlüsselt auf deinem Huskety-Server.</value>
+  </data>
+  <data name="AiBaseUrl" xml:space="preserve">
+    <value>Basis-URL</value>
+  </data>
+  <data name="AiBaseUrlPlaceholder" xml:space="preserve">
+    <value>z. B. https://api.mistral.ai/v1</value>
+  </data>
+  <data name="AiModel" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="AiModelPlaceholder" xml:space="preserve">
+    <value>z. B. mistral-small-latest</value>
+  </data>
+  <data name="AiKey" xml:space="preserve">
+    <value>API-Schlüssel</value>
+  </data>
+  <data name="AiKeyStored" xml:space="preserve">
+    <value>Schlüssel gespeichert – leer lassen, um ihn zu behalten</value>
+  </data>
+  <data name="AiKeyOptional" xml:space="preserve">
+    <value>Optional, falls der Anbieter einen Schlüssel verlangt</value>
+  </data>
+  <data name="AiTest" xml:space="preserve">
+    <value>Verbindung testen</value>
+  </data>
+  <data name="AiDelete" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="AiSaved" xml:space="preserve">
+    <value>KI-Zugang gespeichert.</value>
+  </data>
+  <data name="AiTestSucceeded" xml:space="preserve">
+    <value>Verbindung klappt. Der KI-Anbieter hat den Zugang angenommen.</value>
+  </data>
+  <data name="AiDeleted" xml:space="preserve">
+    <value>Dein eigener KI-Zugang wurde entfernt.</value>
+  </data>
+  <data name="AiSourceOwn" xml:space="preserve">
+    <value>Es gilt: dein eigener Zugang.</value>
+  </data>
+  <data name="AiSourceAdmin" xml:space="preserve">
+    <value>Es gilt: der Zugang, den der Admin eingerichtet hat.</value>
+  </data>
+  <data name="AiSourceNone" xml:space="preserve">
+    <value>Es ist kein KI-Zugang eingerichtet. Scannen ist nicht möglich.</value>
+  </data>
+  <data name="AiErrorNotConfigured" xml:space="preserve">
+    <value>Es ist kein KI-Zugang eingerichtet, weder ein eigener noch einer vom Admin.</value>
+  </data>
+  <data name="AiErrorBaseUrl" xml:space="preserve">
+    <value>Bitte eine vollständige http- oder https-Adresse ohne Benutzername, Abfrage oder Anker eingeben, z. B. https://api.mistral.ai/v1.</value>
+  </data>
+  <data name="AiErrorModel" xml:space="preserve">
+    <value>Bitte einen Modellnamen mit höchstens 200 Zeichen und ohne Leerzeichen eingeben.</value>
+  </data>
+  <data name="AiErrorKey" xml:space="preserve">
+    <value>Der Schlüssel darf höchstens 1000 Zeichen und keine Leerzeichen enthalten.</value>
+  </data>
+  <data name="AiErrorOwnDisabled" xml:space="preserve">
+    <value>Der Admin hat eigene KI-Zugänge abgeschaltet. Es gilt der Zugang des Admins, sofern einer eingerichtet ist.</value>
+  </data>
+  <data name="AiErrorBlocked" xml:space="preserve">
+    <value>Der Huskety-Server darf diese KI-Adresse nicht erreichen, weil sie in einem internen Netz liegt. Der Admin kann sie freigeben.</value>
+  </data>
+  <data name="AiErrorUnauthorized" xml:space="preserve">
+    <value>Der KI-Anbieter hat den Schlüssel abgelehnt. Bitte den Schlüssel prüfen.</value>
+  </data>
+  <data name="AiErrorUnreachable" xml:space="preserve">
+    <value>Der KI-Anbieter war nicht erreichbar oder hat mit einem Fehler geantwortet. Bitte Basis-URL und Modell prüfen.</value>
+  </data>
 </root>

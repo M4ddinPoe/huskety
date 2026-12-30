@@ -96,6 +96,9 @@
             <StackPanel IsVisible="{Binding HasNtfy}">
                 <v:NtfySectionView DataContext="{Binding Ntfy}" />
             </StackPanel>
+            <StackPanel IsVisible="{Binding HasAi}">
+                <v:AiSectionView DataContext="{Binding Ai}" />
+            </StackPanel>
             <Button
                 Classes="secondary"
                 Command="{Binding SignOutCommand}"

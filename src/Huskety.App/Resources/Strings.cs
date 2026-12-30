@@ -546,6 +546,56 @@ public static class Strings
 
     public static string AccountSignInSucceeded => Get(nameof(AccountSignInSucceeded));
 
+    public static string AiTitle => Get(nameof(AiTitle));
+
+    public static string AiIntro => Get(nameof(AiIntro));
+
+    public static string AiBaseUrl => Get(nameof(AiBaseUrl));
+
+    public static string AiBaseUrlPlaceholder => Get(nameof(AiBaseUrlPlaceholder));
+
+    public static string AiModel => Get(nameof(AiModel));
+
+    public static string AiModelPlaceholder => Get(nameof(AiModelPlaceholder));
+
+    public static string AiKey => Get(nameof(AiKey));
+
+    public static string AiKeyStored => Get(nameof(AiKeyStored));
+
+    public static string AiKeyOptional => Get(nameof(AiKeyOptional));
+
+    public static string AiTest => Get(nameof(AiTest));
+
+    public static string AiDelete => Get(nameof(AiDelete));
+
+    public static string AiSaved => Get(nameof(AiSaved));
+
+    public static string AiTestSucceeded => Get(nameof(AiTestSucceeded));
+
+    public static string AiDeleted => Get(nameof(AiDeleted));
+
+    public static string AiSourceOwn => Get(nameof(AiSourceOwn));
+
+    public static string AiSourceAdmin => Get(nameof(AiSourceAdmin));
+
+    public static string AiSourceNone => Get(nameof(AiSourceNone));
+
+    public static string AiErrorNotConfigured => Get(nameof(AiErrorNotConfigured));
+
+    public static string AiErrorBaseUrl => Get(nameof(AiErrorBaseUrl));
+
+    public static string AiErrorModel => Get(nameof(AiErrorModel));
+
+    public static string AiErrorKey => Get(nameof(AiErrorKey));
+
+    public static string AiErrorOwnDisabled => Get(nameof(AiErrorOwnDisabled));
+
+    public static string AiErrorBlocked => Get(nameof(AiErrorBlocked));
+
+    public static string AiErrorUnauthorized => Get(nameof(AiErrorUnauthorized));
+
+    public static string AiErrorUnreachable => Get(nameof(AiErrorUnreachable));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

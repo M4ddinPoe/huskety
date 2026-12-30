@@ -1,5 +1,6 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
+using Huskety.App.Application.Ai;
 using Huskety.App.Application.Lists;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Ntfy;
@@ -37,6 +38,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISyncScheduler, SyncScheduler>();
         services.AddSingleton<INoteVersionService, NoteVersionService>();
         services.AddSingleton<INtfyService, NtfyService>();
+        services.AddSingleton<IAiAccessService, AiAccessService>();
         return services;
     }
 

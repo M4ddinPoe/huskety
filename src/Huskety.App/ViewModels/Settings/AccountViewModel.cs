@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
+using Huskety.App.Application.Ai;
 using Huskety.App.Application.Ntfy;
 using Huskety.App.Application.Sync;
 using Huskety.App.Resources;
@@ -45,12 +46,17 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
 
     /// <param name="backgroundSync">Nur auf Android registriert; dann zeigt der Bereich "Benachrichtigungen" einen Hinweis dazu.</param>
     public AccountViewModel(
-        IAccountService account, ISignOutService signOut, INtfyService? ntfy = null, IBackgroundSync? backgroundSync = null)
+        IAccountService account,
+        ISignOutService signOut,
+        INtfyService? ntfy = null,
+        IBackgroundSync? backgroundSync = null,
+        IAiAccessService? ai = null)
     {
         _account = account;
         _signOut = signOut;
         Tokens = new AccessTokensViewModel(account);
         Ntfy = ntfy is null ? null : new NtfyViewModel(ntfy, backgroundSync is not null);
+        Ai = ai is null ? null : new AiViewModel(ai);
         ServerAddress = account.ServerAddress ?? string.Empty;
         UserName = account.UserName ?? string.Empty;
         _state = account.State;
@@ -64,6 +70,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
         _cancellation.Cancel();
         Tokens.Dispose();
         Ntfy?.Dispose();
+        Ai?.Dispose();
     }
 
     /// <summary>Der Bereich "Zugriffstokens", sichtbar nur bei angemeldetem Konto.</summary>
@@ -86,17 +93,6 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
                 await LoadSignedInAsync(token);
             }
         });
-    }
-
-    /// <summary>Laedt alles, was es nur mit Konto gibt: Geraete, Zugriffstokens und die ntfy-Anbindung.</summary>
-    private async Task LoadSignedInAsync(CancellationToken token)
-    {
-        await LoadDevicesAsync(token);
-        await Tokens.LoadAsync(token);
-        if (Ntfy is not null)
-        {
-            await Ntfy.LoadAsync(token);
-        }
     }
 
     /// <summary>

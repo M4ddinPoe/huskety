@@ -23,6 +23,9 @@ internal static class AccountInfrastructureExtensions
         // Die Testnachricht wartet auf den Aufruf des Servers bei ntfy (dort bis 60 Sekunden): eigenes, laengeres Zeitlimit.
         services.AddSingleton<INtfyApi>(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(90))));
 
+        // Ebenso der Verbindungstest des KI-Zugangs (US-602b), der Server wartet dort auf den Anbieter.
+        services.AddSingleton<IAiApi>(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(90))));
+
         // Der Ereignisstrom bleibt offen: ohne Gesamtzeitlimit, Stille erkennt HttpSyncEvents selbst.
         services.AddSingleton<ISyncEvents>(provider =>
             new HttpSyncEvents(CreateClient(Timeout.InfiniteTimeSpan), provider.GetRequiredService<TimeProvider>()));

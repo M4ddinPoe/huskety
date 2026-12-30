@@ -22,5 +22,14 @@ public enum ApiFailure
 
     /// <summary>Der ntfy-Server war nicht erreichbar oder hat die Nachricht nicht angenommen.</summary>
     NtfyUnreachable,
+
+    /// <summary>Der Admin hat eigene KI-Zugaenge abgeschaltet.</summary>
+    OwnAiDisabled,
+
+    /// <summary>Der KI-Anbieter hat den Schluessel abgelehnt.</summary>
+    AiUnauthorized,
+
+    /// <summary>Der KI-Anbieter war nicht erreichbar oder hat nicht wie erwartet geantwortet.</summary>
+    AiUnreachable,
     Other,
 }
