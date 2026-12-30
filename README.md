@@ -177,6 +177,8 @@ Proxy darf `/api/v1/events` nicht gepuffert werden, sonst kommen Änderungen ver
 1. `https://<deine-domain>/admin` öffnen und mit dem Admin-Konto anmelden.
 2. Für jede weitere Person ein Konto anlegen. Das Einmal-Passwort wird nur einmal angezeigt.
    Unter `/admin/ki` lässt sich ein KI-Anbieter für alle Konten hinterlegen (Basis-URL, Modell, Schlüssel).
+   Dort lässt sich auch abschalten, dass Konten eigene KI-Zugänge verwenden (`/api/v1/account/ai`). Ein eigener
+   Zugang geht sonst dem des Admins vor.
 3. In der App in den Einstellungen unter „Konto“ Serveradresse, Benutzername und Passwort eingeben. Mit einem
    Einmal-Passwort verlangt die App gleich ein neues.
 
