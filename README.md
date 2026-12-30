@@ -178,7 +178,9 @@ Proxy darf `/api/v1/events` nicht gepuffert werden, sonst kommen Änderungen ver
 2. Für jede weitere Person ein Konto anlegen. Das Einmal-Passwort wird nur einmal angezeigt.
    Unter `/admin/ki` lässt sich ein KI-Anbieter für alle Konten hinterlegen (Basis-URL, Modell, Schlüssel).
    Dort lässt sich auch abschalten, dass Konten eigene KI-Zugänge verwenden (`/api/v1/account/ai`, in der App unter
-   Einstellungen → „KI“). Ein eigener Zugang geht sonst dem des Admins vor.
+   Einstellungen → „KI“). Ein eigener Zugang geht sonst dem des Admins vor. Diesen Zugang nutzt der Scan von Zetteln
+   (`POST /api/v1/scan`, höchstens 20 Scans je Konto und Stunde); Fotos und erkannter Text werden weder gespeichert
+   noch geloggt.
 3. In der App in den Einstellungen unter „Konto“ Serveradresse, Benutzername und Passwort eingeben. Mit einem
    Einmal-Passwort verlangt die App gleich ein neues.
 

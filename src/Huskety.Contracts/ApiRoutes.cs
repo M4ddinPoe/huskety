@@ -65,5 +65,7 @@ public static class ApiRoutes
 
     public const string Events = Base + "/events";
 
+    public const string Scan = Base + "/scan";
+
     public const string OpenApi = Base + "/openapi.json";
 }

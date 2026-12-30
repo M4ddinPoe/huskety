@@ -4,6 +4,7 @@ using Huskety.Contracts;
 using Huskety.Domain.Accounts;
 using Huskety.Server.Application.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Huskety.Server.Tests.Api;
 
@@ -39,9 +40,12 @@ internal sealed class ApiTestServer : IAsyncDisposable
 
     /// <summary>Startet einen Server auf einer vorhandenen Datenbank, etwa fuer einen Neustart; Anna und Bert melden sich neu an.</summary>
     public static async Task<ApiTestServer> StartOnAsync(
-        string connectionString, TimeProvider? clock = null, IReadOnlyDictionary<string, string?>? settings = null)
+        string connectionString,
+        TimeProvider? clock = null,
+        IReadOnlyDictionary<string, string?>? settings = null,
+        ILoggerProvider? logger = null)
     {
-        var factory = new TestServerFactory(connectionString, useRealBootstrap: true)
+        var factory = new TestServerFactory(connectionString, useRealBootstrap: true, logger is null ? [] : [logger])
         {
             Clock = clock,
             Settings = settings ?? new Dictionary<string, string?>(),

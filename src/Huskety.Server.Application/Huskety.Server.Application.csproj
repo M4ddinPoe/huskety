@@ -14,6 +14,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Prompt fuer den Scan (US-603a), Name der Ressource: Huskety.Server.Application.Scan.ScanPrompt.txt -->
+    <EmbeddedResource Include="Scan/ScanPrompt.txt" LogicalName="Huskety.Server.Application.Scan.ScanPrompt.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Huskety.Server.Tests" />
   </ItemGroup>
 
