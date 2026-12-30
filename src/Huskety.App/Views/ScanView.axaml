@@ -24,6 +24,11 @@
                     Command="{Binding PickImageCommand}"
                     Content="{x:Static res:Strings.ScanPickImage}" />
             </StackPanel>
+            <Button
+                Classes="secondary"
+                Command="{Binding StartCommand}"
+                Content="{x:Static res:Strings.ScanRetry}"
+                IsVisible="{Binding ShowRetry}" />
             <Border Classes="noticeBanner" IsVisible="{Binding ShowHint}">
                 <Grid ColumnDefinitions="Auto,*">
                     <lucide:LucideIcon Classes="glyph" Kind="Info" />

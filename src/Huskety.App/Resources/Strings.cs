@@ -644,6 +644,8 @@ public static class Strings
 
     public static string ScanNoPhotoApp => Get(nameof(ScanNoPhotoApp));
 
+    public static string ScanRetry => Get(nameof(ScanRetry));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

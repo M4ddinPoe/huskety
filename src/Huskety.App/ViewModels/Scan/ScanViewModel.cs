@@ -26,7 +26,7 @@ public sealed partial class ScanViewModel(IScanService scan, IScanPhotoSource ph
     private bool _isSelected;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowChoices))]
+    [NotifyPropertyChangedFor(nameof(ShowChoices), nameof(ShowRetry))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -34,7 +34,7 @@ public sealed partial class ScanViewModel(IScanService scan, IScanPhotoSource ph
 
     /// <summary>Die Pruefung war erfolgreich: Kamera und Bildauswahl stehen bereit.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowChoices))]
+    [NotifyPropertyChangedFor(nameof(ShowChoices), nameof(ShowRetry))]
     private bool _isReady;
 
     [ObservableProperty]
@@ -54,6 +54,9 @@ public sealed partial class ScanViewModel(IScanService scan, IScanPhotoSource ph
     public bool CanTakePhoto => photos.CanTakePhoto;
 
     public bool ShowChoices => IsReady && !IsBusy;
+
+    /// <summary>Nach einem Hinweis oder einer abgebrochenen Pruefung: erneut pruefen, etwa wenn die Verbindung wieder da ist.</summary>
+    public bool ShowRetry => !IsReady && !IsBusy;
 
     public bool ShowHint => Message.Length > 0 && !IsError;
 

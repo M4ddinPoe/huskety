@@ -113,6 +113,26 @@ public sealed class ScanViewModelFailureTests
     }
 
     [Fact]
+    public async Task CancelCommand_WaehrendDerPruefung_ZeigtErneutVersuchenOhneAuswahl()
+    {
+        _ai.GetGate = new TaskCompletionSource();
+        var viewModel = Create();
+        var running = viewModel.StartCommand.ExecuteAsync(null);
+        await WaitUntilAsync(() => viewModel.IsBusy);
+        Assert.Equal(Strings.ScanChecking, viewModel.BusyText);
+
+        viewModel.CancelCommand.Execute(null);
+        _ai.GetGate.SetResult();
+        await running;
+
+        Assert.False(viewModel.IsBusy);
+        Assert.False(viewModel.ShowChoices);
+        Assert.True(viewModel.ShowRetry);
+        Assert.Empty(viewModel.Message);
+        Assert.Equal(0, _photos.Calls);
+    }
+
+    [Fact]
     public async Task IsSelected_SeiteVerlassenWaehrendDesSendens_BrichtAbUndLeertFotoUndCache()
     {
         _api.Gate = new TaskCompletionSource();

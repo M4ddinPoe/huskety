@@ -153,8 +153,9 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Hover und Druck aendern den Hintergrund nicht.
 - Ansicht "Zettel scannen" (US-603c): `panel` in der Inhaltsflaeche wie der Papierkorb, oben `headline` "Zettel scannen".
   Ist ein Scan moeglich, stehen darunter "Foto aufnehmen" (`primary`, nur Android) und "Bild waehlen" (`secondary`,
-  am Desktop allein und `primary`). Ohne Konto, ohne Verbindung oder ohne KI-Zugang steht dort stattdessen ein
-  `noticeBanner` mit Info-Symbol und Hinweis; Fehler eines Scans als `noticeBanner error`. Die Vorschlaege folgen als
+  am Desktop allein und `primary`). Ohne Konto, ohne Verbindung oder ohne KI-Zugang steht dort stattdessen
+  "Erneut versuchen" (`secondary`) und darunter ein `noticeBanner` mit Info-Symbol und Hinweis; Fehler eines Scans
+  als `noticeBanner error`. Die Vorschlaege folgen als
   `sectionTitle` "Vorschlaege", kurzer Hinweis (`meta`), dass noch nichts gespeichert wird, und je Vorschlag eine Zeile
   wie `taskRow` ohne Checkbox: Titel (`itemTitle`), darunter das Datum (`meta`, nur mit Datum).
 - `loadingState` (US-603c): Ladezustand fuer laengere Schritte mit Server. Zentriert untereinander mit Abstand 12: ein

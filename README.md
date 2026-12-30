@@ -180,7 +180,8 @@ Proxy darf `/api/v1/events` nicht gepuffert werden, sonst kommen Änderungen ver
    Dort lässt sich auch abschalten, dass Konten eigene KI-Zugänge verwenden (`/api/v1/account/ai`, in der App unter
    Einstellungen → „KI“). Ein eigener Zugang geht sonst dem des Admins vor. Diesen Zugang nutzt der Scan von Zetteln
    (`POST /api/v1/scan`, höchstens 20 Scans je Konto und Stunde); Fotos und erkannter Text werden weder gespeichert
-   noch geloggt.
+   noch geloggt. In der App startet „Zettel scannen“ (Karte in der Listenübersicht bzw. Knopf in der Seitenleiste)
+   den Scan: unter Android mit der Kamera-App oder dem Photo Picker, am Desktop über die Dateiauswahl.
 3. In der App in den Einstellungen unter „Konto“ Serveradresse, Benutzername und Passwort eingeben. Mit einem
    Einmal-Passwort verlangt die App gleich ein neues.
 

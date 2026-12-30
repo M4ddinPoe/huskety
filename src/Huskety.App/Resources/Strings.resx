@@ -963,4 +963,7 @@
   <data name="ScanNoPhotoApp" xml:space="preserve">
     <value>There is no app on this device that can take or choose photos.</value>
   </data>
+  <data name="ScanRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
 </root>

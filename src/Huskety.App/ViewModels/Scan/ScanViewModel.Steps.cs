@@ -44,7 +44,9 @@ public sealed partial class ScanViewModel
         try
         {
             await work(running.Token);
-            return true;
+
+            // Kam die Antwort erst nach "Abbrechen", gilt der Abbruch: kein spaetes Ergebnis zeigen.
+            return !running.IsCancellationRequested;
         }
         catch (OperationCanceledException)
         {
