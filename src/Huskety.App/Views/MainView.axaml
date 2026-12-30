@@ -267,6 +267,22 @@
             <Border
                 Grid.Column="1"
                 Classes="panel"
+                IsVisible="{Binding ShowScan}">
+                <Grid RowDefinitions="Auto,*">
+                    <Button
+                        Grid.Row="0"
+                        Classes="secondary back"
+                        Command="{Binding BackCommand}"
+                        IsVisible="{Binding ShowBack}"
+                        ToolTip.Tip="{x:Static res:Strings.Back}">
+                        <lucide:LucideIcon Classes="glyph" Kind="ArrowLeft" />
+                    </Button>
+                    <v:ScanView Grid.Row="1" DataContext="{Binding Scan}" />
+                </Grid>
+            </Border>
+            <Border
+                Grid.Column="1"
+                Classes="panel"
                 IsVisible="{Binding ShowPlaceholder}">
                 <TextBlock Classes="meta emptyHint" Text="{x:Static res:Strings.NoListSelected}" />
             </Border>

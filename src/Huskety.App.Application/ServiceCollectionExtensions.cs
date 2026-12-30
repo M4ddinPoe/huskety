@@ -5,6 +5,7 @@ using Huskety.App.Application.Lists;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Ntfy;
 using Huskety.App.Application.Reminders;
+using Huskety.App.Application.Scan;
 using Huskety.App.Application.Sync;
 using Huskety.App.Application.Tasks;
 using Huskety.App.Application.Today;
@@ -39,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<INoteVersionService, NoteVersionService>();
         services.AddSingleton<INtfyService, NtfyService>();
         services.AddSingleton<IAiAccessService, AiAccessService>();
+        services.AddSingleton<IScanService, ScanService>();
         return services;
     }
 

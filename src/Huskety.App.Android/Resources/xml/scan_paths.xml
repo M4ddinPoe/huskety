@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- US-603c: Die Kamera-App schreibt das Foto fuer den Scan nur in diesen Ordner im Cache der App. -->
+<paths>
+  <cache-path name="scan" path="scan/" />
+</paths>

@@ -78,7 +78,7 @@ public sealed partial class MainViewModel : ObservableObject
     public int SidebarColumnSpan => IsNarrow ? 2 : 1;
 
     /// <summary>Schmal (Smartphone): immer nur eine Seite, entweder Listen oder Inhalt.</summary>
-    public bool ShowSidebar => !IsNarrow || (Lists.Selected is null && !IsTodayShown && !IsTrashShown);
+    public bool ShowSidebar => !IsNarrow || (Lists.Selected is null && !IsTodayShown && !IsTrashShown && !IsScanShown);
 
     public bool ShowEditor => Lists.Selected is not null;
 
@@ -89,7 +89,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Der Eingang hat keine Listeneinstellungen.</summary>
     public bool ShowSettings => Lists.Selected is { IsInbox: false };
 
-    public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null && !IsTodayShown && !IsTrashShown;
+    public bool ShowPlaceholder => !IsNarrow && Lists.Selected is null && !IsTodayShown && !IsTrashShown && !IsScanShown;
 
     /// <summary>Die Einstellungen der gewaehlten Liste im Detailbereich.</summary>
     public bool ShowSettingsPanel => IsSettingsOpen && ShowSettings;
@@ -106,10 +106,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool ShowTodayPage => ShowToday && !(IsNarrow && ShowDetails);
 
-    /// <summary>Der aktive Tab der schmalen Ansicht: "Heute" oder "Listen".</summary>
-    public bool IsListsTab => !IsTodayShown;
+    /// <summary>Der aktive Tab der schmalen Ansicht: "Heute", "Listen" oder "Scannen".</summary>
+    public bool IsListsTab => !IsTodayShown && !IsScanShown;
 
-    public bool ShowBack => IsNarrow && (Lists.Selected is not null || IsTodayShown || IsTrashShown);
+    public bool ShowBack => IsNarrow && (Lists.Selected is not null || IsTodayShown || IsTrashShown || IsScanShown);
 
     partial void OnIsCompactChanged(bool value) => NotifyShown();
 

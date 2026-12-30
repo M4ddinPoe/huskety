@@ -138,4 +138,16 @@
     <Style Selector="Button.smartTile TextBlock.itemTitle">
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!--  US-603c: Karte und Knopf "Zettel scannen" sind in beiden Themen dunkel.  -->
+    <Style Selector="Button.scanCard TextBlock.itemTitle, Button.scanButton TextBlock.itemTitle">
+        <Setter Property="Foreground" Value="{DynamicResource OnDarkBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.scanCard TextBlock.meta">
+        <Setter Property="Foreground" Value="{DynamicResource OnDarkSecondaryBrush}" />
+    </Style>
+    <Style Selector="StackPanel.loadingState TextBlock.meta">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
 </Styles>

@@ -7,5 +7,15 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Anmeldung und Abgleich mit dem eigenen Server. Debug-Builds bekommen sie automatisch, Release-Builds nicht. -->
   <uses-permission android:name="android.permission.INTERNET" />
-  <application android:label="Huskety" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon" android:allowBackup="true" />
+  <!-- US-603c: Kein CAMERA-Recht. Die Kamera-App des Systems nimmt das Foto auf (ACTION_IMAGE_CAPTURE) und schreibt es
+       ueber den FileProvider in den Cache der App (cache/scan, siehe Resources/xml/scan_paths.xml). -->
+  <application android:label="Huskety" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon" android:allowBackup="true">
+    <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="de.huskety.app.scanfiles"
+        android:exported="false"
+        android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/scan_paths" />
+    </provider>
+  </application>
 </manifest>

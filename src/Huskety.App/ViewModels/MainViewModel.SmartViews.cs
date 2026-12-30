@@ -14,6 +14,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(ShowEditor));
         OnPropertyChanged(nameof(ShowToday));
         OnPropertyChanged(nameof(ShowTrash));
+        OnPropertyChanged(nameof(ShowScan));
         OnPropertyChanged(nameof(ShowSettings));
         OnPropertyChanged(nameof(ShowPlaceholder));
         OnPropertyChanged(nameof(ShowSettingsPanel));
@@ -102,7 +103,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Liste, "Heute" und Papierkorb schliessen sich aus.</summary>
+    /// <summary>Liste, "Heute", Papierkorb und "Zettel scannen" schliessen sich aus.</summary>
     private void DeselectSmartViews()
     {
         if (Today is { } today)
@@ -113,6 +114,11 @@ public sealed partial class MainViewModel
         if (Trash is { } trash)
         {
             trash.IsSelected = false;
+        }
+
+        if (Scan is { } scan)
+        {
+            scan.IsSelected = false;
         }
     }
 }

@@ -300,6 +300,29 @@
     <Style Selector="Border.tileIcon.inbox lucide|LucideIcon">
         <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     </Style>
+    <Style Selector="Border.tileIcon.scan">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.tileIcon.scan lucide|LucideIcon">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.scanCard lucide|LucideIcon.chevron">
+        <Setter Property="Foreground" Value="{DynamicResource OnDarkSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.scanButton lucide|LucideIcon.navIcon">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button.scanCard Grid, Button.scanButton Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space12}" />
+    </Style>
+    <Style Selector="StackPanel.loadingState">
+        <Setter Property="Spacing" Value="{StaticResource Space12}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.loadingState Button">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
     <Style Selector="v|AddListView.sidebarOnly">
         <Setter Property="Margin" Value="{StaticResource MarginAddList}" />
     </Style>

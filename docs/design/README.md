@@ -145,6 +145,23 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `scanCard`: dunkle Karte (Hintergrund `ScanCard`, in beiden Themen dunkel) mit Kamera-Symbol auf `Accent`,
   Titel in `OnDark` und Untertitel in `OnDarkSecondary`.
   Am Desktop als dunkler Knopf unten in der Seitenleiste.
+  Genauer (US-603c): Am Smartphone unter den Kacheln "Heute" und "Eingang", Radius 20, Padding 14, ganze Breite. Links
+  `tileIcon` (36 × 36, Radius 12) mit Hintergrund `Accent` und Lucide `camera` in `OnAccent`, dann Titel "Zettel scannen"
+  (`itemTitle`, `OnDark`) und darunter "Handschrift wird zu Aufgaben" (`meta`, `OnDarkSecondary`), rechts Pfeil
+  (`chevron`, `OnDarkSecondary`). In der Seitenleiste als `scanButton`: gleicher Hintergrund, Radius 12, 44 hoch, ganze
+  Breite, Kamera-Symbol (20, `Accent`) und Titel (`OnDark`), ohne Untertitel und Pfeil, Abstand 12 ueber dem Papierkorb.
+  Hover und Druck aendern den Hintergrund nicht.
+- Ansicht "Zettel scannen" (US-603c): `panel` in der Inhaltsflaeche wie der Papierkorb, oben `headline` "Zettel scannen".
+  Ist ein Scan moeglich, stehen darunter "Foto aufnehmen" (`primary`, nur Android) und "Bild waehlen" (`secondary`,
+  am Desktop allein und `primary`). Ohne Konto, ohne Verbindung oder ohne KI-Zugang steht dort stattdessen
+  "Erneut versuchen" (`secondary`) und darunter ein `noticeBanner` mit Info-Symbol und Hinweis; Fehler eines Scans
+  als `noticeBanner error`. Die Vorschlaege folgen als
+  `sectionTitle` "Vorschlaege", kurzer Hinweis (`meta`), dass noch nichts gespeichert wird, und je Vorschlag eine Zeile
+  wie `taskRow` ohne Checkbox: Titel (`itemTitle`), darunter das Datum (`meta`, nur mit Datum).
+- `loadingState` (US-603c): Ladezustand fuer laengere Schritte mit Server. Zentriert untereinander mit Abstand 12: ein
+  unbestimmter Fortschrittsbalken (`ProgressBar`, Breite 200, Hoehe 4, Radius 2, Fuellung `Accent`, Spur `AccentSubtle`),
+  darunter der Schritt als Text (`meta`) und der Knopf "Abbrechen" (`secondary`). Keine weitere Animation.
+  Der Text ist auch der Name fuer Screenreader.
 - `listRow`: Listensymbol, Name, Zaehler, Pfeil. Mindesthoehe 52, Trennlinie ausser bei der letzten Zeile.
   Die Zeile fuellt immer die ganze Breite, das Symbol steht links, der Zaehler rechts. In der Seitenleiste 44 hoch,
   ohne Pfeil und Trennlinie.
@@ -228,8 +245,8 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.
 - `fab`: Plus-Knopf 58 × 58, Radius 20, `Accent`, leichter Schatten. Nur Smartphone.
-- `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen" ("Scannen" folgt mit der Scan-Funktion,
-  ebenso `scanCard`); aktiver Tab mit `AccentSubtle`, Radius 16.
+- `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen" (Lucide `camera`; "Scannen" nur, wenn das Geraet scannen
+  kann, sonst zwei Tabs); aktiver Tab mit `AccentSubtle`, Radius 16.
 - Keine Verlaeufe, keine farbigen Seitenstreifen an Karten, keine Emojis.
 
 ## Aufbau

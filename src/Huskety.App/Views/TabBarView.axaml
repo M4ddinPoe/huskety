@@ -7,11 +7,10 @@
     xmlns:vm="using:Huskety.App.ViewModels"
     x:DataType="vm:MainViewModel">
     <Border Classes="tabBar">
-        <Grid ColumnDefinitions="*,*">
+        <UniformGrid Rows="1">
             <Button
-                Grid.Column="0"
                 Classes="rowSelect tab"
-                Classes.active="{Binding !IsListsTab}"
+                Classes.active="{Binding ShowToday}"
                 Command="{Binding Today.SelectCommand}">
                 <StackPanel>
                     <lucide:LucideIcon Kind="Sun" />
@@ -19,7 +18,6 @@
                 </StackPanel>
             </Button>
             <Button
-                Grid.Column="1"
                 Classes="rowSelect tab"
                 Classes.active="{Binding IsListsTab}"
                 Command="{Binding ShowListsCommand}">
@@ -28,6 +26,16 @@
                     <TextBlock Classes="tabLabel" Text="{x:Static res:Strings.ListsTitle}" />
                 </StackPanel>
             </Button>
-        </Grid>
+            <Button
+                Classes="rowSelect tab"
+                Classes.active="{Binding ShowScan}"
+                Command="{Binding Scan.StartCommand}"
+                IsVisible="{Binding HasScan}">
+                <StackPanel>
+                    <lucide:LucideIcon Kind="Camera" />
+                    <TextBlock Classes="tabLabel" Text="{x:Static res:Strings.ScanTab}" />
+                </StackPanel>
+            </Button>
+        </UniformGrid>
     </Border>
 </UserControl>
