@@ -915,11 +915,44 @@
   <data name="ScanSending" xml:space="preserve">
     <value>Zettel wird gelesen …</value>
   </data>
-  <data name="ScanSuggestionsTitle" xml:space="preserve">
-    <value>Vorschläge</value>
+  <data name="ScanReviewTitle" xml:space="preserve">
+    <value>Vorschläge prüfen</value>
   </data>
-  <data name="ScanSuggestionsHint" xml:space="preserve">
-    <value>Die Vorschläge werden noch nicht als Aufgaben gespeichert.</value>
+  <data name="ScanReviewHint" xml:space="preserve">
+    <value>Noch ist nichts gespeichert. Korrigiere die Vorschläge und wähle ab, was du nicht brauchst; „Übernehmen“ speichert den Rest.</value>
+  </data>
+  <data name="ScanTargetList" xml:space="preserve">
+    <value>Zielliste</value>
+  </data>
+  <data name="ScanSuggestionInclude" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="ScanSuggestionTitle" xml:space="preserve">
+    <value>Titel der Aufgabe</value>
+  </data>
+  <data name="ScanRemoveDate" xml:space="preserve">
+    <value>Datum entfernen</value>
+  </data>
+  <data name="ScanApply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="ScanDiscard" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="ScanSavedOne" xml:space="preserve">
+    <value>1 Aufgabe in {0} übernommen</value>
+  </data>
+  <data name="ScanSavedMany" xml:space="preserve">
+    <value>{0} Aufgaben in {1} übernommen</value>
+  </data>
+  <data name="ScanSaveFailed" xml:space="preserve">
+    <value>Nicht alle Aufgaben konnten gespeichert werden. Die übrigen Vorschläge stehen noch da.</value>
+  </data>
+  <data name="ScanNothingFoundTitle" xml:space="preserve">
+    <value>Nichts erkannt</value>
+  </data>
+  <data name="ScanRescan" xml:space="preserve">
+    <value>Neu scannen</value>
   </data>
   <data name="ScanLocalMode" xml:space="preserve">
     <value>Scannen geht nur mit einem Konto auf einem Huskety-Server. Melde dich in den Einstellungen an.</value>

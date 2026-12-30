@@ -155,9 +155,22 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Ist ein Scan moeglich, stehen darunter "Foto aufnehmen" (`primary`, nur Android) und "Bild waehlen" (`secondary`,
   am Desktop allein und `primary`). Ohne Konto, ohne Verbindung oder ohne KI-Zugang steht dort stattdessen
   "Erneut versuchen" (`secondary`) und darunter ein `noticeBanner` mit Info-Symbol und Hinweis; Fehler eines Scans
-  als `noticeBanner error`. Die Vorschlaege folgen als
-  `sectionTitle` "Vorschlaege", kurzer Hinweis (`meta`), dass noch nichts gespeichert wird, und je Vorschlag eine Zeile
-  wie `taskRow` ohne Checkbox: Titel (`itemTitle`), darunter das Datum (`meta`, nur mit Datum).
+  als `noticeBanner error`. Nach dem Scan folgt die Pruefansicht (US-604).
+- Pruefansicht (US-604): ersetzt die einfache Liste der Vorschlaege aus US-603c. Solange sie offen ist, stehen
+  "Foto aufnehmen" und "Bild waehlen" nicht da. Oben `sectionTitle` "Vorschlaege pruefen" und ein Hinweis (`meta`), dass
+  erst "Uebernehmen" speichert. Darunter "Zielliste" (`fieldLabel`) mit Auswahlfeld (`ComboBox`): alle Listen samt
+  Eingang, vorgewaehlt ist die zuletzt geoeffnete Liste, sonst der Eingang. Je Vorschlag eine `taskRow` mit dem Raster
+  `scanSuggestion` (Spaltenabstand 8, Zeilenabstand 4): links die Checkbox (gesetzt = wird uebernommen, Name fuer
+  Screenreader "Uebernehmen"), rechts daneben der Titel als `TextBox` (hoechstens 500 Zeichen), darunter das Datum als
+  `DatePicker` und rechts davon ein `iconButton` mit Lucide `x` in 20 (Tooltip und Name "Datum entfernen", nur mit Datum).
+  Ohne Datum steht der `DatePicker` leer da. Unten "Uebernehmen" (`primary`) und "Verwerfen" (`secondary`) nebeneinander.
+  "Uebernehmen" ist gesperrt, solange nichts gewaehlt ist oder ein gewaehlter Titel leer ist. Danach schliesst die
+  Pruefansicht und ein `noticeBanner` mit `check` nennt Zahl und Zielliste ("3 Aufgaben in Einkauf uebernommen").
+  Scheitert das Speichern, steht wie bei Fehlern des Scans ein `noticeBanner error` unter dem Titel; schon gespeicherte
+  Vorschlaege verschwinden,
+  die uebrigen bleiben stehen. "Verwerfen" schliesst die Pruefansicht ohne Nachfrage und speichert nichts.
+  Ohne Vorschlaege steht statt der Pruefansicht ein `noticeBanner` mit Info-Symbol, Titel "Nichts erkannt" (`itemTitle`),
+  kurzem Text (`meta`) und rechts "Neu scannen" (`secondary`).
 - `loadingState` (US-603c): Ladezustand fuer laengere Schritte mit Server. Zentriert untereinander mit Abstand 12: ein
   unbestimmter Fortschrittsbalken (`ProgressBar`, Breite 200, Hoehe 4, Radius 2, Fuellung `Accent`, Spur `AccentSubtle`),
   darunter der Schritt als Text (`meta`) und der Knopf "Abbrechen" (`secondary`). Keine weitere Animation.

@@ -915,11 +915,44 @@
   <data name="ScanSending" xml:space="preserve">
     <value>Reading the note …</value>
   </data>
-  <data name="ScanSuggestionsTitle" xml:space="preserve">
-    <value>Suggestions</value>
+  <data name="ScanReviewTitle" xml:space="preserve">
+    <value>Review suggestions</value>
   </data>
-  <data name="ScanSuggestionsHint" xml:space="preserve">
-    <value>The suggestions are not saved as tasks yet.</value>
+  <data name="ScanReviewHint" xml:space="preserve">
+    <value>Nothing is saved yet. Correct the suggestions and untick what you don't need; "Add tasks" saves the rest.</value>
+  </data>
+  <data name="ScanTargetList" xml:space="preserve">
+    <value>Target list</value>
+  </data>
+  <data name="ScanSuggestionInclude" xml:space="preserve">
+    <value>Include</value>
+  </data>
+  <data name="ScanSuggestionTitle" xml:space="preserve">
+    <value>Task title</value>
+  </data>
+  <data name="ScanRemoveDate" xml:space="preserve">
+    <value>Remove date</value>
+  </data>
+  <data name="ScanApply" xml:space="preserve">
+    <value>Add tasks</value>
+  </data>
+  <data name="ScanDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="ScanSavedOne" xml:space="preserve">
+    <value>1 task added to {0}</value>
+  </data>
+  <data name="ScanSavedMany" xml:space="preserve">
+    <value>{0} tasks added to {1}</value>
+  </data>
+  <data name="ScanSaveFailed" xml:space="preserve">
+    <value>Not all tasks could be saved. The remaining suggestions are still here.</value>
+  </data>
+  <data name="ScanNothingFoundTitle" xml:space="preserve">
+    <value>Nothing recognised</value>
+  </data>
+  <data name="ScanRescan" xml:space="preserve">
+    <value>Scan again</value>
   </data>
   <data name="ScanLocalMode" xml:space="preserve">
     <value>Scanning needs an account on a Huskety server. Sign in under Settings.</value>

@@ -2,18 +2,20 @@ using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Scan;
 using Huskety.App.Resources;
 using Huskety.App.Tests.Ai;
+using Huskety.App.Tests.Lists;
 using Huskety.App.Tests.Sync;
 using Huskety.App.ViewModels.Scan;
 
 namespace Huskety.App.Tests.Scan;
 
-public sealed class ScanViewModelFailureTests
+public sealed class ScanViewModelFailureTests : IAsyncLifetime
 {
     private readonly FakeSyncCredentials _credentials = new();
     private readonly FakeAiApi _ai = new() { AdminConfigured = true };
     private readonly FakeScanApi _api = new();
     private readonly FakeScanImagePreparer _preparer = new();
     private readonly FakeScanPhotoSource _photos = new();
+    private ListFixture? _fixture;
 
     public static TheoryData<ApiFailure, string, bool> Failures() => new()
     {
@@ -30,7 +32,15 @@ public sealed class ScanViewModelFailureTests
         { ApiFailure.Other, Strings.ScanFailed, true },
     };
 
-    private ScanViewModel Create() => new(new ScanService(_credentials, _ai, _api, _preparer), _photos);
+    public async ValueTask InitializeAsync() => _fixture = await ListFixture.CreateAsync();
+
+    public ValueTask DisposeAsync()
+    {
+        _fixture?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private ScanViewModel Create() => new(new ScanService(_credentials, _ai, _api, _preparer), _photos, _fixture!.TaskService);
 
     [Theory]
     [MemberData(nameof(Failures))]

@@ -3,16 +3,17 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Scan;
+using Huskety.App.Application.Tasks;
 using Huskety.App.Resources;
 
 namespace Huskety.App.ViewModels.Scan;
 
 /// <summary>
 /// Zettel scannen (US-603c): prueft zuerst, ob ein Scan moeglich ist, holt dann ein Foto (Kamera oder Bildauswahl), sendet
-/// es und zeigt die Vorschlaege als einfache Liste. Gespeichert wird nichts; das Foto wird danach immer geleert und aus dem
-/// Cache entfernt, auch bei Fehler oder Abbruch.
+/// es und zeigt die Vorschlaege in der Pruefansicht (US-604). Gespeichert wird erst mit "Uebernehmen"; das Foto wird nach
+/// dem Senden immer geleert und aus dem Cache entfernt, auch bei Fehler oder Abbruch.
 /// </summary>
-public sealed partial class ScanViewModel(IScanService scan, IScanPhotoSource photos) : ObservableObject, IDisposable
+public sealed partial class ScanViewModel(IScanService scan, IScanPhotoSource photos, ITaskService tasks) : ObservableObject, IDisposable
 {
     private readonly CancellationTokenSource _lifetime = new();
 
@@ -53,7 +54,8 @@ public sealed partial class ScanViewModel(IScanService scan, IScanPhotoSource ph
 
     public bool CanTakePhoto => photos.CanTakePhoto;
 
-    public bool ShowChoices => IsReady && !IsBusy;
+    /// <summary>Kamera und Auswahl fehlen, solange die Pruefansicht oder "Nichts erkannt" offen ist.</summary>
+    public bool ShowChoices => IsReady && !IsBusy && !HasSuggestions && !NothingFound;
 
     /// <summary>Nach einem Hinweis oder einer abgebrochenen Pruefung: erneut pruefen, etwa wenn die Verbindung wieder da ist.</summary>
     public bool ShowRetry => !IsReady && !IsBusy;
@@ -76,11 +78,19 @@ public sealed partial class ScanViewModel(IScanService scan, IScanPhotoSource ph
         }
     }
 
-    /// <summary>Oeffnet die Seite und prueft; ohne Kamera (Desktop) folgt gleich die Dateiauswahl.</summary>
+    /// <summary>
+    /// Oeffnet die Seite und prueft; ohne Kamera (Desktop) folgt gleich die Dateiauswahl. Eine offene Pruefansicht bleibt
+    /// stehen, damit beim Zurueckkehren keine Vorschlaege verloren gehen.
+    /// </summary>
     [RelayCommand]
     private Task StartAsync()
     {
         SelectRequested?.Invoke();
+        if (HasSuggestions)
+        {
+            return Task.CompletedTask;
+        }
+
         return GuardAsync(async () =>
         {
             if (await CheckAsync() && !CanTakePhoto)

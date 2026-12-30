@@ -21,7 +21,7 @@ public sealed class MainViewModelScanTests
         await lists.LoadCommand.ExecuteAsync(null);
         var today = new TodayViewModel(new TodayService(fixture.Tasks, fixture.Lists, fixture.Clock), fixture.TaskService, fixture.Clock);
         var service = new ScanService(new FakeSyncCredentials(), new FakeAiApi { AdminConfigured = true }, new FakeScanApi(), new FakeScanImagePreparer());
-        var scan = new ScanViewModel(service, _photos);
+        var scan = new ScanViewModel(service, _photos, fixture.TaskService);
         var main = new MainViewModel(lists, new TasksViewModel(fixture.TaskService), today) { Scan = scan };
         return (main, scan, today, lists);
     }
@@ -83,6 +83,60 @@ public sealed class MainViewModelScanTests
         Assert.False(main.ShowScan);
         Assert.True(main.ShowSidebar);
         Assert.True(main.IsListsTab);
+    }
+
+    [Fact]
+    public async Task StartCommand_NachGeoeffneterListe_SchlaegtDieseListeAlsZielVor()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var created = await fixture.Service.CreateAsync("Einkauf", CancellationToken.None);
+        var (_, scan, today, lists) = await CreateAsync(fixture);
+        lists.Selected = lists.AllLists.Single(list => list.Id == created.Id);
+        today.SelectCommand.Execute(null);
+
+        await scan.StartCommand.ExecuteAsync(null);
+        await scan.TakePhotoCommand.ExecuteAsync(null);
+
+        Assert.True(scan.HasSuggestions);
+        Assert.Equal(created.Id, scan.Target?.Id);
+        Assert.Equal(lists.AllLists.Select(list => list.Id), scan.Targets.Select(target => target.Id));
+    }
+
+    [Fact]
+    public async Task StartCommand_OhneGeoeffneteListe_SchlaegtDenEingangVor()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        await fixture.Service.CreateAsync("Einkauf", CancellationToken.None);
+        var (_, scan, _, lists) = await CreateAsync(fixture);
+
+        await scan.StartCommand.ExecuteAsync(null);
+        await scan.TakePhotoCommand.ExecuteAsync(null);
+
+        Assert.True(scan.HasSuggestions);
+        Assert.Equal(lists.Inbox!.Id, scan.Target?.Id);
+    }
+
+    [Fact]
+    public async Task ApplyCommand_AufgabenAngelegt_AktualisiertDenZaehlerDerZielliste()
+    {
+        using var fixture = await ListFixture.CreateAsync();
+        var (_, scan, _, lists) = await CreateAsync(fixture);
+        await scan.StartCommand.ExecuteAsync(null);
+        await scan.TakePhotoCommand.ExecuteAsync(null);
+
+        await scan.ApplyCommand.ExecuteAsync(null);
+
+        await WaitUntilAsync(() => lists.Inbox?.TaskCount == 2);
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        for (var attempt = 0; attempt < 200 && !condition(); attempt++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(condition());
     }
 
     [Fact]

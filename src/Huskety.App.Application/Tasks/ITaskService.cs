@@ -1,8 +1,13 @@
+using Huskety.Domain.Sync;
+
 namespace Huskety.App.Application.Tasks;
 
 /// <summary>Aufgaben einer Liste anlegen, abhaken, umbenennen und loeschen. Alles wird zuerst lokal gespeichert.</summary>
 public interface ITaskService
 {
+    /// <summary>Hoechstlaenge eines Aufgabentitels, wie auf dem Server.</summary>
+    public const int MaxTitleLength = FieldLimits.Title;
+
     Task<IReadOnlyList<TaskDto>> GetTasksAsync(Guid listId, CancellationToken cancellationToken);
 
     Task<TaskDto> AddAsync(Guid listId, string title, CancellationToken cancellationToken);
