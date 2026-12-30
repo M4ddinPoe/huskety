@@ -2,20 +2,30 @@ using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Scan;
 using Huskety.App.Resources;
 using Huskety.App.Tests.Ai;
+using Huskety.App.Tests.Lists;
 using Huskety.App.Tests.Sync;
 using Huskety.App.ViewModels.Scan;
 
 namespace Huskety.App.Tests.Scan;
 
-public sealed class ScanViewModelTests
+public sealed class ScanViewModelTests : IAsyncLifetime
 {
     private readonly FakeSyncCredentials _credentials = new();
     private readonly FakeAiApi _ai = new() { AdminConfigured = true };
     private readonly FakeScanApi _api = new();
     private readonly FakeScanImagePreparer _preparer = new();
     private readonly FakeScanPhotoSource _photos = new();
+    private ListFixture? _fixture;
 
-    private ScanViewModel Create() => new(new ScanService(_credentials, _ai, _api, _preparer), _photos);
+    public async ValueTask InitializeAsync() => _fixture = await ListFixture.CreateAsync();
+
+    public ValueTask DisposeAsync()
+    {
+        _fixture?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private ScanViewModel Create() => new(new ScanService(_credentials, _ai, _api, _preparer), _photos, _fixture!.TaskService);
 
     [Fact]
     public async Task StartCommand_DesktopMitKiZugang_WaehltBildUndZeigtVorschlaege()
@@ -31,7 +41,7 @@ public sealed class ScanViewModelTests
         Assert.True(viewModel.HasSuggestions);
         Assert.False(viewModel.ShowError);
         Assert.False(viewModel.IsBusy);
-        Assert.True(viewModel.ShowChoices);
+        Assert.False(viewModel.ShowChoices);
     }
 
     [Fact]
@@ -145,16 +155,50 @@ public sealed class ScanViewModelTests
     }
 
     [Fact]
-    public async Task StartCommand_KeineVorschlaege_ZeigtHinweis()
+    public async Task StartCommand_KeineVorschlaege_ZeigtNichtsErkanntStattAuswahl()
     {
         _api.Items = [];
         var viewModel = Create();
 
         await viewModel.StartCommand.ExecuteAsync(null);
 
-        Assert.True(viewModel.ShowHint);
-        Assert.Equal(Strings.ScanNothingFound, viewModel.Message);
+        Assert.True(viewModel.NothingFound);
+        Assert.False(viewModel.ShowChoices);
+        Assert.False(viewModel.HasSuggestions);
+        Assert.Empty(viewModel.Message);
         AssertCleared();
+    }
+
+    [Fact]
+    public async Task RescanCommand_NachNichtsErkanntAmDesktop_WaehltGleichNeuesBild()
+    {
+        _api.Items = [];
+        var viewModel = Create();
+        await viewModel.StartCommand.ExecuteAsync(null);
+        _api.Items = [new("Brot", null)];
+
+        await viewModel.RescanCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, _photos.Calls);
+        Assert.False(viewModel.NothingFound);
+        Assert.Equal("Brot", Assert.Single(viewModel.Suggestions).Title);
+    }
+
+    [Fact]
+    public async Task RescanCommand_NachNichtsErkanntMitKamera_ZeigtWiederDieAuswahl()
+    {
+        _photos.CanTakePhoto = true;
+        _api.Items = [];
+        var viewModel = Create();
+        await viewModel.StartCommand.ExecuteAsync(null);
+        await viewModel.TakePhotoCommand.ExecuteAsync(null);
+        Assert.True(viewModel.NothingFound);
+
+        await viewModel.RescanCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.NothingFound);
+        Assert.True(viewModel.ShowChoices);
+        Assert.Equal(1, _photos.Calls);
     }
 
     private void AssertCleared()

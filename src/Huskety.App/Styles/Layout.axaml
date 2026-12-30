@@ -323,6 +323,10 @@
     <Style Selector="StackPanel.loadingState Button">
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
+    <Style Selector="Grid.scanSuggestion">
+        <Setter Property="ColumnSpacing" Value="{StaticResource Space8}" />
+        <Setter Property="RowSpacing" Value="{StaticResource Space4}" />
+    </Style>
     <Style Selector="v|AddListView.sidebarOnly">
         <Setter Property="Margin" Value="{StaticResource MarginAddList}" />
     </Style>

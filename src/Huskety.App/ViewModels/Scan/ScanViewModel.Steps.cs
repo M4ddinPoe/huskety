@@ -75,23 +75,21 @@ public sealed partial class ScanViewModel
             return;
         }
 
-        foreach (var suggestion in outcome.Suggestions)
+        if (outcome.Suggestions.Count == 0)
         {
-            Suggestions.Add(new ScanSuggestionItemViewModel(suggestion));
+            NothingFound = true;
+            return;
         }
 
-        OnPropertyChanged(nameof(HasSuggestions));
-        if (Suggestions.Count == 0)
-        {
-            Show(Strings.ScanNothingFound, isError: false);
-        }
+        BeginReview(outcome.Suggestions);
     }
 
     private void ClearResult()
     {
         Message = string.Empty;
-        Suggestions.Clear();
-        OnPropertyChanged(nameof(HasSuggestions));
+        SavedText = string.Empty;
+        NothingFound = false;
+        ClearSuggestions();
     }
 
     private void Show(string text, bool isError)

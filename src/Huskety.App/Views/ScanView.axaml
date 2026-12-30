@@ -5,6 +5,7 @@
     xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
     xmlns:res="using:Huskety.App.Resources"
     xmlns:vm="using:Huskety.App.ViewModels.Scan"
+    xmlns:vmt="using:Huskety.App.ViewModels.Tasks"
     x:DataType="vm:ScanViewModel">
     <Grid RowDefinitions="Auto,Auto,*">
         <TextBlock
@@ -39,6 +40,33 @@
                         TextWrapping="Wrap" />
                 </Grid>
             </Border>
+            <Border Classes="noticeBanner" IsVisible="{Binding ShowSaved}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <lucide:LucideIcon Classes="glyph" Kind="Check" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Classes="meta"
+                        Text="{Binding SavedText}"
+                        TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+            <Border Classes="noticeBanner" IsVisible="{Binding NothingFound}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Classes="itemTitle" Text="{x:Static res:Strings.ScanNothingFoundTitle}" />
+                        <TextBlock
+                            Classes="meta"
+                            Text="{x:Static res:Strings.ScanNothingFound}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="2"
+                        Classes="secondary"
+                        Command="{Binding RescanCommand}"
+                        Content="{x:Static res:Strings.ScanRescan}" />
+                </Grid>
+            </Border>
             <Border Classes="noticeBanner error" IsVisible="{Binding ShowError}">
                 <Grid ColumnDefinitions="Auto,*">
                     <lucide:LucideIcon Classes="glyph" Kind="CircleExclamationPoint" />
@@ -66,30 +94,79 @@
                 Content="{x:Static res:Strings.Cancel}" />
         </StackPanel>
         <ScrollViewer Grid.Row="2" IsVisible="{Binding HasSuggestions}">
-            <StackPanel>
-                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.ScanSuggestionsTitle}" />
-                <TextBlock
-                    Classes="meta"
-                    Text="{x:Static res:Strings.ScanSuggestionsHint}"
-                    TextWrapping="Wrap" />
+            <StackPanel Classes="stack" IsEnabled="{Binding CanEdit}">
+                <StackPanel>
+                    <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.ScanReviewTitle}" />
+                    <TextBlock
+                        Classes="meta"
+                        Text="{x:Static res:Strings.ScanReviewHint}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Classes="fields">
+                    <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.ScanTargetList}" />
+                    <ComboBox
+                        AutomationProperties.Name="{x:Static res:Strings.ScanTargetList}"
+                        ItemsSource="{Binding Targets}"
+                        SelectedItem="{Binding Target}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vmt:MoveTarget">
+                                <TextBlock
+                                    Classes="body"
+                                    Text="{Binding Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
                 <ItemsControl ItemsSource="{Binding Suggestions}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:ScanSuggestionItemViewModel">
                             <Border Classes="taskRow">
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock
-                                        Classes="itemTitle"
+                                <Grid
+                                    Classes="scanSuggestion"
+                                    ColumnDefinitions="Auto,*,Auto"
+                                    RowDefinitions="Auto,Auto">
+                                    <CheckBox
+                                        Grid.RowSpan="2"
+                                        AutomationProperties.Name="{x:Static res:Strings.ScanSuggestionInclude}"
+                                        IsChecked="{Binding IsChosen}"
+                                        ToolTip.Tip="{x:Static res:Strings.ScanSuggestionInclude}" />
+                                    <TextBox
+                                        Grid.Column="1"
+                                        Grid.ColumnSpan="2"
+                                        AutomationProperties.Name="{x:Static res:Strings.ScanSuggestionTitle}"
+                                        MaxLength="{Binding MaxTitleLength}"
                                         Text="{Binding Title}"
                                         TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Classes="meta"
+                                    <DatePicker
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        SelectedDate="{Binding Due}" />
+                                    <Button
+                                        Grid.Row="1"
+                                        Grid.Column="2"
+                                        AutomationProperties.Name="{x:Static res:Strings.ScanRemoveDate}"
+                                        Classes="iconButton"
+                                        Command="{Binding RemoveDueCommand}"
                                         IsVisible="{Binding HasDue}"
-                                        Text="{Binding DueText}" />
-                                </StackPanel>
+                                        ToolTip.Tip="{x:Static res:Strings.ScanRemoveDate}">
+                                        <lucide:LucideIcon Classes="glyph" Kind="X" />
+                                    </Button>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <StackPanel Classes="inline">
+                    <Button
+                        Classes="primary"
+                        Command="{Binding ApplyCommand}"
+                        Content="{x:Static res:Strings.ScanApply}" />
+                    <Button
+                        Classes="secondary"
+                        Command="{Binding DiscardCommand}"
+                        Content="{x:Static res:Strings.ScanDiscard}" />
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </Grid>

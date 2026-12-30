@@ -612,9 +612,31 @@ public static class Strings
 
     public static string ScanSending => Get(nameof(ScanSending));
 
-    public static string ScanSuggestionsTitle => Get(nameof(ScanSuggestionsTitle));
+    public static string ScanReviewTitle => Get(nameof(ScanReviewTitle));
 
-    public static string ScanSuggestionsHint => Get(nameof(ScanSuggestionsHint));
+    public static string ScanReviewHint => Get(nameof(ScanReviewHint));
+
+    public static string ScanTargetList => Get(nameof(ScanTargetList));
+
+    public static string ScanSuggestionInclude => Get(nameof(ScanSuggestionInclude));
+
+    public static string ScanSuggestionTitle => Get(nameof(ScanSuggestionTitle));
+
+    public static string ScanRemoveDate => Get(nameof(ScanRemoveDate));
+
+    public static string ScanApply => Get(nameof(ScanApply));
+
+    public static string ScanDiscard => Get(nameof(ScanDiscard));
+
+    public static string ScanSavedOne => Get(nameof(ScanSavedOne));
+
+    public static string ScanSavedMany => Get(nameof(ScanSavedMany));
+
+    public static string ScanSaveFailed => Get(nameof(ScanSaveFailed));
+
+    public static string ScanNothingFoundTitle => Get(nameof(ScanNothingFoundTitle));
+
+    public static string ScanRescan => Get(nameof(ScanRescan));
 
     public static string ScanLocalMode => Get(nameof(ScanLocalMode));
 
