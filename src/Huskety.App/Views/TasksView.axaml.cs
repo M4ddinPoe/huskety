@@ -24,6 +24,7 @@ public sealed partial class TasksView : UserControl
     private Point _dragStart;
     private IPointer? _pointer;
     private bool _armed;
+    private bool _settling;
 
     public TasksView()
     {
@@ -52,7 +53,10 @@ public sealed partial class TasksView : UserControl
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         CancelPending();
-        if (DataContext is not TasksViewModel { CanReorder: true }
+
+        // Solange die letzte Zeile noch einrastet, wuerde ein neuer Zug dieselben Zeilen verschieben.
+        if (_settling
+            || DataContext is not TasksViewModel { CanReorder: true }
             || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
             || FindRow(e.Source as Visual) is not { IsCompleted: false } row)
         {
@@ -128,6 +132,7 @@ public sealed partial class TasksView : UserControl
             return;
         }
 
+        _settling = true;
         try
         {
             // Fehler beim Speichern meldet das ViewModel selbst (SortFailed); die Zeilen springen dann zurueck.
@@ -139,6 +144,7 @@ public sealed partial class TasksView : UserControl
         finally
         {
             drag.Reset();
+            _settling = false;
         }
     }
 
