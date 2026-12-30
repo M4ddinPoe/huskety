@@ -816,4 +816,79 @@
   <data name="AccountSignInSucceeded" xml:space="preserve">
     <value>Signed in. This device is now connected to the server.</value>
   </data>
+  <data name="AiTitle" xml:space="preserve">
+    <value>AI</value>
+  </data>
+  <data name="AiIntro" xml:space="preserve">
+    <value>Scanning handwritten lists uses an AI provider with an OpenAI-compatible API. You can enter your own access here. The key is stored encrypted on your Huskety server only.</value>
+  </data>
+  <data name="AiBaseUrl" xml:space="preserve">
+    <value>Base URL</value>
+  </data>
+  <data name="AiBaseUrlPlaceholder" xml:space="preserve">
+    <value>e.g. https://api.mistral.ai/v1</value>
+  </data>
+  <data name="AiModel" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="AiModelPlaceholder" xml:space="preserve">
+    <value>e.g. mistral-small-latest</value>
+  </data>
+  <data name="AiKey" xml:space="preserve">
+    <value>API key</value>
+  </data>
+  <data name="AiKeyStored" xml:space="preserve">
+    <value>Key stored – leave empty to keep it</value>
+  </data>
+  <data name="AiKeyOptional" xml:space="preserve">
+    <value>Optional, if the provider requires a key</value>
+  </data>
+  <data name="AiTest" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="AiDelete" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="AiSaved" xml:space="preserve">
+    <value>AI access saved.</value>
+  </data>
+  <data name="AiTestSucceeded" xml:space="preserve">
+    <value>Connection works. The AI provider accepted the access.</value>
+  </data>
+  <data name="AiDeleted" xml:space="preserve">
+    <value>Your own AI access has been removed.</value>
+  </data>
+  <data name="AiSourceOwn" xml:space="preserve">
+    <value>In use: your own access.</value>
+  </data>
+  <data name="AiSourceAdmin" xml:space="preserve">
+    <value>In use: the access provided by the administrator.</value>
+  </data>
+  <data name="AiSourceNone" xml:space="preserve">
+    <value>No AI access is set up. Scanning is not possible.</value>
+  </data>
+  <data name="AiErrorNotConfigured" xml:space="preserve">
+    <value>No AI access is set up, neither your own nor one from the administrator.</value>
+  </data>
+  <data name="AiErrorBaseUrl" xml:space="preserve">
+    <value>Please enter a complete http or https address without user name, query or fragment, e.g. https://api.mistral.ai/v1.</value>
+  </data>
+  <data name="AiErrorModel" xml:space="preserve">
+    <value>Please enter a model name with at most 200 characters and no spaces.</value>
+  </data>
+  <data name="AiErrorKey" xml:space="preserve">
+    <value>The key may have at most 1000 characters and no spaces.</value>
+  </data>
+  <data name="AiErrorOwnDisabled" xml:space="preserve">
+    <value>The administrator has disabled own AI access. The administrator's access applies, if one is set up.</value>
+  </data>
+  <data name="AiErrorBlocked" xml:space="preserve">
+    <value>The Huskety server must not connect to this AI address because it is in an internal network. The administrator can allow it.</value>
+  </data>
+  <data name="AiErrorUnauthorized" xml:space="preserve">
+    <value>The AI provider rejected the key. Please check the key.</value>
+  </data>
+  <data name="AiErrorUnreachable" xml:space="preserve">
+    <value>The AI provider could not be reached or answered with an error. Please check base URL and model.</value>
+  </data>
 </root>
