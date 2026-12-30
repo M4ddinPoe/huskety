@@ -10,6 +10,9 @@
     <!-- Bringt SQLitePCLRaw.bundle_e_sqlite3 mit: eingebettetes SQLite ohne Google Play Services (F-Droid-tauglich). -->
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <!-- Fotos fuer den Scan vorbereiten (US-603b). Nur die verwaltete Bibliothek: Die nativen Teile bringen die
+         Koepfe ueber Avalonia.Desktop bzw. Avalonia.Android schon mit, in derselben Version. -->
+    <PackageReference Include="SkiaSharp" />
   </ItemGroup>
 
   <ItemGroup>

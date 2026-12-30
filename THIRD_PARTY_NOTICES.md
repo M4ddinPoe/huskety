@@ -19,6 +19,13 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 | FsCheck (nur Tests)                       | BSD-3-Clause       | Eigenschaftstests der Zusammenfuehrung      |
 | WireMock.Net.Minimal (nur Tests)          | Apache-2.0         | ntfy-Ersatz fuer die Testnachricht (US-503a) |
 
+## App: alle Plattformen
+
+| Paket                                     | Lizenz             | Verwendung                                  |
+|-------------------------------------------|--------------------|---------------------------------------------|
+| SkiaSharp (Abhaengigkeit von Avalonia.Skia, direkt referenziert) | MIT | Fotos fuer den Scan drehen, verkleinern und ohne Metadaten neu kodieren (US-603b) |
+| SkiaSharp.NativeAssets.Linux, .macOS, .Win32 (nur Tests, in der App Abhaengigkeit von Avalonia.Desktop) | MIT | Native Skia-Bibliothek fuer die Tests von `ScanImagePreparer` |
+
 ## App: Android
 
 | Paket                                     | Lizenz             | Verwendung                                  |
