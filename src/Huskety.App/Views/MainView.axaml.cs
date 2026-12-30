@@ -22,6 +22,7 @@ public sealed partial class MainView : UserControl
             }
         };
         KeyDown += OnShortcut;
+        SoftKeyboardSpace.Track(this);
     }
 
     /// <summary>Strg+N setzt den Fokus in das Feld fuer eine neue Aufgabe.</summary>
