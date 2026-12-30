@@ -138,6 +138,24 @@ public sealed class AiViewModelTests
     }
 
     [Fact]
+    public async Task LoadAsync_EndetNachSpeichern_UeberschreibtGespeichertenStandNicht()
+    {
+        _api.Stored = new AccountAiResponse(_baseUrl, "alt", false, AiSources.Own);
+        _api.GetGate = new TaskCompletionSource();
+        var viewModel = Create();
+        var loading = viewModel.LoadAsync(Token);
+        viewModel.BaseUrl = _baseUrl;
+        viewModel.Model = "neu";
+
+        await viewModel.SaveCommand.ExecuteAsync(null);
+        _api.GetGate.SetResult();
+        await loading;
+
+        Assert.Equal("neu", viewModel.Model);
+        Assert.Equal(Strings.AiSaved, viewModel.Message);
+    }
+
+    [Fact]
     public async Task SaveCommand_TokenSpeicherDefekt_ZeigtFehlerStattAbsturz()
     {
         var viewModel = new AiViewModel(new BrokenAiAccessService()) { BaseUrl = _baseUrl, Model = "vision-model" };

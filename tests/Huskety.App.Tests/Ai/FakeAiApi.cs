@@ -24,12 +24,21 @@ internal sealed class FakeAiApi : IAiApi
 
     public List<string> Calls { get; } = [];
 
-    public Task<ApiResult<AccountAiResponse>> GetAiAsync(Uri server, string token, CancellationToken cancellationToken)
+    /// <summary>Haelt das Laden mit dem Stand vom Aufruf an, bis der Test es freigibt; null laedt sofort.</summary>
+    public TaskCompletionSource? GetGate { get; set; }
+
+    public async Task<ApiResult<AccountAiResponse>> GetAiAsync(Uri server, string token, CancellationToken cancellationToken)
     {
         Calls.Add("get");
-        return Task.FromResult(GetFailure == ApiFailure.None
-            ? new ApiResult<AccountAiResponse>(Current(), ApiFailure.None)
-            : new ApiResult<AccountAiResponse>(null, GetFailure));
+        var current = Current();
+        if (GetGate is { } gate)
+        {
+            await gate.Task;
+        }
+
+        return GetFailure == ApiFailure.None
+            ? new ApiResult<AccountAiResponse>(current, ApiFailure.None)
+            : new ApiResult<AccountAiResponse>(null, GetFailure);
     }
 
     public Task<ApiResult<AccountAiResponse>> PutAiAsync(

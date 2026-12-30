@@ -70,6 +70,7 @@ internal sealed class AiAccessService(ISyncCredentials credentials, IAiApi api) 
             return new AiResult(await StatusOfAsync(result.Failure, cancellationToken), null);
         }
 
+        // Scheitert nur das Neuladen, ist der eigene Zugang trotzdem weg; die Quelle steht dann bis zum naechsten Laden auf "keiner".
         var reloaded = await LoadAsync(cancellationToken);
         return new AiResult(AiStatus.Success, reloaded.Access ?? new AiAccessDto(string.Empty, string.Empty, false, false, AiSource.None));
     }
