@@ -2,6 +2,7 @@ using Huskety.App.Application.Abstractions;
 using Huskety.App.Infrastructure.Account;
 using Huskety.App.Infrastructure.Persistence;
 using Huskety.App.Infrastructure.Recognition;
+using Huskety.App.Infrastructure.Scan;
 using Huskety.App.Infrastructure.Sync;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -38,6 +39,7 @@ public static class ServiceCollectionExtensions
         services.AddAccountInfrastructure();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IDateRecognizer, DateRecognizer>();
+        services.AddSingleton<IScanImagePreparer>(_ => new ScanImagePreparer());
         return services;
     }
 }
