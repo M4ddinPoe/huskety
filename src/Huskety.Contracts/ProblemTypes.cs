@@ -35,4 +35,7 @@ public static class ProblemTypes
 
     /// <summary>Der KI-Anbieter hat den Schluessel abgelehnt (401 oder 403).</summary>
     public const string AiUnauthorized = "https://huskety.app/problems/ai-unauthorized";
+
+    /// <summary>Der Admin hat eigene KI-Zugaenge abgeschaltet.</summary>
+    public const string OwnAiDisabled = "https://huskety.app/problems/own-ai-disabled";
 }

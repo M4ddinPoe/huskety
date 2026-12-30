@@ -233,6 +233,37 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.ToTable("ai_settings", (string)null);
                 });
 
+            modelBuilder.Entity("Huskety.Domain.Ai.OwnAiSettings", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("BaseUrl")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("base_url");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("ProtectedKey")
+                        .HasColumnType("text")
+                        .HasColumnName("protected_key");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("own_ai_settings", (string)null);
+                });
+
             modelBuilder.Entity("Huskety.Domain.Reminders.ReminderDelivery", b =>
                 {
                     b.Property<Guid>("TaskId")
@@ -869,6 +900,15 @@ namespace Huskety.Server.Infrastructure.Persistence.Migrations
                     b.HasOne("Huskety.Domain.Accounts.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Huskety.Domain.Ai.OwnAiSettings", b =>
+                {
+                    b.HasOne("Huskety.Domain.Accounts.User", null)
+                        .WithOne()
+                        .HasForeignKey("Huskety.Domain.Ai.OwnAiSettings", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

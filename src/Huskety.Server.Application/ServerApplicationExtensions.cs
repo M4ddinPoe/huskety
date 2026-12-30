@@ -37,6 +37,7 @@ public static class ServerApplicationExtensions
         services.AddScoped<IReminderDeliveryUseCase, ReminderDeliveryUseCase>();
         services.AddScoped<IAiAdminUseCase, AiAdminUseCase>();
         services.AddScoped<IAiProviderResolver, AiProviderResolver>();
+        services.AddScoped<IAccountAiUseCase, AccountAiUseCase>();
         services.AddScoped<ISyncUseCase, SyncUseCase>();
         services.AddScoped<ISyncMaintenanceUseCase, SyncMaintenanceUseCase>();
         services.AddScoped<IChangeEventsUseCase, ChangeEventsUseCase>();
