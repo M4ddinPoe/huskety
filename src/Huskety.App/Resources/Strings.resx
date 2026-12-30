@@ -891,4 +891,76 @@
   <data name="AiErrorUnreachable" xml:space="preserve">
     <value>The AI provider could not be reached or answered with an error. Please check base URL and model.</value>
   </data>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Scan a note</value>
+  </data>
+  <data name="ScanSubtitle" xml:space="preserve">
+    <value>Handwriting becomes tasks</value>
+  </data>
+  <data name="ScanTab" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="ScanTakePhoto" xml:space="preserve">
+    <value>Take photo</value>
+  </data>
+  <data name="ScanPickImage" xml:space="preserve">
+    <value>Choose image</value>
+  </data>
+  <data name="ScanPickerTitle" xml:space="preserve">
+    <value>Choose a photo of a note</value>
+  </data>
+  <data name="ScanChecking" xml:space="preserve">
+    <value>Preparing the scan …</value>
+  </data>
+  <data name="ScanSending" xml:space="preserve">
+    <value>Reading the note …</value>
+  </data>
+  <data name="ScanSuggestionsTitle" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="ScanSuggestionsHint" xml:space="preserve">
+    <value>The suggestions are not saved as tasks yet.</value>
+  </data>
+  <data name="ScanLocalMode" xml:space="preserve">
+    <value>Scanning needs an account on a Huskety server. Sign in under Settings.</value>
+  </data>
+  <data name="ScanOffline" xml:space="preserve">
+    <value>No connection to the Huskety server. Scanning needs a connection.</value>
+  </data>
+  <data name="ScanNotConfigured" xml:space="preserve">
+    <value>No AI access is set up for your account. Add your own under "AI" in Settings or ask the admin.</value>
+  </data>
+  <data name="ScanImageUnreadable" xml:space="preserve">
+    <value>The image could not be read. Try another photo.</value>
+  </data>
+  <data name="ScanImageTooLarge" xml:space="preserve">
+    <value>The image is too large even when reduced. Try another photo.</value>
+  </data>
+  <data name="ScanUnsupportedImage" xml:space="preserve">
+    <value>The server did not accept the image. Try another photo.</value>
+  </data>
+  <data name="ScanLimit" xml:space="preserve">
+    <value>You have already scanned many notes in the last hour. Try again later.</value>
+  </data>
+  <data name="ScanLimitMinutes" xml:space="preserve">
+    <value>You have already scanned many notes in the last hour. Try again in {0} minutes.</value>
+  </data>
+  <data name="ScanBlocked" xml:space="preserve">
+    <value>The Huskety server may not reach the AI provider because it is on an internal network. The admin can allow the address.</value>
+  </data>
+  <data name="ScanAiUnauthorized" xml:space="preserve">
+    <value>The AI provider rejected the key. Check your access under "AI" in Settings or ask the admin.</value>
+  </data>
+  <data name="ScanAiUnreachable" xml:space="preserve">
+    <value>The AI provider could not be reached or did not answer as expected. Try again later.</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>The scan did not work. Please try again.</value>
+  </data>
+  <data name="ScanNothingFound" xml:space="preserve">
+    <value>No tasks were found in the image.</value>
+  </data>
+  <data name="ScanNoPhotoApp" xml:space="preserve">
+    <value>There is no app on this device that can take or choose photos.</value>
+  </data>
 </root>

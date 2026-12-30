@@ -6,6 +6,7 @@ using Huskety.App.Reminders;
 using Huskety.App.ViewModels;
 using Huskety.App.ViewModels.Lists;
 using Huskety.App.ViewModels.Reminders;
+using Huskety.App.ViewModels.Scan;
 using Huskety.App.ViewModels.Settings;
 using Huskety.App.ViewModels.Sync;
 using Huskety.App.ViewModels.Tasks;
@@ -36,6 +37,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AccountViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<SyncIndicatorViewModel>();
+
+        // Nur mit einer Foto-Quelle des Kopfes (US-603c); ohne sie gibt es weder Karte noch Knopf.
+        services.AddSingleton<ScanViewModel>();
         services.AddSingleton(provider => new MainViewModel(
             provider.GetRequiredService<ListsViewModel>(),
             provider.GetRequiredService<TasksViewModel>(),
@@ -46,6 +50,7 @@ public static class ServiceCollectionExtensions
         {
             Reminders = provider.GetService<ReminderBannersViewModel>(),
             MissedReminders = provider.GetService<MissedRemindersViewModel>(),
+            Scan = provider.GetService<IScanPhotoSource>() is null ? null : provider.GetRequiredService<ScanViewModel>(),
         });
         return services;
     }

@@ -596,6 +596,54 @@ public static class Strings
 
     public static string AiErrorUnreachable => Get(nameof(AiErrorUnreachable));
 
+    public static string ScanTitle => Get(nameof(ScanTitle));
+
+    public static string ScanSubtitle => Get(nameof(ScanSubtitle));
+
+    public static string ScanTab => Get(nameof(ScanTab));
+
+    public static string ScanTakePhoto => Get(nameof(ScanTakePhoto));
+
+    public static string ScanPickImage => Get(nameof(ScanPickImage));
+
+    public static string ScanPickerTitle => Get(nameof(ScanPickerTitle));
+
+    public static string ScanChecking => Get(nameof(ScanChecking));
+
+    public static string ScanSending => Get(nameof(ScanSending));
+
+    public static string ScanSuggestionsTitle => Get(nameof(ScanSuggestionsTitle));
+
+    public static string ScanSuggestionsHint => Get(nameof(ScanSuggestionsHint));
+
+    public static string ScanLocalMode => Get(nameof(ScanLocalMode));
+
+    public static string ScanOffline => Get(nameof(ScanOffline));
+
+    public static string ScanNotConfigured => Get(nameof(ScanNotConfigured));
+
+    public static string ScanImageUnreadable => Get(nameof(ScanImageUnreadable));
+
+    public static string ScanImageTooLarge => Get(nameof(ScanImageTooLarge));
+
+    public static string ScanUnsupportedImage => Get(nameof(ScanUnsupportedImage));
+
+    public static string ScanLimit => Get(nameof(ScanLimit));
+
+    public static string ScanLimitMinutes => Get(nameof(ScanLimitMinutes));
+
+    public static string ScanBlocked => Get(nameof(ScanBlocked));
+
+    public static string ScanAiUnauthorized => Get(nameof(ScanAiUnauthorized));
+
+    public static string ScanAiUnreachable => Get(nameof(ScanAiUnreachable));
+
+    public static string ScanFailed => Get(nameof(ScanFailed));
+
+    public static string ScanNothingFound => Get(nameof(ScanNothingFound));
+
+    public static string ScanNoPhotoApp => Get(nameof(ScanNoPhotoApp));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

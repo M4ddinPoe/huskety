@@ -891,4 +891,76 @@
   <data name="AiErrorUnreachable" xml:space="preserve">
     <value>Der KI-Anbieter war nicht erreichbar oder hat mit einem Fehler geantwortet. Bitte Basis-URL und Modell prüfen.</value>
   </data>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Zettel scannen</value>
+  </data>
+  <data name="ScanSubtitle" xml:space="preserve">
+    <value>Handschrift wird zu Aufgaben</value>
+  </data>
+  <data name="ScanTab" xml:space="preserve">
+    <value>Scannen</value>
+  </data>
+  <data name="ScanTakePhoto" xml:space="preserve">
+    <value>Foto aufnehmen</value>
+  </data>
+  <data name="ScanPickImage" xml:space="preserve">
+    <value>Bild wählen</value>
+  </data>
+  <data name="ScanPickerTitle" xml:space="preserve">
+    <value>Foto eines Zettels wählen</value>
+  </data>
+  <data name="ScanChecking" xml:space="preserve">
+    <value>Scan wird vorbereitet …</value>
+  </data>
+  <data name="ScanSending" xml:space="preserve">
+    <value>Zettel wird gelesen …</value>
+  </data>
+  <data name="ScanSuggestionsTitle" xml:space="preserve">
+    <value>Vorschläge</value>
+  </data>
+  <data name="ScanSuggestionsHint" xml:space="preserve">
+    <value>Die Vorschläge werden noch nicht als Aufgaben gespeichert.</value>
+  </data>
+  <data name="ScanLocalMode" xml:space="preserve">
+    <value>Scannen geht nur mit einem Konto auf einem Huskety-Server. Melde dich in den Einstellungen an.</value>
+  </data>
+  <data name="ScanOffline" xml:space="preserve">
+    <value>Keine Verbindung zum Huskety-Server. Scannen geht nur mit Verbindung.</value>
+  </data>
+  <data name="ScanNotConfigured" xml:space="preserve">
+    <value>Für dein Konto ist kein KI-Zugang eingerichtet. Trage in den Einstellungen unter „KI“ einen eigenen ein oder frag den Admin.</value>
+  </data>
+  <data name="ScanImageUnreadable" xml:space="preserve">
+    <value>Das Bild ließ sich nicht lesen. Versuche es mit einem anderen Foto.</value>
+  </data>
+  <data name="ScanImageTooLarge" xml:space="preserve">
+    <value>Das Bild ist auch verkleinert zu groß. Versuche es mit einem anderen Foto.</value>
+  </data>
+  <data name="ScanUnsupportedImage" xml:space="preserve">
+    <value>Der Server hat das Bild nicht angenommen. Versuche es mit einem anderen Foto.</value>
+  </data>
+  <data name="ScanLimit" xml:space="preserve">
+    <value>Du hast in der letzten Stunde schon viele Zettel gescannt. Versuche es später wieder.</value>
+  </data>
+  <data name="ScanLimitMinutes" xml:space="preserve">
+    <value>Du hast in der letzten Stunde schon viele Zettel gescannt. Versuche es in {0} Minuten wieder.</value>
+  </data>
+  <data name="ScanBlocked" xml:space="preserve">
+    <value>Der Huskety-Server darf den KI-Anbieter nicht erreichen, weil er in einem internen Netz liegt. Der Admin kann die Adresse freigeben.</value>
+  </data>
+  <data name="ScanAiUnauthorized" xml:space="preserve">
+    <value>Der KI-Anbieter hat den Schlüssel abgelehnt. Prüfe deinen Zugang in den Einstellungen unter „KI“ oder frag den Admin.</value>
+  </data>
+  <data name="ScanAiUnreachable" xml:space="preserve">
+    <value>Der KI-Anbieter war nicht erreichbar oder hat nicht passend geantwortet. Versuche es später wieder.</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>Der Scan hat nicht geklappt. Versuche es erneut.</value>
+  </data>
+  <data name="ScanNothingFound" xml:space="preserve">
+    <value>Auf dem Bild wurden keine Aufgaben erkannt.</value>
+  </data>
+  <data name="ScanNoPhotoApp" xml:space="preserve">
+    <value>Auf diesem Gerät gibt es keine App, die Fotos aufnehmen oder auswählen kann.</value>
+  </data>
 </root>

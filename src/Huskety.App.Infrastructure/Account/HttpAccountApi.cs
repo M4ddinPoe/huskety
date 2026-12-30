@@ -88,10 +88,12 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        if (body is not null)
+        request.Content = body switch
         {
-            request.Content = JsonContent.Create(body, body.GetType(), options: JsonSerializerOptions.Web);
-        }
+            null => null,
+            HttpContent content => content,
+            _ => JsonContent.Create(body, body.GetType(), options: JsonSerializerOptions.Web),
+        };
 
         try
         {
@@ -146,6 +148,10 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
             (_, ProblemTypes.OwnAiDisabled) => ApiFailure.OwnAiDisabled,
             (_, ProblemTypes.AiUnauthorized) => ApiFailure.AiUnauthorized,
             (_, ProblemTypes.AiUnreachable) => ApiFailure.AiUnreachable,
+            (_, ProblemTypes.AiNotConfigured) => ApiFailure.AiNotConfigured,
+            (_, ProblemTypes.ImageTooLarge) => ApiFailure.ImageTooLarge,
+            (_, ProblemTypes.UnsupportedImage) => ApiFailure.UnsupportedImage,
+            (_, ProblemTypes.ScanLimit) => ApiFailure.ScanLimit,
             (_, ProblemTypes.LoginLocked) or (HttpStatusCode.TooManyRequests, _) => ApiFailure.Locked,
             (_, ProblemTypes.InvalidCredentials) => ApiFailure.InvalidCredentials,
             (HttpStatusCode.Forbidden, ProblemTypes.PasswordChangeRequired) => ApiFailure.PasswordChangeRequired,

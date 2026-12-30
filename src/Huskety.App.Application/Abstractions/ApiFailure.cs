@@ -31,5 +31,17 @@ public enum ApiFailure
 
     /// <summary>Der KI-Anbieter war nicht erreichbar oder hat nicht wie erwartet geantwortet.</summary>
     AiUnreachable,
+
+    /// <summary>Fuer das Konto gilt kein KI-Anbieter (Problem-Type <c>ai-not-configured</c>).</summary>
+    AiNotConfigured,
+
+    /// <summary>Das Bild fuer den Scan ist groesser als 5 MB (Problem-Type <c>image-too-large</c>).</summary>
+    ImageTooLarge,
+
+    /// <summary>Das Bild fuer den Scan ist weder JPEG noch PNG (Problem-Type <c>unsupported-image</c>).</summary>
+    UnsupportedImage,
+
+    /// <summary>Zu viele Scans in der letzten Stunde (Problem-Type <c>scan-limit</c>).</summary>
+    ScanLimit,
     Other,
 }
