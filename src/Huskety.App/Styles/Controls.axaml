@@ -1,7 +1,8 @@
 ﻿<Styles
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia">
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources">
     <Style Selector="Button">
         <Setter Property="MinHeight" Value="{StaticResource SizeTouch}" />
         <Setter Property="MinWidth" Value="{StaticResource SizeTouch}" />
@@ -257,6 +258,48 @@
     </Style>
     <Style Selector="TextBox Button.fieldButton">
         <Setter Property="Margin" Value="4,0,0,0" />
+    </Style>
+
+    <!--  Passwortfelder: rechts im Feld ein Augen-Knopf, der das Passwort im Klartext zeigt und wieder verdeckt.  -->
+    <Style Selector="TextBox.password">
+        <Setter Property="InnerRightContent">
+            <Template>
+                <ToggleButton
+                    AutomationProperties.Name="{x:Static res:Strings.PasswordReveal}"
+                    Classes="revealToggle"
+                    IsChecked="{Binding $parent[TextBox].RevealPassword, Mode=TwoWay}"
+                    ToolTip.Tip="{x:Static res:Strings.PasswordReveal}">
+                    <Panel>
+                        <lucide:LucideIcon Classes="glyph revealOff" Kind="Eye" />
+                        <lucide:LucideIcon Classes="glyph revealOn" Kind="EyeOff" />
+                    </Panel>
+                </ToggleButton>
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.revealToggle">
+        <Setter Property="MinWidth" Value="{StaticResource SizeTouch}" />
+        <Setter Property="MinHeight" Value="{StaticResource SizeTouch}" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusButton}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.revealToggle:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.revealToggle:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.revealToggle:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.revealToggle lucide|LucideIcon.revealOn">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ToggleButton.revealToggle:checked lucide|LucideIcon.revealOn">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ToggleButton.revealToggle:checked lucide|LucideIcon.revealOff">
+        <Setter Property="IsVisible" Value="False" />
     </Style>
 
     <Style Selector="CheckBox">

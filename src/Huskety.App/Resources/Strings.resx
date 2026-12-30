@@ -810,4 +810,10 @@
   <data name="NtfyErrorUnreachable" xml:space="preserve">
     <value>The ntfy server could not be reached or did not accept the message. Please check the address.</value>
   </data>
+  <data name="PasswordReveal" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="AccountSignInSucceeded" xml:space="preserve">
+    <value>Signed in. This device is now connected to the server.</value>
+  </data>
 </root>

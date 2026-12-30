@@ -171,6 +171,10 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Geraet. Sind noch Aenderungen nicht uebertragen, steht darunter ein `confirmBanner` mit Titel (`itemTitle`), Text mit der
   Zahl der Aenderungen (`meta`) und den Knoepfen "Trotzdem abmelden" (`danger`) und "Abbrechen" (`secondary`). Ohne
   ausstehende Aenderungen meldet die App ohne Nachfrage ab.
+- Passwortfelder (`TextBox.password`): Rechts im Feld ein Augen-Knopf (`revealToggle`, 44 × 44, Radius 12, transparent,
+  Symbol `TextSecondary`), Lucide `eye` bzw. `eye-off` in 20. Antippen zeigt das Passwort im Klartext, erneutes Antippen
+  verdeckt es wieder; aktiv mit `AccentSubtle` und `AccentText`. Tooltip und Name fuer Screenreader "Passwort anzeigen".
+  Gilt fuer alle verdeckten Felder (Passwort, Passwort aendern, ntfy-Token).
 - `noticeBanner` (US-403): Hinweisleiste mit Symbol, Text und optionaler Aktion, Radius 12. Hintergrund `AccentSubtle`
   fuer Hinweise, mit `error` `DangerSubtle` fuer Fehler. Unter dem `appBanner` zeigt sie "Bitte erneut anmelden"
   mit Knopf zu den Einstellungen, wenn das Token abgelaufen ist. Im Konto-Bereich zeigt sie Meldungen und den Hinweis
