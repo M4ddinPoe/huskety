@@ -20,17 +20,16 @@ public sealed partial class AccountViewModel
     private Task ChangePasswordAsync() => GuardAsync(async token =>
     {
         var result = await _account.ChangePasswordAsync(CurrentPassword, NewPassword, token);
-        if (result == AccountActionResult.Success)
+        if (result != AccountActionResult.Success)
         {
-            CurrentPassword = string.Empty;
-            NewPassword = string.Empty;
+            Message = ActionMessage(result);
+            return;
         }
 
-        Message = result == AccountActionResult.Success ? Strings.AccountPasswordChanged : ActionMessage(result);
-        if (result == AccountActionResult.Success)
-        {
-            await LoadDevicesAsync(token);
-        }
+        CurrentPassword = string.Empty;
+        NewPassword = string.Empty;
+        ReportSuccess(Strings.AccountPasswordChanged);
+        await LoadDevicesAsync(token);
     });
 
     /// <summary>Das eigene Geraet abzumelden ist dasselbe wie "Abmelden", samt Warnung und Loeschen der lokalen Daten.</summary>

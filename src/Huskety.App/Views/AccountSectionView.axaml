@@ -125,7 +125,23 @@
                 </StackPanel>
             </Border>
         </StackPanel>
-        <Border Classes="noticeBanner error" IsVisible="{Binding HasMessage}">
+        <Border
+            x:Name="SuccessNotice"
+            Classes="noticeBanner"
+            IsVisible="{Binding ShowSuccess}">
+            <Grid ColumnDefinitions="Auto,*">
+                <lucide:LucideIcon Classes="glyph" Kind="Check" />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="body"
+                    Text="{Binding Message}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+        <Border
+            x:Name="ErrorNotice"
+            Classes="noticeBanner error"
+            IsVisible="{Binding ShowError}">
             <Grid ColumnDefinitions="Auto,*">
                 <lucide:LucideIcon Classes="glyph" Kind="Info" />
                 <TextBlock

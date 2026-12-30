@@ -167,6 +167,8 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Hinweis zum lokalen Modus, Serveradresse, Name, Passwort, Geraetename, "Anmelden". Angemeldet: "Angemeldet als
   Name auf Server", Passwort aendern und die Geraeteliste (Name, zuletzt genutzt, `iconButton` zum Abmelden).
   Der lokale Modus ist ein gueltiger Zustand, beim ersten Start gibt es keinen Dialog.
+  Ergebnisse stehen unter dem Formular: Erfolge ("Angemeldet", "Passwort geaendert") als `noticeBanner` mit `check`,
+  Fehler als `noticeBanner error` mit kurzem Grund. Erscheint eine Meldung, scrollt die Seite zu ihr.
 - Abmelden (US-410): "Abmelden" (`secondary`) und der Abmelde-Knopf beim eigenen Geraet loeschen die Daten des Kontos vom
   Geraet. Sind noch Aenderungen nicht uebertragen, steht darunter ein `confirmBanner` mit Titel (`itemTitle`), Text mit der
   Zahl der Aenderungen (`meta`) und den Knoepfen "Trotzdem abmelden" (`danger`) und "Abbrechen" (`secondary`). Ohne

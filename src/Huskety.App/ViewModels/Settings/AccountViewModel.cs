@@ -34,7 +34,7 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     private string _deviceName = Environment.MachineName;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMessage))]
+    [NotifyPropertyChangedFor(nameof(HasMessage), nameof(ShowSuccess), nameof(ShowError))]
     private string _message = string.Empty;
 
     [ObservableProperty]
@@ -163,7 +163,15 @@ public sealed partial class AccountViewModel : ObservableObject, IDisposable
     private async Task ApplyAsync(SignInResult result, CancellationToken token)
     {
         NeedsConfirmation = result == SignInResult.NeedsConfirmation;
-        Message = MessageFor(result);
+        if (result == SignInResult.Success)
+        {
+            ReportSuccess(Strings.AccountSignInSucceeded);
+        }
+        else
+        {
+            Message = MessageFor(result);
+        }
+
         if (result is SignInResult.Success or SignInResult.PasswordChangeRequired)
         {
             CurrentPassword = result == SignInResult.PasswordChangeRequired ? Password : string.Empty;
