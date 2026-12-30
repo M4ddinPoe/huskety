@@ -1,4 +1,3 @@
-using System.Globalization;
 using Huskety.App.Application.Scan;
 using Huskety.App.Resources;
 
@@ -28,6 +27,6 @@ internal static class ScanTexts
         status is ScanStatus.LocalMode or ScanStatus.Offline or ScanStatus.NotConfigured;
 
     private static string LimitText(TimeSpan? retryAfter) => retryAfter is { } wait && wait > TimeSpan.Zero
-        ? string.Format(CultureInfo.CurrentCulture, Strings.ScanLimitMinutes, Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes)))
+        ? Strings.Format(nameof(Strings.ScanLimitMinutes), Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes)))
         : Strings.ScanLimit;
 }

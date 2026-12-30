@@ -1,6 +1,7 @@
 using Avalonia;
 using Huskety.App.Application;
 using Huskety.App.Desktop.Reminders;
+using Huskety.App.Desktop.Scan;
 using Huskety.App.Infrastructure;
 using Huskety.App.Reminders;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,7 @@ internal static class Program
             .AddAppApplication()
             .AddDesktopReminders(startedAt)
             .AddDesktopReminderNotices(reminders)
+            .AddDesktopScan()
             .AddAppViewModels()
             .BuildServiceProvider());
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);

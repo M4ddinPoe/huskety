@@ -23,6 +23,44 @@ public sealed class ScanPhoto : IDisposable
 
     public byte[] Bytes { get; }
 
+    /// <summary>
+    /// Liest ein Foto vollstaendig in den Speicher, aber nie mehr als <see cref="MaxBytes"/>. Scheitert das Lesen, wird
+    /// <paramref name="release"/> sofort aufgerufen.
+    /// </summary>
+    /// <exception cref="ScanImageException">Das Foto ist groesser als <see cref="MaxBytes"/>.</exception>
+    public static async Task<ScanPhoto> ReadAsync(Stream stream, Action? release, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        try
+        {
+            int read;
+            while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
+            {
+                if (buffer.Length + read > MaxBytes)
+                {
+                    throw new ScanImageException(ScanImageError.TooLarge);
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+
+            return new ScanPhoto(buffer.ToArray(), release);
+        }
+        catch
+        {
+            // Ohne Foto gibt es niemanden, der es spaeter freigibt: die Kopie im Cache gleich entfernen.
+            release?.Invoke();
+            throw;
+        }
+        finally
+        {
+            Array.Clear(chunk);
+            Array.Clear(buffer.GetBuffer());
+        }
+    }
+
     public void Dispose()
     {
         if (_disposed)

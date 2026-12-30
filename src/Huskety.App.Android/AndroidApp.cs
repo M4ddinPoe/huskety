@@ -2,6 +2,7 @@ using Android.App;
 using Android.Runtime;
 using Avalonia.Android;
 using Huskety.App.Android.Reminders;
+using Huskety.App.Android.Scan;
 using Huskety.App.Android.Sync;
 using Huskety.App.Application;
 using Huskety.App.Application.Abstractions;
@@ -32,6 +33,7 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<App>
             .AddAppViewModels()
             .AddAndroidReminders(this)
             .AddAndroidBackgroundSync()
+            .AddAndroidScan(this)
             .BuildServiceProvider());
         // Meldungen entstehen auch ohne Oberflaeche und sollen trotzdem in der gewaehlten Sprache erscheinen.
         LanguageCatalog.Apply(AppServices.Provider?.GetService<ILanguageSettings>()?.Language);

@@ -1,0 +1,91 @@
+<UserControl
+    x:Class="Huskety.App.Views.ScanView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Scan"
+    x:DataType="vm:ScanViewModel">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <TextBlock
+            Grid.Row="0"
+            Classes="headline"
+            Text="{Binding Title}" />
+        <StackPanel Grid.Row="1" Classes="stack">
+            <StackPanel Classes="inline" IsVisible="{Binding ShowChoices}">
+                <Button
+                    Classes="primary"
+                    Command="{Binding TakePhotoCommand}"
+                    Content="{x:Static res:Strings.ScanTakePhoto}"
+                    IsVisible="{Binding CanTakePhoto}" />
+                <Button
+                    Classes.primary="{Binding !CanTakePhoto}"
+                    Classes.secondary="{Binding CanTakePhoto}"
+                    Command="{Binding PickImageCommand}"
+                    Content="{x:Static res:Strings.ScanPickImage}" />
+            </StackPanel>
+            <Border Classes="noticeBanner" IsVisible="{Binding ShowHint}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Classes="meta"
+                        Text="{Binding Message}"
+                        TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+            <Border Classes="noticeBanner error" IsVisible="{Binding ShowError}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <lucide:LucideIcon Classes="glyph" Kind="CircleExclamationPoint" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Classes="meta"
+                        Text="{Binding Message}"
+                        TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+        </StackPanel>
+        <StackPanel
+            Grid.Row="2"
+            AutomationProperties.Name="{Binding BusyText}"
+            Classes="loadingState"
+            IsVisible="{Binding IsBusy}">
+            <ProgressBar Classes="loading" />
+            <TextBlock
+                Classes="meta"
+                Text="{Binding BusyText}"
+                TextWrapping="Wrap" />
+            <Button
+                Classes="secondary"
+                Command="{Binding CancelCommand}"
+                Content="{x:Static res:Strings.Cancel}" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="2" IsVisible="{Binding HasSuggestions}">
+            <StackPanel>
+                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.ScanSuggestionsTitle}" />
+                <TextBlock
+                    Classes="meta"
+                    Text="{x:Static res:Strings.ScanSuggestionsHint}"
+                    TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Suggestions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ScanSuggestionItemViewModel">
+                            <Border Classes="taskRow">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock
+                                        Classes="itemTitle"
+                                        Text="{Binding Title}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Classes="meta"
+                                        IsVisible="{Binding HasDue}"
+                                        Text="{Binding DueText}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
