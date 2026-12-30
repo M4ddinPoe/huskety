@@ -28,8 +28,16 @@ internal sealed class TestServerFactory(string connectionString, bool useRealBoo
     /// <summary>Weitere Umgebungsvariablen, etwa HUSKETY_OUTBOUND_ALLOW oder HUSKETY_NTFY_DEFAULT_URL.</summary>
     public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
 
+    /// <summary>Aenderungen an den Diensten nach der Registrierung des Servers, etwa ein kuerzeres Zeitlimit.</summary>
+    public Action<IServiceCollection>? ExtraServices { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        if (ExtraServices is { } configure)
+        {
+            builder.ConfigureServices(configure);
+        }
+
         if (Clock is { } clock)
         {
             builder.ConfigureServices(services => services.Replace(ServiceDescriptor.Singleton(clock)));
