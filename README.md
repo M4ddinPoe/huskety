@@ -176,6 +176,7 @@ Proxy darf `/api/v1/events` nicht gepuffert werden, sonst kommen Änderungen ver
 
 1. `https://<deine-domain>/admin` öffnen und mit dem Admin-Konto anmelden.
 2. Für jede weitere Person ein Konto anlegen. Das Einmal-Passwort wird nur einmal angezeigt.
+   Unter `/admin/ki` lässt sich ein KI-Anbieter für alle Konten hinterlegen (Basis-URL, Modell, Schlüssel).
 3. In der App in den Einstellungen unter „Konto“ Serveradresse, Benutzername und Passwort eingeben. Mit einem
    Einmal-Passwort verlangt die App gleich ein neues.
 
@@ -189,7 +190,7 @@ docker compose up -d
 ```
 
 Vor einem Update die Daten sichern. Zur Sicherung gehören die Datenbank, die Schlüssel für gespeicherte ntfy-Tokens und
-die Datei `.env`:
+KI-Schlüssel und die Datei `.env`:
 
 ```sh
 docker compose exec -T db pg_dump -U huskety huskety > huskety.sql
