@@ -18,13 +18,16 @@ internal sealed class AndroidScanPhotoSource(Context context) : IScanPhotoSource
     public async Task<ScanPhoto?> TakePhotoAsync(CancellationToken cancellationToken)
     {
         var path = ScanCache.NewPhotoPath(context);
-        var intent = new Intent(MediaStore.ActionImageCapture);
-        intent.PutExtra(MediaStore.ExtraOutput, FileProvider.GetUriForFile(context, ScanCache.Authority(context), new Java.IO.File(path)));
-        intent.AddFlags(ActivityFlags.GrantWriteUriPermission | ActivityFlags.GrantReadUriPermission);
         ScanIntentResult result;
         try
         {
-            result = await ScanIntents.StartAsync(intent);
+            result = await ScanIntents.StartAsync(CaptureIntent(path));
+        }
+        catch (Java.Lang.Exception exception)
+        {
+            // Etwa ein FileProvider, der nicht zum Manifest passt: Fuer den Nutzer gibt es dann keine Kamera.
+            ScanCache.Delete(path);
+            throw new ScanPhotoUnavailableException(exception);
         }
         catch
         {
@@ -51,6 +54,14 @@ internal sealed class AndroidScanPhotoSource(Context context) : IScanPhotoSource
         }
 
         return await Task.Run(() => ReadUriAsync(uri, cancellationToken), cancellationToken);
+    }
+
+    private Intent CaptureIntent(string path)
+    {
+        var intent = new Intent(MediaStore.ActionImageCapture);
+        intent.PutExtra(MediaStore.ExtraOutput, FileProvider.GetUriForFile(context, ScanCache.Authority(context), new Java.IO.File(path)));
+        intent.AddFlags(ActivityFlags.GrantWriteUriPermission | ActivityFlags.GrantReadUriPermission);
+        return intent;
     }
 
     private static Intent PickIntent()
