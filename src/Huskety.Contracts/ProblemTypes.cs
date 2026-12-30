@@ -29,4 +29,10 @@ public static class ProblemTypes
 
     /// <summary>Der ntfy-Server hat das Token oder den Zugriff auf das Thema abgelehnt.</summary>
     public const string NtfyUnauthorized = "https://huskety.app/problems/ntfy-unauthorized";
+
+    /// <summary>Der KI-Anbieter war nicht erreichbar, hat nicht rechtzeitig oder mit einem Fehler geantwortet.</summary>
+    public const string AiUnreachable = "https://huskety.app/problems/ai-unreachable";
+
+    /// <summary>Der KI-Anbieter hat den Schluessel abgelehnt (401 oder 403).</summary>
+    public const string AiUnauthorized = "https://huskety.app/problems/ai-unauthorized";
 }

@@ -54,4 +54,30 @@
   <data name="ChangeNewInvalid" xml:space="preserve"><value>The new password needs at least 10 characters.</value></data>
   <data name="ChangeNotEqual" xml:space="preserve"><value>The new passwords do not match.</value></data>
   <data name="ChangeTooManyAttempts" xml:space="preserve"><value>Too many attempts. Please try again later.</value></data>
+  <data name="NavAi" xml:space="preserve"><value>AI provider</value></data>
+  <data name="AiTitle" xml:space="preserve"><value>AI provider for all accounts</value></data>
+  <data name="AiIntro" xml:space="preserve"><value>An OpenAI-compatible provider that lets all accounts scan notes without getting a key of their own.</value></data>
+  <data name="AiBaseUrl" xml:space="preserve"><value>Base URL</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>Default: {0}</value></data>
+  <data name="AiModel" xml:space="preserve"><value>Model</value></data>
+  <data name="AiModelHint" xml:space="preserve"><value>Required. The model must be able to process images, e.g. mistral-small-latest.</value></data>
+  <data name="AiKey" xml:space="preserve"><value>Key</value></data>
+  <data name="AiKeyStored" xml:space="preserve"><value>A key is stored. It is never shown. A new entry replaces it, an empty field keeps it.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>No key stored.</value></data>
+  <data name="AiAllowOwn" xml:space="preserve"><value>Allow own AI access</value></data>
+  <data name="AiAllowOwnHint" xml:space="preserve"><value>Users may add their own provider in the app.</value></data>
+  <data name="AiSave" xml:space="preserve"><value>Save</value></data>
+  <data name="AiRemoveKey" xml:space="preserve"><value>Delete key</value></data>
+  <data name="AiTest" xml:space="preserve"><value>Test connection</value></data>
+  <data name="AiTestHint" xml:space="preserve"><value>Tests the saved settings.</value></data>
+  <data name="AiKeyRemoved" xml:space="preserve"><value>Key deleted.</value></data>
+  <data name="AiSave_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="AiSave_InvalidBaseUrl" xml:space="preserve"><value>The base URL must be an http(s) address without credentials, query and fragment.</value></data>
+  <data name="AiSave_InvalidModel" xml:space="preserve"><value>Please enter a model (at most 200 characters, no spaces).</value></data>
+  <data name="AiSave_InvalidKey" xml:space="preserve"><value>The key is too long or contains spaces. Nothing was saved.</value></data>
+  <data name="AiTest_Succeeded" xml:space="preserve"><value>Connection successful.</value></data>
+  <data name="AiTest_Unauthorized" xml:space="preserve"><value>The provider rejected the key.</value></data>
+  <data name="AiTest_Unreachable" xml:space="preserve"><value>The provider cannot be reached or did not answer in time.</value></data>
+  <data name="AiTest_Blocked" xml:space="preserve"><value>The address is internal and blocked. It can be allowed with HUSKETY_OUTBOUND_ALLOW.</value></data>
+  <data name="AiTest_KeyUnreadable" xml:space="preserve"><value>The stored key can no longer be decrypted. Please enter it again.</value></data>
 </root>

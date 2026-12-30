@@ -54,4 +54,30 @@
   <data name="ChangeNewInvalid" xml:space="preserve"><value>Das neue Passwort braucht mindestens 10 Zeichen.</value></data>
   <data name="ChangeNotEqual" xml:space="preserve"><value>Die neuen Passwörter stimmen nicht überein.</value></data>
   <data name="ChangeTooManyAttempts" xml:space="preserve"><value>Zu viele Versuche. Bitte später noch einmal versuchen.</value></data>
+  <data name="NavAi" xml:space="preserve"><value>KI-Anbieter</value></data>
+  <data name="AiTitle" xml:space="preserve"><value>KI-Anbieter für alle Konten</value></data>
+  <data name="AiIntro" xml:space="preserve"><value>Ein OpenAI-kompatibler Anbieter, mit dem alle Konten Zettel scannen können, ohne selbst einen Schlüssel zu besorgen.</value></data>
+  <data name="AiBaseUrl" xml:space="preserve"><value>Basis-URL</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>Vorgabe: {0}</value></data>
+  <data name="AiModel" xml:space="preserve"><value>Modell</value></data>
+  <data name="AiModelHint" xml:space="preserve"><value>Pflicht. Das Modell muss Bilder verarbeiten können, z. B. mistral-small-latest.</value></data>
+  <data name="AiKey" xml:space="preserve"><value>Schlüssel</value></data>
+  <data name="AiKeyStored" xml:space="preserve"><value>Ein Schlüssel ist gespeichert. Er wird nie angezeigt. Ein neuer Eintrag ersetzt ihn, ein leeres Feld behält ihn.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>Kein Schlüssel gespeichert.</value></data>
+  <data name="AiAllowOwn" xml:space="preserve"><value>Eigene KI-Zugänge erlauben</value></data>
+  <data name="AiAllowOwnHint" xml:space="preserve"><value>Nutzer dürfen in der App einen eigenen Anbieter hinterlegen.</value></data>
+  <data name="AiSave" xml:space="preserve"><value>Speichern</value></data>
+  <data name="AiRemoveKey" xml:space="preserve"><value>Schlüssel löschen</value></data>
+  <data name="AiTest" xml:space="preserve"><value>Verbindung testen</value></data>
+  <data name="AiTestHint" xml:space="preserve"><value>Testet die gespeicherten Angaben.</value></data>
+  <data name="AiKeyRemoved" xml:space="preserve"><value>Schlüssel gelöscht.</value></data>
+  <data name="AiSave_Saved" xml:space="preserve"><value>Gespeichert.</value></data>
+  <data name="AiSave_InvalidBaseUrl" xml:space="preserve"><value>Die Basis-URL muss eine http(s)-Adresse ohne Anmeldedaten, Abfrage und Fragment sein.</value></data>
+  <data name="AiSave_InvalidModel" xml:space="preserve"><value>Bitte ein Modell angeben (höchstens 200 Zeichen, ohne Leerzeichen).</value></data>
+  <data name="AiSave_InvalidKey" xml:space="preserve"><value>Der Schlüssel ist zu lang oder enthält Leerzeichen. Es wurde nichts gespeichert.</value></data>
+  <data name="AiTest_Succeeded" xml:space="preserve"><value>Verbindung erfolgreich.</value></data>
+  <data name="AiTest_Unauthorized" xml:space="preserve"><value>Der Anbieter hat den Schlüssel abgelehnt.</value></data>
+  <data name="AiTest_Unreachable" xml:space="preserve"><value>Der Anbieter ist nicht erreichbar oder hat nicht rechtzeitig geantwortet.</value></data>
+  <data name="AiTest_Blocked" xml:space="preserve"><value>Die Adresse ist intern und gesperrt. Freigeben lässt sie sich mit HUSKETY_OUTBOUND_ALLOW.</value></data>
+  <data name="AiTest_KeyUnreadable" xml:space="preserve"><value>Der gespeicherte Schlüssel lässt sich nicht mehr entschlüsseln. Bitte neu eingeben.</value></data>
 </root>

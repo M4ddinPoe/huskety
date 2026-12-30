@@ -1,6 +1,6 @@
 namespace Huskety.Server.Application.Abstractions;
 
-/// <summary>Verschluesselt Geheimnisse wie ntfy-Tokens vor dem Speichern (ASP.NET Data Protection).</summary>
+/// <summary>Verschluesselt Geheimnisse wie ntfy-Tokens und KI-Schluessel vor dem Speichern (ASP.NET Data Protection).</summary>
 public interface ISecretProtector
 {
     string Protect(string secret);

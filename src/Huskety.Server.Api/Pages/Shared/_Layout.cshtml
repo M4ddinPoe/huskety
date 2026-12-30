@@ -17,6 +17,9 @@
         .secret { font-family: monospace; font-size: 1.3rem; letter-spacing: .1em; }
         form.inline { display: inline; }
         .hint { color: #444; font-size: .9rem; }
+        nav a { margin-right: 1rem; }
+        .noticeBanner { padding: .6rem .8rem; border-radius: 12px; margin: 1rem 0; background: #e7f0fa; border: 1px solid #1f5a96; }
+        .noticeBanner.error { background: #fbeaea; border-color: #a12622; }
     </style>
 </head>
 <body>
@@ -29,6 +32,13 @@
             </form>
         }
     </header>
+    @if (User.IsInRole(AccountClaims.AdminRole) && !User.MustChangePasswordOf())
+    {
+        <nav>
+            <a asp-page="/Admin/Index">@T["Accounts"]</a>
+            <a asp-page="/Admin/Ai">@T["NavAi"]</a>
+        </nav>
+    }
     <main>
         @RenderBody()
     </main>
