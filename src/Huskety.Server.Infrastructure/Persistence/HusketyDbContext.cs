@@ -1,4 +1,5 @@
 using Huskety.Domain.Accounts;
+using Huskety.Domain.Ai;
 using Huskety.Domain.Reminders;
 using Huskety.Domain.Sync;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,8 @@ public sealed class HusketyDbContext(DbContextOptions<HusketyDbContext> options)
     public DbSet<NtfySettings> NtfySettings => Set<NtfySettings>();
 
     public DbSet<ReminderDelivery> ReminderDeliveries => Set<ReminderDelivery>();
+
+    public DbSet<AiSettings> AiSettings => Set<AiSettings>();
 
     public DbSet<StoredFolder> Folders => Set<StoredFolder>();
 

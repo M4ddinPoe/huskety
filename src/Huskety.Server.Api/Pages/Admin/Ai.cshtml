@@ -1,0 +1,43 @@
+@page "/admin/ki"
+@model AiModel
+@using Huskety.Domain.Ai
+<h2>@T["AiTitle"]</h2>
+<p class="hint">@T["AiIntro"]</p>
+@if (Model.Notice is not null)
+{
+    @if (Model.NoticeIsError)
+    {
+        <div class="noticeBanner error" role="alert" data-problem="@Model.NoticeProblem"><span aria-hidden="true">!</span> @Model.Notice</div>
+    }
+    else
+    {
+        <div class="noticeBanner" role="status"><span aria-hidden="true">✓</span> @Model.Notice</div>
+    }
+}
+<form method="post" asp-page-handler="Save">
+    <label for="BaseUrl">@T["AiBaseUrl"]</label>
+    <input type="url" id="BaseUrl" name="BaseUrl" value="@Model.Settings.BaseUrl" maxlength="@AiSettings.MaxBaseUrlLength" required>
+    <p class="hint">@string.Format(System.Globalization.CultureInfo.CurrentCulture, T["AiBaseUrlHint"].Value, AiSettings.DefaultBaseUrl)</p>
+    <label for="Model">@T["AiModel"]</label>
+    <input type="text" id="Model" name="Model" value="@Model.Settings.Model" maxlength="@AiSettings.MaxModelLength" autocapitalize="none" required>
+    <p class="hint">@T["AiModelHint"]</p>
+    <label for="NewKey">@T["AiKey"]</label>
+    <input type="password" id="NewKey" name="NewKey" maxlength="@AiSettings.MaxKeyLength" autocomplete="off">
+    <p class="hint">@(Model.Settings.HasKey ? T["AiKeyStored"] : T["AiKeyMissing"])</p>
+    <label>
+        <input type="checkbox" name="AllowOwnProviders" value="true" checked="@Model.Settings.AllowOwnProviders">
+        @T["AiAllowOwn"]
+    </label>
+    <p class="hint">@T["AiAllowOwnHint"]</p>
+    <p><button type="submit">@T["AiSave"]</button></p>
+</form>
+@if (Model.Settings.HasKey)
+{
+    <form method="post" asp-page-handler="RemoveKey">
+        <p><button type="submit">@T["AiRemoveKey"]</button></p>
+    </form>
+}
+<form method="post" asp-page-handler="Test">
+    <p><button type="submit">@T["AiTest"]</button></p>
+    <p class="hint">@T["AiTestHint"]</p>
+</form>

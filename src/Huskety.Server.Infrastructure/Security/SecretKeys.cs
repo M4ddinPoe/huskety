@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Huskety.Server.Infrastructure.Security;
 
-/// <summary>Data Protection fuer Geheimnisse (ntfy-Tokens, spaeter KI-Schluessel).</summary>
+/// <summary>Data Protection fuer Geheimnisse (ntfy-Tokens, KI-Schluessel).</summary>
 internal static class SecretKeys
 {
     /// <summary>Volume mit den Schluesseln (docs/festlegungen.md, "Geheimnisse"). Muss mitgesichert werden.</summary>

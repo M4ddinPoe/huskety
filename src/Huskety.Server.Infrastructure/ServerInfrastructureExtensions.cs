@@ -1,6 +1,7 @@
 using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Configuration;
 using Huskety.Server.Application.Startup;
+using Huskety.Server.Infrastructure.Ai;
 using Huskety.Server.Infrastructure.Notifications;
 using Huskety.Server.Infrastructure.Ntfy;
 using Huskety.Server.Infrastructure.Outbound;
@@ -39,6 +40,8 @@ public static class ServerInfrastructureExtensions
         services.AddScoped<INtfySettingsStore, NtfySettingsStore>();
         services.AddSingleton<INtfyClient, NtfyClient>();
         services.AddScoped<IReminderDeliveryStore, ReminderDeliveryStore>();
+        services.AddScoped<IAiSettingsStore, AiSettingsStore>();
+        services.AddSingleton<IAiClient, AiClient>();
         services.AddSecretProtection();
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         return services;
