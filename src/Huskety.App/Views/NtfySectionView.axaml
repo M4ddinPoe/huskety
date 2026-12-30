@@ -51,6 +51,7 @@
         <TextBox MaxLength="64" Text="{Binding Topic}" />
         <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.NtfyToken}" />
         <TextBox
+            Classes="password"
             MaxLength="200"
             PasswordChar="*"
             PlaceholderText="{Binding TokenHint}"

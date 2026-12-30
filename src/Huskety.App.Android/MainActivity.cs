@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using Android.Views;
 using Avalonia.Android;
 using Huskety.App.Android.Reminders;
 
@@ -10,11 +11,14 @@ namespace Huskety.App.Android;
 // Seit Avalonia 12 ist AvaloniaMainActivity nicht mehr generisch. Die App-Klasse
 // wird ueber AndroidApp (AvaloniaAndroidApplication<App>) festgelegt.
 // SingleTop: Das Antippen einer Erinnerungsmeldung erreicht die laufende Aktivitaet ueber OnNewIntent statt einer zweiten.
+// AdjustResize: Die Tastatur verkleinert das Fenster statt es zu verschieben. Wo Android das nicht mehr tut (randlose
+// Darstellung ab Android 15), schafft SoftKeyboardSpace in der gemeinsamen Oberflaeche den Platz.
 [Activity(
     Label = "Huskety",
     Theme = "@style/Theme.AppCompat.NoActionBar",
     MainLauncher = true,
     LaunchMode = LaunchMode.SingleTop,
+    WindowSoftInputMode = SoftInput.AdjustResize,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
 public sealed class MainActivity : AvaloniaMainActivity
 {

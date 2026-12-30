@@ -37,8 +37,10 @@ internal sealed class FakeAccountService : IAccountService
 
     public Task SignOutAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
+    public AccountActionResult PasswordResult { get; set; } = AccountActionResult.Success;
+
     public Task<AccountActionResult> ChangePasswordAsync(string currentPassword, string newPassword, CancellationToken cancellationToken) =>
-        Task.FromResult(AccountActionResult.Success);
+        Task.FromResult(PasswordResult);
 
     public Task<DeviceList> ListDevicesAsync(CancellationToken cancellationToken) =>
         Task.FromResult(new DeviceList(DevicesResult, []));

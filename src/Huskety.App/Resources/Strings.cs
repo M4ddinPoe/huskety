@@ -542,6 +542,10 @@ public static class Strings
 
     public static string NtfyErrorUnreachable => Get(nameof(NtfyErrorUnreachable));
 
+    public static string PasswordReveal => Get(nameof(PasswordReveal));
+
+    public static string AccountSignInSucceeded => Get(nameof(AccountSignInSucceeded));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

@@ -19,7 +19,10 @@
             <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccountUserName}" />
             <TextBox Text="{Binding UserName}" />
             <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccountPassword}" />
-            <TextBox PasswordChar="*" Text="{Binding Password}" />
+            <TextBox
+                Classes="password"
+                PasswordChar="*"
+                Text="{Binding Password}" />
             <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AccountDeviceName}" />
             <TextBox MaxLength="100" Text="{Binding DeviceName}" />
             <StackPanel Classes="inline" IsVisible="{Binding NeedsConfirmation}">
@@ -55,10 +58,12 @@
             </Border>
             <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.AccountChangePassword}" />
             <TextBox
+                Classes="password"
                 PasswordChar="*"
                 PlaceholderText="{x:Static res:Strings.AccountCurrentPassword}"
                 Text="{Binding CurrentPassword}" />
             <TextBox
+                Classes="password"
                 PasswordChar="*"
                 PlaceholderText="{x:Static res:Strings.AccountNewPassword}"
                 Text="{Binding NewPassword}" />
@@ -120,7 +125,23 @@
                 </StackPanel>
             </Border>
         </StackPanel>
-        <Border Classes="noticeBanner error" IsVisible="{Binding HasMessage}">
+        <Border
+            x:Name="SuccessNotice"
+            Classes="noticeBanner"
+            IsVisible="{Binding ShowSuccess}">
+            <Grid ColumnDefinitions="Auto,*">
+                <lucide:LucideIcon Classes="glyph" Kind="Check" />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="body"
+                    Text="{Binding Message}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+        <Border
+            x:Name="ErrorNotice"
+            Classes="noticeBanner error"
+            IsVisible="{Binding ShowError}">
             <Grid ColumnDefinitions="Auto,*">
                 <lucide:LucideIcon Classes="glyph" Kind="Info" />
                 <TextBlock

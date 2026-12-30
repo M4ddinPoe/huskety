@@ -27,22 +27,69 @@ public sealed class AccountViewModelTests
 
         await viewModel.SignInCommand.ExecuteAsync(null);
 
-        Assert.True(viewModel.HasMessage);
+        Assert.True(viewModel.ShowError);
+        Assert.False(viewModel.ShowSuccess);
         Assert.Equal("geheimes-passwort", viewModel.Password);
         Assert.False(viewModel.NeedsConfirmation);
         Assert.False(viewModel.IsBusy);
     }
 
     [Fact]
-    public async Task SignInCommand_Erfolg_LeertPasswortUndNachricht()
+    public async Task SignInCommand_Erfolg_LeertPasswortUndZeigtErfolg()
     {
         var viewModel = Create();
 
         await viewModel.SignInCommand.ExecuteAsync(null);
 
         Assert.Equal(string.Empty, viewModel.Password);
-        Assert.Equal(string.Empty, viewModel.Message);
+        Assert.Equal(Strings.AccountSignInSucceeded, viewModel.Message);
+        Assert.True(viewModel.ShowSuccess);
+        Assert.False(viewModel.ShowError);
         Assert.False(viewModel.NeedsConfirmation);
+    }
+
+    [Fact]
+    public async Task SignInCommand_FehlerNachErfolg_ZeigtFehlerStattErfolg()
+    {
+        var viewModel = Create();
+        await viewModel.SignInCommand.ExecuteAsync(null);
+        _account.SignInResult = SignInResult.ServerUnreachable;
+
+        await viewModel.SignInCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.AccountErrorUnreachable, viewModel.Message);
+        Assert.True(viewModel.ShowError);
+        Assert.False(viewModel.ShowSuccess);
+    }
+
+    [Fact]
+    public async Task ChangePasswordCommand_Erfolg_ZeigtErfolgUndLeertFelder()
+    {
+        var viewModel = Create();
+        viewModel.CurrentPassword = "altes-passwort";
+        viewModel.NewPassword = "neues-passwort";
+
+        await viewModel.ChangePasswordCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.AccountPasswordChanged, viewModel.Message);
+        Assert.True(viewModel.ShowSuccess);
+        Assert.Equal(string.Empty, viewModel.CurrentPassword);
+        Assert.Equal(string.Empty, viewModel.NewPassword);
+    }
+
+    [Fact]
+    public async Task ChangePasswordCommand_Abgelehnt_ZeigtFehlerUndBehaeltFelder()
+    {
+        _account.PasswordResult = AccountActionResult.Rejected;
+        var viewModel = Create();
+        viewModel.CurrentPassword = "altes-passwort";
+
+        await viewModel.ChangePasswordCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.AccountPasswordRejected, viewModel.Message);
+        Assert.True(viewModel.ShowError);
+        Assert.False(viewModel.ShowSuccess);
+        Assert.Equal("altes-passwort", viewModel.CurrentPassword);
     }
 
     [Fact]

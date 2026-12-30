@@ -8,56 +8,58 @@
     xmlns:vm="using:Huskety.App.ViewModels.Settings"
     x:DataType="vm:SettingsViewModel">
     <Border Classes="panel">
-        <StackPanel Classes="fields appSettings">
-            <TextBlock Classes="headline" Text="{x:Static res:Strings.SettingsTitle}" />
-            <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.SettingsLanguage}" />
-            <ComboBox
-                HorizontalAlignment="Stretch"
-                ItemsSource="{Binding Languages}"
-                SelectedItem="{Binding SelectedLanguage}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:LanguageChoice">
-                        <TextBlock Classes="body" Text="{Binding Name}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <StackPanel Classes="fields" IsVisible="{Binding HasTheme}">
-                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.SettingsTheme}" />
+        <ScrollViewer>
+            <StackPanel Classes="fields appSettings">
+                <TextBlock Classes="headline" Text="{x:Static res:Strings.SettingsTitle}" />
+                <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.SettingsLanguage}" />
                 <ComboBox
                     HorizontalAlignment="Stretch"
-                    x:DataType="vm:ThemeSettingsViewModel"
-                    DataContext="{Binding Theme}"
-                    ItemsSource="{Binding Choices}"
-                    SelectedItem="{Binding Selected}">
+                    ItemsSource="{Binding Languages}"
+                    SelectedItem="{Binding SelectedLanguage}">
                     <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:ThemeChoice">
+                        <DataTemplate x:DataType="vm:LanguageChoice">
                             <TextBlock Classes="body" Text="{Binding Name}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
+                <StackPanel Classes="fields" IsVisible="{Binding HasTheme}">
+                    <TextBlock Classes="sectionTitle" Text="{x:Static res:Strings.SettingsTheme}" />
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        x:DataType="vm:ThemeSettingsViewModel"
+                        DataContext="{Binding Theme}"
+                        ItemsSource="{Binding Choices}"
+                        SelectedItem="{Binding Selected}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ThemeChoice">
+                                <TextBlock Classes="body" Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <Border Classes="noticeBanner" IsVisible="{Binding ShowInexactAlarmsHint}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock
+                                Classes="itemTitle"
+                                Text="{x:Static res:Strings.InexactAlarmsTitle}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Classes="meta"
+                                Text="{x:Static res:Strings.InexactAlarmsDetail}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <StackPanel IsVisible="{Binding HasAccount}">
+                    <v:AccountSectionView DataContext="{Binding Account}" />
+                </StackPanel>
+                <TextBlock
+                    Classes="meta"
+                    Text="{x:Static res:Strings.SettingsShortcuts}"
+                    TextWrapping="Wrap" />
             </StackPanel>
-            <Border Classes="noticeBanner" IsVisible="{Binding ShowInexactAlarmsHint}">
-                <Grid ColumnDefinitions="Auto,*">
-                    <lucide:LucideIcon Classes="glyph" Kind="Info" />
-                    <StackPanel Grid.Column="1">
-                        <TextBlock
-                            Classes="itemTitle"
-                            Text="{x:Static res:Strings.InexactAlarmsTitle}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            Classes="meta"
-                            Text="{x:Static res:Strings.InexactAlarmsDetail}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <StackPanel IsVisible="{Binding HasAccount}">
-                <v:AccountSectionView DataContext="{Binding Account}" />
-            </StackPanel>
-            <TextBlock
-                Classes="meta"
-                Text="{x:Static res:Strings.SettingsShortcuts}"
-                TextWrapping="Wrap" />
-        </StackPanel>
+        </ScrollViewer>
     </Border>
 </UserControl>
