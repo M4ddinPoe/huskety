@@ -1,0 +1,11 @@
+The image shows a handwritten or printed note with tasks, for example a to-do list or a shopping list.
+Read every task on the note and answer with JSON only, without any explanation and without a code block.
+Use exactly this format:
+{"items":[{"title":"...","dueDate":"YYYY-MM-DD"}]}
+
+Rules:
+- One item per task, in the order of the note.
+- Keep the language and the wording of the note. Do not translate and do not add anything.
+- Add "dueDate" only if a date for this task is clearly written on the note. Otherwise leave "dueDate" out.
+- "dueDate" is a date without a time in the format YYYY-MM-DD.
+- If the note contains no tasks, answer {"items":[]}.

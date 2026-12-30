@@ -38,4 +38,16 @@ public static class ProblemTypes
 
     /// <summary>Der Admin hat eigene KI-Zugaenge abgeschaltet.</summary>
     public const string OwnAiDisabled = "https://huskety.app/problems/own-ai-disabled";
+
+    /// <summary>Fuer das Konto gilt kein KI-Anbieter, weder ein eigener noch der des Admins.</summary>
+    public const string AiNotConfigured = "https://huskety.app/problems/ai-not-configured";
+
+    /// <summary>Das Bild fuer den Scan ist groesser als 5 MB.</summary>
+    public const string ImageTooLarge = "https://huskety.app/problems/image-too-large";
+
+    /// <summary>Das Bild fuer den Scan fehlt oder ist weder JPEG noch PNG.</summary>
+    public const string UnsupportedImage = "https://huskety.app/problems/unsupported-image";
+
+    /// <summary>Das Konto hat in der letzten Stunde schon die erlaubte Zahl an Scans genutzt.</summary>
+    public const string ScanLimit = "https://huskety.app/problems/scan-limit";
 }

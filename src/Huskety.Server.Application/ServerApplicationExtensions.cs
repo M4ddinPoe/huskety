@@ -3,6 +3,7 @@ using Huskety.Server.Application.Ai;
 using Huskety.Server.Application.Auth;
 using Huskety.Server.Application.Ntfy;
 using Huskety.Server.Application.Reminders;
+using Huskety.Server.Application.Scan;
 using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
 using Huskety.Server.Application.Sync;
@@ -38,6 +39,8 @@ public static class ServerApplicationExtensions
         services.AddScoped<IAiAdminUseCase, AiAdminUseCase>();
         services.AddScoped<IAiProviderResolver, AiProviderResolver>();
         services.AddScoped<IAccountAiUseCase, AccountAiUseCase>();
+        services.AddSingleton<IScanThrottle, ScanThrottle>();
+        services.AddScoped<IScanUseCase, ScanUseCase>();
         services.AddScoped<ISyncUseCase, SyncUseCase>();
         services.AddScoped<ISyncMaintenanceUseCase, SyncMaintenanceUseCase>();
         services.AddScoped<IChangeEventsUseCase, ChangeEventsUseCase>();
