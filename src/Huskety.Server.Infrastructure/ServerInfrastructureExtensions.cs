@@ -41,6 +41,7 @@ public static class ServerInfrastructureExtensions
         services.AddSingleton<INtfyClient, NtfyClient>();
         services.AddScoped<IReminderDeliveryStore, ReminderDeliveryStore>();
         services.AddScoped<IAiSettingsStore, AiSettingsStore>();
+        services.AddScoped<IOwnAiSettingsStore, OwnAiSettingsStore>();
         services.AddSingleton<IAiClient, AiClient>();
         services.AddSecretProtection();
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();

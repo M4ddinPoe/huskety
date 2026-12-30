@@ -33,6 +33,10 @@ public static class ApiRoutes
 
     public const string AccountNtfyTest = AccountNtfy + "/test";
 
+    public const string AccountAi = Account + "/ai";
+
+    public const string AccountAiTest = AccountAi + "/test";
+
     public const string Folders = Base + "/folders";
 
     public const string FolderById = Folders + "/{id:guid}";

@@ -20,6 +20,8 @@ public sealed class HusketyDbContext(DbContextOptions<HusketyDbContext> options)
 
     public DbSet<AiSettings> AiSettings => Set<AiSettings>();
 
+    public DbSet<OwnAiSettings> OwnAiSettings => Set<OwnAiSettings>();
+
     public DbSet<StoredFolder> Folders => Set<StoredFolder>();
 
     public DbSet<StoredList> Lists => Set<StoredList>();
