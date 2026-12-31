@@ -108,7 +108,7 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
             using var response = await http.SendAsync(request, cancellationToken);
             return response.IsSuccessStatusCode
                 ? await ReadSuccessAsync<T>(response, cancellationToken)
-                : await ReadFailureAsync<T>(response, cancellationToken);
+                : await ReadFailureAsync<T>(response, path == ApiRoutes.Import, cancellationToken);
         }
         catch (Exception exception) when (IsNetworkFailure(exception, cancellationToken))
         {
@@ -145,7 +145,9 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
         }
     }
 
-    private static async Task<ApiResult<T>> ReadFailureAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    /// <summary>Ein 413 ohne Problem-Type heisst nur beim Import "Datei zu gross"; bei jedem anderen Aufruf ist es ein anderer Fehler.</summary>
+    private static async Task<ApiResult<T>> ReadFailureAsync<T>(
+        HttpResponseMessage response, bool isImport, CancellationToken cancellationToken)
     {
         var type = await ProblemTypeAsync(response, cancellationToken);
         var failure = (response.StatusCode, type) switch
@@ -162,7 +164,8 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
             (_, ProblemTypes.ScanLimit) => ApiFailure.ScanLimit,
             (_, ProblemTypes.ImportInvalid) => ApiFailure.ImportInvalid,
             (_, ProblemTypes.ImportVersion) => ApiFailure.ImportVersion,
-            (_, ProblemTypes.ImportTooLarge) or (HttpStatusCode.RequestEntityTooLarge, _) => ApiFailure.ImportTooLarge,
+            (_, ProblemTypes.ImportTooLarge) => ApiFailure.ImportTooLarge,
+            (HttpStatusCode.RequestEntityTooLarge, _) when isImport => ApiFailure.ImportTooLarge,
             (_, ProblemTypes.LoginLocked) or (HttpStatusCode.TooManyRequests, _) => ApiFailure.Locked,
             (_, ProblemTypes.InvalidCredentials) => ApiFailure.InvalidCredentials,
             (HttpStatusCode.Forbidden, ProblemTypes.PasswordChangeRequired) => ApiFailure.PasswordChangeRequired,

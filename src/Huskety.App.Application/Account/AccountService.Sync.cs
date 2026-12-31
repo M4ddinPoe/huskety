@@ -6,12 +6,21 @@ internal sealed partial class AccountService : ISyncCredentials
 {
     async Task<SyncCredentials?> ISyncCredentials.GetAsync(CancellationToken cancellationToken)
     {
-        if (await CredentialsAsync(cancellationToken) is not { } credentials)
+        // Unter der Sperre: Konto und Token einer laufenden Anmeldung werden nie halb gelesen.
+        await _tokenGate.WaitAsync(cancellationToken);
+        try
         {
-            return null;
-        }
+            if (await CredentialsAsync(cancellationToken) is not { } credentials)
+            {
+                return null;
+            }
 
-        return new SyncCredentials(credentials.Server, credentials.Token, KeyOf(credentials.Server));
+            return new SyncCredentials(credentials.Server, credentials.Token, KeyOf(credentials.Server));
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
     }
 
     async Task<bool> ISyncCredentials.ExpireAsync(string key, CancellationToken cancellationToken)
@@ -24,7 +33,7 @@ internal sealed partial class AccountService : ISyncCredentials
                 return false;
             }
 
-            await ExpireAsync(cancellationToken);
+            await ExpireLockedAsync(cancellationToken);
             return true;
         }
         finally

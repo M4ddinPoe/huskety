@@ -124,6 +124,20 @@ internal sealed partial class AccountService
     /// </summary>
     private async Task ExpireAsync(CancellationToken cancellationToken)
     {
+        await _tokenGate.WaitAsync(cancellationToken);
+        try
+        {
+            await ExpireLockedAsync(cancellationToken);
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
+    }
+
+    /// <summary>Wie <see cref="ExpireAsync"/>, der Aufrufer haelt bereits die Sperre.</summary>
+    private async Task ExpireLockedAsync(CancellationToken cancellationToken)
+    {
         try
         {
             await secrets.RemoveAsync(_tokenKey, cancellationToken);
@@ -139,6 +153,7 @@ internal sealed partial class AccountService
     /// <summary>Wie <see cref="ExpireAsync"/>: das Konto wird lokal immer vergessen, ein Fehler des Speichers wird gemeldet.</summary>
     private async Task ForgetAsync(CancellationToken cancellationToken)
     {
+        await _tokenGate.WaitAsync(cancellationToken);
         try
         {
             await secrets.RemoveAsync(_tokenKey, cancellationToken);
@@ -148,6 +163,7 @@ internal sealed partial class AccountService
             _hasToken = false;
             settings.Clear();
             StateChanged?.Invoke(this, EventArgs.Empty);
+            _tokenGate.Release();
         }
     }
 

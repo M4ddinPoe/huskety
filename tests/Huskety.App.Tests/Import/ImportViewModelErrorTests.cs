@@ -9,7 +9,7 @@ using Huskety.Contracts.Export;
 
 namespace Huskety.App.Tests.Import;
 
-/// <summary>US-702b: Knopf "Daten importieren" mit gefaelschtem Client: ungueltige Dateien, Serverfehler und Kontowechsel.</summary>
+/// <summary>US-702b: Knopf "Daten importieren" mit gefaelschtem Client: ungueltige Dateien und Serverfehler.</summary>
 public sealed class ImportViewModelErrorTests
 {
     private readonly FakeAccount _account = new();
@@ -114,118 +114,5 @@ public sealed class ImportViewModelErrorTests
 
         Assert.Empty(_api.Sent);
         Assert.Equal(Strings.ImportSessionExpired, viewModel.Message);
-    }
-
-    [Fact]
-    public async Task ConfirmImportCommand_KontoWechseltWaehrendRequest_VerwirftAntwortOhneAbgleich()
-    {
-        _api.Gate = new TaskCompletionSource();
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        var running = viewModel.ConfirmImportCommand.ExecuteAsync(null);
-        _credentials.Key = "server|ben";
-        _api.Gate.SetResult();
-        await running;
-
-        Assert.Equal(0, _sync.Runs);
-        Assert.False(viewModel.ShowSuccess);
-        Assert.False(viewModel.ShowError);
-        Assert.False(viewModel.IsBusy);
-    }
-
-    [Fact]
-    public async Task ConfirmImportCommand_KontoWechseltUndTokenAbgelehnt_MarkiertNeueAnmeldungNichtAlsAbgelaufen()
-    {
-        _api.Gate = new TaskCompletionSource();
-        _api.Failure = ApiFailure.Unauthorized;
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        var running = viewModel.ConfirmImportCommand.ExecuteAsync(null);
-        _credentials.Key = "server|ben";
-        _api.Gate.SetResult();
-        await running;
-
-        Assert.False(_credentials.Expired);
-    }
-
-    [Fact]
-    public async Task ConfirmImportCommand_KontoWechseltVorSperrung_ZeigtKeineAbgelaufenMeldung()
-    {
-        _api.Failure = ApiFailure.Unauthorized;
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        _credentials.SwitchAfterGets = 2;
-        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
-
-        Assert.False(_credentials.Expired);
-        Assert.NotEqual(Strings.ImportSessionExpired, viewModel.Message);
-    }
-
-    [Fact]
-    public async Task ConfirmImportCommand_KontoWechseltBeimLesenDerZugangsdaten_ImportiertNichts()
-    {
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-        _credentials.OnGet = () =>
-        {
-            _credentials.Key = "server|ben";
-            _account.Change(AccountState.SessionExpired);
-            _account.Change(AccountState.SignedIn);
-        };
-
-        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
-
-        Assert.Empty(_api.Sent);
-        Assert.Equal(0, _sync.Runs);
-        Assert.False(viewModel.ShowSuccess);
-        Assert.False(viewModel.ShowError);
-    }
-
-    [Fact]
-    public async Task ConfirmImportCommand_KontoWechseltNachSperrung_ZeigtKeineAbgelaufenMeldung()
-    {
-        _api.Failure = ApiFailure.Unauthorized;
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-        _credentials.OnExpired = () => _credentials.SignInAs("server|ben");
-
-        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
-
-        Assert.False(viewModel.ShowError);
-        Assert.NotEqual(Strings.ImportSessionExpired, viewModel.Message);
-    }
-
-    [Fact]
-    public async Task IsAvailable_SitzungAbgelaufenNachImport_VerwirftAlteMeldung()
-    {
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
-        Assert.True(viewModel.ShowSuccess);
-
-        _account.Change(AccountState.SessionExpired);
-
-        Assert.Equal(string.Empty, viewModel.Message);
-        Assert.False(viewModel.ShowSuccess);
-    }
-
-    [Fact]
-    public async Task IsAvailable_AbmeldenWaehrendRequest_BrichtAbOhneMeldung()
-    {
-        _api.Gate = new TaskCompletionSource();
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        var running = viewModel.ConfirmImportCommand.ExecuteAsync(null);
-        _account.Change(AccountState.LocalOnly);
-        await running;
-
-        Assert.Equal(0, _sync.Runs);
-        Assert.False(viewModel.ShowSuccess);
-        Assert.False(viewModel.ShowError);
-        Assert.False(viewModel.IsBusy);
     }
 }

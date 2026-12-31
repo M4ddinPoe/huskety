@@ -48,6 +48,16 @@ public sealed class HttpImportApiTests
     }
 
     [Fact]
+    public async Task GetInfoAsync_ZuGrossOhneProblemType_IstKeinImportFehler()
+    {
+        var api = Create(HttpStatusCode.RequestEntityTooLarge, "{}");
+
+        var result = await api.GetInfoAsync(_server, _ct);
+
+        Assert.Equal(ApiFailure.Other, result.Failure);
+    }
+
+    [Fact]
     public async Task ImportAsync_KeineVerbindung_IstNetzfehler()
     {
         var api = new HttpAccountApi(new HttpClient(new FailingHandler()));

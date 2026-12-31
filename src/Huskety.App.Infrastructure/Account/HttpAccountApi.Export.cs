@@ -16,7 +16,7 @@ internal sealed partial class HttpAccountApi : IExportApi
             using var response = await http.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                var failed = await ReadFailureAsync<HusketyExport>(response, cancellationToken);
+                var failed = await ReadFailureAsync<HusketyExport>(response, isImport: false, cancellationToken);
                 return new ApiResult<ExportDownload>(null, failed.Failure, failed.RetryAfter);
             }
 

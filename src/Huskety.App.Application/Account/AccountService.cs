@@ -105,13 +105,15 @@ internal sealed partial class AccountService(
         {
             await PersistAsync(server, body.UserName, login.Value!.Token, cancellationToken);
             _hasToken = true;
+
+            // Noch unter der Sperre: wer danach Zugangsdaten liest, hat die Meldung schon bekommen und erkennt den Wechsel.
+            StateChanged?.Invoke(this, EventArgs.Empty);
         }
         finally
         {
             _tokenGate.Release();
         }
 
-        StateChanged?.Invoke(this, EventArgs.Empty);
         return login.Value.MustChangePassword ? SignInResult.PasswordChangeRequired : SignInResult.Success;
     }
 

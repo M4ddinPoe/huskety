@@ -18,6 +18,7 @@ public sealed partial class ImportViewModel : ObservableObject
     private readonly IImportFilePicker _picker;
     private byte[]? _pending;
     private CancellationTokenSource? _running;
+    private int _accountVersion;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowSuccess), nameof(ShowError))]
@@ -87,19 +88,29 @@ public sealed partial class ImportViewModel : ObservableObject
         CancelImport();
         using var running = new CancellationTokenSource();
         _running = running;
+        var version = _accountVersion;
         try
         {
             var outcome = await _import.ImportAsync(file, running.Token);
-            ShowOutcome(outcome);
+
+            // Meldet sich waehrend der letzten Pruefung ein anderes Konto an, gehoert das Ergebnis nicht mehr dazu.
+            if (version == _accountVersion)
+            {
+                ShowOutcome(outcome);
+            }
         }
         catch (OperationCanceledException)
         {
             // Abgemeldet waehrend des Imports: keine Meldung zu einem Konto, das nicht mehr da ist.
         }
-        catch (Exception)
+        catch (Exception) when (version == _accountVersion)
         {
             // Token-Speicher oder lokaler Abgleich nicht lesbar: der Hinweis statt eines Absturzes.
             Show(Strings.ImportFailed, isError: true);
+        }
+        catch (Exception)
+        {
+            // Anderes Konto angemeldet: der Fehler gehoert zum vorherigen Konto.
         }
         finally
         {
@@ -177,6 +188,7 @@ public sealed partial class ImportViewModel : ObservableObject
     private void OnAvailabilityChanged()
     {
         IsAvailable = _import.IsAvailable;
+        _accountVersion++;
 
         // Jede Kontoaenderung (auch Sitzung abgelaufen und anderes Konto angemeldet) verwirft Nachfrage und alte Meldung:
         // beide gehoeren zum vorherigen Konto.

@@ -50,7 +50,7 @@ internal sealed partial class SyncService
             var result = await _api.PushAsync(credentials.Server, credentials.Token, request, cancellationToken);
             if (!result.IsSuccess)
             {
-                return await FailureAsync(result.Failure, cancellationToken);
+                return await FailureAsync(result.Failure, credentials.Key, cancellationToken);
             }
 
             var answered = result.Value!.Results.Select(item => item.ChangeId).ToHashSet();
@@ -77,7 +77,7 @@ internal sealed partial class SyncService
             var result = await _api.PullAsync(credentials.Server, credentials.Token, cursor, cancellationToken);
             if (!result.IsSuccess)
             {
-                return await FailureAsync(result.Failure, cancellationToken);
+                return await FailureAsync(result.Failure, credentials.Key, cancellationToken);
             }
 
             var page = result.Value!;
@@ -142,12 +142,12 @@ internal sealed partial class SyncService
     private static FieldRef Forced(SyncRejection rejection) =>
         new(rejection.Kind, rejection.Id, rejection.Field == SyncKinds.PurgedField ? FieldRef.AllFields : rejection.Field);
 
-    private async Task<SyncErrorKind> FailureAsync(ApiFailure failure, CancellationToken cancellationToken)
+    private async Task<SyncErrorKind> FailureAsync(ApiFailure failure, string key, CancellationToken cancellationToken)
     {
         if (failure == ApiFailure.Unauthorized)
         {
-            await _credentials.ExpireAsync(cancellationToken);
-            return SyncErrorKind.SessionExpired;
+            // Nur das Konto sperren, dessen Token abgelehnt wurde; ein inzwischen angemeldetes Konto bleibt unberuehrt.
+            return await _credentials.ExpireAsync(key, cancellationToken) ? SyncErrorKind.SessionExpired : SyncErrorKind.Network;
         }
 
         return failure == ApiFailure.Network ? SyncErrorKind.Network : SyncErrorKind.Server;
