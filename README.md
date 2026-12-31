@@ -141,6 +141,9 @@ curl -w '%{http_code}\n' http://127.0.0.1:8080/health
 ```
 
 Der letzte Befehl meldet `200`, sobald der Server bereit ist. Das dauert beim ersten Start einige Sekunden.
+Ist die Datenbank nicht erreichbar, meldet er `503`, und `docker compose ps` zeigt den Server als `unhealthy`.
+Weitere Angaben (Version, Zahl der Konten, Größe der Datenbank, letzte Aufräumarbeit) zeigt die Verwaltung unter
+`/admin/status`.
 
 Der Server ist nur auf dem Rechner selbst unter Port 8080 erreichbar. Ist der Port belegt, in `docker-compose.yml` die
 mittlere Zahl von `127.0.0.1:8080:8080` ändern und unten überall anpassen.

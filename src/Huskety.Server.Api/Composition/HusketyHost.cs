@@ -18,6 +18,7 @@ internal static partial class HusketyHost
             app.UseForwardedHeaders();
             app.UseHusketySecurity();
             app.MapOpenApi(ApiRoutes.OpenApi);
+            app.MapHealthEndpoints();
             app.MapInfoEndpoints();
             app.MapSetupEndpoints();
             app.MapAuthEndpoints();

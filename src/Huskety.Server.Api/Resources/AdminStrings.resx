@@ -55,6 +55,18 @@
   <data name="ChangeNotEqual" xml:space="preserve"><value>The new passwords do not match.</value></data>
   <data name="ChangeTooManyAttempts" xml:space="preserve"><value>Too many attempts. Please try again later.</value></data>
   <data name="NavAi" xml:space="preserve"><value>AI provider</value></data>
+  <data name="NavStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="StatusTitle" xml:space="preserve"><value>Server status</value></data>
+  <data name="StatusIntro" xml:space="preserve"><value>Figures only, no content of the accounts. The cleanup run is known only since the last server start.</value></data>
+  <data name="StatusVersion" xml:space="preserve"><value>Server version</value></data>
+  <data name="StatusAccounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="StatusDatabaseSize" xml:space="preserve"><value>Database size</value></data>
+  <data name="StatusDatabaseSizeValue" xml:space="preserve"><value>{0:N1} MB</value></data>
+  <data name="StatusMaintenance" xml:space="preserve"><value>Last daily cleanup</value></data>
+  <data name="StatusMaintenanceNever" xml:space="preserve"><value>Not run since the server started.</value></data>
+  <data name="StatusMaintenanceSucceeded" xml:space="preserve"><value>{0} UTC, succeeded</value></data>
+  <data name="StatusMaintenanceFailed" xml:space="preserve"><value>{0} UTC, failed ({1})</value></data>
+  <data name="StatusNtfyErrors" xml:space="preserve"><value>Accounts with ntfy error</value></data>
   <data name="AiTitle" xml:space="preserve"><value>AI provider for all accounts</value></data>
   <data name="AiIntro" xml:space="preserve"><value>An OpenAI-compatible provider that lets all accounts scan notes without getting a key of their own.</value></data>
   <data name="AiBaseUrl" xml:space="preserve"><value>Base URL</value></data>

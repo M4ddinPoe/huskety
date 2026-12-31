@@ -1,0 +1,28 @@
+@page "/admin/status"
+@model StatusModel
+<h2>@T["StatusTitle"]</h2>
+<p class="hint">@T["StatusIntro"]</p>
+<table>
+    <tbody>
+        <tr>
+            <th scope="row">@T["StatusVersion"]</th>
+            <td data-status="version">@Model.Status.ServerVersion</td>
+        </tr>
+        <tr>
+            <th scope="row">@T["StatusAccounts"]</th>
+            <td data-status="accounts">@Model.Status.AccountCount</td>
+        </tr>
+        <tr>
+            <th scope="row">@T["StatusDatabaseSize"]</th>
+            <td data-status="database-size">@Model.DatabaseSize</td>
+        </tr>
+        <tr>
+            <th scope="row">@T["StatusMaintenance"]</th>
+            <td data-status="maintenance">@Model.Maintenance</td>
+        </tr>
+        <tr>
+            <th scope="row">@T["StatusNtfyErrors"]</th>
+            <td data-status="ntfy-errors">@Model.Status.NtfyErrorAccountCount</td>
+        </tr>
+    </tbody>
+</table>
