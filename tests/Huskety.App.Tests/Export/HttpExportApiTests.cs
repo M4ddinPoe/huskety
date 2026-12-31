@@ -27,9 +27,10 @@ public sealed class HttpExportApiTests
         var result = await api.ExportAsync(_server, "token", _ct);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(("huskety-export", 1), (result.Value!.Format, result.Value.FormatVersion));
-        Assert.Equal(DateTimeKind.Utc, result.Value.ExportedAt.Kind);
-        Assert.True(Assert.Single(result.Value.Lists).IsInbox);
+        Assert.Equal(("huskety-export", 1), (result.Value!.Export.Format, result.Value.Export.FormatVersion));
+        Assert.Equal(DateTimeKind.Utc, result.Value.Export.ExportedAt.Kind);
+        Assert.True(Assert.Single(result.Value.Export.Lists).IsInbox);
+        Assert.Equal("huskety-export-2026-12-25.json", result.Value.FileName);
         Assert.Equal((HttpMethod.Get, ApiRoutes.Export, "Bearer token"), Assert.Single(_requests));
     }
 
@@ -54,7 +55,12 @@ public sealed class HttpExportApiTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             requests.Add((request.Method, request.RequestUri!.AbsolutePath, request.Headers.Authorization?.ToString()));
-            return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment")
+            {
+                FileName = "huskety-export-2026-12-25.json",
+            };
+            return Task.FromResult(new HttpResponseMessage(status) { Content = content });
         }
     }
 }

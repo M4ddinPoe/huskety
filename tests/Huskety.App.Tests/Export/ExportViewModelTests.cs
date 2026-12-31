@@ -55,6 +55,19 @@ public sealed class ExportViewModelTests : IAsyncLifetime
         Assert.False(viewModel.IsBusy);
     }
 
+    [Theory]
+    [InlineData("huskety-export-2026-12-25.json", "huskety-export-2026-12-25.json")]
+    [InlineData("../evil.json", "huskety-export-2026-03-01.json")]
+    public async Task ExportCommand_MitKonto_NimmtDateinamenDesServersNurImFormatUs701a(string serverName, string expected)
+    {
+        _api.FileName = serverName;
+        var viewModel = Create();
+
+        await viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(expected, Assert.Single(_saver.Saved).FileName);
+    }
+
     [Fact]
     public async Task ExportCommand_LokalerModus_ErzeugtExportAusSqlite()
     {

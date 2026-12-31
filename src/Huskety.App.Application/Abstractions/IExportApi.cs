@@ -6,5 +6,5 @@ namespace Huskety.App.Application.Abstractions;
 public interface IExportApi
 {
     /// <summary>Laedt den Export des angemeldeten Kontos; ein Abbruch ueber das Token wird weitergereicht.</summary>
-    Task<ApiResult<HusketyExport>> ExportAsync(Uri server, string token, CancellationToken cancellationToken);
+    Task<ApiResult<ExportDownload>> ExportAsync(Uri server, string token, CancellationToken cancellationToken);
 }

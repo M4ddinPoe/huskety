@@ -19,12 +19,15 @@ internal sealed class FakeExportApi : IExportApi
         [new ExportList(_inboxId, "Inbox", true, null, null, null, "manual", 0, _at, _at)],
         [new ExportTask(Guid.Parse("0190f0a0-0000-7000-8000-000000000002"), _inboxId, "Vom Server", null, null, null, null, false, null, 0, _at, _at)]);
 
+    /// <summary>Dateiname, den der Server per Content-Disposition nennt.</summary>
+    public string? FileName { get; set; }
+
     public int Calls { get; private set; }
 
     /// <summary>Haelt den Aufruf an, bis der Test ihn freigibt.</summary>
     public TaskCompletionSource? Gate { get; set; }
 
-    public async Task<ApiResult<HusketyExport>> ExportAsync(Uri server, string token, CancellationToken cancellationToken)
+    public async Task<ApiResult<ExportDownload>> ExportAsync(Uri server, string token, CancellationToken cancellationToken)
     {
         Calls++;
         if (Gate is { } gate)
@@ -33,8 +36,8 @@ internal sealed class FakeExportApi : IExportApi
         }
 
         return Failure == ApiFailure.None
-            ? new ApiResult<HusketyExport>(Export, ApiFailure.None)
-            : new ApiResult<HusketyExport>(null, Failure);
+            ? new ApiResult<ExportDownload>(new ExportDownload(Export, FileName), ApiFailure.None)
+            : new ApiResult<ExportDownload>(null, Failure);
     }
 }
 
