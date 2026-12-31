@@ -38,7 +38,8 @@ public sealed class AccountServiceSessionTests
 
         var list = await service.ListDevicesAsync(_ct);
 
-        Assert.Equal(AccountActionResult.SessionExpired, list.Result);
+        Assert.Equal(AccountActionResult.Failed, list.Result);
+        Assert.Empty(list.Devices);
         Assert.Equal(AccountState.SignedIn, service.State);
         Assert.Contains(token, _secrets.Values.Values);
     }

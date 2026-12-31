@@ -47,15 +47,24 @@ internal sealed partial class AccountService(
 
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
-        var token = await LoadTokenAsync(cancellationToken);
-        if (token is not null && string.IsNullOrEmpty(settings.ServerAddress))
+        // Unter der Sperre: eine gleichzeitige Anmeldung wird weder ueberschrieben noch ihr Token als verwaist entfernt.
+        await _tokenGate.WaitAsync(cancellationToken);
+        try
         {
-            await TryRemoveOrphanAsync(cancellationToken);
-            token = null;
-        }
+            var token = await LoadTokenAsync(cancellationToken);
+            if (token is not null && string.IsNullOrEmpty(settings.ServerAddress))
+            {
+                await TryRemoveOrphanAsync(cancellationToken);
+                token = null;
+            }
 
-        _hasToken = token is not null;
-        StateChanged?.Invoke(this, EventArgs.Empty);
+            _hasToken = token is not null;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
     }
 
     public async Task<SignInResult> SignInAsync(SignInRequest request, CancellationToken cancellationToken)

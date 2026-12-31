@@ -86,7 +86,7 @@ internal sealed class ImportService(
     private async Task<bool> StillOwnAccountAsync(SyncCredentials used, CancellationToken cancellationToken) =>
         await credentials.GetAsync(cancellationToken) is { } current
             ? IsSameSession(current, used)
-            : IsSessionExpired;
+            : await credentials.IsCurrentAsync(used, cancellationToken);
 
     private async Task<bool> IsSameAccountAsync(SyncCredentials used, CancellationToken cancellationToken) =>
         await credentials.GetAsync(cancellationToken) is { } current && IsSameSession(current, used);

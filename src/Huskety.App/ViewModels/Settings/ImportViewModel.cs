@@ -19,6 +19,7 @@ public sealed partial class ImportViewModel : ObservableObject
     private byte[]? _pending;
     private CancellationTokenSource? _running;
     private int _accountVersion;
+    private int _lastActiveVersion;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowSuccess), nameof(ShowError))]
@@ -97,7 +98,10 @@ public sealed partial class ImportViewModel : ObservableObject
             // Die eigene Sperrung (Import oder Abgleich mit 401) loest selbst die Kontoaenderung aus; "abgelaufen" und
             // das Ergebnis eines erfolgreichen Imports bleiben nur gueltig, solange die Anmeldung noch abgelaufen ist
             // und kein anderes Konto angemeldet wurde.
-            var ownExpiry = outcome.Status is ImportStatus.SessionExpired or ImportStatus.Ok && _import.IsSessionExpired;
+            // Zwischendurch war ein Konto nicht abgelaufen (etwa eine neue Anmeldung): ein spaeteres "abgelaufen" ist dann
+            // nicht mehr die eigene Sperrung.
+            var ownExpiry = outcome.Status is ImportStatus.SessionExpired or ImportStatus.Ok
+                && _import.IsSessionExpired && _lastActiveVersion <= version;
             if (version == _accountVersion || ownExpiry)
             {
                 ShowOutcome(outcome);
@@ -173,6 +177,10 @@ public sealed partial class ImportViewModel : ObservableObject
     {
         IsAvailable = _import.IsAvailable;
         _accountVersion++;
+        if (!_import.IsSessionExpired)
+        {
+            _lastActiveVersion = _accountVersion;
+        }
 
         // Jede Kontoaenderung (auch Sitzung abgelaufen und anderes Konto angemeldet) verwirft Nachfrage und alte Meldung:
         // beide gehoeren zum vorherigen Konto.

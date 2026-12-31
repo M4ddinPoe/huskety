@@ -12,4 +12,10 @@ internal interface ISyncCredentials
     /// </summary>
     /// <returns>Wahr, wenn die Sitzung gesperrt wurde; falsch, wenn inzwischen eine andere angemeldet ist.</returns>
     Task<bool> ExpireAsync(SyncCredentials used, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Ist noch die Sitzung <paramref name="used"/> angemeldet (gleiches Konto; gleiches Token oder von ihr als abgelaufen
+    /// markiert)? Anders als <see cref="GetAsync"/> erkennt das auch eine abgelaufene Anmeldung als die eigene.
+    /// </summary>
+    Task<bool> IsCurrentAsync(SyncCredentials used, CancellationToken cancellationToken);
 }

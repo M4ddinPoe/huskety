@@ -12,10 +12,10 @@ internal sealed partial class AccountService
     /// </summary>
     public async Task SignOutAsync(CancellationToken cancellationToken)
     {
-        SyncCredentials? credentials = null;
+        // Der Stand wird unter der Sperre festgehalten (auch ohne Token, etwa bei abgelaufener Sitzung); abgemeldet wird nur er.
+        var (credentials, snapshot) = await CaptureAsync(CancellationToken.None);
         try
         {
-            credentials = await CredentialsAsync(cancellationToken);
             if (credentials is not null)
             {
                 // Ohne Netz bleibt die Sitzung auf dem Server bestehen; sie laeuft nach 90 Tagen aus
@@ -26,7 +26,7 @@ internal sealed partial class AccountService
         finally
         {
             // Nur die Sitzung vergessen, die abgemeldet wurde: war inzwischen ein anderes Konto angemeldet, bleibt es.
-            await ForgetAsync(credentials, CancellationToken.None);
+            await ForgetAsync(snapshot, CancellationToken.None);
         }
     }
 
@@ -97,7 +97,11 @@ internal sealed partial class AccountService
         if (result.Failure == ApiFailure.Unauthorized)
         {
             // Nur die Sitzung sperren, deren Token abgelehnt wurde; ein inzwischen angemeldetes Konto bleibt unberuehrt.
-            await ExpireAsync(used, cancellationToken);
+            // Ist inzwischen eine andere Sitzung angemeldet, gehoert die 401 nicht zu ihr: kein "abgelaufen" fuer das neue Konto.
+            if (!await ExpireAsync(used, cancellationToken))
+            {
+                return AccountActionResult.Failed;
+            }
         }
 
         return result.Failure switch
@@ -132,16 +136,16 @@ internal sealed partial class AccountService
     }
 
     /// <summary>
-    /// Das Konto wird lokal vergessen, ein Fehler des Speichers wird gemeldet. Mit <paramref name="used"/> nur, wenn noch
-    /// diese Sitzung angemeldet ist; ohne (nichts angemeldet gewesen) immer.
+    /// Das Konto wird lokal vergessen, ein Fehler des Speichers wird gemeldet. Nur, wenn noch derselbe Stand (Konto und
+    /// Token, auch "nichts angemeldet" oder "abgelaufen") vorliegt; ein inzwischen angemeldetes Konto bleibt.
     /// </summary>
-    private async Task ForgetAsync(SyncCredentials? used, CancellationToken cancellationToken)
+    private async Task ForgetAsync(AccountSnapshot expected, CancellationToken cancellationToken)
     {
         // Die Sperre wird immer freigegeben, auch wenn Clear oder ein Abonnent des Ereignisses eine Ausnahme wirft.
         await _tokenGate.WaitAsync(cancellationToken);
         try
         {
-            if (used is null || await IsSessionAsync(used, cancellationToken))
+            if ((await CaptureLockedAsync(cancellationToken)).Snapshot == expected)
             {
                 await ForgetLockedAsync(cancellationToken);
             }

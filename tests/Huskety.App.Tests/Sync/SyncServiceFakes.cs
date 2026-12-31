@@ -86,6 +86,9 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
         return Task.FromResult<SyncCredentials?>(result);
     }
 
+    public Task<bool> IsCurrentAsync(SyncCredentials used, CancellationToken cancellationToken) =>
+        Task.FromResult(used.Key == Key && (Expired || used.Token == Token));
+
     public Task<bool> ExpireAsync(SyncCredentials used, CancellationToken cancellationToken)
     {
         if (used.Key != Key || used.Token != Token)
