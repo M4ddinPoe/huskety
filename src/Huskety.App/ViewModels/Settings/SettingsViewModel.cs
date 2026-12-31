@@ -55,6 +55,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool HasAccount => Account is not null;
 
+    /// <summary>Der Knopf "Daten exportieren" (US-701b); null, wenn der Kopf keinen Speichern-Dialog bereitstellt.</summary>
+    public ExportViewModel? Export { get; init; }
+
+    public bool HasExport => Export is not null;
+
     /// <summary>
     /// Android ohne Berechtigung fuer genaue Alarme: Erinnerungen koennen sich verspaeten. Wird beim Oeffnen neu gelesen, weil
     /// der Nutzer die Berechtigung in den Systemeinstellungen jederzeit aendern kann.

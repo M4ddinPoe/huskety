@@ -222,6 +222,10 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - Ungenaue Erinnerungen (US-501b): Nur Android ohne Berechtigung fuer genaue Alarme. In den App-Einstellungen unter
   "Darstellung" eine `noticeBanner` mit Info-Symbol, Titel "Erinnerungen koennen sich verspaeten" (`itemTitle`) und
   Erklaerung mit dem Weg in die Android-Einstellungen (`meta`).
+- Bereich "Daten" (US-701b): In den App-Einstellungen unter "Darstellung" und vor "Konto", gebaut aus vorhandenen
+  Bausteinen: `sectionTitle`, kurze Erklaerung (`meta`) und "Daten exportieren" (`secondary`), waehrend des Ladens
+  deaktiviert. Der Knopf oeffnet den Speichern-Dialog des Systems. Ergebnisse darunter als `noticeBanner` mit `check`
+  (gespeichert) bzw. `noticeBanner error` (keine Verbindung, Anmeldung abgelaufen, Fehler). Abbrechen zeigt nichts.
 - Erinnerungsmeldung (US-501c): Nur Android, Systemmeldung im Kanal "Erinnerungen". Ueberschrift ist der Aufgabentitel,
   darunter der Listenname (Eingang in der Sprache der App), eine Aktion "Erledigt". Symbol in der Statusleiste ist der
   einfarbig weisse Umriss des Kopfes aus `docs/design/icon/huskety.svg` (`ic_stat_reminder`), sonst gestaltet Android.

@@ -29,6 +29,9 @@ internal static class AccountInfrastructureExtensions
         // Der Scan (US-603c) laedt bis 5 MB hoch und wartet dann auf den KI-Anbieter (dort bis 60 Sekunden).
         services.AddSingleton<IScanApi>(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(120))));
 
+        // Der Export (US-701b) enthaelt alle Daten des Kontos und kann bei vielen Aufgaben dauern.
+        services.AddSingleton<IExportApi>(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(120))));
+
         // Der Ereignisstrom bleibt offen: ohne Gesamtzeitlimit, Stille erkennt HttpSyncEvents selbst.
         services.AddSingleton<ISyncEvents>(provider =>
             new HttpSyncEvents(CreateClient(Timeout.InfiniteTimeSpan), provider.GetRequiredService<TimeProvider>()));

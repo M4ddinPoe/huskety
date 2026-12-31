@@ -668,6 +668,26 @@ public static class Strings
 
     public static string ScanRetry => Get(nameof(ScanRetry));
 
+    public static string ExportTitle => Get(nameof(ExportTitle));
+
+    public static string ExportIntro => Get(nameof(ExportIntro));
+
+    public static string ExportButton => Get(nameof(ExportButton));
+
+    public static string ExportPickerTitle => Get(nameof(ExportPickerTitle));
+
+    public static string ExportFileType => Get(nameof(ExportFileType));
+
+    public static string ExportSaved => Get(nameof(ExportSaved));
+
+    public static string ExportOffline => Get(nameof(ExportOffline));
+
+    public static string ExportSessionExpired => Get(nameof(ExportSessionExpired));
+
+    public static string ExportFailed => Get(nameof(ExportFailed));
+
+    public static string ExportWriteFailed => Get(nameof(ExportWriteFailed));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

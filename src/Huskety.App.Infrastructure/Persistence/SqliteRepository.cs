@@ -71,6 +71,11 @@ internal abstract class SqliteRepository<TEntity>(ISqliteConnectionFactory conne
         return found.FirstOrDefault();
     }
 
+    /// <summary>Liest alle Eintraege ueber eine vorhandene Verbindung und Transaktion, etwa fuer einen stimmigen Export mehrerer Tabellen.</summary>
+    internal Task<List<TEntity>> ListInAsync(
+        SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken) =>
+        QueryOnAsync(connection, transaction, string.Empty, null, cancellationToken);
+
     protected async Task<List<TEntity>> QueryAsync(string where, SqliteParameter? parameter, CancellationToken cancellationToken)
     {
         await using var connection = await Connections.OpenAsync(cancellationToken);
