@@ -52,6 +52,9 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
         Expired = true;
         return Task.CompletedTask;
     }
+
+    public Task ExpireAsync(string key, CancellationToken cancellationToken) =>
+        key == Key ? ExpireAsync(cancellationToken) : Task.CompletedTask;
 }
 
 internal sealed class FakeDeviceId(Guid id) : IDeviceIdProvider

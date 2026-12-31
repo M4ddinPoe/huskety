@@ -7,4 +7,10 @@ internal interface ISyncCredentials
 
     /// <summary>Der Server hat das Token abgelehnt: Anmeldung als abgelaufen markieren.</summary>
     Task ExpireAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Wie <see cref="ExpireAsync(CancellationToken)"/>, aber nur, wenn noch das Konto mit diesem Schluessel angemeldet ist.
+    /// Pruefung und Beginn der Sperrung laufen ohne Unterbrechung; bei einem anderen Konto passiert nichts.
+    /// </summary>
+    Task ExpireAsync(string key, CancellationToken cancellationToken);
 }

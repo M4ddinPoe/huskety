@@ -146,18 +146,12 @@ public sealed partial class ImportViewModel : ObservableObject
 
     private void ShowOutcome(ImportOutcome outcome)
     {
-        if (outcome.Status == ImportStatus.AccountChanged)
+        if (outcome.Status != ImportStatus.AccountChanged)
         {
-            return;
+            var counts = outcome.Counts;
+            var success = outcome.Status == ImportStatus.Ok && counts is not null;
+            Show(success ? SuccessText(counts!) : MessageFor(outcome.Status), isError: !success);
         }
-
-        if (outcome is { Status: ImportStatus.Ok, Counts: { } counts })
-        {
-            Show(SuccessText(counts), isError: false);
-            return;
-        }
-
-        Show(MessageFor(outcome.Status), isError: true);
     }
 
     private static string SuccessText(ImportResponse counts) => Strings.Format(
@@ -184,14 +178,13 @@ public sealed partial class ImportViewModel : ObservableObject
     {
         IsAvailable = _import.IsAvailable;
 
-        // Jede Kontoaenderung (auch Sitzung abgelaufen und anderes Konto angemeldet) verwirft die offene Nachfrage:
-        // die Datei wurde fuer das vorherige Konto bestaetigt.
+        // Jede Kontoaenderung (auch Sitzung abgelaufen und anderes Konto angemeldet) verwirft Nachfrage und alte Meldung:
+        // beide gehoeren zum vorherigen Konto.
         CancelImport();
+        Show(string.Empty, isError: false);
         if (!IsAvailable)
         {
-            // Abgemeldet: keine alte Meldung zu einem Konto, das nicht mehr da ist.
             _running?.Cancel();
-            Show(string.Empty, isError: false);
         }
     }
 

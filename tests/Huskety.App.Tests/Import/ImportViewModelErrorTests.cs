@@ -151,6 +151,20 @@ public sealed class ImportViewModelErrorTests
     }
 
     [Fact]
+    public async Task IsAvailable_SitzungAbgelaufenNachImport_VerwirftAlteMeldung()
+    {
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+        Assert.True(viewModel.ShowSuccess);
+
+        _account.Change(AccountState.SessionExpired);
+
+        Assert.Equal(string.Empty, viewModel.Message);
+        Assert.False(viewModel.ShowSuccess);
+    }
+
+    [Fact]
     public async Task IsAvailable_AbmeldenWaehrendRequest_BrichtAbOhneMeldung()
     {
         _api.Gate = new TaskCompletionSource();

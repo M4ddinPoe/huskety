@@ -46,7 +46,8 @@ internal sealed class ImportService(
 
         if (result.Failure == ApiFailure.Unauthorized)
         {
-            await credentials.ExpireAsync(cancellationToken);
+            // Nur das Konto sperren, mit dem der Import gestartet wurde; ein inzwischen angemeldetes bleibt unberuehrt.
+            await credentials.ExpireAsync(access.Key, cancellationToken);
         }
 
         return new ImportOutcome(StatusOf(result.Failure), null);
