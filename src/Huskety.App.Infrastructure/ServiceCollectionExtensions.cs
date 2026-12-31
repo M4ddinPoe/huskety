@@ -1,6 +1,7 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Infrastructure.Account;
 using Huskety.App.Infrastructure.Export;
+using Huskety.App.Infrastructure.Import;
 using Huskety.App.Infrastructure.Persistence;
 using Huskety.App.Infrastructure.Recognition;
 using Huskety.App.Infrastructure.Scan;
@@ -42,6 +43,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDateRecognizer, DateRecognizer>();
         services.AddSingleton<IScanImagePreparer>(_ => new ScanImagePreparer());
         services.AddSingleton<ILocalExportSource, LocalExportSource>();
+        services.AddSingleton<ILocalImportStore, LocalImportStore>();
         return services;
     }
 }

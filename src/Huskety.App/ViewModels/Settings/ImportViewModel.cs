@@ -8,9 +8,9 @@ using Huskety.Contracts.Export;
 namespace Huskety.App.ViewModels.Settings;
 
 /// <summary>
-/// Knopf "Daten importieren" in den Einstellungen (US-702b), nur mit Konto: Dateiauswahl, Nachfrage mit den Zahlen aus der
-/// Datei, dann Import auf dem Server und Abgleich. Ergebnis und Fehler erscheinen als Hinweis. Die Datei liegt nur bis zur
-/// Entscheidung im Speicher.
+/// Knopf "Daten importieren" in den Einstellungen: Dateiauswahl, Nachfrage mit den Zahlen aus der Datei, dann Import. Mit Konto
+/// (US-702b) auf dem Server mit anschliessendem Abgleich, im lokalen Modus (US-702c) direkt in SQLite. Ergebnis und Fehler
+/// erscheinen als Hinweis. Die Datei liegt nur bis zur Entscheidung im Speicher.
 /// </summary>
 public sealed partial class ImportViewModel : ObservableObject
 {
@@ -18,8 +18,6 @@ public sealed partial class ImportViewModel : ObservableObject
     private readonly IImportFilePicker _picker;
     private byte[]? _pending;
     private CancellationTokenSource? _running;
-    private int _accountVersion;
-    private int _lastActiveVersion;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowSuccess), nameof(ShowError))]
@@ -38,16 +36,18 @@ public sealed partial class ImportViewModel : ObservableObject
     [ObservableProperty]
     private string _confirmText = string.Empty;
 
-    [ObservableProperty]
-    private bool _isAvailable;
-
     public ImportViewModel(IImportService import, IImportFilePicker picker)
     {
         _import = import;
         _picker = picker;
-        _isAvailable = import.IsAvailable;
-        import.AvailabilityChanged += (_, _) => OnAvailabilityChanged();
+        import.AccountChanged += (_, _) => OnAccountChanged();
     }
+
+    /// <summary>Nach einem lokalen Import (auf dem UI-Thread): Die Ansichten laden die neuen Eintraege.</summary>
+    public event Action? DataImported;
+
+    /// <summary>Kurze Erklaerung: mit Konto "in dein Konto", im lokalen Modus "auf diesem Geraet".</summary>
+    public string IntroText => ImportTexts.IntroText(_import.IsLocal);
 
     public bool ShowSuccess => Message.Length > 0 && !IsError;
 
@@ -92,18 +92,19 @@ public sealed partial class ImportViewModel : ObservableObject
         using var running = new CancellationTokenSource();
         _running = running;
         var version = _accountVersion;
+        var local = _import.IsLocal;
         try
         {
             var outcome = await _import.ImportAsync(file, running.Token);
-
-            // Ein anderes Konto macht das Ergebnis ungueltig. Die eigene Sperrung (401) loest selbst die Kontoaenderung aus:
-            // "abgelaufen" und ein erfolgreicher Import gelten nur, solange die Anmeldung abgelaufen ist und zwischendurch
-            // kein Konto aktiv war (etwa durch eine neue Anmeldung).
-            var ownExpiry = outcome.Status is ImportStatus.SessionExpired or ImportStatus.Ok
-                && _import.IsSessionExpired && _lastActiveVersion <= version;
-            if (version == _accountVersion || ownExpiry)
+            if (local && outcome.Status == ImportStatus.Ok)
             {
-                ShowOutcome(outcome);
+                // Gespeichert ist es auch dann, wenn inzwischen ein Konto angemeldet wurde: die Ansichten zeigen es.
+                DataImported?.Invoke();
+            }
+
+            if (version == _accountVersion || IsOwnExpiry(outcome, version))
+            {
+                ShowOutcome(outcome, local);
             }
         }
         catch (OperationCanceledException)
@@ -112,7 +113,7 @@ public sealed partial class ImportViewModel : ObservableObject
         }
         catch (Exception) when (version == _accountVersion)
         {
-            // Token-Speicher oder lokaler Abgleich nicht lesbar: der Hinweis statt eines Absturzes.
+            // Token-Speicher, lokaler Abgleich oder SQLite nicht lesbar: der Hinweis statt eines Absturzes.
             Show(Strings.ImportFailed, isError: true);
         }
         catch (Exception)
@@ -153,41 +154,22 @@ public sealed partial class ImportViewModel : ObservableObject
         var preview = _import.Preview(file);
         if (preview.Status != ImportStatus.Ok)
         {
-            Show(ImportTexts.MessageFor(preview.Status), isError: true);
+            Show(ImportTexts.MessageFor(preview.Status, _import.IsLocal), isError: true);
             return;
         }
 
         _pending = file;
-        ConfirmText = Strings.Format(nameof(Strings.ImportConfirmText), preview.Lists, preview.Tasks);
+        ConfirmText = ImportTexts.ConfirmText(preview, _import.IsLocal);
         IsConfirming = true;
     }
 
-    private void ShowOutcome(ImportOutcome outcome)
+    private void ShowOutcome(ImportOutcome outcome, bool local)
     {
         if (outcome.Status != ImportStatus.AccountChanged)
         {
             var counts = outcome.Counts;
             var success = outcome.Status == ImportStatus.Ok && counts is not null;
-            Show(success ? ImportTexts.SuccessText(counts!) : ImportTexts.MessageFor(outcome.Status), isError: !success);
-        }
-    }
-
-    private void OnAvailabilityChanged()
-    {
-        IsAvailable = _import.IsAvailable;
-        _accountVersion++;
-        if (!_import.IsSessionExpired)
-        {
-            _lastActiveVersion = _accountVersion;
-        }
-
-        // Jede Kontoaenderung (auch Sitzung abgelaufen und anderes Konto angemeldet) verwirft Nachfrage und alte Meldung:
-        // beide gehoeren zum vorherigen Konto.
-        CancelImport();
-        Show(string.Empty, isError: false);
-        if (!IsAvailable)
-        {
-            _running?.Cancel();
+            Show(success ? ImportTexts.SuccessText(counts!) : ImportTexts.MessageFor(outcome.Status, local), isError: !success);
         }
     }
 

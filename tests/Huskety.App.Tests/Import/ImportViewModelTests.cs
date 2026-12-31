@@ -15,8 +15,10 @@ public sealed class ImportViewModelTests
     private readonly FakeImportApi _api = new();
     private readonly FakeImportFilePicker _picker = new();
     private readonly FakeSyncService _sync = new();
+    private readonly FakeLocalImportStore _local = new();
 
-    private ImportViewModel Create() => new(new ImportService(_account, _credentials, _api, _sync), _picker);
+    private ImportViewModel Create() =>
+        new(new ImportService(_account, _credentials, _api, _sync, FakeLocalImportStore.Service(_local)), _picker);
 
     private static string Format(string name, params object[] values) => Strings.Format(name, values);
 
@@ -111,26 +113,56 @@ public sealed class ImportViewModelTests
     }
 
     [Fact]
-    public void IsAvailable_LokalerModus_KnopfAusgeblendet()
+    public async Task ConfirmImportCommand_LokalerModus_ImportiertOhneServerUndMeldetNeueDaten()
     {
         _account.Change(AccountState.LocalOnly);
+        _picker.File = ImportFiles.Small();
+        var viewModel = Create();
+        var imported = 0;
+        viewModel.DataImported += () => imported++;
 
-        Assert.False(Create().IsAvailable);
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+        Assert.Equal(Format(nameof(Strings.ImportConfirmTextLocal), 1, 2), viewModel.ConfirmText);
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.ImportIntroLocal, viewModel.IntroText);
+        Assert.Equal(1, _local.Imports);
+        Assert.Equal(1, imported);
+        Assert.Empty(_api.Sent);
+        Assert.Equal(0, _sync.Runs);
+        Assert.Equal(Format(nameof(Strings.ImportDone), 0, 1, 2, 0, 0, 0), viewModel.Message);
     }
 
     [Fact]
-    public async Task IsAvailable_AbmeldenWaehrendNachfrage_BlendetAusUndVerwirftDatei()
+    public async Task ConfirmImportCommand_LokalerModusKaputteDatei_ZeigtFehlerUndSpeichertNichts()
+    {
+        _account.Change(AccountState.LocalOnly);
+        var viewModel = Create();
+        var imported = 0;
+        viewModel.DataImported += () => imported++;
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.ShowError);
+        Assert.Equal(Strings.ImportInvalid, viewModel.Message);
+        Assert.Equal((0, 0), (_local.Imports, imported));
+    }
+
+    [Fact]
+    public async Task AccountChanged_AbmeldenWaehrendNachfrage_VerwirftDateiUndZeigtLokaleErklaerung()
     {
         var viewModel = Create();
-        Assert.True(viewModel.IsAvailable);
+        Assert.Equal(Strings.ImportIntro, viewModel.IntroText);
         await viewModel.ChooseFileCommand.ExecuteAsync(null);
 
         _account.Change(AccountState.LocalOnly);
         await viewModel.ConfirmImportCommand.ExecuteAsync(null);
 
-        Assert.False(viewModel.IsAvailable);
+        Assert.Equal(Strings.ImportIntroLocal, viewModel.IntroText);
         Assert.False(viewModel.IsConfirming);
         Assert.Empty(_api.Sent);
+        Assert.Equal(0, _local.Imports);
     }
 
     [Fact]

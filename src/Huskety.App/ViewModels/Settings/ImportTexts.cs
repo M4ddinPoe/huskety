@@ -16,14 +16,20 @@ internal static class ImportTexts
         counts.Lists.Skipped,
         counts.Tasks.Skipped);
 
-    public static string MessageFor(ImportStatus status) => status switch
+    /// <summary>Im lokalen Modus (<paramref name="local"/>) prueft die App die Version, nicht der Server.</summary>
+    public static string MessageFor(ImportStatus status, bool local) => status switch
     {
         ImportStatus.Invalid => Strings.ImportInvalid,
-        ImportStatus.UnsupportedVersion => Strings.ImportVersion,
+        ImportStatus.UnsupportedVersion => local ? Strings.ImportVersionLocal : Strings.ImportVersion,
         ImportStatus.TooLarge => Strings.ImportTooLarge,
         ImportStatus.Offline => Strings.ImportOffline,
         ImportStatus.SessionExpired => Strings.ImportSessionExpired,
         ImportStatus.PasswordChangeRequired => Strings.AccountPasswordChangeRequired,
         _ => Strings.ImportFailed,
     };
+
+    public static string IntroText(bool local) => local ? Strings.ImportIntroLocal : Strings.ImportIntro;
+
+    public static string ConfirmText(ImportPreview preview, bool local) => Strings.Format(
+        local ? nameof(Strings.ImportConfirmTextLocal) : nameof(Strings.ImportConfirmText), preview.Lists, preview.Tasks);
 }

@@ -44,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAiAccessService, AiAccessService>();
         services.AddSingleton<IScanService, ScanService>();
         services.AddSingleton<IExportService, ExportService>();
+        services.AddSingleton<LocalImportService>();
         services.AddSingleton<IImportService, ImportService>();
         return services;
     }

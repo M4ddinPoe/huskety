@@ -16,7 +16,7 @@ public sealed class ImportViewModelAccountChangeTests
     private readonly FakeImportFilePicker _picker = new();
     private readonly FakeSyncService _sync = new();
 
-    private ImportViewModel Create() => new(new ImportService(_account, _credentials, _api, _sync), _picker);
+    private ImportViewModel Create() => new(new ImportService(_account, _credentials, _api, _sync, FakeLocalImportStore.Service()), _picker);
 
     [Fact]
     public async Task ConfirmImportCommand_KontoWechseltWaehrendRequest_VerwirftAntwortOhneAbgleich()
@@ -158,7 +158,7 @@ public sealed class ImportViewModelAccountChangeTests
     }
 
     [Fact]
-    public async Task IsAvailable_SitzungAbgelaufenNachImport_VerwirftAlteMeldung()
+    public async Task AccountChanged_SitzungAbgelaufenNachImport_VerwirftAlteMeldung()
     {
         var viewModel = Create();
         await viewModel.ChooseFileCommand.ExecuteAsync(null);
@@ -172,7 +172,7 @@ public sealed class ImportViewModelAccountChangeTests
     }
 
     [Fact]
-    public async Task IsAvailable_AbmeldenWaehrendRequest_BrichtAbOhneMeldung()
+    public async Task AccountChanged_AbmeldenWaehrendRequest_BrichtAbOhneMeldung()
     {
         _api.Gate = new TaskCompletionSource();
         var viewModel = Create();

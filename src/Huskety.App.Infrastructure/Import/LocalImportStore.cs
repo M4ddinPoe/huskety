@@ -1,0 +1,68 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Import;
+using Huskety.App.Infrastructure.Persistence;
+using Huskety.Contracts.Export;
+using Microsoft.Data.Sqlite;
+
+namespace Huskety.App.Infrastructure.Import;
+
+/// <summary>
+/// Import im lokalen Modus (US-702c): Lesen des Bestands und Anlegen in einer Transaktion, ueber dieselben Repositories wie jedes
+/// andere Speichern. Die Ausloeser des Abgleichs merken jedes angelegte Feld vor, so gehen die Daten beim Uebernehmen ins Konto
+/// (US-409) mit. Die Transaktion sperrt sofort (<c>BEGIN IMMEDIATE</c>), damit zwischen Lesen und Schreiben nichts dazukommt.
+/// </summary>
+internal sealed class LocalImportStore(ISqliteConnectionFactory connections) : ILocalImportStore
+{
+    private const string _takenSql = "SELECT Id FROM Folders UNION SELECT Id FROM TodoLists UNION SELECT Id FROM TodoTasks";
+    private const string _aliveFoldersSql = "SELECT Id FROM Folders WHERE Deleted = 0";
+    private const string _aliveListsSql = "SELECT Id FROM TodoLists WHERE Deleted = 0";
+
+    private readonly SqliteFolderRepository _folders = new(connections);
+    private readonly SqliteTodoListRepository _lists = new(connections);
+    private readonly SqliteTaskRepository _tasks = new(connections);
+
+    public async Task<ImportResponse> ImportAsync(
+        Func<LocalImportTargets, LocalImportPlan> plan, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await using var connection = await connections.OpenAsync(cancellationToken);
+        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        var targets = new LocalImportTargets(
+            await IdsAsync(connection, transaction, _takenSql, cancellationToken),
+            await IdsAsync(connection, transaction, _aliveFoldersSql, cancellationToken),
+            await IdsAsync(connection, transaction, _aliveListsSql, cancellationToken));
+        var built = plan(targets);
+        foreach (var folder in built.Folders)
+        {
+            await _folders.SaveInAsync(connection, transaction, LocalImportMapper.ToFolder(folder, now), cancellationToken);
+        }
+
+        foreach (var list in built.Lists)
+        {
+            await _lists.SaveInAsync(connection, transaction, LocalImportMapper.ToList(list, now), cancellationToken);
+        }
+
+        foreach (var task in built.Tasks)
+        {
+            await _tasks.SaveInAsync(connection, transaction, LocalImportMapper.ToTask(task, now), cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return built.Counts;
+    }
+
+    private static async Task<HashSet<Guid>> IdsAsync(
+        SqliteConnection connection, SqliteTransaction transaction, string sql, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        var ids = new HashSet<Guid>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            ids.Add(Guid.Parse(reader.GetString(0)));
+        }
+
+        return ids;
+    }
+}

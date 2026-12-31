@@ -18,7 +18,7 @@ public sealed class ImportViewModelErrorTests
     private readonly FakeImportFilePicker _picker = new();
     private readonly FakeSyncService _sync = new();
 
-    private ImportViewModel Create() => new(new ImportService(_account, _credentials, _api, _sync), _picker);
+    private ImportViewModel Create() => new(new ImportService(_account, _credentials, _api, _sync, FakeLocalImportStore.Service()), _picker);
 
     [Theory]
     [InlineData("kein json")]

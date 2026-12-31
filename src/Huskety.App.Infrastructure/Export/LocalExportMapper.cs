@@ -12,6 +12,8 @@ namespace Huskety.App.Infrastructure.Export;
 internal static class LocalExportMapper
 {
     private const string _inboxName = "Inbox";
+    private const int _versionByte = 6;
+    private const int _variantByte = 8;
 
     public static ExportFolder ToExport(Folder folder) => new(
         folder.Id,
@@ -20,9 +22,22 @@ internal static class LocalExportMapper
         folder.CreatedAt.UtcDateTime,
         Latest(folder.CreatedAt, folder.Title.UpdatedAt, folder.SortOrder.UpdatedAt, folder.Deleted.UpdatedAt));
 
+    /// <summary>
+    /// Kennung des Eingangs im Export. Die feste Kennung des Eingangs ist aus einem Hash abgeleitet und keine UUIDv7; der Import
+    /// (Server und App) verlangt aber fuer jede Id eine UUIDv7. Deshalb traegt der Export dieselben Bytes mit Version 7 und
+    /// RFC-Variante: gleich von Export zu Export. Beim Import zaehlt nur <c>isInbox</c>, nicht die Kennung.
+    /// </summary>
+    public static Guid ExportInboxId(Guid inboxId)
+    {
+        var bytes = inboxId.ToByteArray(bigEndian: true);
+        bytes[_versionByte] = (byte)(0x70 | (bytes[_versionByte] & 0x0F));
+        bytes[_variantByte] = (byte)(0x80 | (bytes[_variantByte] & 0x3F));
+        return new Guid(bytes, bigEndian: true);
+    }
+
     /// <summary>Der Eingang wie im Export des Servers: fester Name, ohne Ordner, Farbe und Symbol.</summary>
     public static ExportList Inbox(TodoList inbox) => new(
-        inbox.Id,
+        ExportInboxId(inbox.Id),
         _inboxName,
         IsInbox: true,
         FolderId: null,
@@ -35,7 +50,7 @@ internal static class LocalExportMapper
 
     /// <summary>Fehlt der Eingang in SQLite, steht er trotzdem im Export, damit jede Aufgabe eine Liste hat.</summary>
     public static ExportList Inbox(Guid inboxId, DateTimeOffset at) => new(
-        inboxId, _inboxName, IsInbox: true, FolderId: null, Color: null, Icon: null, SortModes.Manual, SortOrder: 0,
+        ExportInboxId(inboxId), _inboxName, IsInbox: true, FolderId: null, Color: null, Icon: null, SortModes.Manual, SortOrder: 0,
         at.UtcDateTime, at.UtcDateTime);
 
     /// <summary>Ein Ordner, der nicht im Export steht (etwa im Papierkorb), wird wie im Server-Export zu "kein Ordner".</summary>
@@ -51,10 +66,13 @@ internal static class LocalExportMapper
         list.CreatedAt.UtcDateTime,
         UpdatedAt(list));
 
-    /// <summary>Aufgaben mit einer Liste, die nicht im Export steht, gehoeren zum Eingang.</summary>
-    public static ExportTask ToExport(TodoTask task, IReadOnlySet<Guid> listIds, Guid inboxId) => new(
+    /// <summary>
+    /// Aufgaben mit einer Liste, die nicht im Export steht, gehoeren zum Eingang (<paramref name="exportInboxId"/>, die Kennung
+    /// des Eingangs im Export); dazu gehoeren auch die Aufgaben des Eingangs selbst.
+    /// </summary>
+    public static ExportTask ToExport(TodoTask task, IReadOnlySet<Guid> listIds, Guid exportInboxId) => new(
         task.Id,
-        listIds.Contains(task.ListId.Value) ? task.ListId.Value : inboxId,
+        listIds.Contains(task.ListId.Value) ? task.ListId.Value : exportInboxId,
         task.Title.Value,
         task.Note.Value.Length == 0 ? null : task.Note.Value,
         SyncJson.FormatDate(task.DueDate.Value),

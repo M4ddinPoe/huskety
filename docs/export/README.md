@@ -73,6 +73,17 @@ Sicherung oder den Export eines anderen Servers. Der Rumpf ist die Datei selbst 
 | 415 | `import-invalid` | Der Inhaltstyp ist nicht `application/json` |
 | 422 | `import-version` | `formatVersion` ist nicht `1` |
 
+## Import im lokalen Modus
+
+Ohne Konto liest die App die Datei selbst ein (US-702c), mit denselben Regeln wie `POST /api/v1/import`: gleiche Pruefung
+(ungueltige Datei, falsche Version, mehr als 20 MB), nichts wird ueberschrieben (auch Ids im Papierkorb gelten als vergeben),
+der Eingang der Datei wird zum Eingang des Geraets, Verweise wie oben. Alles laeuft in einer SQLite-Transaktion ueber die
+normalen Schreibwege; die angelegten Felder sind damit fuer den Abgleich vorgemerkt und gehen beim Uebernehmen der lokalen
+Daten in ein Konto (US-409) mit. Wie in der App gibt es ohne `dueDate` keine `dueTime`.
+
+Der Export der App im lokalen Modus schreibt den Eingang mit einer festen UUIDv7 (dieselben Bytes wie die Kennung des
+Eingangs, mit Version 7 gekennzeichnet), damit beide Importe ihn annehmen.
+
 ## Nicht enthalten
 
 Papierkorb (geloeschte Eintraege und Aufgaben geloeschter Listen), Loeschmarkierungen, aufgehobene Notizfassungen,

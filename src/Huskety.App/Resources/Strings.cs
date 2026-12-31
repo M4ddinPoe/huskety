@@ -716,6 +716,12 @@ public static class Strings
 
     public static string ImportReadFailed => Get(nameof(ImportReadFailed));
 
+    public static string ImportIntroLocal => Get(nameof(ImportIntroLocal));
+
+    public static string ImportConfirmTextLocal => Get(nameof(ImportConfirmTextLocal));
+
+    public static string ImportVersionLocal => Get(nameof(ImportVersionLocal));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }
