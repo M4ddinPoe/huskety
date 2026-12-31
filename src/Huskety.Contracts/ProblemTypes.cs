@@ -50,4 +50,13 @@ public static class ProblemTypes
 
     /// <summary>Das Konto hat in der letzten Stunde schon die erlaubte Zahl an Scans genutzt.</summary>
     public const string ScanLimit = "https://huskety.app/problems/scan-limit";
+
+    /// <summary>Die Importdatei ist kein gueltiger Export: kaputtes JSON, ein Pflichtfeld fehlt, ein Wert ist ungueltig.</summary>
+    public const string ImportInvalid = "https://huskety.app/problems/import-invalid";
+
+    /// <summary>Die Importdatei hat eine <c>formatVersion</c>, die der Server nicht kennt.</summary>
+    public const string ImportVersion = "https://huskety.app/problems/import-version";
+
+    /// <summary>Die Importdatei ist groesser als 20 MB.</summary>
+    public const string ImportTooLarge = "https://huskety.app/problems/import-too-large";
 }

@@ -50,6 +50,29 @@ Jeder Verweis zeigt auf einen Eintrag desselben Exports: `folderId` auf einen Or
 eine Liste. Liegt ein Ordner im Papierkorb, steht seine Liste ohne Ordner im Export (wie in der REST-API). Eine Aufgabe,
 deren Liste fehlt, steht im Eingang.
 
+## Import
+
+`POST /api/v1/import` (Anmeldung noetig, Policy `write`) spielt eine Exportdatei in das angemeldete Konto ein, etwa eine
+Sicherung oder den Export eines anderen Servers. Der Rumpf ist die Datei selbst als `application/json`, hoechstens 20 MB.
+
+- **Nichts wird ueberschrieben:** Ordner, Listen und Aufgaben, deren ID es auf dem Server schon gibt, werden uebersprungen,
+  auch wenn die ID einem anderen Konto gehoert, im Papierkorb liegt oder endgueltig entfernt wurde (Loeschmarkierung).
+- **Eingang:** Die Liste mit `isInbox: true` wird nicht angelegt, ihre Aufgaben landen im Eingang des Kontos.
+- **Verweise:** Ein Verweis zaehlt, wenn das Ziel mit demselben Import angelegt wird oder im Konto ausserhalb des
+  Papierkorbs existiert. Sonst steht die Aufgabe im Eingang bzw. die Liste ohne Ordner.
+- **Zeitstempel:** Angelegt wird wie ueber die REST-API: jedes Feld mit dem Zeitpunkt des Imports und der Kennung der
+  Sitzung. `createdAt`, `updatedAt` und `completedAt` der Datei werden nicht uebernommen. Der Abgleich verteilt die
+  importierten Eintraege danach an alle Geraete.
+- **Ganz oder gar nicht:** Alles laeuft in einer Transaktion. Ist die Datei ungueltig oder scheitert etwas, ist nichts gespeichert.
+- **Antwort:** `{ "folders": { "imported": 1, "skipped": 0 }, "lists": { … }, "tasks": { … } }`. Der Eingang zaehlt nicht mit.
+
+| Status | Problem-Type | Wann |
+|--------|--------------|------|
+| 400 | `import-invalid` | Kein gueltiges JSON, `format` ist nicht `huskety-export`, ein Pflichtfeld fehlt oder ist `null`, ein unbekanntes Feld, ein Grenzwert ist ueberschritten, eine ID ist keine UUIDv7 oder doppelt, nicht genau ein Eingang |
+| 413 | `import-too-large` | Die Datei ist groesser als 20 MB |
+| 415 | `import-invalid` | Der Inhaltstyp ist nicht `application/json` |
+| 422 | `import-version` | `formatVersion` ist nicht `1` |
+
 ## Nicht enthalten
 
 Papierkorb (geloeschte Eintraege und Aufgaben geloeschter Listen), Loeschmarkierungen, aufgehobene Notizfassungen,
