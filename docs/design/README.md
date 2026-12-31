@@ -149,7 +149,7 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   `tileIcon` (36 × 36, Radius 12) mit Hintergrund `Accent` und Lucide `camera` in `OnAccent`, dann Titel "Zettel scannen"
   (`itemTitle`, `OnDark`) und darunter "Handschrift wird zu Aufgaben" (`meta`, `OnDarkSecondary`), rechts Pfeil
   (`chevron`, `OnDarkSecondary`). In der Seitenleiste als `scanButton`: gleicher Hintergrund, Radius 12, 44 hoch, ganze
-  Breite, Kamera-Symbol (20, `Accent`) und Titel (`OnDark`), ohne Untertitel und Pfeil, Abstand 12 ueber dem Papierkorb.
+  Breite, Kamera-Symbol (20, `Accent`) und Titel (`OnDark`), ohne Untertitel und Pfeil, Abstand 12 zum Eingabefeld darueber und 12 ueber dem Papierkorb.
   Hover und Druck aendern den Hintergrund nicht.
 - Ansicht "Zettel scannen" (US-603c): `panel` in der Inhaltsflaeche wie der Papierkorb, oben `headline` "Zettel scannen".
   Ist ein Scan moeglich, stehen darunter "Foto aufnehmen" (`primary`, nur Android) und "Bild waehlen" (`secondary`,
@@ -259,7 +259,8 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.
 - `fab`: Plus-Knopf 58 × 58, Radius 20, `Accent`, leichter Schatten. Nur Smartphone.
 - `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen" (Lucide `camera`; "Scannen" nur, wenn das Geraet scannen
-  kann, sonst zwei Tabs); aktiver Tab mit `AccentSubtle`, Radius 16.
+  kann, sonst zwei Tabs); aktiver Tab mit `AccentSubtle`, Radius 16. Solange die App-Einstellungen offen sind, ist
+  die Tab-Leiste ausgeblendet; zurueck geht es ueber das Zahnrad.
 - Keine Verlaeufe, keine farbigen Seitenstreifen an Karten, keine Emojis.
 
 ## Aufbau
