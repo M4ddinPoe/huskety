@@ -21,5 +21,8 @@ public enum ImportStatus
     /// <summary>Kein Konto, die Anmeldung ist abgelaufen oder das Token wurde abgelehnt; neue Anmeldung noetig.</summary>
     SessionExpired,
 
+    /// <summary>Waehrend des Imports wurde das Konto gewechselt oder abgemeldet; die Antwort wird verworfen.</summary>
+    AccountChanged,
+
     Failed,
 }

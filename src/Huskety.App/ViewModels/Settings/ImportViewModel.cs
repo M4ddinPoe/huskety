@@ -17,6 +17,7 @@ public sealed partial class ImportViewModel : ObservableObject
     private readonly IImportService _import;
     private readonly IImportFilePicker _picker;
     private byte[]? _pending;
+    private CancellationTokenSource? _running;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowSuccess), nameof(ShowError))]
@@ -84,18 +85,25 @@ public sealed partial class ImportViewModel : ObservableObject
 
         IsBusy = true;
         CancelImport();
+        using var running = new CancellationTokenSource();
+        _running = running;
         try
         {
-            var outcome = await _import.ImportAsync(file, CancellationToken.None);
+            var outcome = await _import.ImportAsync(file, running.Token);
             ShowOutcome(outcome);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+            // Abgemeldet waehrend des Imports: keine Meldung zu einem Konto, das nicht mehr da ist.
+        }
+        catch (Exception)
         {
             // Token-Speicher oder lokaler Abgleich nicht lesbar: der Hinweis statt eines Absturzes.
             Show(Strings.ImportFailed, isError: true);
         }
         finally
         {
+            _running = null;
             IsBusy = false;
         }
     }
@@ -138,6 +146,11 @@ public sealed partial class ImportViewModel : ObservableObject
 
     private void ShowOutcome(ImportOutcome outcome)
     {
+        if (outcome.Status == ImportStatus.AccountChanged)
+        {
+            return;
+        }
+
         if (outcome is { Status: ImportStatus.Ok, Counts: { } counts })
         {
             Show(SuccessText(counts), isError: false);
@@ -172,6 +185,7 @@ public sealed partial class ImportViewModel : ObservableObject
         if (!IsAvailable)
         {
             // Abgemeldet: keine offene Nachfrage und keine alte Meldung zu einem Konto, das nicht mehr da ist.
+            _running?.Cancel();
             CancelImport();
             Show(string.Empty, isError: false);
         }

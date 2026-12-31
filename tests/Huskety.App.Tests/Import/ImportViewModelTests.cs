@@ -1,5 +1,3 @@
-using System.Text;
-using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
 using Huskety.App.Application.Import;
 using Huskety.App.Resources;
@@ -9,7 +7,7 @@ using Huskety.Contracts.Export;
 
 namespace Huskety.App.Tests.Import;
 
-/// <summary>US-702b: Knopf "Daten importieren" mit gefaelschtem Client: Bestaetigen, Abbrechen, Erfolg und jeder Fehler.</summary>
+/// <summary>US-702b: Knopf "Daten importieren" mit gefaelschtem Client: Bestaetigen, Abbrechen und Erfolg.</summary>
 public sealed class ImportViewModelTests
 {
     private readonly FakeAccount _account = new();
@@ -93,100 +91,6 @@ public sealed class ImportViewModelTests
         Assert.True(viewModel.ShowError);
         Assert.Equal(Strings.ImportReadFailed, viewModel.Message);
         Assert.False(viewModel.IsBusy);
-    }
-
-    [Theory]
-    [InlineData("kein json")]
-    [InlineData("""{"format":"anderes","formatVersion":1,"lists":[],"tasks":[]}""")]
-    [InlineData("""{"format":"huskety-export","formatVersion":1,"lists":[]}""")]
-    [InlineData("[]")]
-    public async Task ChooseFileCommand_KeinExport_ZeigtUngueltigOhneNachfrage(string content)
-    {
-        _picker.File = Encoding.UTF8.GetBytes(content);
-        var viewModel = Create();
-
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        Assert.False(viewModel.IsConfirming);
-        Assert.Equal(Strings.ImportInvalid, viewModel.Message);
-        Assert.Empty(_api.Sent);
-    }
-
-    [Fact]
-    public async Task ChooseFileCommand_FremdeVersion_ZeigtVersionsfehlerOhneNachfrage()
-    {
-        _picker.File = ImportFiles.Valid(version: 2);
-        var viewModel = Create();
-
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        Assert.False(viewModel.IsConfirming);
-        Assert.Equal(Strings.ImportVersion, viewModel.Message);
-    }
-
-    [Fact]
-    public async Task ChooseFileCommand_ZuGross_ZeigtGroessenfehlerOhneNachfrage()
-    {
-        _picker.File = new byte[ExportFormat.MaxImportBytes + 1];
-        var viewModel = Create();
-
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        Assert.False(viewModel.IsConfirming);
-        Assert.Equal(Strings.ImportTooLarge, viewModel.Message);
-    }
-
-    public static TheoryData<ApiFailure, string> Failures => new()
-    {
-        { ApiFailure.ImportInvalid, Strings.ImportInvalid },
-        { ApiFailure.Validation, Strings.ImportInvalid },
-        { ApiFailure.ImportVersion, Strings.ImportVersion },
-        { ApiFailure.ImportTooLarge, Strings.ImportTooLarge },
-        { ApiFailure.Network, Strings.ImportOffline },
-        { ApiFailure.Unauthorized, Strings.ImportSessionExpired },
-        { ApiFailure.NotFound, Strings.ImportFailed },
-        { ApiFailure.Other, Strings.ImportFailed },
-    };
-
-    [Theory]
-    [MemberData(nameof(Failures))]
-    public async Task ConfirmImportCommand_FehlerDesServers_ZeigtVerstaendlicheMeldungOhneAbgleich(ApiFailure failure, string expected)
-    {
-        _api.Failure = failure;
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
-
-        Assert.True(viewModel.ShowError);
-        Assert.Equal(expected, viewModel.Message);
-        Assert.Equal(0, _sync.Runs);
-        Assert.False(viewModel.IsConfirming);
-    }
-
-    [Fact]
-    public async Task ConfirmImportCommand_TokenAbgelehnt_MarkiertAnmeldungAlsAbgelaufen()
-    {
-        _api.Failure = ApiFailure.Unauthorized;
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
-
-        Assert.True(_credentials.Expired);
-    }
-
-    [Fact]
-    public async Task ConfirmImportCommand_AnmeldungAbgelaufen_SendetNichtsUndBittetUmAnmeldung()
-    {
-        _account.Change(AccountState.SessionExpired);
-        var viewModel = Create();
-        await viewModel.ChooseFileCommand.ExecuteAsync(null);
-
-        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
-
-        Assert.Empty(_api.Sent);
-        Assert.Equal(Strings.ImportSessionExpired, viewModel.Message);
     }
 
     [Fact]

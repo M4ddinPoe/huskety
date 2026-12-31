@@ -28,6 +28,12 @@ internal sealed class ImportService(
         }
 
         var result = await api.ImportAsync(access.Server, access.Token, file, cancellationToken);
+        if (await credentials.GetAsync(cancellationToken) is not { } current || current.Key != access.Key)
+        {
+            // Waehrend des Requests abgemeldet oder anderes Konto: die Antwort gehoert nicht mehr zur aktuellen Anmeldung.
+            return new ImportOutcome(ImportStatus.AccountChanged, null);
+        }
+
         if (result.IsSuccess && result.Value is { } counts)
         {
             // Holt die importierten Eintraege sofort ab. Fehler des Abgleichs meldet die Sync-Anzeige; der Import ist dann

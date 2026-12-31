@@ -41,8 +41,11 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
     /// <summary>Falsch: kein Konto oder abgelaufene Anmeldung.</summary>
     public bool Available { get; set; } = true;
 
+    /// <summary>Konto-Schluessel; ein Wechsel zwischen zwei Aufrufen simuliert ein anderes Konto.</summary>
+    public string Key { get; set; } = "server|anna";
+
     public Task<SyncCredentials?> GetAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(Available ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", "server|anna") : null);
+        Task.FromResult(Available ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", Key) : null);
 
     public Task ExpireAsync(CancellationToken cancellationToken)
     {
