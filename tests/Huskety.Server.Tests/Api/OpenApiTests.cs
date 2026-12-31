@@ -95,6 +95,7 @@ public sealed class OpenApiTests
     [InlineData("/api/v1/events", "get")]
     [InlineData("/api/v1/scan", "post")]
     [InlineData("/api/v1/export", "get")]
+    [InlineData("/api/v1/import", "post")]
     public async Task Beschreibung_EnthaeltDieVorgesehenenOperationen(string path, string methods)
     {
         var served = await ServedAsync();
