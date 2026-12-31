@@ -55,6 +55,18 @@
   <data name="ChangeNotEqual" xml:space="preserve"><value>Die neuen Passwörter stimmen nicht überein.</value></data>
   <data name="ChangeTooManyAttempts" xml:space="preserve"><value>Zu viele Versuche. Bitte später noch einmal versuchen.</value></data>
   <data name="NavAi" xml:space="preserve"><value>KI-Anbieter</value></data>
+  <data name="NavStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="StatusTitle" xml:space="preserve"><value>Zustand des Servers</value></data>
+  <data name="StatusIntro" xml:space="preserve"><value>Nur Zahlen, keine Inhalte der Konten. Die Aufräumarbeit ist erst seit dem letzten Serverstart bekannt.</value></data>
+  <data name="StatusVersion" xml:space="preserve"><value>Server-Version</value></data>
+  <data name="StatusAccounts" xml:space="preserve"><value>Konten</value></data>
+  <data name="StatusDatabaseSize" xml:space="preserve"><value>Größe der Datenbank</value></data>
+  <data name="StatusDatabaseSizeValue" xml:space="preserve"><value>{0:N1} MB</value></data>
+  <data name="StatusMaintenance" xml:space="preserve"><value>Letzte tägliche Aufräumarbeit</value></data>
+  <data name="StatusMaintenanceNever" xml:space="preserve"><value>Seit dem Serverstart noch nicht gelaufen.</value></data>
+  <data name="StatusMaintenanceSucceeded" xml:space="preserve"><value>{0} UTC, erfolgreich</value></data>
+  <data name="StatusMaintenanceFailed" xml:space="preserve"><value>{0} UTC, fehlgeschlagen ({1})</value></data>
+  <data name="StatusNtfyErrors" xml:space="preserve"><value>Konten mit ntfy-Fehler</value></data>
   <data name="AiTitle" xml:space="preserve"><value>KI-Anbieter für alle Konten</value></data>
   <data name="AiIntro" xml:space="preserve"><value>Ein OpenAI-kompatibler Anbieter, mit dem alle Konten Zettel scannen können, ohne selbst einen Schlüssel zu besorgen.</value></data>
   <data name="AiBaseUrl" xml:space="preserve"><value>Basis-URL</value></data>

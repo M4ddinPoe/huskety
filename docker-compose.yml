@@ -52,6 +52,13 @@ services:
       - keys:/data/keys
     ports:
       - "127.0.0.1:8080:8080"
+    # Derselbe Healthcheck wie im Image: 200 von /health, sonst ungesund (z. B. Datenbank nicht erreichbar).
+    healthcheck:
+      test: ["CMD", "dotnet", "Huskety.Server.Api.dll", "--health-check"]
+      interval: 30s
+      timeout: 15s
+      start_period: 60s
+      retries: 3
     networks:
       - huskety
 

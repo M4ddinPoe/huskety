@@ -35,4 +35,7 @@ EXPOSE 8080
 RUN mkdir -p /data/keys && chown "$APP_UID" /data/keys
 VOLUME /data/keys
 USER $APP_UID
+# Ohne curl: Der Server fragt sein eigenes /health ab und endet mit 0 (gesund) oder 1.
+HEALTHCHECK --interval=30s --timeout=15s --start-period=60s --retries=3 \
+    CMD ["dotnet", "Huskety.Server.Api.dll", "--health-check"]
 ENTRYPOINT ["dotnet", "Huskety.Server.Api.dll"]

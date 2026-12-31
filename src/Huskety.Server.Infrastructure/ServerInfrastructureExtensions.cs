@@ -32,6 +32,7 @@ public static class ServerInfrastructureExtensions
         services.AddScoped<IReadSnapshot, ReadSnapshot>();
         services.AddScoped<IAccountDataEraser, AccountDataEraser>();
         services.AddScoped<IDatabaseMigrator, PostgresMigrator>();
+        services.AddScoped<IServerStatusStore, ServerStatusStore>();
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddScoped<IChangeCounter, ChangeCounter>();
         services.AddSingleton<ChangeFeed>();

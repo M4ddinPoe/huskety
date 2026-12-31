@@ -8,6 +8,7 @@ using Huskety.Server.Application.Reminders;
 using Huskety.Server.Application.Scan;
 using Huskety.Server.Application.Setup;
 using Huskety.Server.Application.Startup;
+using Huskety.Server.Application.Status;
 using Huskety.Server.Application.Sync;
 using Huskety.Server.Application.Todos;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +49,8 @@ public static class ServerApplicationExtensions
         services.AddScoped<IChangeEventsUseCase, ChangeEventsUseCase>();
         services.AddScoped<IExportUseCase, ExportUseCase>();
         services.AddScoped<IImportUseCase, ImportUseCase>();
+        services.AddSingleton<IMaintenanceRunLog, MaintenanceRunLog>();
+        services.AddScoped<IServerStatusUseCase, ServerStatusUseCase>();
         return services;
     }
 }

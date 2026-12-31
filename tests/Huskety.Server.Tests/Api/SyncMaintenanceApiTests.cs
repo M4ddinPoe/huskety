@@ -40,7 +40,7 @@ public sealed class SyncMaintenanceApiTests(PostgresFixture postgres)
         var changeId = Guid.NewGuid();
         await server.Anna.PushAsync("geraet-a", TaskChange(id, "title", "Erst", T0, changeId));
 
-        clock.Advance(TimeSpan.FromDays(29));
+        clock.Advance(TimeSpan.FromDays(89));
         await RunMaintenanceAsync(server);
         var again = await server.Anna.PushAsync("geraet-a", TaskChange(id, "title", "Zweit", T0.AddDays(1), changeId));
 
@@ -49,20 +49,21 @@ public sealed class SyncMaintenanceApiTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Push_ChangeIdNachAblaufDerFrist30Tage_WirdVergessenUndNeuAngewendet()
+    public async Task Push_ChangeIdNachAblaufDerFrist90Tage_WirdVergessenUndNeuAngewendet()
     {
         var clock = new AdvancingTimeProvider();
         await using var server = await ApiTestServer.StartAsync(postgres, clock);
+        using var device = await WithTokenAsync(server);
         var id = Guid.CreateVersion7();
         var changeId = Guid.NewGuid();
-        await server.Anna.PushAsync("geraet-a", TaskChange(id, "title", "Erst", T0, changeId));
+        await device.PushAsync("geraet-a", TaskChange(id, "title", "Erst", T0, changeId));
 
-        clock.Advance(TimeSpan.FromDays(31));
+        clock.Advance(TimeSpan.FromDays(91));
         await RunMaintenanceAsync(server);
-        var again = await server.Anna.PushAsync("geraet-a", TaskChange(id, "title", "Zweit", T0.AddDays(1), changeId));
+        var again = await device.PushAsync("geraet-a", TaskChange(id, "title", "Zweit", T0.AddDays(1), changeId));
 
         Assert.Equal(SyncKinds.Accepted, again.Results.Single().Status);
-        Assert.Equal("Zweit", (await server.Anna.PullAsync()).Field(id, "title").Text());
+        Assert.Equal("Zweit", (await device.PullAsync()).Field(id, "title").Text());
     }
 
     [Fact]
