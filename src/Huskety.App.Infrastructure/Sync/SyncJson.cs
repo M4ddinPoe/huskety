@@ -12,11 +12,17 @@ internal static class SyncJson
 
     public static JsonElement Of(object? value) => JsonSerializer.SerializeToElement(value);
 
-    public static JsonElement OfDate(DateOnly? value) => Of(value?.ToString(_date, CultureInfo.InvariantCulture));
+    public static JsonElement OfDate(DateOnly? value) => Of(FormatDate(value));
 
-    public static JsonElement OfTime(TimeOnly? value) => Of(value?.ToString(_time, CultureInfo.InvariantCulture));
+    public static JsonElement OfTime(TimeOnly? value) => Of(FormatTime(value));
 
-    public static JsonElement OfMoment(DateTime? value) => Of(value?.ToString(_moment, CultureInfo.InvariantCulture));
+    public static JsonElement OfMoment(DateTime? value) => Of(FormatMoment(value));
+
+    public static string? FormatDate(DateOnly? value) => value?.ToString(_date, CultureInfo.InvariantCulture);
+
+    public static string? FormatTime(TimeOnly? value) => value?.ToString(_time, CultureInfo.InvariantCulture);
+
+    public static string? FormatMoment(DateTime? value) => value?.ToString(_moment, CultureInfo.InvariantCulture);
 
     public static JsonElement OfId(Guid? value) => Of(value?.ToString("D"));
 

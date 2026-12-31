@@ -999,4 +999,34 @@
   <data name="ScanRetry" xml:space="preserve">
     <value>Erneut versuchen</value>
   </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Daten</value>
+  </data>
+  <data name="ExportIntro" xml:space="preserve">
+    <value>Sichert alle Ordner, Listen und Aufgaben als JSON-Datei, ohne Papierkorb. Mit Konto kommt der Export vom Server.</value>
+  </data>
+  <data name="ExportButton" xml:space="preserve">
+    <value>Daten exportieren</value>
+  </data>
+  <data name="ExportPickerTitle" xml:space="preserve">
+    <value>Export speichern</value>
+  </data>
+  <data name="ExportFileType" xml:space="preserve">
+    <value>Huskety-Export (JSON)</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Deine Daten wurden exportiert.</value>
+  </data>
+  <data name="ExportOffline" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar. Mit Konto exportiert Huskety vom Server, damit nichts fehlt. Versuche es erneut, sobald du online bist.</value>
+  </data>
+  <data name="ExportSessionExpired" xml:space="preserve">
+    <value>Die Anmeldung ist abgelaufen. Melde dich erneut an, um deine Daten zu exportieren.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Der Export hat nicht geklappt. Versuche es erneut.</value>
+  </data>
+  <data name="ExportWriteFailed" xml:space="preserve">
+    <value>Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.</value>
+  </data>
 </root>

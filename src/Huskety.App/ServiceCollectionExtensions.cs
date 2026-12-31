@@ -1,7 +1,9 @@
 using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Export;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
+using Huskety.App.Export;
 using Huskety.App.Reminders;
 using Huskety.App.ViewModels;
 using Huskety.App.ViewModels.Lists;
@@ -13,6 +15,7 @@ using Huskety.App.ViewModels.Tasks;
 using Huskety.App.ViewModels.Today;
 using Huskety.App.ViewModels.Trash;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Huskety.App;
 
@@ -35,7 +38,17 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TrashViewModel>();
         services.AddSingleton<ThemeSettingsViewModel>();
         services.AddSingleton<AccountViewModel>();
-        services.AddSingleton<SettingsViewModel>();
+        services.TryAddSingleton<IExportFileSaver, StorageExportFileSaver>();
+        services.AddSingleton<ExportViewModel>();
+        services.AddSingleton(provider => new SettingsViewModel(
+            provider.GetRequiredService<ILanguageSettings>(),
+            provider.GetRequiredService<ThemeSettingsViewModel>(),
+            provider.GetService<AccountViewModel>(),
+            provider.GetService<IReminderAlarms>())
+        {
+            // Ohne den Use Case (Application nicht registriert) gibt es keinen Knopf.
+            Export = provider.GetService<IExportService>() is null ? null : provider.GetRequiredService<ExportViewModel>(),
+        });
         services.AddSingleton<SyncIndicatorViewModel>();
 
         // Nur mit einer Foto-Quelle des Kopfes (US-603c); ohne sie gibt es weder Karte noch Knopf.

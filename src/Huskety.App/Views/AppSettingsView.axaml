@@ -52,6 +52,9 @@
                         </StackPanel>
                     </Grid>
                 </Border>
+                <StackPanel IsVisible="{Binding HasExport}">
+                    <v:ExportSectionView DataContext="{Binding Export}" />
+                </StackPanel>
                 <StackPanel IsVisible="{Binding HasAccount}">
                     <v:AccountSectionView DataContext="{Binding Account}" />
                 </StackPanel>
