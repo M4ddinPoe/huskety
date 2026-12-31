@@ -29,4 +29,15 @@ public sealed class LocalImportMapperTests
 
         Assert.Equal(lucide, SyncAppearance.IconName(stored));
     }
+
+    [Theory]
+    [InlineData("clock3")]
+    [InlineData("shopping--cart")]
+    [InlineData("my_icon")]
+    public void IconName_NachIconFromName_BehaeltUnbekannteSchluesselUnveraendert(string key)
+    {
+        var stored = SyncAppearance.IconFromName(key);
+
+        Assert.Equal(key, SyncAppearance.IconName(stored));
+    }
 }

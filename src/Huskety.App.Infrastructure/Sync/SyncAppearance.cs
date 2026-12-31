@@ -31,8 +31,17 @@ internal static class SyncAppearance
         return known.Hex ?? key ?? TodoList.DefaultColor;
     }
 
+    /// <summary>
+    /// Pascal-Name der App zu Lucide-Schluessel. Ein Wert, der kein Pascal-Name ist (unbekannter Schluessel wie <c>clock3</c>
+    /// aus einer Datei oder vom Server), geht unveraendert hinaus.
+    /// </summary>
     public static string IconName(string icon)
     {
+        if (!IsPascalName(icon))
+        {
+            return icon;
+        }
+
         var name = new StringBuilder();
         var previous = '-';
         var beforePrevious = '-';
@@ -61,6 +70,12 @@ internal static class SyncAppearance
         }
 
         var parts = name.Split('-', StringSplitOptions.RemoveEmptyEntries);
-        return string.Concat(parts.Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+        var pascal = string.Concat(parts.Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+
+        // Nur uebernehmen, was beim Export denselben Schluessel ergibt; alles andere bleibt unveraendert (verlustfrei).
+        return IconName(pascal) == name ? pascal : name;
     }
+
+    private static bool IsPascalName(string icon) =>
+        icon.Length > 0 && char.IsUpper(icon[0]) && icon.All(char.IsLetterOrDigit);
 }
