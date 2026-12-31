@@ -24,6 +24,9 @@ public interface ITodoStore<T>
     /// <summary>Eintraege des Kontos ausserhalb des Papierkorbs, nach Id aufsteigend, nach <paramref name="after"/>.</summary>
     Task<IReadOnlyList<T>> PageAsync(Guid ownerId, Guid? after, int take, CancellationToken cancellationToken);
 
+    /// <summary>Alle Eintraege des Kontos ausserhalb des Papierkorbs, nach Id aufsteigend, in einer Abfrage und nur zum Lesen.</summary>
+    Task<IReadOnlyList<T>> AllAsync(Guid ownerId, CancellationToken cancellationToken);
+
     /// <summary>
     /// Legt einen Eintrag an und speichert sofort. Gibt false zurueck, wenn die Id schon vergeben ist
     /// (bei irgendeinem Konto, in irgendeiner Eintragsart, auch als Loeschspur).

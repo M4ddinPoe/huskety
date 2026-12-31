@@ -32,6 +32,7 @@ internal static partial class HusketyHost
             app.MapNoteVersionEndpoints();
             app.MapSyncEndpoints();
             app.MapEventEndpoints();
+            app.MapExportEndpoints();
             await BootstrapAsync(app);
             await app.RunAsync();
             return 0;

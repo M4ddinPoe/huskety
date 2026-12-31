@@ -67,5 +67,7 @@ public static class ApiRoutes
 
     public const string Scan = Base + "/scan";
 
+    public const string Export = Base + "/export";
+
     public const string OpenApi = Base + "/openapi.json";
 }

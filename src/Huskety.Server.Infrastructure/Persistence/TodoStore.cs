@@ -39,6 +39,9 @@ internal abstract class TodoStore<T>(HusketyDbContext db) : ITodoStore<T>
     public async Task<IReadOnlyList<T>> PageAsync(Guid ownerId, Guid? after, int take, CancellationToken cancellationToken) =>
         await Paged(Alive(ownerId), after, take).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<T>> AllAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        await Alive(ownerId).AsNoTracking().OrderBy(item => EF.Property<Guid>(item, "Id")).ToListAsync(cancellationToken);
+
     public async Task<bool> TryStageAsync(T item, CancellationToken cancellationToken)
     {
         if (await IsIdTakenAsync(item.Id, cancellationToken))
