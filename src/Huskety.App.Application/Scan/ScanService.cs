@@ -68,9 +68,10 @@ internal sealed class ScanService(ISyncCredentials credentials, IAiApi ai, IScan
 
     private async Task<ScanStatus> StatusOfAsync(SyncCredentials access, ApiFailure failure, CancellationToken cancellationToken)
     {
-        if (failure == ApiFailure.Unauthorized)
+        if (failure == ApiFailure.Unauthorized && !await credentials.ExpireAsync(access, cancellationToken))
         {
-            await credentials.ExpireAsync(access, cancellationToken);
+            // Inzwischen andere Sitzung: das 401 gehoert zur frueheren Anmeldung, die aktuelle bleibt ohne Meldung.
+            return ScanStatus.Offline;
         }
 
         return failure switch

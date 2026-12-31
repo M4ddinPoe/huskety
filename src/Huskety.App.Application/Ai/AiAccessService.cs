@@ -87,9 +87,10 @@ internal sealed class AiAccessService(ISyncCredentials credentials, IAiApi api) 
 
     private async Task<AiStatus> StatusOfAsync(SyncCredentials access, ApiFailure failure, CancellationToken cancellationToken)
     {
-        if (failure == ApiFailure.Unauthorized)
+        if (failure == ApiFailure.Unauthorized && !await credentials.ExpireAsync(access, cancellationToken))
         {
-            await credentials.ExpireAsync(access, cancellationToken);
+            // Inzwischen andere Sitzung: das 401 gehoert zur frueheren Anmeldung, die aktuelle bleibt ohne Meldung.
+            return AiStatus.Offline;
         }
 
         return failure switch

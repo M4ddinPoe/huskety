@@ -64,9 +64,11 @@ public sealed partial class ImportViewModel : ObservableObject
         IsBusy = true;
         CancelImport();
         Show(string.Empty, isError: false);
+        var version = _accountVersion;
         try
         {
-            if (await PickAsync() is { } file)
+            // Wechselte waehrend der Dateiauswahl das Konto, gehoert die Datei zum vorherigen Konto und wird verworfen.
+            if (await PickAsync() is { } file && version == _accountVersion)
             {
                 Ask(file);
             }
@@ -94,12 +96,9 @@ public sealed partial class ImportViewModel : ObservableObject
         {
             var outcome = await _import.ImportAsync(file, running.Token);
 
-            // Meldet sich waehrend der letzten Pruefung ein anderes Konto an, gehoert das Ergebnis nicht mehr dazu.
-            // Die eigene Sperrung (Import oder Abgleich mit 401) loest selbst die Kontoaenderung aus; "abgelaufen" und
-            // das Ergebnis eines erfolgreichen Imports bleiben nur gueltig, solange die Anmeldung noch abgelaufen ist
-            // und kein anderes Konto angemeldet wurde.
-            // Zwischendurch war ein Konto nicht abgelaufen (etwa eine neue Anmeldung): ein spaeteres "abgelaufen" ist dann
-            // nicht mehr die eigene Sperrung.
+            // Ein anderes Konto macht das Ergebnis ungueltig. Die eigene Sperrung (401) loest selbst die Kontoaenderung aus:
+            // "abgelaufen" und ein erfolgreicher Import gelten nur, solange die Anmeldung abgelaufen ist und zwischendurch
+            // kein Konto aktiv war (etwa durch eine neue Anmeldung).
             var ownExpiry = outcome.Status is ImportStatus.SessionExpired or ImportStatus.Ok
                 && _import.IsSessionExpired && _lastActiveVersion <= version;
             if (version == _accountVersion || ownExpiry)

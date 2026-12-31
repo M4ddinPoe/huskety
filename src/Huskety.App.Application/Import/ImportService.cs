@@ -49,9 +49,10 @@ internal sealed class ImportService(
         }
 
         var result = await api.ImportAsync(access.Server, access.Token, file, cancellationToken);
-        if (!await IsSameAccountAsync(access, cancellationToken))
+        if (!await StillOwnAccountAsync(access, cancellationToken))
         {
             // Waehrend des Requests abgemeldet oder anderes Konto: die Antwort gehoert nicht mehr zur aktuellen Anmeldung.
+            // Hat ein paralleler Abgleich nur die eigene Sitzung gesperrt, gilt sie weiter als die eigene.
             return new ImportOutcome(ImportStatus.AccountChanged, null);
         }
 
@@ -87,9 +88,6 @@ internal sealed class ImportService(
         await credentials.GetAsync(cancellationToken) is { } current
             ? IsSameSession(current, used)
             : await credentials.IsCurrentAsync(used, cancellationToken);
-
-    private async Task<bool> IsSameAccountAsync(SyncCredentials used, CancellationToken cancellationToken) =>
-        await credentials.GetAsync(cancellationToken) is { } current && IsSameSession(current, used);
 
     /// <summary>Gleiches Konto und gleiches Token: eine neue Anmeldung desselben Nutzers ist eine andere Sitzung.</summary>
     private static bool IsSameSession(SyncCredentials current, SyncCredentials used) =>

@@ -28,6 +28,21 @@ public sealed class NtfyServiceTests
     }
 
     [Fact]
+    public async Task LoadAsync_UnauthorizedNachAnmeldungEinerNeuenSitzung_MeldetNichtAbgelaufen()
+    {
+        _api.GetFailure = ApiFailure.Unauthorized;
+        _api.GetGate = new TaskCompletionSource();
+
+        var loading = _service.LoadAsync(Token);
+        _credentials.SignInAs("server|ben", "token-ben");
+        _api.GetGate.SetResult();
+        var result = await loading;
+
+        Assert.NotEqual(NtfyStatus.SessionExpired, result.Status);
+        Assert.False(_credentials.Expired);
+    }
+
+    [Fact]
     public async Task LoadAsync_MitLetztemFehler_UebersetztProblemType()
     {
         _api.Stored = new NtfySettingsResponse(null, "https://ntfy.example.org", "huskety", true, false, ProblemTypes.NtfyUnauthorized);

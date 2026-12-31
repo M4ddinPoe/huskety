@@ -98,9 +98,10 @@ internal sealed class NtfyService(ISyncCredentials credentials, INtfyApi api) : 
     private async Task<NtfyStatus> StatusOfAsync(
         SyncCredentials access, ApiFailure failure, NtfyStatus validation, CancellationToken cancellationToken)
     {
-        if (failure == ApiFailure.Unauthorized)
+        if (failure == ApiFailure.Unauthorized && !await credentials.ExpireAsync(access, cancellationToken))
         {
-            await credentials.ExpireAsync(access, cancellationToken);
+            // Inzwischen andere Sitzung: das 401 gehoert zur frueheren Anmeldung, die aktuelle bleibt ohne Meldung.
+            return NtfyStatus.Offline;
         }
 
         return failure switch
