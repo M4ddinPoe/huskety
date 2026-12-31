@@ -87,6 +87,22 @@ public sealed class ExportApiTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Export_Eingang_HatJeKontoEineStabileUuidV7()
+    {
+        await using var server = await ApiTestServer.StartAsync(postgres);
+
+        var (annaFirst, _) = await ExportAsync(server.Anna);
+        var (annaSecond, _) = await ExportAsync(server.Anna);
+        var (bert, _) = await ExportAsync(server.Bert);
+
+        var annaInbox = Assert.Single(annaFirst.Lists).Id;
+        Assert.Equal(annaInbox, Assert.Single(annaSecond.Lists).Id);
+        Assert.NotEqual(annaInbox, Assert.Single(bert.Lists).Id);
+        Assert.Equal(7, annaInbox.Version);
+        Assert.Equal(7, Assert.Single(bert.Lists).Id.Version);
+    }
+
+    [Fact]
     public async Task Export_Dateiname_TraegtDasHeutigeDatumInDerZeitzoneDesKontos()
     {
         await using var server = await ApiTestServer.StartAsync(postgres, new FixedTimeProvider());

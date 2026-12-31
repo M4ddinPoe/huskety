@@ -29,6 +29,7 @@ public static class ServerInfrastructureExtensions
         services.AddScoped<INoteVersionStore, NoteVersionStore>();
         services.AddScoped<ISyncStore, SyncStore>();
         services.AddScoped<IAccountTransaction, AccountTransaction>();
+        services.AddScoped<IReadSnapshot, ReadSnapshot>();
         services.AddScoped<IAccountDataEraser, AccountDataEraser>();
         services.AddScoped<IDatabaseMigrator, PostgresMigrator>();
         services.AddSingleton<IPasswordService, PasswordService>();

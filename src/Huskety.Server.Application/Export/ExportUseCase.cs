@@ -1,4 +1,5 @@
 using Huskety.Contracts.Export;
+using Huskety.Domain.Sync;
 using Huskety.Server.Application.Abstractions;
 using Huskety.Server.Application.Configuration;
 using Huskety.Server.Application.Todos;
@@ -10,6 +11,7 @@ internal sealed class ExportUseCase(
     IListStore lists,
     ITaskStore tasks,
     IUserRepository users,
+    IReadSnapshot snapshot,
     HusketySettings settings,
     TimeProvider time) : IExportUseCase
 {
@@ -21,24 +23,39 @@ internal sealed class ExportUseCase(
         }
 
         var now = time.StorageNow();
-        var storedFolders = await folders.AllAsync(userId, cancellationToken);
-        var storedLists = await lists.AllAsync(userId, cancellationToken);
-        var storedTasks = await tasks.AllAsync(userId, cancellationToken);
-
-        var folderIds = storedFolders.Select(folder => folder.Id).ToHashSet();
-        var listIds = storedLists.Select(list => list.Id).ToHashSet();
-        var exportLists = new List<ExportList> { ExportMapper.Inbox(user.CreatedAt) };
-        exportLists.AddRange(storedLists.Select(list => ExportMapper.ToExport(list, folderIds)));
-
-        var export = new HusketyExport(
-            ExportFormat.Name,
-            ExportFormat.Version,
-            now.UtcDateTime,
-            [.. storedFolders.Select(ExportMapper.ToExport)],
-            exportLists,
-            [.. storedTasks.Select(task => ExportMapper.ToExport(task, listIds))]);
+        var export = Build(user.Id, user.CreatedAt, now, await ReadAsync(userId, cancellationToken));
         var zone = TimeZones.Effective(user.TimeZone, settings.DefaultTimeZone);
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         return TodoResults.Ok(new ExportFile(ExportFormat.FileName(today), export));
+    }
+
+    /// <summary>Ein Stand fuer alle drei Abfragen: Verweise von Aufgaben auf Listen und von Listen auf Ordner bleiben stimmig.</summary>
+    private Task<(IReadOnlyList<StoredFolder> Folders, IReadOnlyList<StoredList> Lists, IReadOnlyList<StoredTask> Tasks)> ReadAsync(
+        Guid userId, CancellationToken cancellationToken) =>
+        snapshot.RunAsync(
+            async () => (
+                await folders.AllAsync(userId, cancellationToken),
+                await lists.AllAsync(userId, cancellationToken),
+                await tasks.AllAsync(userId, cancellationToken)),
+            cancellationToken);
+
+    private static HusketyExport Build(
+        Guid userId,
+        DateTimeOffset createdAt,
+        DateTimeOffset now,
+        (IReadOnlyList<StoredFolder> Folders, IReadOnlyList<StoredList> Lists, IReadOnlyList<StoredTask> Tasks) stored)
+    {
+        var inboxId = ExportInbox.IdFor(userId, createdAt);
+        var folderIds = stored.Folders.Select(folder => folder.Id).ToHashSet();
+        var listIds = stored.Lists.Select(list => list.Id).ToHashSet();
+        var exportLists = new List<ExportList> { ExportMapper.Inbox(inboxId, createdAt) };
+        exportLists.AddRange(stored.Lists.Select(list => ExportMapper.ToExport(list, folderIds)));
+        return new HusketyExport(
+            ExportFormat.Name,
+            ExportFormat.Version,
+            now.UtcDateTime,
+            [.. stored.Folders.Select(ExportMapper.ToExport)],
+            exportLists,
+            [.. stored.Tasks.Select(task => ExportMapper.ToExport(task, listIds, inboxId))]);
     }
 }

@@ -1,6 +1,5 @@
 using Huskety.Contracts.Export;
 using Huskety.Domain.Sync;
-using Huskety.Domain.Todos;
 using Huskety.Server.Application.Todos;
 
 namespace Huskety.Server.Application.Export;
@@ -10,11 +9,8 @@ internal static class ExportMapper
 {
     private const string _inboxName = "Inbox";
 
-    /// <summary>Kennung des Eingangs, dieselbe wie in der App. Der Server kennt den Eingang nur als Aufgaben ohne Liste.</summary>
-    public static Guid InboxId { get; } = TodoList.InboxIdFor(LocalUser.Id);
-
-    public static ExportList Inbox(DateTimeOffset createdAt) => new(
-        InboxId, _inboxName, IsInbox: true, FolderId: null, Color: null, Icon: null, SortModes.Manual, SortOrder: 0,
+    public static ExportList Inbox(Guid inboxId, DateTimeOffset createdAt) => new(
+        inboxId, _inboxName, IsInbox: true, FolderId: null, Color: null, Icon: null, SortModes.Manual, SortOrder: 0,
         createdAt.UtcDateTime, createdAt.UtcDateTime);
 
     public static ExportFolder ToExport(StoredFolder folder) =>
@@ -34,9 +30,9 @@ internal static class ExportMapper
         list.UpdatedAt.UtcDateTime);
 
     /// <summary>Aufgaben ohne Liste oder mit einer Liste, die nicht im Export steht, gehoeren zum Eingang.</summary>
-    public static ExportTask ToExport(StoredTask task, IReadOnlySet<Guid> listIds) => new(
+    public static ExportTask ToExport(StoredTask task, IReadOnlySet<Guid> listIds, Guid inboxId) => new(
         task.Id,
-        task.ListId.Value is { } listId && listIds.Contains(listId) ? listId : InboxId,
+        task.ListId.Value is { } listId && listIds.Contains(listId) ? listId : inboxId,
         task.Title.Value,
         task.Note.Value,
         Fields.FormatDate(task.DueDate.Value),
