@@ -13,6 +13,7 @@ internal sealed partial class HttpAccountApi : IImportApi
         // Die Datei geht unveraendert an den Server; er prueft sie vollstaendig (US-702a).
         var content = new ReadOnlyMemoryContent(file);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-        return SendAsync<ImportResponse>(server, HttpMethod.Post, ApiRoutes.Import, token, content, cancellationToken);
+        // Ein Zeitlimit bleibt ein Timeout: der Server kann den Import schon gespeichert haben, "nicht erreichbar" waere falsch.
+        return SendCoreAsync<ImportResponse>(server, HttpMethod.Post, ApiRoutes.Import, token, content, cancellationToken);
     }
 }

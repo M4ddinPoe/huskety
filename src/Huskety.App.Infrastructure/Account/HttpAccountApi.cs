@@ -82,6 +82,14 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
     private async Task<ApiResult<T>> SendAsync<T>(
         Uri server, HttpMethod method, string path, string? token, object? body, CancellationToken cancellationToken)
     {
+        var result = await SendCoreAsync<T>(server, method, path, token, body, cancellationToken);
+        return result.Failure == ApiFailure.Timeout ? new ApiResult<T>(default, ApiFailure.Network) : result;
+    }
+
+    /// <summary>Meldet ein Zeitlimit als <see cref="ApiFailure.Timeout"/>: der Server kann die Anfrage schon verarbeitet haben.</summary>
+    private async Task<ApiResult<T>> SendCoreAsync<T>(
+        Uri server, HttpMethod method, string path, string? token, object? body, CancellationToken cancellationToken)
+    {
         using var request = new HttpRequestMessage(method, new Uri(server, path));
         if (token is not null)
         {
@@ -104,7 +112,7 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
         }
         catch (Exception exception) when (IsNetworkFailure(exception, cancellationToken))
         {
-            return new ApiResult<T>(default, ApiFailure.Network);
+            return new ApiResult<T>(default, exception is HttpRequestException ? ApiFailure.Network : ApiFailure.Timeout);
         }
     }
 

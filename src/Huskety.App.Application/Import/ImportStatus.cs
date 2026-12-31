@@ -24,5 +24,8 @@ public enum ImportStatus
     /// <summary>Waehrend des Imports wurde das Konto gewechselt oder abgemeldet; die Antwort wird verworfen.</summary>
     AccountChanged,
 
+    /// <summary>Der Server verlangt zuerst einen Passwortwechsel.</summary>
+    PasswordChangeRequired,
+
     Failed,
 }

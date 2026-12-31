@@ -69,6 +69,8 @@ public sealed class ImportViewModelErrorTests
         { ApiFailure.ImportTooLarge, Strings.ImportTooLarge },
         { ApiFailure.Network, Strings.ImportOffline },
         { ApiFailure.Unauthorized, Strings.ImportSessionExpired },
+        { ApiFailure.Timeout, Strings.ImportFailed },
+        { ApiFailure.PasswordChangeRequired, Strings.AccountPasswordChangeRequired },
         { ApiFailure.NotFound, Strings.ImportFailed },
         { ApiFailure.Other, Strings.ImportFailed },
     };

@@ -176,6 +176,7 @@ public sealed partial class ImportViewModel : ObservableObject
         ImportStatus.TooLarge => Strings.ImportTooLarge,
         ImportStatus.Offline => Strings.ImportOffline,
         ImportStatus.SessionExpired => Strings.ImportSessionExpired,
+        ImportStatus.PasswordChangeRequired => Strings.AccountPasswordChangeRequired,
         _ => Strings.ImportFailed,
     };
 

@@ -57,6 +57,36 @@ public sealed class HttpImportApiTests
         Assert.Equal(ApiFailure.Network, result.Failure);
     }
 
+    [Fact]
+    public async Task ImportAsync_Zeitlimit_IstTimeoutKeinNetzfehler()
+    {
+        var api = new HttpAccountApi(new HttpClient(new TimeoutHandler()));
+
+        var result = await api.ImportAsync(_server, "token", "{}"u8.ToArray(), _ct);
+
+        Assert.Equal(ApiFailure.Timeout, result.Failure);
+    }
+
+    [Fact]
+    public async Task ImportAsync_PasswortwechselOffen_IstPasswordChangeRequired()
+    {
+        var api = Create(HttpStatusCode.Forbidden, $$"""{"type":"{{ProblemTypes.PasswordChangeRequired}}"}""");
+
+        var result = await api.ImportAsync(_server, "token", "{}"u8.ToArray(), _ct);
+
+        Assert.Equal(ApiFailure.PasswordChangeRequired, result.Failure);
+    }
+
+    [Fact]
+    public async Task GetInfoAsync_Zeitlimit_BleibtNetzfehler()
+    {
+        var api = new HttpAccountApi(new HttpClient(new TimeoutHandler()));
+
+        var result = await api.GetInfoAsync(_server, _ct);
+
+        Assert.Equal(ApiFailure.Network, result.Failure);
+    }
+
     private HttpAccountApi Create(HttpStatusCode status, string json) => new(new HttpClient(new StubHandler(_requests, status, json)));
 
     private sealed record Sent(HttpMethod Method, string Path, string? Authorization, string? ContentType, byte[] Body);
@@ -74,6 +104,12 @@ public sealed class HttpImportApiTests
                 body));
             return new HttpResponseMessage(status) { Content = new StringContent(json, Encoding.UTF8, "application/problem+json") };
         }
+    }
+
+    private sealed class TimeoutHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new TaskCanceledException("timeout");
     }
 
     private sealed class FailingHandler : HttpMessageHandler

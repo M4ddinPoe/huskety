@@ -57,6 +57,8 @@ internal sealed class ImportService(
         ApiFailure.ImportInvalid or ApiFailure.Validation => ImportStatus.Invalid,
         ApiFailure.ImportVersion => ImportStatus.UnsupportedVersion,
         ApiFailure.ImportTooLarge => ImportStatus.TooLarge,
+        ApiFailure.PasswordChangeRequired => ImportStatus.PasswordChangeRequired,
+        ApiFailure.Timeout => ImportStatus.Failed,
         _ => ImportStatus.Failed,
     };
 }

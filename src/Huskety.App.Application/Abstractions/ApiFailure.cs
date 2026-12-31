@@ -5,6 +5,9 @@ public enum ApiFailure
 {
     None,
     Network,
+
+    /// <summary>Das Zeitlimit des Clients lief ab; der Server kann die Anfrage trotzdem schon verarbeitet haben.</summary>
+    Timeout,
     Unauthorized,
     InvalidCredentials,
     Locked,
