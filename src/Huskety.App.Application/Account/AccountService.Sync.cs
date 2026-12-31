@@ -4,18 +4,27 @@ namespace Huskety.App.Application.Account;
 
 internal sealed partial class AccountService : ISyncCredentials
 {
-    async Task<SyncCredentials?> ISyncCredentials.GetAsync(CancellationToken cancellationToken)
+    Task<SyncCredentials?> ISyncCredentials.GetAsync(CancellationToken cancellationToken) => CredentialsAsync(cancellationToken);
+
+    Task<bool> ISyncCredentials.ExpireAsync(SyncCredentials used, CancellationToken cancellationToken) =>
+        ExpireAsync(used, cancellationToken);
+
+    /// <summary>
+    /// Unter der Sperre: Konto und Token einer laufenden Anmeldung werden nie halb gelesen. Die Sitzung wird hier
+    /// festgehalten; spaetere Sperrung und Abmeldung gelten nur fuer sie.
+    /// </summary>
+    private async Task<SyncCredentials?> CredentialsAsync(CancellationToken cancellationToken)
     {
-        // Unter der Sperre: Konto und Token einer laufenden Anmeldung werden nie halb gelesen.
         await _tokenGate.WaitAsync(cancellationToken);
         try
         {
-            if (await CredentialsAsync(cancellationToken) is not { } credentials)
+            var token = await LoadTokenAsync(cancellationToken);
+            if (token is null || settings.SessionExpired || !Uri.TryCreate(settings.ServerAddress, UriKind.Absolute, out var server))
             {
                 return null;
             }
 
-            return new SyncCredentials(credentials.Server, credentials.Token, KeyOf(credentials.Server));
+            return new SyncCredentials(server, token, KeyOf(server));
         }
         finally
         {
@@ -23,12 +32,13 @@ internal sealed partial class AccountService : ISyncCredentials
         }
     }
 
-    async Task<bool> ISyncCredentials.ExpireAsync(string key, CancellationToken cancellationToken)
+    /// <summary>Sperrt die Sitzung <paramref name="used"/>, aber nur, wenn sie noch die angemeldete ist.</summary>
+    private async Task<bool> ExpireAsync(SyncCredentials used, CancellationToken cancellationToken)
     {
         await _tokenGate.WaitAsync(cancellationToken);
         try
         {
-            if (!Uri.TryCreate(settings.ServerAddress, UriKind.Absolute, out var server) || KeyOf(server) != key)
+            if (!await IsSessionAsync(used, cancellationToken))
             {
                 return false;
             }
@@ -42,7 +52,20 @@ internal sealed partial class AccountService : ISyncCredentials
         }
     }
 
-    private string KeyOf(Uri server) => server.GetLeftPart(UriPartial.Authority) + "|" + (settings.UserName ?? string.Empty);
+    /// <summary>
+    /// Ist noch dieselbe Sitzung angemeldet: gleiches Konto und gleiches Token. Der Aufrufer haelt die Sperre. Eine
+    /// bereits als abgelaufen markierte Sitzung desselben Kontos gilt weiter als dieselbe; eine neue Anmeldung hebt die
+    /// Markierung auf und bringt ein neues Token mit.
+    /// </summary>
+    private async Task<bool> IsSessionAsync(SyncCredentials used, CancellationToken cancellationToken)
+    {
+        if (!Uri.TryCreate(settings.ServerAddress, UriKind.Absolute, out var server) || KeyOf(server) != used.Key)
+        {
+            return false;
+        }
 
-    Task ISyncCredentials.ExpireAsync(CancellationToken cancellationToken) => ExpireAsync(cancellationToken);
+        return settings.SessionExpired || await LoadTokenAsync(cancellationToken) == used.Token;
+    }
+
+    private string KeyOf(Uri server) => server.GetLeftPart(UriPartial.Authority) + "|" + (settings.UserName ?? string.Empty);
 }

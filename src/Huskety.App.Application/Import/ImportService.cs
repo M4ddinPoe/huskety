@@ -49,7 +49,7 @@ internal sealed class ImportService(
         }
 
         var result = await api.ImportAsync(access.Server, access.Token, file, cancellationToken);
-        if (!await IsSameAccountAsync(access.Key, cancellationToken))
+        if (!await IsSameAccountAsync(access, cancellationToken))
         {
             // Waehrend des Requests abgemeldet oder anderes Konto: die Antwort gehoert nicht mehr zur aktuellen Anmeldung.
             return new ImportOutcome(ImportStatus.AccountChanged, null);
@@ -60,7 +60,7 @@ internal sealed class ImportService(
             // Holt die importierten Eintraege sofort ab. Fehler des Abgleichs meldet die Sync-Anzeige; der Import ist dann
             // schon vollstaendig auf dem Server gespeichert, der naechste Abgleich holt die Eintraege nach.
             await sync.SyncNowAsync(cancellationToken);
-            return await StillOwnAccountAsync(access.Key, cancellationToken)
+            return await StillOwnAccountAsync(access, cancellationToken)
                 ? new ImportOutcome(ImportStatus.Ok, counts)
                 : new ImportOutcome(ImportStatus.AccountChanged, null);
         }
@@ -69,7 +69,7 @@ internal sealed class ImportService(
         {
             // Nur das Konto sperren, mit dem der Import gestartet wurde; ein inzwischen angemeldetes bleibt unberuehrt.
             // Nach der Sperrung darf kein Konto angemeldet sein; sonst gehoert "abgelaufen" nicht zur aktuellen Anmeldung.
-            if (!await credentials.ExpireAsync(access.Key, cancellationToken)
+            if (!await credentials.ExpireAsync(access, cancellationToken)
                 || await credentials.GetAsync(cancellationToken) is not null)
             {
                 return new ImportOutcome(ImportStatus.AccountChanged, null);
@@ -83,13 +83,17 @@ internal sealed class ImportService(
     /// Nach dem Abgleich gilt das Konto weiter als das eigene, auch wenn der Abgleich selbst die Anmeldung als abgelaufen
     /// gesperrt hat (401): der Import war dann trotzdem erfolgreich, die Zahlen gehen nicht verloren.
     /// </summary>
-    private async Task<bool> StillOwnAccountAsync(string key, CancellationToken cancellationToken) =>
+    private async Task<bool> StillOwnAccountAsync(SyncCredentials used, CancellationToken cancellationToken) =>
         await credentials.GetAsync(cancellationToken) is { } current
-            ? current.Key == key
+            ? IsSameSession(current, used)
             : IsSessionExpired;
 
-    private async Task<bool> IsSameAccountAsync(string key, CancellationToken cancellationToken) =>
-        await credentials.GetAsync(cancellationToken) is { } current && current.Key == key;
+    private async Task<bool> IsSameAccountAsync(SyncCredentials used, CancellationToken cancellationToken) =>
+        await credentials.GetAsync(cancellationToken) is { } current && IsSameSession(current, used);
+
+    /// <summary>Gleiches Konto und gleiches Token: eine neue Anmeldung desselben Nutzers ist eine andere Sitzung.</summary>
+    private static bool IsSameSession(SyncCredentials current, SyncCredentials used) =>
+        current.Key == used.Key && current.Token == used.Token;
 
     private static ImportStatus StatusOf(ApiFailure failure) => failure switch
     {

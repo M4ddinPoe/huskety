@@ -1,4 +1,5 @@
 using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Sync;
 using Huskety.Contracts;
 
 namespace Huskety.App.Application.Account;
@@ -11,9 +12,11 @@ internal sealed partial class AccountService
     /// </summary>
     public async Task SignOutAsync(CancellationToken cancellationToken)
     {
+        SyncCredentials? credentials = null;
         try
         {
-            if (await CredentialsAsync(cancellationToken) is { } credentials)
+            credentials = await CredentialsAsync(cancellationToken);
+            if (credentials is not null)
             {
                 // Ohne Netz bleibt die Sitzung auf dem Server bestehen; sie laeuft nach 90 Tagen aus
                 // und laesst sich von einem anderen Geraet abmelden.
@@ -22,7 +25,8 @@ internal sealed partial class AccountService
         }
         finally
         {
-            await ForgetAsync(CancellationToken.None);
+            // Nur die Sitzung vergessen, die abgemeldet wurde: war inzwischen ein anderes Konto angemeldet, bleibt es.
+            await ForgetAsync(credentials, CancellationToken.None);
         }
     }
 
@@ -39,7 +43,7 @@ internal sealed partial class AccountService
             credentials.Token,
             new ChangePasswordRequest(currentPassword, newPassword),
             cancellationToken);
-        return await TranslateAsync(result, cancellationToken);
+        return await TranslateAsync(credentials, result, cancellationToken);
     }
 
     public async Task<DeviceList> ListDevicesAsync(CancellationToken cancellationToken)
@@ -50,7 +54,7 @@ internal sealed partial class AccountService
         }
 
         var result = await api.ListSessionsAsync(credentials.Server, credentials.Token, cancellationToken);
-        var action = await TranslateAsync(result, cancellationToken);
+        var action = await TranslateAsync(credentials, result, cancellationToken);
         IReadOnlyList<DeviceDto> devices = action == AccountActionResult.Success
             ? result.Value!.Select(item => new DeviceDto(item.Id, item.DeviceName, item.LastUsedAt, item.Current)).ToList()
             : [];
@@ -71,7 +75,7 @@ internal sealed partial class AccountService
         }
 
         var result = await api.EndSessionAsync(credentials.Server, credentials.Token, device.Id, cancellationToken);
-        return await TranslateAsync(result, cancellationToken);
+        return await TranslateAsync(credentials, result, cancellationToken);
     }
 
     /// <summary>Liest das Token; ein Fehler des Speichers zaehlt als "kein Token", damit die App offline weiterarbeitet.</summary>
@@ -87,22 +91,13 @@ internal sealed partial class AccountService
         }
     }
 
-    private async Task<(Uri Server, string Token)?> CredentialsAsync(CancellationToken cancellationToken)
-    {
-        var token = await LoadTokenAsync(cancellationToken);
-        if (token is null || settings.SessionExpired || !Uri.TryCreate(settings.ServerAddress, UriKind.Absolute, out var server))
-        {
-            return null;
-        }
-
-        return (server, token);
-    }
-
-    private async Task<AccountActionResult> TranslateAsync<T>(ApiResult<T> result, CancellationToken cancellationToken)
+    private async Task<AccountActionResult> TranslateAsync<T>(
+        SyncCredentials used, ApiResult<T> result, CancellationToken cancellationToken)
     {
         if (result.Failure == ApiFailure.Unauthorized)
         {
-            await ExpireAsync(cancellationToken);
+            // Nur die Sitzung sperren, deren Token abgelehnt wurde; ein inzwischen angemeldetes Konto bleibt unberuehrt.
+            await ExpireAsync(used, cancellationToken);
         }
 
         return result.Failure switch
@@ -120,22 +115,8 @@ internal sealed partial class AccountService
     /// <summary>
     /// Das Token ist ungueltig: entfernen, Name und Adresse fuer die neue Anmeldung behalten. Der lokale Zustand wird
     /// auch dann gesetzt, wenn das Entfernen scheitert (die Markierung "abgelaufen" sperrt ein altes Token); der Fehler
-    /// wird danach gemeldet.
+    /// wird danach gemeldet. Der Aufrufer haelt die Sperre.
     /// </summary>
-    private async Task ExpireAsync(CancellationToken cancellationToken)
-    {
-        await _tokenGate.WaitAsync(cancellationToken);
-        try
-        {
-            await ExpireLockedAsync(cancellationToken);
-        }
-        finally
-        {
-            _tokenGate.Release();
-        }
-    }
-
-    /// <summary>Wie <see cref="ExpireAsync"/>, der Aufrufer haelt bereits die Sperre.</summary>
     private async Task ExpireLockedAsync(CancellationToken cancellationToken)
     {
         try
@@ -150,27 +131,38 @@ internal sealed partial class AccountService
         }
     }
 
-    /// <summary>Wie <see cref="ExpireAsync"/>: das Konto wird lokal immer vergessen, ein Fehler des Speichers wird gemeldet.</summary>
-    private async Task ForgetAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Das Konto wird lokal vergessen, ein Fehler des Speichers wird gemeldet. Mit <paramref name="used"/> nur, wenn noch
+    /// diese Sitzung angemeldet ist; ohne (nichts angemeldet gewesen) immer.
+    /// </summary>
+    private async Task ForgetAsync(SyncCredentials? used, CancellationToken cancellationToken)
     {
+        // Die Sperre wird immer freigegeben, auch wenn Clear oder ein Abonnent des Ereignisses eine Ausnahme wirft.
         await _tokenGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (used is null || await IsSessionAsync(used, cancellationToken))
+            {
+                await ForgetLockedAsync(cancellationToken);
+            }
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
+    }
+
+    private async Task ForgetLockedAsync(CancellationToken cancellationToken)
+    {
         try
         {
             await secrets.RemoveAsync(_tokenKey, cancellationToken);
         }
         finally
         {
-            // Die Sperre wird immer freigegeben, auch wenn Clear oder ein Abonnent des Ereignisses eine Ausnahme wirft.
-            try
-            {
-                _hasToken = false;
-                settings.Clear();
-                StateChanged?.Invoke(this, EventArgs.Empty);
-            }
-            finally
-            {
-                _tokenGate.Release();
-            }
+            _hasToken = false;
+            settings.Clear();
+            StateChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 

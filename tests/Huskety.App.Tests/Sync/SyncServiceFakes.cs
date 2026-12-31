@@ -65,16 +65,19 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
     /// <summary>Wird nach dem Sperren ausgefuehrt (anderes Konto meldet sich an).</summary>
     public Action? OnExpired { get; set; }
 
-    public void SignInAs(string key)
+    public string Token { get; private set; } = "token";
+
+    public void SignInAs(string key, string token = "token")
     {
         Key = key;
+        Token = token;
         Expired = false;
     }
 
     public Task<SyncCredentials?> GetAsync(CancellationToken cancellationToken)
     {
         OnGet?.Invoke();
-        var result = Available && !Expired ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", Key) : null;
+        var result = Available && !Expired ? new SyncCredentials(new Uri("https://huskety.example.org"), Token, Key) : null;
         if (++_gets == SwitchAfterGets)
         {
             Key = NextKey;
@@ -83,22 +86,16 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
         return Task.FromResult<SyncCredentials?>(result);
     }
 
-    public Task ExpireAsync(CancellationToken cancellationToken)
+    public Task<bool> ExpireAsync(SyncCredentials used, CancellationToken cancellationToken)
     {
-        Expired = true;
-        return Task.CompletedTask;
-    }
-
-    public async Task<bool> ExpireAsync(string key, CancellationToken cancellationToken)
-    {
-        if (key != Key)
+        if (used.Key != Key || used.Token != Token)
         {
-            return false;
+            return Task.FromResult(false);
         }
 
-        await ExpireAsync(cancellationToken);
+        Expired = true;
         OnExpired?.Invoke();
-        return true;
+        return Task.FromResult(true);
     }
 }
 

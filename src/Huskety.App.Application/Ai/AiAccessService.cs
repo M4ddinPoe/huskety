@@ -16,7 +16,7 @@ internal sealed class AiAccessService(ISyncCredentials credentials, IAiApi api) 
         var result = await api.GetAiAsync(access.Server, access.Token, cancellationToken);
         return result.IsSuccess && result.Value is { } value
             ? new AiResult(AiStatus.Success, ToDto(value))
-            : new AiResult(await StatusOfAsync(result.Failure, cancellationToken), null);
+            : new AiResult(await StatusOfAsync(access, result.Failure, cancellationToken), null);
     }
 
     public async Task<AiResult> SaveAsync(AiInput input, CancellationToken cancellationToken)
@@ -34,7 +34,7 @@ internal sealed class AiAccessService(ISyncCredentials credentials, IAiApi api) 
         var result = await api.PutAiAsync(access.Server, access.Token, AiInputRules.ToRequest(input), cancellationToken);
         return result.IsSuccess && result.Value is { } value
             ? new AiResult(AiStatus.Success, ToDto(value))
-            : new AiResult(await StatusOfAsync(result.Failure, cancellationToken), null);
+            : new AiResult(await StatusOfAsync(access, result.Failure, cancellationToken), null);
     }
 
     public async Task<AiResult> TestAsync(AiInput input, CancellationToken cancellationToken)
@@ -52,7 +52,7 @@ internal sealed class AiAccessService(ISyncCredentials credentials, IAiApi api) 
         }
 
         var result = await api.TestAiAsync(access.Server, access.Token, cancellationToken);
-        return saved with { Status = result.IsSuccess ? AiStatus.Success : await StatusOfAsync(result.Failure, cancellationToken) };
+        return saved with { Status = result.IsSuccess ? AiStatus.Success : await StatusOfAsync(access, result.Failure, cancellationToken) };
     }
 
     public async Task<AiResult> DeleteAsync(CancellationToken cancellationToken)
@@ -67,7 +67,7 @@ internal sealed class AiAccessService(ISyncCredentials credentials, IAiApi api) 
         // Schon entfernt (etwa von einem anderen Geraet) ist auch ein Erfolg. Danach neu laden: es gilt nun ein anderer Zugang.
         if (!result.IsSuccess && result.Failure != ApiFailure.NotFound)
         {
-            return new AiResult(await StatusOfAsync(result.Failure, cancellationToken), null);
+            return new AiResult(await StatusOfAsync(access, result.Failure, cancellationToken), null);
         }
 
         // Scheitert nur das Neuladen, ist der eigene Zugang trotzdem weg; die Quelle steht dann bis zum naechsten Laden auf "keiner".
@@ -85,11 +85,11 @@ internal sealed class AiAccessService(ISyncCredentials credentials, IAiApi api) 
     private static AiAccessDto ToDto(AccountAiResponse value) => new(
         value.BaseUrl ?? string.Empty, value.Model ?? string.Empty, value.BaseUrl is not null, value.HasKey, SourceOf(value.Source));
 
-    private async Task<AiStatus> StatusOfAsync(ApiFailure failure, CancellationToken cancellationToken)
+    private async Task<AiStatus> StatusOfAsync(SyncCredentials access, ApiFailure failure, CancellationToken cancellationToken)
     {
         if (failure == ApiFailure.Unauthorized)
         {
-            await credentials.ExpireAsync(cancellationToken);
+            await credentials.ExpireAsync(access, cancellationToken);
         }
 
         return failure switch

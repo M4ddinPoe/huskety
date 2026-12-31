@@ -125,9 +125,13 @@ internal sealed class FakeAccountApi : IAccountApi
 
     public bool LogoutCanceled { get; set; }
 
+    /// <summary>Laeuft mitten in einer Abmeldung oder Geraete-Abfrage, etwa um eine andere Anmeldung nachzustellen.</summary>
+    public Action? OnRequest { get; set; }
+
     public Task<ApiResult<bool>> LogoutAsync(Uri server, string token, CancellationToken cancellationToken)
     {
         Logouts++;
+        OnRequest?.Invoke();
         if (LogoutCanceled)
         {
             throw new OperationCanceledException();
@@ -143,6 +147,7 @@ internal sealed class FakeAccountApi : IAccountApi
     public Task<ApiResult<IReadOnlyList<SessionResponse>>> ListSessionsAsync(
         Uri server, string token, CancellationToken cancellationToken)
     {
+        OnRequest?.Invoke();
         IReadOnlyList<SessionResponse> list =
         [
             new SessionResponse(Guid.NewGuid(), "Laptop", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, true),

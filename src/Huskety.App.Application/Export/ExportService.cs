@@ -57,7 +57,7 @@ internal sealed partial class ExportService(
 
         if (result.Failure == ApiFailure.Unauthorized)
         {
-            await credentials.ExpireAsync(cancellationToken);
+            await credentials.ExpireAsync(access, cancellationToken);
         }
 
         return (null, result.Failure switch
