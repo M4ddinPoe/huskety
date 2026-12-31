@@ -22,7 +22,26 @@ internal sealed class ImportService(
 
     public async Task<ImportOutcome> ImportAsync(ReadOnlyMemory<byte> file, CancellationToken cancellationToken)
     {
-        if (account.State != AccountState.SignedIn || await credentials.GetAsync(cancellationToken) is not { } access)
+        var changed = false;
+        void OnChanged(object? sender, EventArgs e) => changed = true;
+        SyncCredentials? access;
+        account.StateChanged += OnChanged;
+        try
+        {
+            access = account.State == AccountState.SignedIn ? await credentials.GetAsync(cancellationToken) : null;
+        }
+        finally
+        {
+            account.StateChanged -= OnChanged;
+        }
+
+        if (changed)
+        {
+            // Konto wechselte, waehrend die Zugangsdaten gelesen wurden: sie koennen schon zu einem anderen Konto gehoeren.
+            return new ImportOutcome(ImportStatus.AccountChanged, null);
+        }
+
+        if (access is null)
         {
             return new ImportOutcome(ImportStatus.SessionExpired, null);
         }
@@ -47,7 +66,9 @@ internal sealed class ImportService(
         if (result.Failure == ApiFailure.Unauthorized)
         {
             // Nur das Konto sperren, mit dem der Import gestartet wurde; ein inzwischen angemeldetes bleibt unberuehrt.
-            if (!await credentials.ExpireAsync(access.Key, cancellationToken))
+            // Nach der Sperrung darf kein Konto angemeldet sein; sonst gehoert "abgelaufen" nicht zur aktuellen Anmeldung.
+            if (!await credentials.ExpireAsync(access.Key, cancellationToken)
+                || await credentials.GetAsync(cancellationToken) is not null)
             {
                 return new ImportOutcome(ImportStatus.AccountChanged, null);
             }

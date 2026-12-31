@@ -165,6 +165,40 @@ public sealed class ImportViewModelErrorTests
     }
 
     [Fact]
+    public async Task ConfirmImportCommand_KontoWechseltBeimLesenDerZugangsdaten_ImportiertNichts()
+    {
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+        _credentials.OnGet = () =>
+        {
+            _credentials.Key = "server|ben";
+            _account.Change(AccountState.SessionExpired);
+            _account.Change(AccountState.SignedIn);
+        };
+
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.Empty(_api.Sent);
+        Assert.Equal(0, _sync.Runs);
+        Assert.False(viewModel.ShowSuccess);
+        Assert.False(viewModel.ShowError);
+    }
+
+    [Fact]
+    public async Task ConfirmImportCommand_KontoWechseltNachSperrung_ZeigtKeineAbgelaufenMeldung()
+    {
+        _api.Failure = ApiFailure.Unauthorized;
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+        _credentials.OnExpired = () => _credentials.SignInAs("server|ben");
+
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.ShowError);
+        Assert.NotEqual(Strings.ImportSessionExpired, viewModel.Message);
+    }
+
+    [Fact]
     public async Task IsAvailable_SitzungAbgelaufenNachImport_VerwirftAlteMeldung()
     {
         var viewModel = Create();

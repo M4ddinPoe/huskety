@@ -59,9 +59,22 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
 
     private int _gets;
 
+    /// <summary>Wird bei jedem Aufruf von <see cref="GetAsync"/> vor dem Lesen ausgefuehrt (Konto wechselt waehrend des Lesens).</summary>
+    public Action? OnGet { get; set; }
+
+    /// <summary>Wird nach dem Sperren ausgefuehrt (anderes Konto meldet sich an).</summary>
+    public Action? OnExpired { get; set; }
+
+    public void SignInAs(string key)
+    {
+        Key = key;
+        Expired = false;
+    }
+
     public Task<SyncCredentials?> GetAsync(CancellationToken cancellationToken)
     {
-        var result = Available ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", Key) : null;
+        OnGet?.Invoke();
+        var result = Available && !Expired ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", Key) : null;
         if (++_gets == SwitchAfterGets)
         {
             Key = NextKey;
@@ -84,6 +97,7 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
         }
 
         await ExpireAsync(cancellationToken);
+        OnExpired?.Invoke();
         return true;
     }
 }
