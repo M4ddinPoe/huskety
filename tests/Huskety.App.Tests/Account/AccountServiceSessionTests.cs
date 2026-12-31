@@ -74,6 +74,38 @@ public sealed class AccountServiceSessionTests
     }
 
     [Fact]
+    public async Task ListDevicesAsync_AndereAnmeldungWaehrendErfolgreicherAntwort_LiefertKeineGeraete()
+    {
+        var service = Create();
+        await service.SignInAsync(Request(), _ct);
+        _api.OnRequest = () => SignInElsewhere("ben", "token-2");
+
+        var list = await service.ListDevicesAsync(_ct);
+
+        Assert.Equal(AccountActionResult.Failed, list.Result);
+        Assert.Empty(list.Devices);
+        Assert.Equal(AccountState.SignedIn, service.State);
+    }
+
+    [Fact]
+    public async Task SignOutAsync_SitzungWaehrendDerAbmeldungGesperrt_VergisstDasKonto()
+    {
+        var service = Create();
+        await service.SignInAsync(Request(), _ct);
+        _api.OnRequest = () =>
+        {
+            _secrets.Values.Clear();
+            _settings.SetSessionExpired(true);
+        };
+
+        await service.SignOutAsync(_ct);
+
+        Assert.Equal(AccountState.LocalOnly, service.State);
+        Assert.Null(_settings.ServerAddress);
+        Assert.False(_settings.SessionExpired);
+    }
+
+    [Fact]
     public async Task SignOutAsync_OhneNeueAnmeldung_VergisstDasKonto()
     {
         var service = Create();

@@ -104,6 +104,12 @@ internal sealed partial class AccountService
             }
         }
 
+        // Eine Antwort fuer eine inzwischen abgemeldete oder ersetzte Sitzung gehoert nicht dem aktuellen Konto.
+        if (result.Failure == ApiFailure.None && !await IsCurrentSessionAsync(used, cancellationToken))
+        {
+            return AccountActionResult.Failed;
+        }
+
         return result.Failure switch
         {
             ApiFailure.None => AccountActionResult.Success,
@@ -145,7 +151,11 @@ internal sealed partial class AccountService
         await _tokenGate.WaitAsync(cancellationToken);
         try
         {
-            if ((await CaptureLockedAsync(cancellationToken)).Snapshot == expected)
+            var current = (await CaptureLockedAsync(cancellationToken)).Snapshot;
+            // Eine inzwischen (etwa durch einen parallelen Sync) gesperrte Sitzung desselben Kontos ist dieselbe Sitzung.
+            var sameSession = current == expected
+                || (current.Key == expected.Key && current.Token is null && settings.SessionExpired);
+            if (sameSession)
             {
                 await ForgetLockedAsync(cancellationToken);
             }

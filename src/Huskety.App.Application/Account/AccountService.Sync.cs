@@ -7,7 +7,10 @@ internal sealed partial class AccountService : ISyncCredentials
     /// <summary>Konto und Token zu einem Zeitpunkt, auch bei abgelaufener oder fehlender Anmeldung (Token dann <c>null</c>).</summary>
     private sealed record AccountSnapshot(string? Key, string? Token);
 
-    async Task<bool> ISyncCredentials.IsCurrentAsync(SyncCredentials used, CancellationToken cancellationToken)
+    Task<bool> ISyncCredentials.IsCurrentAsync(SyncCredentials used, CancellationToken cancellationToken) =>
+        IsCurrentSessionAsync(used, cancellationToken);
+
+    private async Task<bool> IsCurrentSessionAsync(SyncCredentials used, CancellationToken cancellationToken)
     {
         await _tokenGate.WaitAsync(cancellationToken);
         try
