@@ -101,6 +101,20 @@ public sealed class ImportViewModelAccountChangeTests
     }
 
     [Fact]
+    public async Task ConfirmImportCommand_EigeneSperrungLoestKontoaenderungAus_ZeigtAbgelaufenMeldung()
+    {
+        _api.Failure = ApiFailure.Unauthorized;
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+        _credentials.OnExpired = () => _account.Change(AccountState.SessionExpired);
+
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.ShowError);
+        Assert.Equal(Strings.ImportSessionExpired, viewModel.Message);
+    }
+
+    [Fact]
     public async Task ConfirmImportCommand_KontoWechseltNachLetzterPruefung_ZeigtKeineMeldung()
     {
         var viewModel = Create();

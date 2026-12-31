@@ -94,7 +94,9 @@ public sealed partial class ImportViewModel : ObservableObject
             var outcome = await _import.ImportAsync(file, running.Token);
 
             // Meldet sich waehrend der letzten Pruefung ein anderes Konto an, gehoert das Ergebnis nicht mehr dazu.
-            if (version == _accountVersion)
+            // "Abgelaufen" meldet der Dienst nur fuer die eigene Sperrung (die selbst die Kontoaenderung ausloest) und
+            // nur, wenn danach kein Konto angemeldet ist: diese Meldung bleibt gueltig.
+            if (version == _accountVersion || outcome.Status == ImportStatus.SessionExpired)
             {
                 ShowOutcome(outcome);
             }
@@ -146,7 +148,7 @@ public sealed partial class ImportViewModel : ObservableObject
         var preview = _import.Preview(file);
         if (preview.Status != ImportStatus.Ok)
         {
-            Show(MessageFor(preview.Status), isError: true);
+            Show(ImportTexts.MessageFor(preview.Status), isError: true);
             return;
         }
 
@@ -161,29 +163,9 @@ public sealed partial class ImportViewModel : ObservableObject
         {
             var counts = outcome.Counts;
             var success = outcome.Status == ImportStatus.Ok && counts is not null;
-            Show(success ? SuccessText(counts!) : MessageFor(outcome.Status), isError: !success);
+            Show(success ? ImportTexts.SuccessText(counts!) : ImportTexts.MessageFor(outcome.Status), isError: !success);
         }
     }
-
-    private static string SuccessText(ImportResponse counts) => Strings.Format(
-        nameof(Strings.ImportDone),
-        counts.Folders.Imported,
-        counts.Lists.Imported,
-        counts.Tasks.Imported,
-        counts.Folders.Skipped,
-        counts.Lists.Skipped,
-        counts.Tasks.Skipped);
-
-    private static string MessageFor(ImportStatus status) => status switch
-    {
-        ImportStatus.Invalid => Strings.ImportInvalid,
-        ImportStatus.UnsupportedVersion => Strings.ImportVersion,
-        ImportStatus.TooLarge => Strings.ImportTooLarge,
-        ImportStatus.Offline => Strings.ImportOffline,
-        ImportStatus.SessionExpired => Strings.ImportSessionExpired,
-        ImportStatus.PasswordChangeRequired => Strings.AccountPasswordChangeRequired,
-        _ => Strings.ImportFailed,
-    };
 
     private void OnAvailabilityChanged()
     {
