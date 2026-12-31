@@ -1,4 +1,3 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Huskety.App.Application.Abstractions;
@@ -133,7 +132,7 @@ public sealed partial class ImportViewModel : ObservableObject
         }
 
         _pending = file;
-        ConfirmText = string.Format(CultureInfo.CurrentCulture, Strings.ImportConfirmText, preview.Lists, preview.Tasks);
+        ConfirmText = Strings.Format(nameof(Strings.ImportConfirmText), preview.Lists, preview.Tasks);
         IsConfirming = true;
     }
 
@@ -148,9 +147,8 @@ public sealed partial class ImportViewModel : ObservableObject
         Show(MessageFor(outcome.Status), isError: true);
     }
 
-    private static string SuccessText(ImportResponse counts) => string.Format(
-        CultureInfo.CurrentCulture,
-        Strings.ImportDone,
+    private static string SuccessText(ImportResponse counts) => Strings.Format(
+        nameof(Strings.ImportDone),
         counts.Folders.Imported,
         counts.Lists.Imported,
         counts.Tasks.Imported,
