@@ -163,6 +163,35 @@ public sealed class ExportViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExportCommand_UnerwarteterFehlerDesDialogs_ZeigtFehler()
+    {
+        _saver.Error = new InvalidOperationException("no storage provider");
+        var viewModel = Create();
+
+        await viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.ExportWriteFailed, viewModel.Message);
+    }
+
+    [Fact]
+    public async Task ExportCommand_Doppelklick_ExportiertNurEinmal()
+    {
+        _api.Gate = new TaskCompletionSource();
+        var viewModel = Create();
+
+        var first = viewModel.ExportCommand.ExecuteAsync(null);
+        Assert.True(viewModel.IsBusy);
+        Assert.False(viewModel.ExportCommand.CanExecute(null));
+        var second = viewModel.ExportCommand.ExecuteAsync(null);
+        _api.Gate.SetResult();
+        await Task.WhenAll(first, second);
+
+        Assert.Equal(1, _api.Calls);
+        Assert.Single(_saver.Saved);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact]
     public async Task ExportCommand_NachFehlerErfolg_ErsetztFehlerDurchErfolg()
     {
         _api.Failure = ApiFailure.Network;

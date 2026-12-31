@@ -21,12 +21,20 @@ internal sealed class FakeExportApi : IExportApi
 
     public int Calls { get; private set; }
 
-    public Task<ApiResult<HusketyExport>> ExportAsync(Uri server, string token, CancellationToken cancellationToken)
+    /// <summary>Haelt den Aufruf an, bis der Test ihn freigibt.</summary>
+    public TaskCompletionSource? Gate { get; set; }
+
+    public async Task<ApiResult<HusketyExport>> ExportAsync(Uri server, string token, CancellationToken cancellationToken)
     {
         Calls++;
-        return Task.FromResult(Failure == ApiFailure.None
+        if (Gate is { } gate)
+        {
+            await gate.Task.WaitAsync(cancellationToken);
+        }
+
+        return Failure == ApiFailure.None
             ? new ApiResult<HusketyExport>(Export, ApiFailure.None)
-            : new ApiResult<HusketyExport>(null, Failure));
+            : new ApiResult<HusketyExport>(null, Failure);
     }
 }
 

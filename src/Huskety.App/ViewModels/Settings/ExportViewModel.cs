@@ -80,8 +80,9 @@ public sealed partial class ExportViewModel(IExportService export, IExportFileSa
                 Show(Strings.ExportSaved, isError: false);
             }
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
+            // Dialog nicht verfuegbar, kein Schreibrecht, Datentraeger voll: der Nutzer waehlt einen anderen Ort.
             Show(Strings.ExportWriteFailed, isError: true);
         }
     }
