@@ -28,7 +28,7 @@ internal sealed class ImportService(
         }
 
         var result = await api.ImportAsync(access.Server, access.Token, file, cancellationToken);
-        if (await credentials.GetAsync(cancellationToken) is not { } current || current.Key != access.Key)
+        if (!await IsSameAccountAsync(access.Key, cancellationToken))
         {
             // Waehrend des Requests abgemeldet oder anderes Konto: die Antwort gehoert nicht mehr zur aktuellen Anmeldung.
             return new ImportOutcome(ImportStatus.AccountChanged, null);
@@ -39,7 +39,9 @@ internal sealed class ImportService(
             // Holt die importierten Eintraege sofort ab. Fehler des Abgleichs meldet die Sync-Anzeige; der Import ist dann
             // schon vollstaendig auf dem Server gespeichert, der naechste Abgleich holt die Eintraege nach.
             await sync.SyncNowAsync(cancellationToken);
-            return new ImportOutcome(ImportStatus.Ok, counts);
+            return await IsSameAccountAsync(access.Key, cancellationToken)
+                ? new ImportOutcome(ImportStatus.Ok, counts)
+                : new ImportOutcome(ImportStatus.AccountChanged, null);
         }
 
         if (result.Failure == ApiFailure.Unauthorized)
@@ -49,6 +51,9 @@ internal sealed class ImportService(
 
         return new ImportOutcome(StatusOf(result.Failure), null);
     }
+
+    private async Task<bool> IsSameAccountAsync(string key, CancellationToken cancellationToken) =>
+        await credentials.GetAsync(cancellationToken) is { } current && current.Key == key;
 
     private static ImportStatus StatusOf(ApiFailure failure) => failure switch
     {

@@ -183,11 +183,14 @@ public sealed partial class ImportViewModel : ObservableObject
     private void OnAvailabilityChanged()
     {
         IsAvailable = _import.IsAvailable;
+
+        // Jede Kontoaenderung (auch Sitzung abgelaufen und anderes Konto angemeldet) verwirft die offene Nachfrage:
+        // die Datei wurde fuer das vorherige Konto bestaetigt.
+        CancelImport();
         if (!IsAvailable)
         {
-            // Abgemeldet: keine offene Nachfrage und keine alte Meldung zu einem Konto, das nicht mehr da ist.
+            // Abgemeldet: keine alte Meldung zu einem Konto, das nicht mehr da ist.
             _running?.Cancel();
-            CancelImport();
             Show(string.Empty, isError: false);
         }
     }

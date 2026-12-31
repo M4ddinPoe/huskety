@@ -134,6 +134,39 @@ public sealed class ImportViewModelTests
     }
 
     [Fact]
+    public async Task ConfirmImportCommand_SitzungAbgelaufenUndAnderesKonto_SendetAlteDateiNicht()
+    {
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+
+        _account.Change(AccountState.SessionExpired);
+        _credentials.Key = "server|berta";
+        _account.Change(AccountState.SignedIn);
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.IsConfirming);
+        Assert.Empty(_api.Sent);
+    }
+
+    [Fact]
+    public async Task ConfirmImportCommand_KontoWechseltWaehrendAbgleich_ZeigtKeineErfolgsmeldung()
+    {
+        _sync.OnSyncNow = _ =>
+        {
+            _credentials.Key = "server|berta";
+            return Task.CompletedTask;
+        };
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.ShowSuccess);
+        Assert.False(viewModel.ShowError);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact]
     public async Task ChooseFileCommand_NachErfolg_EntferntAlteMeldung()
     {
         var viewModel = Create();
