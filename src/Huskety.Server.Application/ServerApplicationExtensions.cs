@@ -2,6 +2,7 @@ using Huskety.Server.Application.Accounts;
 using Huskety.Server.Application.Ai;
 using Huskety.Server.Application.Auth;
 using Huskety.Server.Application.Export;
+using Huskety.Server.Application.Import;
 using Huskety.Server.Application.Ntfy;
 using Huskety.Server.Application.Reminders;
 using Huskety.Server.Application.Scan;
@@ -46,6 +47,7 @@ public static class ServerApplicationExtensions
         services.AddScoped<ISyncMaintenanceUseCase, SyncMaintenanceUseCase>();
         services.AddScoped<IChangeEventsUseCase, ChangeEventsUseCase>();
         services.AddScoped<IExportUseCase, ExportUseCase>();
+        services.AddScoped<IImportUseCase, ImportUseCase>();
         return services;
     }
 }

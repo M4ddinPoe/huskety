@@ -69,5 +69,7 @@ public static class ApiRoutes
 
     public const string Export = Base + "/export";
 
+    public const string Import = Base + "/import";
+
     public const string OpenApi = Base + "/openapi.json";
 }
