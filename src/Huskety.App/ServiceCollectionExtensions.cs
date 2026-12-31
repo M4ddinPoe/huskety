@@ -1,5 +1,6 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Export;
+using Huskety.App.Application.Import;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Reminders;
 using Huskety.App.Application.Tasks;
@@ -40,6 +41,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AccountViewModel>();
         services.TryAddSingleton<IExportFileSaver, StorageExportFileSaver>();
         services.AddSingleton<ExportViewModel>();
+        services.TryAddSingleton<IImportFilePicker, StorageImportFilePicker>();
+        services.AddSingleton<ImportViewModel>();
         services.AddSingleton(provider => new SettingsViewModel(
             provider.GetRequiredService<ILanguageSettings>(),
             provider.GetRequiredService<ThemeSettingsViewModel>(),
@@ -48,6 +51,7 @@ public static class ServiceCollectionExtensions
         {
             // Ohne den Use Case (Application nicht registriert) gibt es keinen Knopf.
             Export = provider.GetService<IExportService>() is null ? null : provider.GetRequiredService<ExportViewModel>(),
+            Import = provider.GetService<IImportService>() is null ? null : provider.GetRequiredService<ImportViewModel>(),
         });
         services.AddSingleton<SyncIndicatorViewModel>();
 

@@ -60,6 +60,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool HasExport => Export is not null;
 
+    /// <summary>Der Knopf "Daten importieren" (US-702b); null ohne Use Case. Im lokalen Modus blendet ihn das ViewModel selbst aus.</summary>
+    public ImportViewModel? Import { get; init; }
+
+    public bool HasImport => Import is not null;
+
     /// <summary>
     /// Android ohne Berechtigung fuer genaue Alarme: Erinnerungen koennen sich verspaeten. Wird beim Oeffnen neu gelesen, weil
     /// der Nutzer die Berechtigung in den Systemeinstellungen jederzeit aendern kann.

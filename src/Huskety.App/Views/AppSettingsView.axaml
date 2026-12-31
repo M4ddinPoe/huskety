@@ -55,6 +55,9 @@
                 <StackPanel IsVisible="{Binding HasExport}">
                     <v:ExportSectionView DataContext="{Binding Export}" />
                 </StackPanel>
+                <StackPanel IsVisible="{Binding HasImport}">
+                    <v:ImportSectionView DataContext="{Binding Import}" />
+                </StackPanel>
                 <StackPanel IsVisible="{Binding HasAccount}">
                     <v:AccountSectionView DataContext="{Binding Account}" />
                 </StackPanel>

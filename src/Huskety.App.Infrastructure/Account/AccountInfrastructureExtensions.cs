@@ -32,6 +32,9 @@ internal static class AccountInfrastructureExtensions
         // Der Export (US-701b) enthaelt alle Daten des Kontos und kann bei vielen Aufgaben dauern.
         services.AddSingleton<IExportApi>(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(120))));
 
+        // Der Import (US-702b) laedt bis 20 MB hoch, der Server legt alles in einer Transaktion an.
+        services.AddSingleton<IImportApi>(_ => new HttpAccountApi(CreateClient(TimeSpan.FromSeconds(180))));
+
         // Der Ereignisstrom bleibt offen: ohne Gesamtzeitlimit, Stille erkennt HttpSyncEvents selbst.
         services.AddSingleton<ISyncEvents>(provider =>
             new HttpSyncEvents(CreateClient(Timeout.InfiniteTimeSpan), provider.GetRequiredService<TimeProvider>()));

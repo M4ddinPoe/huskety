@@ -2,6 +2,7 @@ using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
 using Huskety.App.Application.Ai;
 using Huskety.App.Application.Export;
+using Huskety.App.Application.Import;
 using Huskety.App.Application.Lists;
 using Huskety.App.Application.Notes;
 using Huskety.App.Application.Ntfy;
@@ -43,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAiAccessService, AiAccessService>();
         services.AddSingleton<IScanService, ScanService>();
         services.AddSingleton<IExportService, ExportService>();
+        services.AddSingleton<IImportService, ImportService>();
         return services;
     }
 

@@ -1,0 +1,56 @@
+using Huskety.App.Application.Abstractions;
+using Huskety.App.Application.Account;
+using Huskety.App.Application.Sync;
+
+namespace Huskety.App.Application.Import;
+
+internal sealed class ImportService(
+    IAccountService account,
+    ISyncCredentials credentials,
+    IImportApi api,
+    ISyncService sync) : IImportService
+{
+    public bool IsAvailable => account.State != AccountState.LocalOnly;
+
+    public event EventHandler? AvailabilityChanged
+    {
+        add => account.StateChanged += value;
+        remove => account.StateChanged -= value;
+    }
+
+    public ImportPreview Preview(ReadOnlyMemory<byte> file) => ImportFilePreview.Read(file);
+
+    public async Task<ImportOutcome> ImportAsync(ReadOnlyMemory<byte> file, CancellationToken cancellationToken)
+    {
+        if (account.State != AccountState.SignedIn || await credentials.GetAsync(cancellationToken) is not { } access)
+        {
+            return new ImportOutcome(ImportStatus.SessionExpired, null);
+        }
+
+        var result = await api.ImportAsync(access.Server, access.Token, file, cancellationToken);
+        if (result.IsSuccess && result.Value is { } counts)
+        {
+            // Holt die importierten Eintraege sofort ab. Fehler des Abgleichs meldet die Sync-Anzeige; der Import ist dann
+            // schon vollstaendig auf dem Server gespeichert, der naechste Abgleich holt die Eintraege nach.
+            await sync.SyncNowAsync(cancellationToken);
+            return new ImportOutcome(ImportStatus.Ok, counts);
+        }
+
+        if (result.Failure == ApiFailure.Unauthorized)
+        {
+            await credentials.ExpireAsync(cancellationToken);
+        }
+
+        return new ImportOutcome(StatusOf(result.Failure), null);
+    }
+
+    private static ImportStatus StatusOf(ApiFailure failure) => failure switch
+    {
+        ApiFailure.Network => ImportStatus.Offline,
+        ApiFailure.Unauthorized => ImportStatus.SessionExpired,
+        ApiFailure.ImportInvalid or ApiFailure.Validation => ImportStatus.Invalid,
+        ApiFailure.ImportVersion => ImportStatus.UnsupportedVersion,
+        ApiFailure.ImportTooLarge => ImportStatus.TooLarge,
+        _ => ImportStatus.Failed,
+    };
+}
