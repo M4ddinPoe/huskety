@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Huskety.Contracts;
 using Huskety.Contracts.Export;
+using Microsoft.Net.Http.Headers;
 
 namespace Huskety.Server.Api.Endpoints;
 
@@ -23,7 +24,7 @@ internal static class ImportFileReader
 
     public static async Task<(HusketyExport? File, IResult? Error)> ReadAsync(HttpRequest request, CancellationToken cancellationToken)
     {
-        if (!request.HasJsonContentType())
+        if (!IsPlainJson(request))
         {
             return (null, ProblemResults.Create(
                 StatusCodes.Status415UnsupportedMediaType, ProblemTypes.ImportInvalid, "The content type must be application/json."));
@@ -46,6 +47,10 @@ internal static class ImportFileReader
             return (null, Invalid("body", "Must be valid JSON."));
         }
     }
+
+    private static bool IsPlainJson(HttpRequest request) =>
+        MediaTypeHeaderValue.TryParse(request.ContentType, out var type)
+        && string.Equals(type.MediaType.Value, "application/json", StringComparison.OrdinalIgnoreCase);
 
     private static (HusketyExport? File, IResult? Error) Read(JsonElement root)
     {

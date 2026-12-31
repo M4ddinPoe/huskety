@@ -17,8 +17,8 @@ internal static class ImportMapper
     {
         var list = StoredList.Create(source.Id, ownerId, source.Name, stamp.Now, stamp.Device);
         list.MoveToFolder(folderId, stamp.Now, stamp.Device);
-        list.SetColor(EmptyAsNull(source.Color), stamp.Now, stamp.Device);
-        list.SetIcon(EmptyAsNull(source.Icon), stamp.Now, stamp.Device);
+        list.SetColor(source.Color, stamp.Now, stamp.Device);
+        list.SetIcon(source.Icon, stamp.Now, stamp.Device);
         list.SetSortMode(source.SortMode, stamp.Now, stamp.Device);
         list.MoveTo(source.SortOrder, stamp.Now, stamp.Device);
         return list;
@@ -29,7 +29,7 @@ internal static class ImportMapper
         var task = StoredTask.Create(source.Id, ownerId, source.Title, stamp.Now, stamp.Device);
         var unused = new FieldErrors();
         task.MoveToList(listId, stamp.Now, stamp.Device);
-        task.SetNote(EmptyAsNull(source.Note), stamp.Now, stamp.Device);
+        task.SetNote(source.Note, stamp.Now, stamp.Device);
         task.SetDueDate(Fields.Date(source.DueDate, "dueDate", unused), stamp.Now, stamp.Device);
         task.SetDueTime(Fields.Time(source.DueTime, "dueTime", unused), stamp.Now, stamp.Device);
         task.SetReminder(Fields.Reminder(source.ReminderAt, "reminderAt", unused), stamp.Now, stamp.Device);
@@ -37,6 +37,4 @@ internal static class ImportMapper
         task.MoveTo(source.SortOrder, stamp.Now, stamp.Device);
         return task;
     }
-
-    private static string? EmptyAsNull(string? value) => string.IsNullOrEmpty(value) ? null : value;
 }

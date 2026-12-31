@@ -66,12 +66,14 @@ public sealed class ImportFileApiTests(PostgresFixture postgres)
         await AssertNothingSavedAsync(server.Anna);
     }
 
-    [Fact]
-    public async Task Import_KeinJson_LiefertUnsupportedMediaType()
+    [Theory]
+    [InlineData("text/plain")]
+    [InlineData("application/merge-patch+json")]
+    public async Task Import_KeinPlainJson_LiefertUnsupportedMediaType(string mediaType)
     {
         await using var server = await ApiTestServer.StartAsync(postgres);
 
-        var response = await server.Anna.ImportRawAsync(Valid(), "text/plain");
+        var response = await server.Anna.ImportRawAsync(Valid(), mediaType);
 
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
         await AssertNothingSavedAsync(server.Anna);
