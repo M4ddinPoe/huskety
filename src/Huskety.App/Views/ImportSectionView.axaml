@@ -1,0 +1,63 @@
+<UserControl
+    x:Class="Huskety.App.Views.ImportSectionView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lucide="clr-namespace:Lucide.Avalonia;assembly=Lucide.Avalonia"
+    xmlns:res="using:Huskety.App.Resources"
+    xmlns:vm="using:Huskety.App.ViewModels.Settings"
+    x:DataType="vm:ImportViewModel">
+    <StackPanel Classes="fields" IsVisible="{Binding IsAvailable}">
+        <TextBlock
+            Classes="meta"
+            Text="{x:Static res:Strings.ImportIntro}"
+            TextWrapping="Wrap" />
+        <Button
+            Classes="secondary"
+            Command="{Binding ChooseFileCommand}"
+            Content="{x:Static res:Strings.ImportButton}"
+            IsEnabled="{Binding !IsBusy}" />
+        <Border Classes="confirmBanner" IsVisible="{Binding IsConfirming}">
+            <StackPanel Classes="stack">
+                <TextBlock
+                    Classes="itemTitle"
+                    Text="{x:Static res:Strings.ImportConfirmTitle}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    Classes="meta"
+                    Text="{Binding ConfirmText}"
+                    TextWrapping="Wrap" />
+                <StackPanel Classes="inline">
+                    <Button
+                        Classes="primary"
+                        Command="{Binding ConfirmImportCommand}"
+                        Content="{x:Static res:Strings.ImportConfirmButton}"
+                        IsEnabled="{Binding !IsBusy}" />
+                    <Button
+                        Classes="secondary"
+                        Command="{Binding CancelImportCommand}"
+                        Content="{x:Static res:Strings.Cancel}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Classes="noticeBanner" IsVisible="{Binding ShowSuccess}">
+            <Grid ColumnDefinitions="Auto,*">
+                <lucide:LucideIcon Classes="glyph" Kind="Check" />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="body"
+                    Text="{Binding Message}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+        <Border Classes="noticeBanner error" IsVisible="{Binding ShowError}">
+            <Grid ColumnDefinitions="Auto,*">
+                <lucide:LucideIcon Classes="glyph" Kind="Info" />
+                <TextBlock
+                    Grid.Column="1"
+                    Classes="body"
+                    Text="{Binding Message}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

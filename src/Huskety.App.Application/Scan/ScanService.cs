@@ -21,7 +21,7 @@ internal sealed class ScanService(ISyncCredentials credentials, IAiApi ai, IScan
             return AiAccessService.SourceOf(value.Source) == AiSource.None ? ScanStatus.NotConfigured : ScanStatus.Success;
         }
 
-        return await StatusOfAsync(result.Failure, cancellationToken);
+        return await StatusOfAsync(access, result.Failure, cancellationToken);
     }
 
     public async Task<ScanOutcome> ScanAsync(byte[] photo, CancellationToken cancellationToken)
@@ -40,7 +40,7 @@ internal sealed class ScanService(ISyncCredentials credentials, IAiApi ai, IScan
             var result = await api.ScanAsync(access.Server, access.Token, prepared, cancellationToken);
             return result.IsSuccess && result.Value is { } response
                 ? new ScanOutcome(ScanStatus.Success, ToSuggestions(response))
-                : ScanOutcome.Failure(await StatusOfAsync(result.Failure, cancellationToken), result.RetryAfter);
+                : ScanOutcome.Failure(await StatusOfAsync(access, result.Failure, cancellationToken), result.RetryAfter);
         }
         catch (ScanImageException exception)
         {
@@ -66,11 +66,12 @@ internal sealed class ScanService(ISyncCredentials credentials, IAiApi ai, IScan
     private static DateOnly? DateOf(string? value) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
-    private async Task<ScanStatus> StatusOfAsync(ApiFailure failure, CancellationToken cancellationToken)
+    private async Task<ScanStatus> StatusOfAsync(SyncCredentials access, ApiFailure failure, CancellationToken cancellationToken)
     {
-        if (failure == ApiFailure.Unauthorized)
+        if (failure == ApiFailure.Unauthorized && !await credentials.ExpireAsync(access, cancellationToken))
         {
-            await credentials.ExpireAsync(cancellationToken);
+            // Inzwischen andere Sitzung: das 401 gehoert zur frueheren Anmeldung, die aktuelle bleibt ohne Meldung.
+            return ScanStatus.Offline;
         }
 
         return failure switch

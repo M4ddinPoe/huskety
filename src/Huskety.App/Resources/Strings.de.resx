@@ -1029,4 +1029,46 @@
   <data name="ExportWriteFailed" xml:space="preserve">
     <value>Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.</value>
   </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Spielt eine Exportdatei in dein Konto ein, etwa eine Sicherung. Vorhandene Einträge werden übersprungen, nichts wird überschrieben.</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Daten importieren</value>
+  </data>
+  <data name="ImportPickerTitle" xml:space="preserve">
+    <value>Export wählen</value>
+  </data>
+  <data name="ImportConfirmTitle" xml:space="preserve">
+    <value>Daten importieren?</value>
+  </data>
+  <data name="ImportConfirmText" xml:space="preserve">
+    <value>Die Datei enthält {0} Liste(n) und {1} Aufgabe(n). Sie werden in dein Konto übernommen, vorhandene Einträge bleiben unverändert.</value>
+  </data>
+  <data name="ImportConfirmButton" xml:space="preserve">
+    <value>Importieren</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Import abgeschlossen. Neu: {0} Ordner, {1} Liste(n), {2} Aufgabe(n). Übersprungen, weil schon vorhanden: {3} Ordner, {4} Liste(n), {5} Aufgabe(n).</value>
+  </data>
+  <data name="ImportInvalid" xml:space="preserve">
+    <value>Die Datei ist kein gültiger Huskety-Export. Nichts wurde importiert. Wähle eine Datei, die Huskety exportiert hat.</value>
+  </data>
+  <data name="ImportVersion" xml:space="preserve">
+    <value>Die Datei stammt aus einer anderen Version von Huskety, die dieser Server nicht kennt. Nichts wurde importiert.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>Die Datei ist größer als 20 MB und kann nicht importiert werden.</value>
+  </data>
+  <data name="ImportOffline" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar. Der Import braucht eine Verbindung. Versuche es erneut, wenn du online bist.</value>
+  </data>
+  <data name="ImportSessionExpired" xml:space="preserve">
+    <value>Deine Anmeldung ist abgelaufen. Melde dich erneut an, um Daten zu importieren.</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Der Import hat nicht geklappt. Versuche es erneut; schon vorhandene Einträge werden dabei übersprungen.</value>
+  </data>
+  <data name="ImportReadFailed" xml:space="preserve">
+    <value>Die Datei konnte nicht gelesen werden. Wähle eine andere Datei.</value>
+  </data>
 </root>

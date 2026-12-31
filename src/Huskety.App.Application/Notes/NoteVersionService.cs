@@ -21,7 +21,7 @@ internal sealed class NoteVersionService(
         var result = await api.ListNoteVersionsAsync(access.Server, access.Token, taskId, cancellationToken);
         if (!result.IsSuccess || result.Value is null)
         {
-            return new NoteVersionList(await StatusOfAsync(result.Failure, cancellationToken), []);
+            return new NoteVersionList(await StatusOfAsync(access, result.Failure, cancellationToken), []);
         }
 
         var versions = result.Value
@@ -44,7 +44,7 @@ internal sealed class NoteVersionService(
         var result = await api.RestoreNoteVersionAsync(access.Server, access.Token, taskId, versionId, cancellationToken);
         if (!result.IsSuccess)
         {
-            return await StatusOfAsync(result.Failure, cancellationToken);
+            return await StatusOfAsync(access, result.Failure, cancellationToken);
         }
 
         // Die wiederhergestellte Notiz hat einen neuen Zeitstempel des Servers und kommt mit dem naechsten Abholen an.
@@ -52,14 +52,14 @@ internal sealed class NoteVersionService(
         return NoteVersionStatus.Ok;
     }
 
-    private async Task<NoteVersionStatus> StatusOfAsync(ApiFailure failure, CancellationToken cancellationToken)
+    private async Task<NoteVersionStatus> StatusOfAsync(SyncCredentials access, ApiFailure failure, CancellationToken cancellationToken)
     {
         switch (failure)
         {
             case ApiFailure.Network:
                 return NoteVersionStatus.Offline;
             case ApiFailure.Unauthorized:
-                await credentials.ExpireAsync(cancellationToken);
+                await credentials.ExpireAsync(access, cancellationToken);
                 return NoteVersionStatus.Offline;
             case ApiFailure.NotFound:
                 return NoteVersionStatus.NotFound;

@@ -55,9 +55,10 @@ internal sealed partial class ExportService(
                 : (null, ExportStatus.Failed, null);
         }
 
-        if (result.Failure == ApiFailure.Unauthorized)
+        if (result.Failure == ApiFailure.Unauthorized && !await credentials.ExpireAsync(access, cancellationToken))
         {
-            await credentials.ExpireAsync(cancellationToken);
+            // Inzwischen andere Sitzung: das 401 gehoert zur frueheren Anmeldung, die aktuelle bleibt ohne Meldung.
+            return (null, ExportStatus.Offline, null);
         }
 
         return (null, result.Failure switch

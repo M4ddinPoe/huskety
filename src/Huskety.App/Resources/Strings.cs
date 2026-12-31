@@ -688,6 +688,34 @@ public static class Strings
 
     public static string ExportWriteFailed => Get(nameof(ExportWriteFailed));
 
+    public static string ImportIntro => Get(nameof(ImportIntro));
+
+    public static string ImportButton => Get(nameof(ImportButton));
+
+    public static string ImportPickerTitle => Get(nameof(ImportPickerTitle));
+
+    public static string ImportConfirmTitle => Get(nameof(ImportConfirmTitle));
+
+    public static string ImportConfirmText => Get(nameof(ImportConfirmText));
+
+    public static string ImportConfirmButton => Get(nameof(ImportConfirmButton));
+
+    public static string ImportDone => Get(nameof(ImportDone));
+
+    public static string ImportInvalid => Get(nameof(ImportInvalid));
+
+    public static string ImportVersion => Get(nameof(ImportVersion));
+
+    public static string ImportTooLarge => Get(nameof(ImportTooLarge));
+
+    public static string ImportOffline => Get(nameof(ImportOffline));
+
+    public static string ImportSessionExpired => Get(nameof(ImportSessionExpired));
+
+    public static string ImportFailed => Get(nameof(ImportFailed));
+
+    public static string ImportReadFailed => Get(nameof(ImportReadFailed));
+
     private static string Get(string name) =>
         _manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

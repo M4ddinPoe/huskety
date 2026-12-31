@@ -8,13 +8,18 @@ internal sealed partial class AccountService(
     IAccountSettings settings,
     ISecretStore secrets,
     IHostResolver resolver,
-    IAppVersionProvider version) : IAccountService
+    IAppVersionProvider version) : IAccountService, IDisposable
 {
     private const string _tokenKey = "session-token";
 
     private volatile bool _hasToken;
 
+    /// <summary>Haelt Anmelden und Sperren des Tokens auseinander: Schluesselpruefung und Entfernen laufen unteilbar.</summary>
+    private readonly SemaphoreSlim _tokenGate = new(1, 1);
+
     public event EventHandler? StateChanged;
+
+    public void Dispose() => _tokenGate.Dispose();
 
     public string? ServerAddress => settings.ServerAddress;
 
@@ -42,15 +47,24 @@ internal sealed partial class AccountService(
 
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
-        var token = await LoadTokenAsync(cancellationToken);
-        if (token is not null && string.IsNullOrEmpty(settings.ServerAddress))
+        // Unter der Sperre: eine gleichzeitige Anmeldung wird weder ueberschrieben noch ihr Token als verwaist entfernt.
+        await _tokenGate.WaitAsync(cancellationToken);
+        try
         {
-            await TryRemoveOrphanAsync(cancellationToken);
-            token = null;
-        }
+            var token = await LoadTokenAsync(cancellationToken);
+            if (token is not null && string.IsNullOrEmpty(settings.ServerAddress))
+            {
+                await TryRemoveOrphanAsync(cancellationToken);
+                token = null;
+            }
 
-        _hasToken = token is not null;
-        StateChanged?.Invoke(this, EventArgs.Empty);
+            _hasToken = token is not null;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
     }
 
     public async Task<SignInResult> SignInAsync(SignInRequest request, CancellationToken cancellationToken)
@@ -95,9 +109,20 @@ internal sealed partial class AccountService(
             };
         }
 
-        await PersistAsync(server, body.UserName, login.Value!.Token, cancellationToken);
-        _hasToken = true;
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        await _tokenGate.WaitAsync(cancellationToken);
+        try
+        {
+            await PersistAsync(server, body.UserName, login.Value!.Token, cancellationToken);
+            _hasToken = true;
+
+            // Noch unter der Sperre: wer danach Zugangsdaten liest, hat die Meldung schon bekommen und erkennt den Wechsel.
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
+
         return login.Value.MustChangePassword ? SignInResult.PasswordChangeRequired : SignInResult.Success;
     }
 

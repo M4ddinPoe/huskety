@@ -1029,4 +1029,46 @@
   <data name="ExportWriteFailed" xml:space="preserve">
     <value>The file could not be saved. Please choose another location.</value>
   </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Loads an export file into your account, for example a backup. Existing entries are skipped, nothing is overwritten.</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Import data</value>
+  </data>
+  <data name="ImportPickerTitle" xml:space="preserve">
+    <value>Choose export</value>
+  </data>
+  <data name="ImportConfirmTitle" xml:space="preserve">
+    <value>Import data?</value>
+  </data>
+  <data name="ImportConfirmText" xml:space="preserve">
+    <value>The file contains {0} list(s) and {1} task(s). They will be added to your account, existing entries stay unchanged.</value>
+  </data>
+  <data name="ImportConfirmButton" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Import complete. New: {0} folder(s), {1} list(s), {2} task(s). Skipped because they already exist: {3} folder(s), {4} list(s), {5} task(s).</value>
+  </data>
+  <data name="ImportInvalid" xml:space="preserve">
+    <value>The file is not a valid Huskety export. Nothing was imported. Please choose a file exported by Huskety.</value>
+  </data>
+  <data name="ImportVersion" xml:space="preserve">
+    <value>The file comes from a version of Huskety that this server does not know. Nothing was imported.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>The file is larger than 20 MB and cannot be imported.</value>
+  </data>
+  <data name="ImportOffline" xml:space="preserve">
+    <value>The server cannot be reached. Importing needs a connection. Please try again when you are online.</value>
+  </data>
+  <data name="ImportSessionExpired" xml:space="preserve">
+    <value>Your sign-in has expired. Sign in again to import data.</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>The import did not work. Please try again; entries that already exist are skipped.</value>
+  </data>
+  <data name="ImportReadFailed" xml:space="preserve">
+    <value>The file could not be read. Please choose another file.</value>
+  </data>
 </root>

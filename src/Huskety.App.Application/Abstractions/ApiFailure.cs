@@ -5,6 +5,9 @@ public enum ApiFailure
 {
     None,
     Network,
+
+    /// <summary>Das Zeitlimit des Clients lief ab; der Server kann die Anfrage trotzdem schon verarbeitet haben.</summary>
+    Timeout,
     Unauthorized,
     InvalidCredentials,
     Locked,
@@ -43,5 +46,14 @@ public enum ApiFailure
 
     /// <summary>Zu viele Scans in der letzten Stunde (Problem-Type <c>scan-limit</c>).</summary>
     ScanLimit,
+
+    /// <summary>Die Importdatei ist kein gueltiger Export (Problem-Type <c>import-invalid</c>).</summary>
+    ImportInvalid,
+
+    /// <summary>Die Importdatei hat eine unbekannte <c>formatVersion</c> (Problem-Type <c>import-version</c>).</summary>
+    ImportVersion,
+
+    /// <summary>Die Importdatei ist groesser als 20 MB (Problem-Type <c>import-too-large</c> oder 413).</summary>
+    ImportTooLarge,
     Other,
 }

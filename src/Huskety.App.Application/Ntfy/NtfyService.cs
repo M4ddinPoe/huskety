@@ -16,7 +16,7 @@ internal sealed class NtfyService(ISyncCredentials credentials, INtfyApi api) : 
         var result = await api.GetNtfyAsync(access.Server, access.Token, cancellationToken);
         return result.IsSuccess && result.Value is { } value
             ? new NtfyResult(NtfyStatus.Success, ToDto(value))
-            : new NtfyResult(await StatusOfAsync(result.Failure, NtfyStatus.Failed, cancellationToken), null);
+            : new NtfyResult(await StatusOfAsync(access, result.Failure, NtfyStatus.Failed, cancellationToken), null);
     }
 
     public async Task<NtfyResult> SaveAsync(NtfyInput input, CancellationToken cancellationToken)
@@ -40,7 +40,7 @@ internal sealed class NtfyService(ISyncCredentials credentials, INtfyApi api) : 
 
         // Die Eingaben sind lokal schon geprueft: lehnt der Server trotzdem ab, fehlt die Standardadresse fuer ntfy.
         var validation = request.ServerUrl is null ? NtfyStatus.ServerUrlRequired : NtfyStatus.Failed;
-        return new NtfyResult(await StatusOfAsync(result.Failure, validation, cancellationToken), null);
+        return new NtfyResult(await StatusOfAsync(access, result.Failure, validation, cancellationToken), null);
     }
 
     public async Task<NtfyResult> TestAsync(NtfyInput input, CancellationToken cancellationToken)
@@ -60,7 +60,7 @@ internal sealed class NtfyService(ISyncCredentials credentials, INtfyApi api) : 
         var result = await api.TestNtfyAsync(access.Server, access.Token, cancellationToken);
         var status = result.IsSuccess
             ? NtfyStatus.Success
-            : await StatusOfAsync(result.Failure, NtfyStatus.ServerUrlRequired, cancellationToken);
+            : await StatusOfAsync(access, result.Failure, NtfyStatus.ServerUrlRequired, cancellationToken);
 
         // Der Server merkt sich das Ergebnis als letzten Fehler; neu laden, damit die Anzeige dazu passt.
         var reloaded = await LoadAsync(cancellationToken);
@@ -79,7 +79,7 @@ internal sealed class NtfyService(ISyncCredentials credentials, INtfyApi api) : 
         // Schon entfernt (etwa von einem anderen Geraet) ist auch ein Erfolg.
         return result.IsSuccess || result.Failure == ApiFailure.NotFound
             ? NtfyStatus.Success
-            : await StatusOfAsync(result.Failure, NtfyStatus.Failed, cancellationToken);
+            : await StatusOfAsync(access, result.Failure, NtfyStatus.Failed, cancellationToken);
     }
 
     /// <summary>Der Problem-Type des letzten Versands, wie der Server ihn speichert.</summary>
@@ -95,11 +95,13 @@ internal sealed class NtfyService(ISyncCredentials credentials, INtfyApi api) : 
     private static NtfySettingsDto ToDto(NtfySettingsResponse value) => new(
         value.ServerUrl ?? string.Empty, value.EffectiveServerUrl, value.Topic, value.HasToken, value.HideTitle, ErrorOf(value.LastError));
 
-    private async Task<NtfyStatus> StatusOfAsync(ApiFailure failure, NtfyStatus validation, CancellationToken cancellationToken)
+    private async Task<NtfyStatus> StatusOfAsync(
+        SyncCredentials access, ApiFailure failure, NtfyStatus validation, CancellationToken cancellationToken)
     {
-        if (failure == ApiFailure.Unauthorized)
+        if (failure == ApiFailure.Unauthorized && !await credentials.ExpireAsync(access, cancellationToken))
         {
-            await credentials.ExpireAsync(cancellationToken);
+            // Inzwischen andere Sitzung: das 401 gehoert zur frueheren Anmeldung, die aktuelle bleibt ohne Meldung.
+            return NtfyStatus.Offline;
         }
 
         return failure switch

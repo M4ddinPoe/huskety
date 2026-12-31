@@ -82,6 +82,14 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
     private async Task<ApiResult<T>> SendAsync<T>(
         Uri server, HttpMethod method, string path, string? token, object? body, CancellationToken cancellationToken)
     {
+        var result = await SendCoreAsync<T>(server, method, path, token, body, cancellationToken);
+        return result.Failure == ApiFailure.Timeout ? new ApiResult<T>(default, ApiFailure.Network) : result;
+    }
+
+    /// <summary>Meldet ein Zeitlimit als <see cref="ApiFailure.Timeout"/>: der Server kann die Anfrage schon verarbeitet haben.</summary>
+    private async Task<ApiResult<T>> SendCoreAsync<T>(
+        Uri server, HttpMethod method, string path, string? token, object? body, CancellationToken cancellationToken)
+    {
         using var request = new HttpRequestMessage(method, new Uri(server, path));
         if (token is not null)
         {
@@ -100,11 +108,11 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
             using var response = await http.SendAsync(request, cancellationToken);
             return response.IsSuccessStatusCode
                 ? await ReadSuccessAsync<T>(response, cancellationToken)
-                : await ReadFailureAsync<T>(response, cancellationToken);
+                : await ReadFailureAsync<T>(response, path == ApiRoutes.Import, cancellationToken);
         }
         catch (Exception exception) when (IsNetworkFailure(exception, cancellationToken))
         {
-            return new ApiResult<T>(default, ApiFailure.Network);
+            return new ApiResult<T>(default, exception is HttpRequestException ? ApiFailure.Network : ApiFailure.Timeout);
         }
     }
 
@@ -135,55 +143,5 @@ internal sealed partial class HttpAccountApi(HttpClient http) : IAccountApi, ISy
         {
             return new ApiResult<T>(default, ApiFailure.Other);
         }
-    }
-
-    private static async Task<ApiResult<T>> ReadFailureAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
-    {
-        var type = await ProblemTypeAsync(response, cancellationToken);
-        var failure = (response.StatusCode, type) switch
-        {
-            (_, ProblemTypes.OutboundBlocked) => ApiFailure.OutboundBlocked,
-            (_, ProblemTypes.NtfyUnauthorized) => ApiFailure.NtfyUnauthorized,
-            (_, ProblemTypes.NtfyUnreachable) => ApiFailure.NtfyUnreachable,
-            (_, ProblemTypes.OwnAiDisabled) => ApiFailure.OwnAiDisabled,
-            (_, ProblemTypes.AiUnauthorized) => ApiFailure.AiUnauthorized,
-            (_, ProblemTypes.AiUnreachable) => ApiFailure.AiUnreachable,
-            (_, ProblemTypes.AiNotConfigured) => ApiFailure.AiNotConfigured,
-            (_, ProblemTypes.ImageTooLarge) => ApiFailure.ImageTooLarge,
-            (_, ProblemTypes.UnsupportedImage) => ApiFailure.UnsupportedImage,
-            (_, ProblemTypes.ScanLimit) => ApiFailure.ScanLimit,
-            (_, ProblemTypes.LoginLocked) or (HttpStatusCode.TooManyRequests, _) => ApiFailure.Locked,
-            (_, ProblemTypes.InvalidCredentials) => ApiFailure.InvalidCredentials,
-            (HttpStatusCode.Forbidden, ProblemTypes.PasswordChangeRequired) => ApiFailure.PasswordChangeRequired,
-            (HttpStatusCode.Unauthorized, _) => ApiFailure.Unauthorized,
-            (HttpStatusCode.NotFound, _) => ApiFailure.NotFound,
-            (HttpStatusCode.BadRequest, _) => ApiFailure.Validation,
-            _ => ApiFailure.Other,
-        };
-        return new ApiResult<T>(default, failure, RetryAfter(response));
-    }
-
-    private static async Task<string?> ProblemTypeAsync(HttpResponseMessage response, CancellationToken cancellationToken)
-    {
-        try
-        {
-            using var document = await JsonDocument.ParseAsync(
-                await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
-            return document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("type", out var type)
-                && type.ValueKind == JsonValueKind.String
-                    ? type.GetString()
-                    : null;
-        }
-        catch (Exception exception) when (exception is JsonException or IOException or HttpRequestException)
-        {
-            return null;
-        }
-    }
-
-    private static TimeSpan? RetryAfter(HttpResponseMessage response)
-    {
-        var seconds = response.Headers.RetryAfter?.Delta?.TotalSeconds;
-        return seconds is { } value ? TimeSpan.FromSeconds(value) : null;
     }
 }

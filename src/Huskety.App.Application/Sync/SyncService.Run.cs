@@ -50,7 +50,7 @@ internal sealed partial class SyncService
             var result = await _api.PushAsync(credentials.Server, credentials.Token, request, cancellationToken);
             if (!result.IsSuccess)
             {
-                return await FailureAsync(result.Failure, cancellationToken);
+                return await FailureAsync(result.Failure, credentials, cancellationToken);
             }
 
             var answered = result.Value!.Results.Select(item => item.ChangeId).ToHashSet();
@@ -77,7 +77,7 @@ internal sealed partial class SyncService
             var result = await _api.PullAsync(credentials.Server, credentials.Token, cursor, cancellationToken);
             if (!result.IsSuccess)
             {
-                return await FailureAsync(result.Failure, cancellationToken);
+                return await FailureAsync(result.Failure, credentials, cancellationToken);
             }
 
             var page = result.Value!;
@@ -142,12 +142,13 @@ internal sealed partial class SyncService
     private static FieldRef Forced(SyncRejection rejection) =>
         new(rejection.Kind, rejection.Id, rejection.Field == SyncKinds.PurgedField ? FieldRef.AllFields : rejection.Field);
 
-    private async Task<SyncErrorKind> FailureAsync(ApiFailure failure, CancellationToken cancellationToken)
+    private async Task<SyncErrorKind> FailureAsync(
+        ApiFailure failure, SyncCredentials used, CancellationToken cancellationToken)
     {
         if (failure == ApiFailure.Unauthorized)
         {
-            await _credentials.ExpireAsync(cancellationToken);
-            return SyncErrorKind.SessionExpired;
+            // Nur die Sitzung sperren, deren Token abgelehnt wurde; eine inzwischen neue Anmeldung bleibt unberuehrt.
+            return await _credentials.ExpireAsync(used, cancellationToken) ? SyncErrorKind.SessionExpired : SyncErrorKind.Network;
         }
 
         return failure == ApiFailure.Network ? SyncErrorKind.Network : SyncErrorKind.Server;

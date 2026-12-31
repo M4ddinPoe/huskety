@@ -41,13 +41,64 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
     /// <summary>Falsch: kein Konto oder abgelaufene Anmeldung.</summary>
     public bool Available { get; set; } = true;
 
-    public Task<SyncCredentials?> GetAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(Available ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", "server|anna") : null);
+    /// <summary>Konto-Schluessel; ein Wechsel zwischen zwei Aufrufen simuliert ein anderes Konto.</summary>
+    public string Key { get; set; } = "server|anna";
 
-    public Task ExpireAsync(CancellationToken cancellationToken)
+    /// <summary>Nach so vielen Aufrufen von <see cref="GetAsync"/> wechselt das Konto zu <see cref="NextKey"/>.</summary>
+    public int SwitchAfterGets
     {
+        get;
+        set
+        {
+            field = value;
+            _gets = 0;
+        }
+    } = -1;
+
+    public string NextKey { get; set; } = "server|ben";
+
+    private int _gets;
+
+    /// <summary>Wird bei jedem Aufruf von <see cref="GetAsync"/> vor dem Lesen ausgefuehrt (Konto wechselt waehrend des Lesens).</summary>
+    public Action? OnGet { get; set; }
+
+    /// <summary>Wird nach dem Sperren ausgefuehrt (anderes Konto meldet sich an).</summary>
+    public Action? OnExpired { get; set; }
+
+    public string Token { get; private set; } = "token";
+
+    public void SignInAs(string key, string token = "token")
+    {
+        Key = key;
+        Token = token;
+        Expired = false;
+    }
+
+    public Task<SyncCredentials?> GetAsync(CancellationToken cancellationToken)
+    {
+        OnGet?.Invoke();
+        var result = Available && !Expired ? new SyncCredentials(new Uri("https://huskety.example.org"), Token, Key) : null;
+        if (++_gets == SwitchAfterGets)
+        {
+            Key = NextKey;
+        }
+
+        return Task.FromResult<SyncCredentials?>(result);
+    }
+
+    public Task<bool> IsCurrentAsync(SyncCredentials used, CancellationToken cancellationToken) =>
+        Task.FromResult(used.Key == Key && (Expired || used.Token == Token));
+
+    public Task<bool> ExpireAsync(SyncCredentials used, CancellationToken cancellationToken)
+    {
+        if (used.Key != Key || used.Token != Token)
+        {
+            return Task.FromResult(false);
+        }
+
         Expired = true;
-        return Task.CompletedTask;
+        OnExpired?.Invoke();
+        return Task.FromResult(true);
     }
 }
 
