@@ -350,6 +350,6 @@
                 <v:NoteVersionsView DataContext="{Binding Tasks.Selected.Note.Versions}" />
             </Panel>
         </Grid>
-        <v:TabBarView Grid.Row="2" IsVisible="{Binding IsNarrow}" />
+        <v:TabBarView Grid.Row="2" IsVisible="{Binding ShowTabBar}" />
     </Grid>
 </UserControl>

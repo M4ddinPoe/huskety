@@ -29,7 +29,7 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel(ListsViewModel lists, TasksViewModel tasks, TodayViewModel? today = null,
         TrashViewModel? trash = null, SettingsViewModel? settings = null, SyncIndicatorViewModel? sync = null)
     {
-        Settings = settings;
+        Settings = AttachSettings(settings);
         Sync = sync;
         Lists = lists;
         Tasks = tasks;

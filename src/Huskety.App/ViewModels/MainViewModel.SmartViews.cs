@@ -25,6 +25,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(ShowTodayPage));
         OnPropertyChanged(nameof(IsListsTab));
         OnPropertyChanged(nameof(ShowBack));
+        OnPropertyChanged(nameof(ShowTabBar));
     }
 
     private void AttachToday()
