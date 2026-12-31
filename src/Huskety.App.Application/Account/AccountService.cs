@@ -8,13 +8,18 @@ internal sealed partial class AccountService(
     IAccountSettings settings,
     ISecretStore secrets,
     IHostResolver resolver,
-    IAppVersionProvider version) : IAccountService
+    IAppVersionProvider version) : IAccountService, IDisposable
 {
     private const string _tokenKey = "session-token";
 
     private volatile bool _hasToken;
 
+    /// <summary>Haelt Anmelden und Sperren des Tokens auseinander: Schluesselpruefung und Entfernen laufen unteilbar.</summary>
+    private readonly SemaphoreSlim _tokenGate = new(1, 1);
+
     public event EventHandler? StateChanged;
+
+    public void Dispose() => _tokenGate.Dispose();
 
     public string? ServerAddress => settings.ServerAddress;
 
@@ -95,8 +100,17 @@ internal sealed partial class AccountService(
             };
         }
 
-        await PersistAsync(server, body.UserName, login.Value!.Token, cancellationToken);
-        _hasToken = true;
+        await _tokenGate.WaitAsync(cancellationToken);
+        try
+        {
+            await PersistAsync(server, body.UserName, login.Value!.Token, cancellationToken);
+            _hasToken = true;
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
+
         StateChanged?.Invoke(this, EventArgs.Empty);
         return login.Value.MustChangePassword ? SignInResult.PasswordChangeRequired : SignInResult.Success;
     }

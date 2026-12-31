@@ -151,6 +151,20 @@ public sealed class ImportViewModelErrorTests
     }
 
     [Fact]
+    public async Task ConfirmImportCommand_KontoWechseltVorSperrung_ZeigtKeineAbgelaufenMeldung()
+    {
+        _api.Failure = ApiFailure.Unauthorized;
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+
+        _credentials.SwitchAfterGets = 2;
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.False(_credentials.Expired);
+        Assert.NotEqual(Strings.ImportSessionExpired, viewModel.Message);
+    }
+
+    [Fact]
     public async Task IsAvailable_SitzungAbgelaufenNachImport_VerwirftAlteMeldung()
     {
         var viewModel = Create();

@@ -44,8 +44,31 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
     /// <summary>Konto-Schluessel; ein Wechsel zwischen zwei Aufrufen simuliert ein anderes Konto.</summary>
     public string Key { get; set; } = "server|anna";
 
-    public Task<SyncCredentials?> GetAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(Available ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", Key) : null);
+    /// <summary>Nach so vielen Aufrufen von <see cref="GetAsync"/> wechselt das Konto zu <see cref="NextKey"/>.</summary>
+    public int SwitchAfterGets
+    {
+        get;
+        set
+        {
+            field = value;
+            _gets = 0;
+        }
+    } = -1;
+
+    public string NextKey { get; set; } = "server|ben";
+
+    private int _gets;
+
+    public Task<SyncCredentials?> GetAsync(CancellationToken cancellationToken)
+    {
+        var result = Available ? new SyncCredentials(new Uri("https://huskety.example.org"), "token", Key) : null;
+        if (++_gets == SwitchAfterGets)
+        {
+            Key = NextKey;
+        }
+
+        return Task.FromResult<SyncCredentials?>(result);
+    }
 
     public Task ExpireAsync(CancellationToken cancellationToken)
     {
@@ -53,8 +76,16 @@ internal sealed class FakeSyncCredentials : ISyncCredentials
         return Task.CompletedTask;
     }
 
-    public Task ExpireAsync(string key, CancellationToken cancellationToken) =>
-        key == Key ? ExpireAsync(cancellationToken) : Task.CompletedTask;
+    public async Task<bool> ExpireAsync(string key, CancellationToken cancellationToken)
+    {
+        if (key != Key)
+        {
+            return false;
+        }
+
+        await ExpireAsync(cancellationToken);
+        return true;
+    }
 }
 
 internal sealed class FakeDeviceId(Guid id) : IDeviceIdProvider

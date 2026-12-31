@@ -10,7 +10,8 @@ internal interface ISyncCredentials
 
     /// <summary>
     /// Wie <see cref="ExpireAsync(CancellationToken)"/>, aber nur, wenn noch das Konto mit diesem Schluessel angemeldet ist.
-    /// Pruefung und Beginn der Sperrung laufen ohne Unterbrechung; bei einem anderen Konto passiert nichts.
+    /// Pruefung und Sperrung laufen unteilbar gegenueber einer Anmeldung; bei einem anderen Konto passiert nichts.
     /// </summary>
-    Task ExpireAsync(string key, CancellationToken cancellationToken);
+    /// <returns>Wahr, wenn das Konto gesperrt wurde; falsch, wenn inzwischen ein anderes angemeldet ist.</returns>
+    Task<bool> ExpireAsync(string key, CancellationToken cancellationToken);
 }

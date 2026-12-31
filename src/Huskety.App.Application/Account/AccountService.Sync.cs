@@ -14,10 +14,24 @@ internal sealed partial class AccountService : ISyncCredentials
         return new SyncCredentials(credentials.Server, credentials.Token, KeyOf(credentials.Server));
     }
 
-    Task ISyncCredentials.ExpireAsync(string key, CancellationToken cancellationToken) =>
-        Uri.TryCreate(settings.ServerAddress, UriKind.Absolute, out var server) && KeyOf(server) == key
-            ? ExpireAsync(cancellationToken)
-            : Task.CompletedTask;
+    async Task<bool> ISyncCredentials.ExpireAsync(string key, CancellationToken cancellationToken)
+    {
+        await _tokenGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!Uri.TryCreate(settings.ServerAddress, UriKind.Absolute, out var server) || KeyOf(server) != key)
+            {
+                return false;
+            }
+
+            await ExpireAsync(cancellationToken);
+            return true;
+        }
+        finally
+        {
+            _tokenGate.Release();
+        }
+    }
 
     private string KeyOf(Uri server) => server.GetLeftPart(UriPartial.Authority) + "|" + (settings.UserName ?? string.Empty);
 
