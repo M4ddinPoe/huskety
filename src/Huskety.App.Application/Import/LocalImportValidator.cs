@@ -48,8 +48,16 @@ internal static class LocalImportValidator
         && Parses(task.DueTime, text => TimeOnly.TryParseExact(text, _timeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
         && Parses(task.ReminderAt, text => DateTime.TryParseExact(text, _reminderFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _));
 
-    /// <summary>Ids sind UUIDv7 wie bei jedem Anlegen und ueber alle Arten der Datei eindeutig.</summary>
-    private static bool IsNewId(Guid id, HashSet<Guid> ids) => id.Version == 7 && ids.Add(id);
+    /// <summary>Ids sind UUIDv7 (Version 7, Variante RFC 4122) wie bei jedem Anlegen und ueber alle Arten der Datei eindeutig.</summary>
+    private static bool IsNewId(Guid id, HashSet<Guid> ids) => id.Version == 7 && IsRfcVariant(id) && ids.Add(id);
+
+    /// <summary>RFC 4122: die obersten zwei Bits des Variantenbytes sind <c>10</c>.</summary>
+    private static bool IsRfcVariant(Guid id)
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        id.TryWriteBytes(bytes, bigEndian: true, out _);
+        return (bytes[8] & 0xC0) == 0x80;
+    }
 
     /// <summary>Pflichtfeld: muss vorhanden sein, darf aber leer sein (der Abgleich kann leere Namen anlegen).</summary>
     private static bool Required(string? value, int max) => value is not null && value.Length <= max;

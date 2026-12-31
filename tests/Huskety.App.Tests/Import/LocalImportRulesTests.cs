@@ -5,6 +5,7 @@ using Huskety.App.Infrastructure.Sync;
 using Huskety.App.Tests.Lists;
 using Huskety.Contracts.Export;
 using Huskety.Domain.Todos;
+using Microsoft.Data.Sqlite;
 
 namespace Huskety.App.Tests.Import;
 
@@ -111,6 +112,50 @@ public sealed class LocalImportRulesTests : IAsyncLifetime
 
         Assert.Null(await Fixture.FolderRepository.FindAsync(folder.Id, _ct));
         Assert.Null(await Fixture.Tasks.FindAsync(broken.Id, _ct));
+    }
+
+    [Fact]
+    public async Task ImportAsync_IdNurNochInAbgelehntenAenderungen_WirdUebersprungen()
+    {
+        var id = Guid.CreateVersion7();
+        await using (var connection = await Fixture.Connections.OpenAsync(_ct))
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO sync_rejected (Kind, EntityId, Field, Reason) VALUES ('task', @Id, 'purged', 'purged')";
+            command.Parameters.AddWithValue("@Id", id.ToString());
+            await command.ExecuteNonQueryAsync(_ct);
+        }
+
+        var outcome = await ImportAsync(ImportFiles.Export(
+            [], [ImportFiles.Inbox(Guid.CreateVersion7())], [ImportFiles.Todo(id, _inboxId)]));
+
+        Assert.Equal(new ImportCount(0, 1), outcome.Counts!.Tasks);
+        Assert.Null(await Fixture.Tasks.FindAsync(id, _ct));
+    }
+
+    [Fact]
+    public async Task ImportAsync_NachDemLesen_HaeltDieSchreibsperre()
+    {
+        var folder = ImportFiles.Folder(Guid.CreateVersion7());
+        var plan = new LocalImportPlan([folder], [], [], new ImportResponse(new(1, 0), new(0, 0), new(0, 0)));
+        var blocked = false;
+        LocalImportPlan Probe(LocalImportTargets targets)
+        {
+            using var other = Fixture.Connections.OpenAsync(_ct).GetAwaiter().GetResult();
+            using var command = other.CreateCommand();
+            command.CommandText = "PRAGMA busy_timeout = 0";
+            command.ExecuteNonQuery();
+            command.CommandTimeout = 1;
+            command.CommandText = "BEGIN IMMEDIATE";
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            blocked = Assert.Throws<SqliteException>(() => command.ExecuteNonQuery()).SqliteErrorCode == 5;
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), watch.Elapsed.ToString());
+            return plan;
+        }
+
+        await new LocalImportStore(Fixture.Connections).ImportAsync([folder.Id], Probe, Fixture.Clock.GetUtcNow(), _ct);
+
+        Assert.True(blocked);
     }
 
     [Fact]

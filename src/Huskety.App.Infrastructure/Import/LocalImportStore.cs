@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Import;
@@ -17,8 +18,12 @@ internal sealed class LocalImportStore(ISqliteConnectionFactory connections) : I
     /// <summary>Die Ids der Datei als ein JSON-Parameter: ein Befehl je Abfrage, egal wie gross die Datei ist.</summary>
     private const string _inFile = "Id IN (SELECT value FROM json_each(@Ids))";
 
+    private const string _inFileEntity = "EntityId IN (SELECT value FROM json_each(@Ids))";
+
+    /// <summary>Vergeben ist eine Id auch, wenn nur noch eine Vormerkung oder Ablehnung des Abgleichs (z. B. <c>purged</c>) von ihr uebrig ist.</summary>
     private const string _takenSql =
-        $"SELECT Id FROM Folders WHERE {_inFile} UNION SELECT Id FROM TodoLists WHERE {_inFile} UNION SELECT Id FROM TodoTasks WHERE {_inFile}";
+        $"SELECT Id FROM Folders WHERE {_inFile} UNION SELECT Id FROM TodoLists WHERE {_inFile} UNION SELECT Id FROM TodoTasks WHERE {_inFile} "
+        + $"UNION SELECT EntityId FROM sync_pending WHERE {_inFileEntity} UNION SELECT EntityId FROM sync_rejected WHERE {_inFileEntity}";
 
     private const string _aliveFoldersSql = $"SELECT Id FROM Folders WHERE Deleted = 0 AND {_inFile}";
     private const string _aliveListsSql = $"SELECT Id FROM TodoLists WHERE Deleted = 0 AND {_inFile}";
@@ -35,7 +40,7 @@ internal sealed class LocalImportStore(ISqliteConnectionFactory connections) : I
     {
         var fileIds = JsonSerializer.Serialize(ids.Select(id => id.ToString()));
         await using var connection = await connections.OpenAsync(cancellationToken);
-        await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        await using var transaction = connection.BeginTransaction(IsolationLevel.Serializable, deferred: false);
         var targets = new LocalImportTargets(
             await IdsAsync(connection, transaction, _takenSql, fileIds, cancellationToken),
             await IdsAsync(connection, transaction, _aliveFoldersSql, fileIds, cancellationToken),

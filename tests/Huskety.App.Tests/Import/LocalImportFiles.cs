@@ -18,6 +18,7 @@ internal static class LocalImportFiles
             "dueDate" => [valid, ImportFiles.Todo(Guid.CreateVersion7(), list, dueDate: "24.12.2026")],
             "duplicate" => [valid, valid],
             "uuid4" => [valid, ImportFiles.Todo(Guid.NewGuid(), list)],
+            "variant" => [valid, ImportFiles.Todo(Guid.Parse("0190f0a0-0000-7000-0000-000000000003"), list)],
             "longTitle" => [valid, ImportFiles.Todo(Guid.CreateVersion7(), list, new string('x', 501))],
             _ => [valid],
         };

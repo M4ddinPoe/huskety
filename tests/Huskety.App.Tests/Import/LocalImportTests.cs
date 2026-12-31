@@ -138,7 +138,7 @@ public sealed class LocalImportTests : IAsyncLifetime
         Assert.Empty(await Target.Tasks.ListAsync(_ct));
     }
 
-    public static TheoryData<string> BrokenFields() => ["dueDate", "duplicate", "uuid4", "unknownField", "missingTitle", "longTitle"];
+    public static TheoryData<string> BrokenFields() => ["dueDate", "duplicate", "uuid4", "variant", "unknownField", "missingTitle", "longTitle"];
 
     [Theory]
     [MemberData(nameof(BrokenFields))]
