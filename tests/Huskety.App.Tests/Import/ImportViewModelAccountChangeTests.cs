@@ -137,6 +137,27 @@ public sealed class ImportViewModelAccountChangeTests
     }
 
     [Fact]
+    public async Task ConfirmImportCommand_AbgleichSperrtKontoMit401_ZeigtTrotzdemErfolg()
+    {
+        var viewModel = Create();
+        await viewModel.ChooseFileCommand.ExecuteAsync(null);
+        var gets = 0;
+        _credentials.OnGet = () =>
+        {
+            if (++gets == 3)
+            {
+                _credentials.Available = false;
+                _account.Change(AccountState.SessionExpired);
+            }
+        };
+
+        await viewModel.ConfirmImportCommand.ExecuteAsync(null);
+
+        Assert.True(viewModel.ShowSuccess);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact]
     public async Task IsAvailable_SitzungAbgelaufenNachImport_VerwirftAlteMeldung()
     {
         var viewModel = Create();

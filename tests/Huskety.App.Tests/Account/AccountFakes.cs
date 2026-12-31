@@ -66,8 +66,15 @@ internal sealed class FakeAccountSettings : IAccountSettings
         SessionExpired = expired;
     }
 
+    public bool FailClear { get; set; }
+
     public void Clear()
     {
+        if (FailClear)
+        {
+            throw new IOException("Platte voll");
+        }
+
         ServerAddress = null;
         UserName = null;
         SessionExpired = false;

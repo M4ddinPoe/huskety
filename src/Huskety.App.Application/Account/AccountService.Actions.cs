@@ -160,10 +160,17 @@ internal sealed partial class AccountService
         }
         finally
         {
-            _hasToken = false;
-            settings.Clear();
-            StateChanged?.Invoke(this, EventArgs.Empty);
-            _tokenGate.Release();
+            // Die Sperre wird immer freigegeben, auch wenn Clear oder ein Abonnent des Ereignisses eine Ausnahme wirft.
+            try
+            {
+                _hasToken = false;
+                settings.Clear();
+                StateChanged?.Invoke(this, EventArgs.Empty);
+            }
+            finally
+            {
+                _tokenGate.Release();
+            }
         }
     }
 

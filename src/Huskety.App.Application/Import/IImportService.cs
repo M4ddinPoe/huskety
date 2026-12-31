@@ -9,6 +9,9 @@ public interface IImportService
     /// <summary>Wahr, wenn ein Konto eingerichtet ist (angemeldet oder Anmeldung abgelaufen); im lokalen Modus gibt es keinen Import.</summary>
     bool IsAvailable { get; }
 
+    /// <summary>Wahr, wenn die Anmeldung des eingerichteten Kontos abgelaufen ist (kein anderes Konto angemeldet).</summary>
+    bool IsSessionExpired { get; }
+
     /// <summary>Wird ausgeloest, wenn sich <see cref="IsAvailable"/> aendern kann.</summary>
     event EventHandler? AvailabilityChanged;
 

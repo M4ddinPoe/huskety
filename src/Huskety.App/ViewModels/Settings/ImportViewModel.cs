@@ -94,9 +94,11 @@ public sealed partial class ImportViewModel : ObservableObject
             var outcome = await _import.ImportAsync(file, running.Token);
 
             // Meldet sich waehrend der letzten Pruefung ein anderes Konto an, gehoert das Ergebnis nicht mehr dazu.
-            // "Abgelaufen" meldet der Dienst nur fuer die eigene Sperrung (die selbst die Kontoaenderung ausloest) und
-            // nur, wenn danach kein Konto angemeldet ist: diese Meldung bleibt gueltig.
-            if (version == _accountVersion || outcome.Status == ImportStatus.SessionExpired)
+            // Die eigene Sperrung (Import oder Abgleich mit 401) loest selbst die Kontoaenderung aus; "abgelaufen" und
+            // das Ergebnis eines erfolgreichen Imports bleiben nur gueltig, solange die Anmeldung noch abgelaufen ist
+            // und kein anderes Konto angemeldet wurde.
+            var ownExpiry = outcome.Status is ImportStatus.SessionExpired or ImportStatus.Ok && _import.IsSessionExpired;
+            if (version == _accountVersion || ownExpiry)
             {
                 ShowOutcome(outcome);
             }

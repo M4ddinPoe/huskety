@@ -1,5 +1,6 @@
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Account;
+using Huskety.App.Application.Sync;
 
 namespace Huskety.App.Tests.Account;
 
@@ -27,6 +28,19 @@ public sealed class AccountServiceFailureTests
 
         Assert.Equal(AccountState.LocalOnly, service.State);
         Assert.Null(service.ServerAddress);
+    }
+
+    [Fact]
+    public async Task SignOutAsync_LokalesLoeschenScheitert_GibtSperreFrei()
+    {
+        var service = Create();
+        await service.SignInAsync(Request(), _ct);
+        _settings.FailClear = true;
+
+        await Assert.ThrowsAsync<IOException>(() => service.SignOutAsync(_ct));
+
+        var next = ((ISyncCredentials)service).GetAsync(_ct);
+        await next.WaitAsync(TimeSpan.FromSeconds(5), _ct);
     }
 
     [Fact]
