@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <!-- Native SkiaSharp-Teile fuer die Tests von ScanImagePreparer; in der App kommen sie mit Avalonia.Desktop. -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />

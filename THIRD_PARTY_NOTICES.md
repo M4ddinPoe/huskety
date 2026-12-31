@@ -18,7 +18,7 @@ Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegunge
 | Microsoft.AspNetCore.Mvc.Testing (nur Tests) | MIT             | Server in Tests starten                     |
 | FsCheck (nur Tests)                       | BSD-3-Clause       | Eigenschaftstests der Zusammenfuehrung      |
 | WireMock.Net.Minimal (nur Tests)          | Apache-2.0         | ntfy-Ersatz fuer die Testnachricht (US-503a) |
-| JsonSchema.Net (+ Json.More.Net, JsonPointer.Net) (nur Tests) | MIT | Exporte gegen `docs/export/v1.schema.json` pruefen (US-701a) |
+| JsonSchema.Net (+ Json.More.Net, JsonPointer.Net) (nur Tests) | MIT | Exporte gegen `docs/export/v1.schema.json` pruefen (US-701a, lokaler Export US-701b) |
 
 ## App: alle Plattformen
 
