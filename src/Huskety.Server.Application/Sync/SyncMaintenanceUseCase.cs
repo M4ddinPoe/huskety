@@ -12,7 +12,7 @@ internal sealed class SyncMaintenanceUseCase(
     private const int _accountBatchSize = 20;
     private static readonly TimeSpan _trashRetention = TimeSpan.FromDays(30);
     private static readonly TimeSpan _tombstoneRetention = TimeSpan.FromDays(90);
-    private static readonly TimeSpan _changeIdRetention = TimeSpan.FromDays(30);
+    private static readonly TimeSpan _changeIdRetention = TimeSpan.FromDays(90);
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {

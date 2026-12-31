@@ -38,7 +38,7 @@ public sealed class AdminStatusPageTests(PostgresFixture postgres)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var hash = scope.ServiceProvider.GetRequiredService<IPasswordService>().Hash(_password);
-        var user = User.Create(name, hash, UserRole.User, DateTimeOffset.UtcNow);
+        var user = User.Create(name, hash, UserRole.User, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
         Assert.True(await scope.ServiceProvider.GetRequiredService<IUserRepository>().TryAddAsync(user, _ct));
         return user.Id;
     }
@@ -47,7 +47,8 @@ public sealed class AdminStatusPageTests(PostgresFixture postgres)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var store = scope.ServiceProvider.GetRequiredService<INtfySettingsStore>();
-        await store.UpsertAsync(NtfySettings.Create(userId, null, "huskety-test", hideTitle: false, DateTimeOffset.UtcNow), keepToken: false, _ct);
+        var now = scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow();
+        await store.UpsertAsync(NtfySettings.Create(userId, null, "huskety-test", hideTitle: false, now), keepToken: false, _ct);
         await store.RecordErrorAsync(userId, "https://huskety.app/problems/ntfy-unreachable", _ct);
     }
 
