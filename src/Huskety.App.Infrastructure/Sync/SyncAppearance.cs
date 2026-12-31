@@ -34,14 +34,20 @@ internal static class SyncAppearance
     public static string IconName(string icon)
     {
         var name = new StringBuilder();
+        var previous = '-';
+        var beforePrevious = '-';
         foreach (var letter in icon)
         {
-            if (char.IsUpper(letter) && name.Length > 0)
+            // Eine Ziffer nach einem Buchstaben beginnt ein Wort (clock-3), ausser sie gehoert zu "3x3".
+            var digitStartsWord = char.IsDigit(letter) && char.IsLetter(previous) && !char.IsDigit(beforePrevious);
+            if ((char.IsUpper(letter) || digitStartsWord) && name.Length > 0)
             {
                 name.Append('-');
             }
 
             name.Append(char.ToLowerInvariant(letter));
+            beforePrevious = previous;
+            previous = letter;
         }
 
         return name.ToString();

@@ -32,11 +32,11 @@ internal static class LocalImportMapper
         new(source.SortMode == SortModes.Due ? TaskSort.ByDate : TaskSort.Manual, now),
         new(false, now));
 
-    /// <summary>Wie in der Domain (<see cref="TodoTask.SetDue"/>) gibt es ohne Tag keine Uhrzeit.</summary>
+    /// <summary>Eine Uhrzeit ohne Tag bleibt erhalten, wie beim Server-Import.</summary>
     public static TodoTask ToTask(ExportTask source, DateTimeOffset now)
     {
         DateOnly? date = source.DueDate is { } day ? DateOnly.ParseExact(day, _dateFormat, CultureInfo.InvariantCulture) : null;
-        TimeOnly? time = date is not null && source.DueTime is { } clock
+        TimeOnly? time = source.DueTime is { } clock
             ? TimeOnly.ParseExact(clock, _timeFormat, CultureInfo.InvariantCulture)
             : null;
         DateTime? reminder = source.ReminderAt is { } at
