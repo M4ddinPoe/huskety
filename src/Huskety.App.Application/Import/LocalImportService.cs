@@ -27,7 +27,8 @@ internal sealed class LocalImportService(
         }
 
         var counts = await gate.RunAsync(
-            () => store.ImportAsync(targets => LocalImportPlan.Build(export, targets), time.GetUtcNow(), cancellationToken),
+            () => store.ImportAsync(
+                LocalImportPlan.IdsOf(export), targets => LocalImportPlan.Build(export, targets), time.GetUtcNow(), cancellationToken),
             cancellationToken);
         signal?.Raise();
         return new ImportOutcome(ImportStatus.Ok, counts);

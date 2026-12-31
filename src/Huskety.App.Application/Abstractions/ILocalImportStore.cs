@@ -10,9 +10,13 @@ namespace Huskety.App.Application.Abstractions;
 public interface ILocalImportStore
 {
     /// <summary>
-    /// Liest den Bestand, laesst <paramref name="plan"/> daraus entscheiden, was angelegt wird, und legt es an, jedes Feld mit
-    /// <paramref name="now"/> gestempelt. Ganz oder gar nicht: Bei einem Fehler oder Abbruch ist nichts gespeichert.
+    /// Liest den Bestand fuer <paramref name="ids"/> (alle Ids und Verweise der Datei), laesst <paramref name="plan"/> daraus
+    /// entscheiden, was angelegt wird, und legt es an, jedes Feld mit <paramref name="now"/> gestempelt. Ganz oder gar nicht:
+    /// Bei einem Fehler oder Abbruch ist nichts gespeichert.
     /// </summary>
     Task<ImportResponse> ImportAsync(
-        Func<LocalImportTargets, LocalImportPlan> plan, DateTimeOffset now, CancellationToken cancellationToken);
+        IReadOnlyCollection<Guid> ids,
+        Func<LocalImportTargets, LocalImportPlan> plan,
+        DateTimeOffset now,
+        CancellationToken cancellationToken);
 }

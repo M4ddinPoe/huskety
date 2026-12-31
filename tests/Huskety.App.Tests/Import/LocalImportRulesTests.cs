@@ -99,6 +99,21 @@ public sealed class LocalImportRulesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ImportAsync_FehlerMittenImSchreiben_SpeichertNichts()
+    {
+        var folder = ImportFiles.Folder(Guid.CreateVersion7());
+        var broken = ImportFiles.Todo(Guid.CreateVersion7(), _inboxId, dueDate: "kaputt");
+        var plan = new LocalImportPlan([folder], [], [broken], new ImportResponse(new(1, 0), new(0, 0), new(1, 0)));
+        var store = new LocalImportStore(Fixture.Connections);
+
+        await Assert.ThrowsAsync<FormatException>(
+            () => store.ImportAsync([folder.Id, broken.Id], _ => plan, Fixture.Clock.GetUtcNow(), _ct));
+
+        Assert.Null(await Fixture.FolderRepository.FindAsync(folder.Id, _ct));
+        Assert.Null(await Fixture.Tasks.FindAsync(broken.Id, _ct));
+    }
+
+    [Fact]
     public async Task ImportAsync_LokalerModus_MerktAlleFelderFuerDenAbgleichVor()
     {
         var store = new SqliteSyncStore(Fixture.Connections);

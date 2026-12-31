@@ -41,5 +41,14 @@ public sealed record LocalImportPlan(
                 new ImportCount(newTasks.Count, file.Tasks.Count - newTasks.Count)));
     }
 
+    /// <summary>Alle Ids und Verweise der Datei: nur fuer sie muss der Bestand gelesen werden.</summary>
+    internal static IReadOnlyCollection<Guid> IdsOf(HusketyExport file) =>
+        file.Folders.Select(folder => folder.Id)
+            .Concat(file.Lists.Select(list => list.Id))
+            .Concat(file.Lists.Select(list => list.FolderId).OfType<Guid>())
+            .Concat(file.Tasks.Select(task => task.Id))
+            .Concat(file.Tasks.Select(task => task.ListId))
+            .ToHashSet();
+
     private static Guid? Resolve(Guid? id, HashSet<Guid> existing) => id is { } value && existing.Contains(value) ? value : null;
 }

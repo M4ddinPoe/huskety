@@ -124,6 +124,8 @@ public sealed class LocalImportTests : IAsyncLifetime
         "kein json",
         """{"format":"huskety-export","formatVersion":1,"folders":[],"lists":[],"tasks":[]}""",
         """{"format":"anderes","formatVersion":1,"folders":[],"lists":[],"tasks":[]}""",
+        """{"format":"huskety-export","formatVersion":1,"folders":[null],"lists":[],"tasks":[]}""",
+        """{"format":"huskety-export","formatVersion":1,"folders":null,"lists":[],"tasks":[]}""",
     ];
 
     [Theory]

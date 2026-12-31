@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Import;
 using Huskety.App.Infrastructure.Persistence;
@@ -13,23 +14,32 @@ namespace Huskety.App.Infrastructure.Import;
 /// </summary>
 internal sealed class LocalImportStore(ISqliteConnectionFactory connections) : ILocalImportStore
 {
-    private const string _takenSql = "SELECT Id FROM Folders UNION SELECT Id FROM TodoLists UNION SELECT Id FROM TodoTasks";
-    private const string _aliveFoldersSql = "SELECT Id FROM Folders WHERE Deleted = 0";
-    private const string _aliveListsSql = "SELECT Id FROM TodoLists WHERE Deleted = 0";
+    /// <summary>Die Ids der Datei als ein JSON-Parameter: ein Befehl je Abfrage, egal wie gross die Datei ist.</summary>
+    private const string _inFile = "Id IN (SELECT value FROM json_each(@Ids))";
+
+    private const string _takenSql =
+        $"SELECT Id FROM Folders WHERE {_inFile} UNION SELECT Id FROM TodoLists WHERE {_inFile} UNION SELECT Id FROM TodoTasks WHERE {_inFile}";
+
+    private const string _aliveFoldersSql = $"SELECT Id FROM Folders WHERE Deleted = 0 AND {_inFile}";
+    private const string _aliveListsSql = $"SELECT Id FROM TodoLists WHERE Deleted = 0 AND {_inFile}";
 
     private readonly SqliteFolderRepository _folders = new(connections);
     private readonly SqliteTodoListRepository _lists = new(connections);
     private readonly SqliteTaskRepository _tasks = new(connections);
 
     public async Task<ImportResponse> ImportAsync(
-        Func<LocalImportTargets, LocalImportPlan> plan, DateTimeOffset now, CancellationToken cancellationToken)
+        IReadOnlyCollection<Guid> ids,
+        Func<LocalImportTargets, LocalImportPlan> plan,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
     {
+        var fileIds = JsonSerializer.Serialize(ids.Select(id => id.ToString()));
         await using var connection = await connections.OpenAsync(cancellationToken);
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
         var targets = new LocalImportTargets(
-            await IdsAsync(connection, transaction, _takenSql, cancellationToken),
-            await IdsAsync(connection, transaction, _aliveFoldersSql, cancellationToken),
-            await IdsAsync(connection, transaction, _aliveListsSql, cancellationToken));
+            await IdsAsync(connection, transaction, _takenSql, fileIds, cancellationToken),
+            await IdsAsync(connection, transaction, _aliveFoldersSql, fileIds, cancellationToken),
+            await IdsAsync(connection, transaction, _aliveListsSql, fileIds, cancellationToken));
         var built = plan(targets);
         foreach (var folder in built.Folders)
         {
@@ -51,11 +61,12 @@ internal sealed class LocalImportStore(ISqliteConnectionFactory connections) : I
     }
 
     private static async Task<HashSet<Guid>> IdsAsync(
-        SqliteConnection connection, SqliteTransaction transaction, string sql, CancellationToken cancellationToken)
+        SqliteConnection connection, SqliteTransaction transaction, string sql, string fileIds, CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = sql;
+        command.Parameters.AddWithValue("@Ids", fileIds);
         var ids = new HashSet<Guid>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))

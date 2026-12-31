@@ -15,7 +15,7 @@ internal sealed class FakeLocalImportStore : ILocalImportStore
         new(store ?? new FakeLocalImportStore(), new WriteGate(), TimeProvider.System);
 
     public Task<ImportResponse> ImportAsync(
-        Func<LocalImportTargets, LocalImportPlan> plan, DateTimeOffset now, CancellationToken cancellationToken)
+        IReadOnlyCollection<Guid> ids, Func<LocalImportTargets, LocalImportPlan> plan, DateTimeOffset now, CancellationToken cancellationToken)
     {
         Imports++;
         return Task.FromResult(plan(new LocalImportTargets(new HashSet<Guid>(), new HashSet<Guid>(), new HashSet<Guid>())).Counts);
