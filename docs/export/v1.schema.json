@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://huskety.app/schemas/export/v1.schema.json",
+  "title": "Huskety export, format version 1",
+  "description": "All folders, lists and tasks of one account. Timestamps are UTC (ISO 8601 with Z). Due dates and reminders are local times without a time zone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "exportedAt", "folders", "lists", "tasks"],
+  "properties": {
+    "format": { "const": "huskety-export" },
+    "formatVersion": { "const": 1 },
+    "exportedAt": { "$ref": "#/$defs/utcTimestamp" },
+    "folders": { "type": "array", "items": { "$ref": "#/$defs/folder" } },
+    "lists": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/list" },
+      "contains": { "type": "object", "properties": { "isInbox": { "const": true } }, "required": ["isInbox"] },
+      "minContains": 1,
+      "maxContains": 1
+    },
+    "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$"
+    },
+    "sortOrder": { "type": "integer" },
+    "folder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "sortOrder", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "maxLength": 100 },
+        "sortOrder": { "$ref": "#/$defs/sortOrder" },
+        "createdAt": { "$ref": "#/$defs/utcTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/utcTimestamp" }
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "isInbox", "folderId", "color", "icon", "sortMode", "sortOrder", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "maxLength": 100 },
+        "isInbox": { "type": "boolean" },
+        "folderId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "color": { "type": ["string", "null"] },
+        "icon": { "type": ["string", "null"] },
+        "sortMode": { "enum": ["manual", "due"] },
+        "sortOrder": { "$ref": "#/$defs/sortOrder" },
+        "createdAt": { "$ref": "#/$defs/utcTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/utcTimestamp" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "listId", "title", "note", "dueDate", "dueTime", "reminderAt",
+        "completed", "completedAt", "sortOrder", "createdAt", "updatedAt"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "listId": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "maxLength": 500 },
+        "note": { "type": ["string", "null"], "maxLength": 20000 },
+        "dueDate": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "dueTime": { "type": ["string", "null"], "pattern": "^\\d{2}:\\d{2}$" },
+        "reminderAt": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "oneOf": [{ "$ref": "#/$defs/utcTimestamp" }, { "type": "null" }] },
+        "sortOrder": { "$ref": "#/$defs/sortOrder" },
+        "createdAt": { "$ref": "#/$defs/utcTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/utcTimestamp" }
+      },
+      "if": { "properties": { "completed": { "const": false } } },
+      "then": { "properties": { "completedAt": { "type": "null" } } },
+      "else": { "properties": { "completedAt": { "$ref": "#/$defs/utcTimestamp" } } }
+    }
+  }
+}
