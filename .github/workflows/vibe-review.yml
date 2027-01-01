@@ -3,9 +3,11 @@
 # PR aendert .github/workflows/: nur Kommentar und Label needs-human, Claude kann dort nicht pushen.
 # CHANGES gibt es nur bei Blockern (siehe .github/vibe-review-prompt.md), Hinweise stehen in der Freigabe.
 # CHANGES: Review "Changes requested" mit "@claude ..."; das startet claude-fix.yml.
-# Nach 3 Runden "Changes requested": Label needs-human und Abbruch (Notbremse).
-# Label vibe-extra-round: erlaubt trotz Notbremse eine weitere Runde. Das Setzen startet sie,
-# nach dem Review entfernt Vibe das Label wieder. Fuer jede weitere Runde erneut setzen.
+# Notbremse: Claude startet hoechstens 3-mal von selbst. Danach prueft Vibe Claudes letzten Stand noch,
+# ruft Claude aber nicht mehr (Label needs-human). Der Mensch merged oder setzt ein Label:
+# - claude-extra-round: Claude setzt das letzte Review um (claude-fix.yml), danach prueft Vibe erneut.
+# - vibe-extra-round: nur Vibe prueft den aktuellen Stand noch einmal. Vibe entfernt das Label danach.
+# Ab Runde 6 blockieren nur noch schwere Fehler (siehe .github/vibe-review-prompt.md).
 # Liegt der PR hinter main, aktualisiert Vibe zuerst den Branch (neuer Lauf prueft dann den
 # aktuellen Stand). Bei Merge-Konflikten bittet Vibe Claude per @claude, sie zu loesen.
 name: Vibe Review
@@ -31,7 +33,6 @@ jobs:
     env:
       PR: ${{ github.event.pull_request.number }}
       REPO: ${{ github.repository }}
-      EXTRA_ROUND: ${{ contains(github.event.pull_request.labels.*.name, 'vibe-extra-round') }}
       BASE: ${{ github.base_ref }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
@@ -51,31 +52,14 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
-          # Nur "Changes requested" seit der letzten Freigabe zaehlen: Ein freigegebener PR (z. B. nach
-          # einer Extra-Runde), dessen Branch danach aktualisiert wird, loest so keine Notbremse aus.
+          # Nur "Changes requested" seit der letzten Freigabe zaehlen: Ein freigegebener PR, dessen Branch
+          # danach aktualisiert wird, faengt so wieder bei Runde 1 an.
           n=$(gh api "repos/$REPO/pulls/$PR/reviews?per_page=100" \
             --jq '[.[] | select(.user.login == "m4ddin-vibe-reviewer[bot]")
                    | select(.state == "CHANGES_REQUESTED" or .state == "APPROVED") | .state]
                   | ((to_entries | map(select(.value == "APPROVED")) | last | .key) // -1) as $i
                   | .[($i + 1):] | length')
           echo "count=$n" >> "$GITHUB_OUTPUT"
-
-      - name: Notbremse nach 3 Runden
-        if: fromJSON(steps.rounds.outputs.count) >= 3 && env.EXTRA_ROUND != 'true'
-        env:
-          GH_TOKEN: ${{ steps.bot.outputs.token }}
-        run: |
-          gh pr edit "$PR" --repo "$REPO" --add-label needs-human
-          gh pr comment "$PR" --repo "$REPO" --body "3 Review-Runden erreicht – bitte manuell prüfen. Für eine weitere Runde das Label \`vibe-extra-round\` setzen."
-          exit 1
-
-      - name: Extra-Runde freigeben
-        if: fromJSON(steps.rounds.outputs.count) >= 3 && env.EXTRA_ROUND == 'true'
-        env:
-          GH_TOKEN: ${{ steps.bot.outputs.token }}
-        run: |
-          echo "Label vibe-extra-round gesetzt: Notbremse für eine Runde ausgesetzt."
-          gh pr edit "$PR" --repo "$REPO" --remove-label needs-human || true
 
       - name: Branch auf main aktualisieren
         id: sync
@@ -94,6 +78,7 @@ jobs:
         if: steps.sync.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
+          ROUND_COUNT: ${{ steps.rounds.outputs.count }}
         run: |
           mkdir -p .vibe-review
           # Regeln, Issue und frueherer Verlauf. Skript aus dem Basis-Branch, wie bei wait-for-ci.sh.
@@ -106,6 +91,7 @@ jobs:
           # Nur sehr grosse Diffs bleiben draussen, dann liest Vibe pr.diff abschnittsweise.
           {
             cat .github/vibe-review-prompt.md
+            echo; echo "Dies ist Review-Runde $((ROUND_COUNT + 1))."
             cat .vibe-review/context.md
             echo; echo "===== GEÄNDERTE DATEIEN ====="; cat .vibe-review/files.txt
             if [ "$(wc -c < .vibe-review/pr.diff)" -le 300000 ]; then
@@ -187,7 +173,26 @@ jobs:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           CI_RESULT: ${{ steps.ci.outputs.result }}
           WORKFLOW_CHANGES: ${{ steps.scope.outputs.workflows }}
+          ROUND_COUNT: ${{ steps.rounds.outputs.count }}
         run: |
+          # Die erste Zeile entscheidet, ob claude-fix.yml startet: nur bei "@claude" am Anfang.
+          final=false
+          if [ "$ROUND_COUNT" -ge 3 ]; then final=true; fi
+          intro() {
+            if [ "$final" = true ]; then
+              echo "**Runde $((ROUND_COUNT + 1)): Claude startet nicht mehr von selbst, bitte entscheiden.**"; echo
+              echo "- Claude soll die Punkte umsetzen: Label \`claude-extra-round\` setzen. Danach prüft Vibe erneut."
+              echo "- Direkt mergen: dieses Review verwerfen (\"Dismiss review\"), dann mergen."; echo
+              echo "Offene Punkte:"; echo
+            else
+              echo "@claude bitte folgende Punkte aus dem Review umsetzen:"; echo
+            fi
+          }
+          request_changes() {
+            gh pr review "$PR" --repo "$REPO" --request-changes --body-file body.md
+            if [ "$final" = true ]; then gh pr edit "$PR" --repo "$REPO" --add-label needs-human; fi
+          }
+
           review=$(grep -vE '^[*_ ]*VERDICT' vibe-out.txt || true)
           # Urteil: Zeilen, die mit VERDICT beginnen (Markdown-Fettdruck erlaubt), muessen exakt
           # "VERDICT: APPROVE" oder "VERDICT: CHANGES" lauten und untereinander gleich sein.
@@ -213,32 +218,31 @@ jobs:
           # CI nicht gruen (rot, kein Lauf, Schritt gescheitert): Aenderungen anfordern, damit Claude Fix
           # es behebt (zaehlt fuer die Notbremse). Nur "none" (kein ci.yml auf dem Basis-Branch) erlaubt den Merge.
           elif [ "$CI_RESULT" != "success" ] && [ "$CI_RESULT" != "none" ]; then
-            { echo "@claude bitte folgende Punkte aus dem Review umsetzen:"; echo;
+            { intro
               echo "1. CI ist nicht grün. Ursache beheben, ./build.sh muss grün sein."; echo;
               if [ -f ci-failure.md ]; then cat ci-failure.md; else echo "Kein Ergebnis vom Schritt \"Auf CI warten\"."; fi
               if [ "$verdict" = "CHANGES" ]; then
                 echo; echo "Ausserdem aus dem Code-Review:"; echo
                 echo "$review"
               fi; } > body.md
-            gh pr review "$PR" --repo "$REPO" --request-changes --body-file body.md
+            request_changes
           elif [ "$verdict" = "APPROVE" ]; then
             gh pr review "$PR" --repo "$REPO" --approve --body "$review"
             # Scheitert der Merge (z. B. main hat sich inzwischen geaendert), Branch aktualisieren;
             # der neue Stand wird dann erneut geprueft.
             gh pr merge "$PR" --repo "$REPO" --squash --auto --delete-branch || .github/scripts/sync-pr-branch.sh "$PR"
           elif [ "$verdict" = "CHANGES" ]; then
-            { echo "@claude bitte folgende Punkte aus dem Review umsetzen:"; echo;
-              echo "$review"; } > body.md
-            gh pr review "$PR" --repo "$REPO" --request-changes --body-file body.md
+            { intro; echo "$review"; } > body.md
+            request_changes
           else
             echo "Kein gültiges oder kein eindeutiges Urteil von Vibe" && exit 1
           fi
 
-      # Extra-Runde verbraucht, aber nur wenn ein Ergebnis gepostet wurde (ohne gueltiges Urteil bleibt
-      # das Label fuer den naechsten Versuch). Claudes Push kommt erst Minuten spaeter und faellt
-      # dann wieder unter die Notbremse.
+      # Nur wenn ein Ergebnis gepostet wurde: ohne gueltiges Urteil bleibt das Label als Hinweis stehen.
       - name: Label vibe-extra-round entfernen
-        if: ${{ !cancelled() && steps.result.outcome == 'success' && env.EXTRA_ROUND == 'true' }}
+        if: >-
+          ${{ !cancelled() && steps.result.outcome == 'success' &&
+          contains(github.event.pull_request.labels.*.name, 'vibe-extra-round') }}
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: gh pr edit "$PR" --repo "$REPO" --remove-label vibe-extra-round

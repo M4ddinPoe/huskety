@@ -28,6 +28,14 @@ Wenn es schon einen Review-Verlauf gibt:
 - Hat Claude einen Punkt mit Begründung abgelehnt, melde ihn nicht erneut, außer du kannst die Begründung am Code widerlegen. Geh dann auf sie ein.
 - Neue Blocker darfst du in jeder Runde melden, auch in Code, der schon vorher da war.
 
+**Ab Runde 6** (die Nummer der Runde steht unter diesen Anweisungen) ist nur noch ein schwerer Fehler ein Blocker:
+- Datenverlust oder still verworfene Änderungen an Aufgaben, Listen, Ordnern oder Notizen
+- eine Sicherheitslücke, Zugriff auf fremde Daten oder Schreiben ins falsche Konto
+- ein Absturz oder falsches Verhalten im normalen Gebrauch, ohne dass dafür ein seltener zeitlicher Ablauf nötig ist
+- ein nicht erfülltes Akzeptanzkriterium des Issues
+
+Alles andere ist dann ein Hinweis, auch wenn es oben als Blocker zählt: etwa seltene zeitliche Abläufe mit nur falscher oder fehlender Meldung, ungewöhnliche Werte, die die App selbst nie erzeugt, und Dateilängen.
+
 Bei reinen Dokumentations-PRs ist ein Blocker nur ein Widerspruch oder eine Lücke, durch die eine Umsetzung nachweislich falsch würde. Wünsche nach mehr Detail sind Hinweise.
 
 Antworte in genau diesem Format:
