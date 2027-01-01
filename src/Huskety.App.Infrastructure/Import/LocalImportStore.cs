@@ -20,10 +20,14 @@ internal sealed class LocalImportStore(ISqliteConnectionFactory connections) : I
 
     private const string _inFileEntity = "EntityId IN (SELECT value FROM json_each(@Ids))";
 
-    /// <summary>Vergeben ist eine Id auch, wenn nur noch eine Vormerkung oder Ablehnung des Abgleichs (z. B. <c>purged</c>) von ihr uebrig ist.</summary>
+    /// <summary>
+    /// Vergeben ist eine Id auch, wenn nur noch eine Vormerkung oder die endgueltige Ablehnung <c>purged</c> des Abgleichs von ihr
+    /// uebrig ist. Andere Ablehnungen (z. B. <c>validation</c>) hinterlassen keinen Eintrag und vergeben die Id nicht.
+    /// </summary>
     private const string _takenSql =
         $"SELECT Id FROM Folders WHERE {_inFile} UNION SELECT Id FROM TodoLists WHERE {_inFile} UNION SELECT Id FROM TodoTasks WHERE {_inFile} "
-        + $"UNION SELECT EntityId FROM sync_pending WHERE {_inFileEntity} UNION SELECT EntityId FROM sync_rejected WHERE {_inFileEntity}";
+        + $"UNION SELECT EntityId FROM sync_pending WHERE {_inFileEntity} "
+        + $"UNION SELECT EntityId FROM sync_rejected WHERE Reason = 'purged' AND {_inFileEntity}";
 
     private const string _aliveFoldersSql = $"SELECT Id FROM Folders WHERE Deleted = 0 AND {_inFile}";
     private const string _aliveListsSql = $"SELECT Id FROM TodoLists WHERE Deleted = 0 AND {_inFile}";

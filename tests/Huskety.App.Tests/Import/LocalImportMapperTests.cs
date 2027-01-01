@@ -1,3 +1,4 @@
+using Huskety.App.Application.Lists;
 using Huskety.App.Infrastructure.Import;
 using Huskety.App.Infrastructure.Sync;
 using Huskety.Contracts.Export;
@@ -37,6 +38,19 @@ public sealed class LocalImportMapperTests
     public void IconName_GespeicherterUnbekannterWert_GehtUnveraendertHinaus(string stored)
     {
         Assert.Equal(stored, SyncAppearance.IconName(stored));
+    }
+
+    [Theory]
+    [InlineData("ShoppingCart")]
+    [InlineData("House")]
+    [InlineData("~foo")]
+    [InlineData("~ShoppingCart")]
+    public void IconName_NachIconFromName_BehaeltWieAppSymbolAussehendeSchluesselUnveraendert(string key)
+    {
+        var stored = SyncAppearance.IconFromName(key);
+
+        Assert.Equal(key, SyncAppearance.IconName(stored));
+        Assert.False(ListPalette.IsValidIcon(stored));
     }
 
     [Theory]

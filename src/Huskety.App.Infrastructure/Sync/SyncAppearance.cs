@@ -16,6 +16,9 @@ internal static class SyncAppearance
         ("blue", "#3B7DD8"), ("violet", "#8A5CD1"), ("teal", "#139A9A"),
     ];
 
+    /// <summary>Marke vor einem fremden Schluessel, der wie ein App-Symbol aussieht (<c>ShoppingCart</c>).</summary>
+    private const string _foreignPrefix = "~";
+
     public static string ColorKey(string hex)
     {
         var known = _colors.FirstOrDefault(color => string.Equals(color.Hex, hex, StringComparison.OrdinalIgnoreCase));
@@ -38,6 +41,11 @@ internal static class SyncAppearance
     /// </summary>
     public static string IconName(string icon)
     {
+        if (icon.StartsWith(_foreignPrefix, StringComparison.Ordinal))
+        {
+            return icon[_foreignPrefix.Length..];
+        }
+
         if (!ListPalette.Icons.Contains(icon))
         {
             return icon;
@@ -68,6 +76,13 @@ internal static class SyncAppearance
         if (string.IsNullOrEmpty(name))
         {
             return TodoList.DefaultIcon;
+        }
+
+        // Ein Name der App in Pascal-Schreibweise ist kein Lucide-Schluessel: mit Marke speichern, damit er unbekannt
+        // bleibt (Oberflaeche: list-checks) und unveraendert hinausgeht, statt als bekanntes Symbol umgewandelt zu werden.
+        if (ListPalette.Icons.Contains(name) || name.StartsWith(_foreignPrefix, StringComparison.Ordinal))
+        {
+            return _foreignPrefix + name;
         }
 
         if (name.Any(char.IsUpper))

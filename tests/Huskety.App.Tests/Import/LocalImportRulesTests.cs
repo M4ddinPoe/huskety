@@ -115,6 +115,25 @@ public sealed class LocalImportRulesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ImportAsync_IdMitValidationAblehnung_WirdAngelegt()
+    {
+        var id = Guid.CreateVersion7();
+        await using (var connection = await Fixture.Connections.OpenAsync(_ct))
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO sync_rejected (Kind, EntityId, Field, Reason) VALUES ('task', @Id, 'title', 'validation')";
+            command.Parameters.AddWithValue("@Id", id.ToString());
+            await command.ExecuteNonQueryAsync(_ct);
+        }
+
+        var outcome = await ImportAsync(ImportFiles.Export(
+            [], [ImportFiles.Inbox(Guid.CreateVersion7())], [ImportFiles.Todo(id, _inboxId)]));
+
+        Assert.Equal(new ImportCount(1, 0), outcome.Counts!.Tasks);
+        Assert.NotNull(await Fixture.Tasks.FindAsync(id, _ct));
+    }
+
+    [Fact]
     public async Task ImportAsync_IdNurNochInAbgelehntenAenderungen_WirdUebersprungen()
     {
         var id = Guid.CreateVersion7();
