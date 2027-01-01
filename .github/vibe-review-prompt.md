@@ -28,7 +28,7 @@ Wenn es schon einen Review-Verlauf gibt:
 - Hat Claude einen Punkt mit Begründung abgelehnt, melde ihn nicht erneut, außer du kannst die Begründung am Code widerlegen. Geh dann auf sie ein.
 - Neue Blocker darfst du in jeder Runde melden, auch in Code, der schon vorher da war.
 
-**Ab der vierten Runde** (im Verlauf stehen seit der letzten Freigabe schon mindestens drei Reviews von Vibe mit `CHANGES_REQUESTED`) ist nur noch ein schwerer Fehler ein Blocker:
+**Ab Runde 6** (die Nummer der Runde steht unter diesen Anweisungen) ist nur noch ein schwerer Fehler ein Blocker:
 - Datenverlust oder still verworfene Änderungen an Aufgaben, Listen, Ordnern oder Notizen
 - eine Sicherheitslücke, Zugriff auf fremde Daten oder Schreiben ins falsche Konto
 - ein Absturz oder falsches Verhalten im normalen Gebrauch, ohne dass dafür ein seltener zeitlicher Ablauf nötig ist

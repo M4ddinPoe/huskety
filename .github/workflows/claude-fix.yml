@@ -1,19 +1,28 @@
 # Claude setzt die Punkte aus einem Vibe-Review ("Changes requested") um und pusht auf den PR-Branch.
 # Der Push startet Vibe Review erneut. Aendert Claude nichts, bekommt der PR das Label needs-human.
+# Nach 3 Runden beginnt das Review nicht mehr mit "@claude", dann startet Claude nur noch mit dem Label
+# claude-extra-round: Claude setzt das letzte Vibe-Review um und das Label verschwindet wieder.
 name: Claude Fix
 
 on:
   pull_request_review:
     types: [submitted]
-
-concurrency:
-  group: claude-fix-${{ github.event.pull_request.number }}
+  pull_request:
+    types: [labeled]
 
 jobs:
   fix:
     if: >
-      github.event.review.state == 'changes_requested' &&
-      startsWith(github.event.review.user.login, 'm4ddin-vibe-reviewer')
+      (github.event_name == 'pull_request_review' &&
+        github.event.review.state == 'changes_requested' &&
+        startsWith(github.event.review.user.login, 'm4ddin-vibe-reviewer') &&
+        startsWith(github.event.review.body, '@claude')) ||
+      (github.event_name == 'pull_request' &&
+        github.event.label.name == 'claude-extra-round' &&
+        github.event.pull_request.head.repo.full_name == github.repository)
+    # Auf Job-Ebene: uebersprungene Laeufe (andere Labels) verdraengen so keinen wartenden Lauf.
+    concurrency:
+      group: claude-fix-${{ github.event.pull_request.number }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Bewusst ohne --max-turns: Die Action vergleicht das Limit mit der Zahl der Werkzeugergebnisse statt der
@@ -28,6 +37,30 @@ jobs:
       issues: write
       id-token: write
     steps:
+      # Beim Label ist das letzte "Changes requested" von Vibe der Auftrag, sonst das ausloesende Review.
+      - name: Review lesen
+        id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT_BODY: ${{ github.event.review.body }}
+        run: |
+          body="$EVENT_BODY"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label claude-extra-round
+            body=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews?per_page=100" --jq '.[]' \
+              | jq -rs 'map(select(.user.login == "m4ddin-vibe-reviewer[bot]" and .state == "CHANGES_REQUESTED")) | last | .body // ""')
+            if [ -z "$body" ]; then
+              gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Kein offenes Review von Vibe gefunden, Claude hat nichts zu tun."
+              exit 1
+            fi
+            # Die Hinweise fuer den Menschen am Anfang gehoeren nicht zum Auftrag.
+            if grep -q '^Offene Punkte:$' <<< "$body"; then body=$(sed '1,/^Offene Punkte:$/d' <<< "$body"); fi
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label needs-human || true
+          fi
+          marker="REVIEW_$(openssl rand -hex 16)"
+          { echo "body<<$marker"; printf '%s\n' "$body"; echo "$marker"; } >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v6
         with:
           # Sonst pusht git mit dem Workflow-Token (github-actions[bot]); solche Pushes
@@ -51,7 +84,7 @@ jobs:
             Du arbeitest an PR #${{ github.event.pull_request.number }} in ${{ github.repository }}.
             Der Reviewer hat folgende Änderungen angefordert:
 
-            ${{ github.event.review.body }}
+            ${{ steps.review.outputs.body }}
 
             Setze jeden Punkt um. Wenn du einen Punkt für falsch hältst, setze ihn
             nicht um, sondern begründe das kurz im PR-Kommentar. Vibe liest die Begründung in der nächsten Runde.
@@ -71,7 +104,7 @@ jobs:
       # Hat Claude nichts gepusht (Einwaende gegen das Review oder Fehler), startet Vibe nicht erneut
       # und der Loop wuerde stillschweigend stehen bleiben. Dann den Menschen holen.
       - name: Ohne neuen Commit an Mensch uebergeben
-        if: always()
+        if: ${{ always() && steps.review.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
