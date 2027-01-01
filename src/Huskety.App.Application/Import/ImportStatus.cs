@@ -9,7 +9,7 @@ public enum ImportStatus
     /// <summary>Kein gueltiger Export: kaputtes JSON, falsches <c>format</c>, fehlende oder ungueltige Felder.</summary>
     Invalid,
 
-    /// <summary>Die <c>formatVersion</c> der Datei kennt der Server nicht.</summary>
+    /// <summary>Die <c>formatVersion</c> der Datei kennt der Server (bzw. im lokalen Modus die App) nicht.</summary>
     UnsupportedVersion,
 
     /// <summary>Die Datei ist groesser als 20 MB.</summary>

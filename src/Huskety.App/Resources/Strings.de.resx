@@ -1071,4 +1071,13 @@
   <data name="ImportReadFailed" xml:space="preserve">
     <value>Die Datei konnte nicht gelesen werden. Wähle eine andere Datei.</value>
   </data>
+  <data name="ImportIntroLocal" xml:space="preserve">
+    <value>Spielt eine Exportdatei auf diesem Gerät ein, etwa eine Sicherung. Vorhandene Einträge werden übersprungen, nichts wird überschrieben.</value>
+  </data>
+  <data name="ImportConfirmTextLocal" xml:space="preserve">
+    <value>Die Datei enthält {0} Liste(n) und {1} Aufgabe(n). Sie werden auf diesem Gerät gespeichert, vorhandene Einträge bleiben unverändert.</value>
+  </data>
+  <data name="ImportVersionLocal" xml:space="preserve">
+    <value>Die Datei stammt aus einer anderen Version von Huskety, die diese App nicht kennt. Nichts wurde importiert.</value>
+  </data>
 </root>

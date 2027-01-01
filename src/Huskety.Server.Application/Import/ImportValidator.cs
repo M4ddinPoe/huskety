@@ -84,7 +84,7 @@ internal static class ImportValidator
     /// <summary>Ids sind UUIDv7 wie bei jedem Anlegen und ueber alle Arten der Datei eindeutig.</summary>
     private static void CheckId(Guid id, string path, HashSet<Guid> ids, FieldErrors errors)
     {
-        if (id.Version != 7)
+        if (id.Version != 7 || !IsRfcVariant(id))
         {
             errors.Add($"{path}.id", "Must be a UUIDv7.");
         }
@@ -92,6 +92,14 @@ internal static class ImportValidator
         {
             errors.Add($"{path}.id", "Appears more than once in the file.");
         }
+    }
+
+    /// <summary>RFC 4122: die obersten zwei Bits des Variantenbytes sind <c>10</c>.</summary>
+    private static bool IsRfcVariant(Guid id)
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        id.TryWriteBytes(bytes, bigEndian: true, out _);
+        return (bytes[8] & 0xC0) == 0x80;
     }
 
     /// <summary>Pflichtfeld: muss vorhanden sein, darf aber leer sein (der Abgleich kann leere Namen anlegen).</summary>

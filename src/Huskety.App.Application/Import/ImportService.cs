@@ -8,13 +8,14 @@ internal sealed class ImportService(
     IAccountService account,
     ISyncCredentials credentials,
     IImportApi api,
-    ISyncService sync) : IImportService
+    ISyncService sync,
+    LocalImportService local) : IImportService
 {
-    public bool IsAvailable => account.State != AccountState.LocalOnly;
+    public bool IsLocal => account.State == AccountState.LocalOnly;
 
     public bool IsSessionExpired => account.State == AccountState.SessionExpired;
 
-    public event EventHandler? AvailabilityChanged
+    public event EventHandler? AccountChanged
     {
         add => account.StateChanged += value;
         remove => account.StateChanged -= value;
@@ -22,7 +23,10 @@ internal sealed class ImportService(
 
     public ImportPreview Preview(ReadOnlyMemory<byte> file) => ImportFilePreview.Read(file);
 
-    public async Task<ImportOutcome> ImportAsync(ReadOnlyMemory<byte> file, CancellationToken cancellationToken)
+    public async Task<ImportOutcome> ImportAsync(ReadOnlyMemory<byte> file, CancellationToken cancellationToken) =>
+        IsLocal ? await local.ImportAsync(file, cancellationToken) : await ImportToAccountAsync(file, cancellationToken);
+
+    private async Task<ImportOutcome> ImportToAccountAsync(ReadOnlyMemory<byte> file, CancellationToken cancellationToken)
     {
         var changed = false;
         void OnChanged(object? sender, EventArgs e) => changed = true;

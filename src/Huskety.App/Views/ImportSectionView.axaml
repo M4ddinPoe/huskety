@@ -6,10 +6,10 @@
     xmlns:res="using:Huskety.App.Resources"
     xmlns:vm="using:Huskety.App.ViewModels.Settings"
     x:DataType="vm:ImportViewModel">
-    <StackPanel Classes="fields" IsVisible="{Binding IsAvailable}">
+    <StackPanel Classes="fields">
         <TextBlock
             Classes="meta"
-            Text="{x:Static res:Strings.ImportIntro}"
+            Text="{Binding IntroText}"
             TextWrapping="Wrap" />
         <Button
             Classes="secondary"
