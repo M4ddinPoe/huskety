@@ -9,7 +9,7 @@ runs on Android, Windows, macOS and Linux and works fully offline. If you use se
 server you run yourself. If you like, an AI reads handwritten notes and turns them into tasks. Huskety is open source
 (AGPL-3.0).
 
-![The "Today" view on the desktop, grouped by list](docs/screenshots/desktop-heute.png)
+![The "Today" view on the desktop, grouped by list](docs/screenshots/desktop-today.png)
 
 **Contents:** [Features](#features) · [Screenshots](#screenshots) · [Installing the apps](#installing-the-apps) ·
 [Installing the server](#installing-the-server) · [AI integration](#ai-integration) ·
@@ -61,11 +61,11 @@ server you run yourself. If you like, an AI reads handwritten notes and turns th
 
 | List with details | Dark theme |
 |---|---|
-| ![The list "Ski holiday" with the details of a task](docs/screenshots/desktop-liste.png) | ![The same list in the dark theme](docs/screenshots/desktop-dunkel.png) |
+| ![The list "Ski holiday" with the details of a task](docs/screenshots/desktop-list.png) | ![The same list in the dark theme](docs/screenshots/desktop-dark.png) |
 
 | Lists | Today | Tasks |
 |---|---|---|
-| ![List overview on the phone](docs/screenshots/handy-listen.png) | !["Today" on the phone](docs/screenshots/handy-heute.png) | ![Shopping list on the phone](docs/screenshots/handy-liste.png) |
+| ![List overview on the phone](docs/screenshots/phone-lists.png) | !["Today" on the phone](docs/screenshots/phone-today.png) | ![Shopping list on the phone](docs/screenshots/phone-list.png) |
 
 ## Installing the apps
 
