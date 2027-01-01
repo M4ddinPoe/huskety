@@ -13,7 +13,7 @@ internal sealed class LocalTimeRules
         var afterWord = words.AtIsEnough ? $@"(?:{words.At})\s*(?<h>\d{{1,2}})(?:[:.](?<m>\d{{2}}))?(?:\s?h)?|" : string.Empty;
         _time = new Regex(
             $@"(?<!\w)(?:{afterWord}(?:(?:{words.At})\s*)?(?<h>\d{{1,2}})(?::(?<m>\d{{2}})(?:\s?h)?|\s?h(?:\s?(?<m>\d{{2}}))?|\s?heures?))"
-                + $@"(?:\s*(?:(?<am>am|a\.m\.)|(?<pm>pm|p\.m\.|{words.Afternoon})|{words.Morning}))?(?!\w|[:.]\d)",
+                + $@"(?:\s*(?:(?<am>am|a\.m\.)|(?<pm>pm|p\.m\.|{words.Afternoon}|(?<night>{words.Night ?? "(?!)"}))|{words.Morning}))?(?!\w|[:.]\d)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             TimeSpan.FromMilliseconds(200));
     }
@@ -29,7 +29,7 @@ internal sealed class LocalTimeRules
         {
             hour += 12;
         }
-        else if (match.Groups["am"].Success && hour == 12)
+        else if ((match.Groups["am"].Success || match.Groups["night"].Success) && hour == 12)
         {
             hour = 0;
         }

@@ -48,7 +48,8 @@ internal static class RecognitionLanguages
         {
             At = "a las|a la|sobre las",
             Morning = "de la mañana",
-            Afternoon = "de la tarde|de la noche",
+            Afternoon = "de la tarde",
+            Night = "de la noche",
         },
     };
 

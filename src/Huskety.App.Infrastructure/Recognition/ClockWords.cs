@@ -14,4 +14,7 @@ internal sealed record ClockWords
 
     /// <summary>Angaben nach der Uhrzeit fuer Nachmittag und Abend ("de la tarde"); aus 5 wird 17 Uhr.</summary>
     public required string Afternoon { get; init; }
+
+    /// <summary>Angaben nach der Uhrzeit fuer die Nacht ("de la noche"): wie Abend, aber 12 heisst Mitternacht (0 Uhr).</summary>
+    public string? Night { get; init; }
 }

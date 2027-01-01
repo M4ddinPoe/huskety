@@ -28,7 +28,7 @@ internal sealed class DateRules
         _relative = Compile($@"(?<!\w)(?<!\b(?:{words.NotAfter ?? _never})\s)({AnyOf(words.RelativeDays.Keys)})(?!\w)");
         _inDays = Compile($@"(?<!\w)(?:{words.In})\s+(\d{{1,3}})\s+(?:{words.Days}|(?<weeks>{words.Weeks}))(?!\w)");
         _weekday = Compile(
-            $@"(?<!\w)(?:(?:(?<next>{words.NextWeek ?? _never})|{words.On})\s+)?(?<day>{AnyOf(words.Weekdays.Keys)})"
+            $@"(?<!\w)(?:(?:(?<next>{words.NextWeek ?? _never})|{words.On}|{words.AfterWeekday ?? _never})\s+)*(?<day>{AnyOf(words.Weekdays.Keys)})"
             + $@"(?:\s+(?:{words.AfterWeekday ?? _never}))?(?!\w)");
         var slash = words.SlashDates ? @"|(?<![./])(?<d>\d{1,2})/(?<m>\d{2})(?:/(?<y>\d{4}))?(?!/)" : string.Empty;
         _numeric = Compile($@"(?<![\w.]){on}(?:(?<d>\d{{1,2}})\.(?<m>\d{{1,2}})\.(?<y>\d{{4}})?{slash})(?!\w)");
