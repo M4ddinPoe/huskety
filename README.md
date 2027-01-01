@@ -4,12 +4,14 @@
 
 Huskety ist eine Aufgabenverwaltung im Stil von Wunderlist: Listen, Aufgaben, Erinnerungen, und die Daten
 bleiben bei dir. Die App läuft auf Android, Windows, macOS und Linux und funktioniert vollständig offline.
-Wer mehrere Geräte nutzt, gleicht sie über einen eigenen Server ab. Huskety ist Open Source (AGPL-3.0).
+Wer mehrere Geräte nutzt, gleicht sie über einen eigenen Server ab. Auf Wunsch liest eine KI handgeschriebene Zettel
+und macht daraus Aufgaben. Huskety ist Open Source (AGPL-3.0).
 
 ![Die Ansicht „Heute“ auf dem Desktop, nach Listen gruppiert](docs/screenshots/desktop-heute.png)
 
 **Inhalt:** [Funktionen](#funktionen) · [Screenshots](#screenshots) · [Apps installieren](#apps-installieren) ·
-[Server installieren](#server-installieren) · [Entwickeln](#entwickeln) · [Lizenz](#lizenz)
+[Server installieren](#server-installieren) · [KI-Anbindung](#ki-anbindung) · [Dokumentation](#dokumentation) ·
+[Entwickeln](#entwickeln) · [Lizenz](#lizenz)
 
 ## Funktionen
 
@@ -36,6 +38,16 @@ Wer mehrere Geräte nutzt, gleicht sie über einen eigenen Server ab. Huskety is
 - Bei widersprüchlichen Änderungen gewinnt je Feld die neueste. Bei Notizen bleibt die andere Fassung erhalten.
 - Mehrere Konten mit einer Verwaltungsseite, jedes sieht nur die eigenen Daten
 - Dokumentierte REST-API mit persönlichen Zugriffstokens, auch nur zum Lesen
+
+**Zettel scannen mit KI (freiwillig, mit Server)**
+
+- Handgeschriebene oder gedruckte Liste fotografieren, Huskety schlägt daraus Aufgaben vor
+- Vorschläge prüfen, korrigieren und in eine Liste übernehmen, vorher wird nichts gespeichert
+- KI-Anbieter frei wählbar, auch ein lokales Modell (siehe [KI-Anbindung](#ki-anbindung))
+
+**Export und Import**
+
+- Ordner, Listen und Aufgaben als JSON-Datei sichern und wieder einspielen, mit und ohne Konto
 
 **Bedienung**
 
@@ -172,20 +184,56 @@ Proxy darf `/api/v1/events` nicht gepuffert werden, sonst kommen Änderungen ver
 
 1. `https://<deine-domain>/admin` öffnen und mit dem Admin-Konto anmelden.
 2. Für jede weitere Person ein Konto anlegen. Das Einmal-Passwort wird nur einmal angezeigt.
-   Für den Scan von Zetteln unter `/admin/ki` einen KI-Anbieter hinterlegen (siehe
-   [docs/betrieb.md](docs/betrieb.md#ki-anbieter)). In der App startet „Zettel scannen“ (Karte in der Listenübersicht
-   bzw. Knopf in der Seitenleiste) den Scan: unter Android mit der Kamera-App oder dem Photo Picker, am Desktop über
-   die Dateiauswahl.
 3. In der App in den Einstellungen unter „Konto“ Serveradresse, Benutzername und Passwort eingeben. Mit einem
    Einmal-Passwort verlangt die App gleich ein neues.
 
 Gibt es auf dem Gerät schon Aufgaben, fragt die App, ob sie ins Konto übernommen werden.
+
+Wer Zettel scannen möchte, richtet danach die [KI-Anbindung](#ki-anbindung) ein.
 
 ### Betrieb
 
 Aktualisieren, Sichern und Wiederherstellen, ntfy, KI-Anbieter, gesperrte ausgehende Verbindungen und Fehlersuche
 beschreibt die [Betriebsanleitung](docs/betrieb.md). Vor jedem Update
 [sichern](docs/betrieb.md#sichern): Datenbank, Schlüssel unter `/data/keys` und `.env`.
+
+## KI-Anbindung
+
+Huskety nutzt KI nur für „Zettel scannen“. Ohne KI fehlt nur diese Funktion. Ein eigenes Modell bringt Huskety nicht
+mit: Der Server schickt das Foto an einen Anbieter mit OpenAI-kompatibler API, den du selbst einträgst, und die App
+zeigt die erkannten Aufgaben zur Prüfung.
+
+**Einrichten:** Als Admin `https://<deine-domain>/admin/ki` öffnen und drei Angaben speichern:
+
+| Feld | Beispiel |
+|---|---|
+| Basis-URL | `https://api.mistral.ai/v1` (Vorgabe) |
+| Modell | `mistral-small-latest`, es muss Bilder verstehen |
+| Schlüssel | API-Schlüssel des Anbieters |
+
+Das gilt für alle Konten. Wenn der Admin es nicht abschaltet, kann jedes Konto in der App unter Einstellungen → „KI“
+stattdessen einen eigenen Anbieter eintragen.
+
+**Benutzen:** In der App „Zettel scannen“ öffnen, unter Android ein Foto aufnehmen oder ein Bild wählen, am Desktop eine
+Bilddatei. Danach die Vorschläge prüfen und übernehmen. Dafür braucht es ein Konto und eine Verbindung zum Server.
+
+**Datenschutz:** Der Anbieter sieht den ganzen Zettel, aber weder Kontonamen noch vorhandene Aufgaben. Ort und andere
+Metadaten entfernt die App vorher. Huskety speichert das Foto nicht auf dem Server, Schlüssel liegen dort verschlüsselt.
+Mit einem lokalen Modell, zum Beispiel über Ollama, bleiben die Fotos im eigenen Netz.
+
+Ablauf, lokale Modelle, Grenzen, Fehlersuche und API erklärt [docs/ki.md](docs/ki.md).
+
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [docs/ki.md](docs/ki.md) | KI-Anbindung: einrichten, benutzen, Datenschutz, Fehlersuche |
+| [docs/betrieb.md](docs/betrieb.md) | Server betreiben: Einstellungen, Updates, Sicherung, ntfy, Überwachung |
+| [docs/export/README.md](docs/export/README.md) | Format der Exportdatei |
+| [docs/openapi/v1.json](docs/openapi/v1.json) | Beschreibung der REST-API (OpenAPI) |
+| [docs/festlegungen.md](docs/festlegungen.md) | Technische Festlegungen für die Entwicklung |
+| [docs/design/README.md](docs/design/README.md) | Vorgaben für die Oberfläche |
+| [poc/README.md](poc/README.md) | Prototyp, mit dem die Handschrift-Erkennung erprobt wurde |
 
 ## Entwickeln
 

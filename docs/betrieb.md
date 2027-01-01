@@ -173,15 +173,17 @@ Mit [ntfy](https://ntfy.sh) schickt der Server Erinnerungen auch an Geräte, auf
 
 ## KI-Anbieter
 
-Den Scan von Zetteln (`POST /api/v1/scan`) übernimmt ein OpenAI-kompatibler Anbieter.
+Für „Zettel scannen“ ruft der Server einen OpenAI-kompatiblen Anbieter auf. Einrichtung, lokale Modelle, Datenschutz und
+Fehlersuche erklärt [docs/ki.md](ki.md). Für den Betrieb wichtig:
 
-- Unter `/admin/ki` trägt der Admin Basis-URL, Modell und Schlüssel für alle Konten ein. Vorgabe für die Basis-URL
-  ist `https://api.mistral.ai/v1`. „Verbindung testen“ prüft die Angaben.
-- Dort lässt sich auch abschalten, dass Konten einen eigenen Anbieter hinterlegen (`/api/v1/account/ai`, in der App
-  unter Einstellungen → „KI“). Ist es erlaubt, geht der eigene Zugang dem des Admins vor.
-- Schlüssel liegen verschlüsselt in der Datenbank, die Schlüssel dazu unter `/data/keys`.
+- Unter `/admin/ki` trägt der Admin Basis-URL, Modell und Schlüssel für alle Konten ein und legt fest, ob Konten einen
+  eigenen Anbieter hinterlegen dürfen. Ein eigener Zugang geht dem des Admins vor.
+- „Verbindung testen“ prüft Adresse und Schlüssel, nicht das Modell. Das zeigt erst ein Scan in der App.
+- KI-Schlüssel liegen verschlüsselt in der Datenbank, die Dateien zum Entschlüsseln unter `/data/keys`. Beides gehört
+  in die [Sicherung](#sichern).
 - Höchstens 20 Scans je Konto und Stunde. Fotos und erkannter Text werden weder gespeichert noch geloggt.
-- Ein Anbieter im eigenen Netz (etwa ein lokales Modell) ist gesperrt, bis er freigegeben ist.
+- Ein Anbieter im eigenen Netz ist gesperrt, bis er freigegeben ist (siehe
+  [Ausgehende Verbindungen](#ausgehende-verbindungen)).
 
 ## Ausgehende Verbindungen
 
@@ -227,7 +229,7 @@ gelaufen ist.
 docker compose logs --tail 200 server
 ```
 
-Die Logs enthalten keine Aufgaben, Notizen, Passwörter, Schlüssel oder Tokens.
+Die Logs enthalten keine Aufgaben, Notizen, Fotos, erkannten Texte, Passwörter, Schlüssel oder Tokens.
 
 ## Fehlersuche
 
