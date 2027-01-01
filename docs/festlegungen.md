@@ -384,5 +384,4 @@ sind, und werden dann ohne den Zusatz weitergefuehrt.
   Die Android-Versionsnummer ergibt sich aus dem Tag (`.github/scripts/release-version.sh`).
 - **F-Droid frueh pruefen (vorlaeufig):** Gleich nach US-301 ein Probebau auf dem F-Droid-Buildserver.
 - **Abhaengigkeiten:** Nur freie Lizenzen, keine Google Play Services, kein Firebase, kein Tracking.
-- **Lizenzhinweise:** Jede neue Abhaengigkeit mit Lizenz in `THIRD_PARTY_NOTICES.md` (englisch) und
-  `THIRD_PARTY_NOTICES.de.md` (deutsch).
+- **Lizenzhinweise:** Jede neue Abhaengigkeit mit Lizenz in `THIRD_PARTY_NOTICES.md`.
