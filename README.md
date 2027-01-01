@@ -121,16 +121,9 @@ chmod 600 .env
 
 ### 2. Einstellungen anpassen
 
-In der Datei `.env`:
-
-| Variable | Bedeutung |
-|---|---|
-| `POSTGRES_PASSWORD` | Pflicht. Passwort der Datenbank, zum Beispiel aus `openssl rand -hex 24`. |
-| `HUSKETY_PUBLIC_URL` | Öffentliche Adresse des Servers. |
-| `HUSKETY_DEFAULT_TIMEZONE` | Zeitzone für Konten ohne eigene Angabe, zum Beispiel `Europe/Berlin`. |
-| `HUSKETY_TRUSTED_PROXIES` | Adressen des Reverse Proxys. Der Standard passt für einen Proxy auf demselben Rechner. |
-| `HUSKETY_NTFY_DEFAULT_URL` | Freiwillig. ntfy-Server für Konten ohne eigene Adresse. |
-| `HUSKETY_VERSION` | Freiwillig. Feste Version statt `latest`. |
+In der Datei `.env` ist nur `POSTGRES_PASSWORD` Pflicht, zum Beispiel aus `openssl rand -hex 24`. Außerdem
+`HUSKETY_PUBLIC_URL` auf die eigene Adresse und `HUSKETY_DEFAULT_TIMEZONE` auf die eigene Zeitzone setzen. Alle
+Variablen erklärt [docs/betrieb.md](docs/betrieb.md#umgebungsvariablen).
 
 ### 3. Starten
 
@@ -141,16 +134,16 @@ curl -w '%{http_code}\n' http://127.0.0.1:8080/health
 ```
 
 Der letzte Befehl meldet `200`, sobald der Server bereit ist. Das dauert beim ersten Start einige Sekunden.
-Ist die Datenbank nicht erreichbar, meldet er `503`, und `docker compose ps` zeigt den Server als `unhealthy`.
-Weitere Angaben (Version, Zahl der Konten, Größe der Datenbank, letzte Aufräumarbeit) zeigt die Verwaltung unter
-`/admin/status`.
+Ist die Datenbank nicht erreichbar, meldet er `503`. Mehr zur Überwachung steht in
+[docs/betrieb.md](docs/betrieb.md#überwachung).
 
 Der Server ist nur auf dem Rechner selbst unter Port 8080 erreichbar. Ist der Port belegt, in `docker-compose.yml` die
 mittlere Zahl von `127.0.0.1:8080:8080` ändern und unten überall anpassen.
 
 ### 4. Admin-Konto anlegen
 
-Der Einrichtungscode gilt 30 Minuten ab dem Start. Danach erzeugt `docker compose restart server` einen neuen.
+Der Einrichtungscode gilt 30 Minuten ab dem Start. Danach erzeugt `docker compose restart server` einen neuen
+(siehe [Fehlersuche](docs/betrieb.md#der-einrichtungscode-wird-abgelehnt)).
 
 ```sh
 docker compose exec server cat /tmp/huskety-setup-code
@@ -179,31 +172,20 @@ Proxy darf `/api/v1/events` nicht gepuffert werden, sonst kommen Änderungen ver
 
 1. `https://<deine-domain>/admin` öffnen und mit dem Admin-Konto anmelden.
 2. Für jede weitere Person ein Konto anlegen. Das Einmal-Passwort wird nur einmal angezeigt.
-   Unter `/admin/ki` lässt sich ein KI-Anbieter für alle Konten hinterlegen (Basis-URL, Modell, Schlüssel).
-   Dort lässt sich auch abschalten, dass Konten eigene KI-Zugänge verwenden (`/api/v1/account/ai`, in der App unter
-   Einstellungen → „KI“). Ein eigener Zugang geht sonst dem des Admins vor. Diesen Zugang nutzt der Scan von Zetteln
-   (`POST /api/v1/scan`, höchstens 20 Scans je Konto und Stunde); Fotos und erkannter Text werden weder gespeichert
-   noch geloggt. In der App startet „Zettel scannen“ (Karte in der Listenübersicht bzw. Knopf in der Seitenleiste)
-   den Scan: unter Android mit der Kamera-App oder dem Photo Picker, am Desktop über die Dateiauswahl.
+   Für den Scan von Zetteln unter `/admin/ki` einen KI-Anbieter hinterlegen (siehe
+   [docs/betrieb.md](docs/betrieb.md#ki-anbieter)). In der App startet „Zettel scannen“ (Karte in der Listenübersicht
+   bzw. Knopf in der Seitenleiste) den Scan: unter Android mit der Kamera-App oder dem Photo Picker, am Desktop über
+   die Dateiauswahl.
 3. In der App in den Einstellungen unter „Konto“ Serveradresse, Benutzername und Passwort eingeben. Mit einem
    Einmal-Passwort verlangt die App gleich ein neues.
 
 Gibt es auf dem Gerät schon Aufgaben, fragt die App, ob sie ins Konto übernommen werden.
 
-### Aktualisieren und sichern
+### Betrieb
 
-```sh
-docker compose pull
-docker compose up -d
-```
-
-Vor einem Update die Daten sichern. Zur Sicherung gehören die Datenbank, die Schlüssel für gespeicherte ntfy-Tokens und
-KI-Schlüssel und die Datei `.env`:
-
-```sh
-docker compose exec -T db pg_dump -U huskety huskety > huskety.sql
-docker compose cp server:/data/keys ./huskety-keys
-```
+Aktualisieren, Sichern und Wiederherstellen, ntfy, KI-Anbieter, gesperrte ausgehende Verbindungen und Fehlersuche
+beschreibt die [Betriebsanleitung](docs/betrieb.md). Vor jedem Update
+[sichern](docs/betrieb.md#sichern): Datenbank, Schlüssel unter `/data/keys` und `.env`.
 
 ## Entwickeln
 
