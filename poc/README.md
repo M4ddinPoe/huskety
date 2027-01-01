@@ -5,6 +5,10 @@ Dieser Proof of Concept zeigt, wie gut ein KI-Modell fotografierte, handgeschrie
 von Huskety: eine kleine Konsolenanwendung, die Fotos aus einem Ordner nacheinander an Mistral
 schickt und die erkannten Zeilen je Foto als JSON-Datei speichert.
 
+Die Scan-Funktion ist inzwischen in App und Server eingebaut, mit eigenem Code und eigenem Prompt. Wie sie funktioniert
+und eingerichtet wird, steht in [docs/ki.md](../docs/ki.md). Der PoC bleibt als Werkzeug, um Modelle und Prompts an
+eigenen Zetteln auszuprobieren.
+
 Der PoC gehoert nicht zur Solution, `./build.sh` baut und testet ihn nicht mit.
 
 | Ordner                          | Inhalt                                             |

@@ -1,7 +1,7 @@
 # PoC: Handschrift-Erkennung mit Mistral
 
-Wegwerf-Prototyp, um die Erkennung fotografierter Zettel an echter Handschrift zu sehen,
-bevor die Scan-Funktion in App und Server gebaut wird. Laeuft nur lokal auf dem eigenen Rechner
+Wegwerf-Prototyp, um die Erkennung fotografierter Zettel an echter Handschrift zu sehen. Entstanden vor der
+Scan-Funktion in App und Server, die [docs/ki.md](../../docs/ki.md) beschreibt. Laeuft nur lokal auf dem eigenen Rechner
 und gehoert nicht zur Solution (`./build.sh` baut ihn nicht mit).
 
 ## Einrichten
