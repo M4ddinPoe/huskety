@@ -48,7 +48,7 @@ internal sealed class LocalExportSource(ISqliteConnectionFactory connections) : 
         var listIds = exportLists.Select(list => list.Id).ToHashSet();
         var exportTasks = tasks
             .Where(task => !task.Deleted.Value && !deletedListIds.Contains(task.ListId.Value))
-            .Select(task => LocalExportMapper.ToExport(task, listIds, _inboxId))
+            .Select(task => LocalExportMapper.ToExport(task, listIds, exportLists[0].Id))
             .ToList();
         return new HusketyExport(
             ExportFormat.Name,

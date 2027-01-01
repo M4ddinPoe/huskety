@@ -13,6 +13,9 @@ namespace Huskety.App.Tests.Export;
 public sealed class LocalExportTests : IAsyncLifetime
 {
     private static readonly Guid _inboxId = TodoList.InboxIdFor(LocalUser.Id);
+
+    /// <summary>Der Eingang im Export: eine UUIDv7, damit Server und App den Export wieder einlesen (US-702a, US-702c).</summary>
+    private static readonly Guid _exportInboxId = LocalExportMapper.ExportInboxId(_inboxId);
     private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
     private readonly FakeAccount _account = new();
     private ListFixture? _fixture;
@@ -46,7 +49,20 @@ public sealed class LocalExportTests : IAsyncLifetime
         Assert.Equal("huskety-export-2026-03-01.json", outcome.FileName);
         ExportSchema.AssertValid(outcome.Content);
         var inbox = Assert.Single(Parse(outcome.Content).Lists);
-        Assert.Equal((_inboxId, true), (inbox.Id, inbox.IsInbox));
+        Assert.Equal((_exportInboxId, true, 7), (inbox.Id, inbox.IsInbox, inbox.Id.Version));
+    }
+
+    [Fact]
+    public async Task PrepareAsync_Eingang_HatInJedemExportDieselbeKennung()
+    {
+        await Fixture.Lists.SaveAsync(TodoList.CreateInbox(LocalUser.Id, Fixture.Clock), _ct);
+
+        var first = Parse((await CreateService().PrepareAsync(_ct)).Content);
+        Fixture.Clock.Advance(TimeSpan.FromDays(1));
+        var second = Parse((await CreateService().PrepareAsync(_ct)).Content);
+
+        Assert.Equal(_exportInboxId, Assert.Single(first.Lists).Id);
+        Assert.Equal(_exportInboxId, Assert.Single(second.Lists).Id);
     }
 
     [Fact]
@@ -75,7 +91,7 @@ public sealed class LocalExportTests : IAsyncLifetime
         Assert.Equal((list.Id, "Bio", "2026-12-24", "09:00", "2026-12-24T08:30"), (milk.ListId, milk.Note, milk.DueDate, milk.DueTime, milk.ReminderAt));
         Assert.Null(milk.CompletedAt);
         var finished = Assert.Single(export.Tasks, item => item.Title == "Erledigt");
-        Assert.Equal((_inboxId, true, now.AddMinutes(5).UtcDateTime), (finished.ListId, finished.Completed, finished.CompletedAt));
+        Assert.Equal((_exportInboxId, true, now.AddMinutes(5).UtcDateTime), (finished.ListId, finished.Completed, finished.CompletedAt));
     }
 
     [Fact]
@@ -104,6 +120,6 @@ public sealed class LocalExportTests : IAsyncLifetime
         Assert.DoesNotContain(export.Lists, item => item.Id == deletedList.Id);
         Assert.Null(Assert.Single(export.Lists, item => item.Id == inDeletedFolder.Id).FolderId);
         var task = Assert.Single(export.Tasks);
-        Assert.Equal((orphan.Id, _inboxId), (task.Id, task.ListId));
+        Assert.Equal((orphan.Id, _exportInboxId), (task.Id, task.ListId));
     }
 }

@@ -226,8 +226,9 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Bausteinen: `sectionTitle`, kurze Erklaerung (`meta`) und "Daten exportieren" (`secondary`), waehrend des Ladens
   deaktiviert. Der Knopf oeffnet den Speichern-Dialog des Systems. Ergebnisse darunter als `noticeBanner` mit `check`
   (gespeichert) bzw. `noticeBanner error` (keine Verbindung, Anmeldung abgelaufen, Fehler). Abbrechen zeigt nichts.
-- Import (US-702b): Im Bereich "Daten" unter dem Export, nur mit Konto (im lokalen Modus ausgeblendet). Kurze Erklaerung
-  (`meta`) und "Daten importieren" (`secondary`), waehrend der Arbeit deaktiviert. Der Knopf oeffnet die Dateiauswahl des
+- Import (US-702b, US-702c): Im Bereich "Daten" unter dem Export, mit Konto und im lokalen Modus mit demselben Ablauf; nur
+  Erklaerung, Nachfragetext und die Meldung zur unbekannten Version nennen "dieses Geraet" bzw. "diese App" statt Konto und
+  Server. Kurze Erklaerung (`meta`) und "Daten importieren" (`secondary`), waehrend der Arbeit deaktiviert. Der Knopf oeffnet die Dateiauswahl des
   Systems. Danach ein `confirmBanner` mit Titel "Daten importieren?" (`itemTitle`), Text mit der Zahl der Listen und
   Aufgaben aus der Datei (`meta`) und den Knoepfen "Importieren" (`primary`, nichts wird ueberschrieben) und "Abbrechen"
   (`secondary`). Ergebnis darunter als `noticeBanner` mit `check` (importierte und uebersprungene Zahlen) bzw.

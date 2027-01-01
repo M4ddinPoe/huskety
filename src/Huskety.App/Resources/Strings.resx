@@ -1071,4 +1071,13 @@
   <data name="ImportReadFailed" xml:space="preserve">
     <value>The file could not be read. Please choose another file.</value>
   </data>
+  <data name="ImportIntroLocal" xml:space="preserve">
+    <value>Loads an export file onto this device, for example a backup. Existing entries are skipped, nothing is overwritten.</value>
+  </data>
+  <data name="ImportConfirmTextLocal" xml:space="preserve">
+    <value>The file contains {0} list(s) and {1} task(s). They will be saved on this device, existing entries stay unchanged.</value>
+  </data>
+  <data name="ImportVersionLocal" xml:space="preserve">
+    <value>The file comes from a version of Huskety that this app does not know. Nothing was imported.</value>
+  </data>
 </root>

@@ -12,6 +12,12 @@ public sealed partial class MainViewModel
         {
             sync.RemoteChangesApplied += () => _ = ShowRemoteChangesAsync();
         }
+
+        if (Settings?.Import is { } import)
+        {
+            // Lokaler Import (US-702c): neue Eintraege erscheinen sofort, wie nach einem Abgleich.
+            import.DataImported += () => _ = ShowRemoteChangesAsync();
+        }
     }
 
     /// <summary>

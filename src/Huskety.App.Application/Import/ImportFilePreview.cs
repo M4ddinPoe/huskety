@@ -5,7 +5,8 @@ namespace Huskety.App.Application.Import;
 
 /// <summary>
 /// Grobe Pruefung einer Importdatei vor der Nachfrage: Groesse, <c>format</c>, <c>formatVersion</c> und die Felder
-/// <c>lists</c> und <c>tasks</c>. Alles Weitere prueft der Server; hier wird nur gezaehlt, nichts gemerkt.
+/// <c>lists</c> und <c>tasks</c>. Alles Weitere prueft beim Import der Server bzw. im lokalen Modus <see cref="LocalImportValidator"/>;
+/// hier wird nur gezaehlt, nichts gemerkt.
 /// </summary>
 internal static class ImportFilePreview
 {
