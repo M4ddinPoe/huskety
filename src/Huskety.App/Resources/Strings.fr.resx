@@ -1,0 +1,1083 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Huskety</value>
+  </data>
+  <data name="EmptyStateText" xml:space="preserve">
+    <value>Tes tâches apparaîtront ici.</value>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Listes</value>
+  </data>
+  <data name="ListsEmpty" xml:space="preserve">
+    <value>Aucune liste pour l’instant. Crée ta première liste ci-dessous.</value>
+  </data>
+  <data name="NewListPlaceholder" xml:space="preserve">
+    <value>Nouvelle liste</value>
+  </data>
+  <data name="AddList" xml:space="preserve">
+    <value>Ajouter une liste</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="NoListSelected" xml:space="preserve">
+    <value>Sélectionne une liste pour la modifier.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Retour aux listes</value>
+  </data>
+  <data name="EditorName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="EditorColor" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="EditorColorHex" xml:space="preserve">
+    <value>Valeur hexadécimale</value>
+  </data>
+  <data name="EditorIcon" xml:space="preserve">
+    <value>Icône</value>
+  </data>
+  <data name="InvalidColor" xml:space="preserve">
+    <value>Saisis une couleur comme #2E9E6A.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="DeleteList" xml:space="preserve">
+    <value>Supprimer la liste</value>
+  </data>
+  <data name="DeleteConfirmQuestion" xml:space="preserve">
+    <value>Cette liste contient {0} tâche(s). Supprimer la liste et toutes ses tâches ?</value>
+  </data>
+  <data name="DeleteConfirmButton" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="DragHint" xml:space="preserve">
+    <value>Tu peux aussi déplacer les listes à la souris dans la vue d’ensemble.</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>Aucun dossier</value>
+  </data>
+  <data name="EditorFolder" xml:space="preserve">
+    <value>Dossier</value>
+  </data>
+  <data name="NewFolderPlaceholder" xml:space="preserve">
+    <value>Nouveau dossier</value>
+  </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Ajouter un dossier</value>
+  </data>
+  <data name="ToggleFolder" xml:space="preserve">
+    <value>Déplier ou replier le dossier</value>
+  </data>
+  <data name="RenameFolder" xml:space="preserve">
+    <value>Renommer le dossier</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Supprimer le dossier (ses listes sont conservées)</value>
+  </data>
+  <data name="ConfirmRename" xml:space="preserve">
+    <value>Appliquer le nom</value>
+  </data>
+  <data name="ToggleTask" xml:space="preserve">
+    <value>Marquer comme terminée ou à faire</value>
+  </data>
+  <data name="RenameTask" xml:space="preserve">
+    <value>Renommer la tâche</value>
+  </data>
+  <data name="DeleteTask" xml:space="preserve">
+    <value>Supprimer la tâche</value>
+  </data>
+  <data name="TasksEmpty" xml:space="preserve">
+    <value>Aucune tâche pour l’instant. Saisis-en une ci-dessus et appuie sur Entrée.</value>
+  </data>
+  <data name="TasksLoadFailed" xml:space="preserve">
+    <value>Les tâches n’ont pas pu être chargées.</value>
+  </data>
+  <data name="TaskSaveFailed" xml:space="preserve">
+    <value>La modification n’a pas pu être enregistrée.</value>
+  </data>
+  <data name="NewTaskPlaceholder" xml:space="preserve">
+    <value>Ajouter une tâche</value>
+  </data>
+  <data name="AddTask" xml:space="preserve">
+    <value>Ajouter la tâche</value>
+  </data>
+  <data name="ListSettings" xml:space="preserve">
+    <value>Paramètres de la liste</value>
+  </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Réception</value>
+  </data>
+  <data name="MoveTask" xml:space="preserve">
+    <value>Déplacer la tâche</value>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Écrire une note (Markdown)</value>
+  </data>
+  <data name="NoteEdit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="NoteSaveFailed" xml:space="preserve">
+    <value>La note n’a pas pu être enregistrée.</value>
+  </data>
+  <data name="NoteLoadFailed" xml:space="preserve">
+    <value>La note n’a pas pu être chargée.</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>Date d’échéance</value>
+  </data>
+  <data name="DueTime" xml:space="preserve">
+    <value>Heure (facultatif)</value>
+  </data>
+  <data name="DueClear" xml:space="preserve">
+    <value>Supprimer l’échéance</value>
+  </data>
+  <data name="DueSaveFailed" xml:space="preserve">
+    <value>L’échéance n’a pas pu être enregistrée.</value>
+  </data>
+  <data name="ReminderTitle" xml:space="preserve">
+    <value>Rappel</value>
+  </data>
+  <data name="ReminderBefore" xml:space="preserve">
+    <value>Avant l’échéance</value>
+  </data>
+  <data name="ReminderFixed" xml:space="preserve">
+    <value>Ou à une heure fixe</value>
+  </data>
+  <data name="ReminderClear" xml:space="preserve">
+    <value>Supprimer le rappel</value>
+  </data>
+  <data name="ReminderNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="ReminderAtDue" xml:space="preserve">
+    <value>À l’échéance</value>
+  </data>
+  <data name="ReminderHourBefore" xml:space="preserve">
+    <value>1 heure avant</value>
+  </data>
+  <data name="ReminderDayBefore" xml:space="preserve">
+    <value>1 jour avant</value>
+  </data>
+  <data name="ReminderMinutesBefore" xml:space="preserve">
+    <value>{0} minutes avant</value>
+  </data>
+  <data name="ReminderSaveFailed" xml:space="preserve">
+    <value>Le rappel n’a pas pu être enregistré.</value>
+  </data>
+  <data name="ReminderLoadFailed" xml:space="preserve">
+    <value>Le rappel n’a pas pu être chargé.</value>
+  </data>
+  <data name="ReminderChannelName" xml:space="preserve">
+    <value>Rappels</value>
+  </data>
+  <data name="ReminderChannelDescription" xml:space="preserve">
+    <value>Rappels de tes tâches, que tu peux directement marquer comme terminées.</value>
+  </data>
+  <data name="ReminderNotificationDone" xml:space="preserve">
+    <value>Terminée</value>
+  </data>
+  <data name="ReminderBannerLabel" xml:space="preserve">
+    <value>Rappel</value>
+  </data>
+  <data name="ReminderBannerOpen" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="ReminderBannerClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="MissedRemindersOne" xml:space="preserve">
+    <value>1 rappel manqué</value>
+  </data>
+  <data name="MissedRemindersMany" xml:space="preserve">
+    <value>{0} rappels manqués</value>
+  </data>
+  <data name="MissedRemindersShow" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="MissedRemindersTitle" xml:space="preserve">
+    <value>Rappels manqués</value>
+  </data>
+  <data name="DateHintDue" xml:space="preserve">
+    <value>Échéance : {0}</value>
+  </data>
+  <data name="DateHintDueTime" xml:space="preserve">
+    <value>Échéance : {0}, {1} · rappel à {1}</value>
+  </data>
+  <data name="DateHintDismiss" xml:space="preserve">
+    <value>Ignorer la date détectée</value>
+  </data>
+  <data name="TodayTitle" xml:space="preserve">
+    <value>Aujourd’hui</value>
+  </data>
+  <data name="TodayEmpty" xml:space="preserve">
+    <value>Rien à faire aujourd’hui. Profite de ta journée.</value>
+  </data>
+  <data name="TodayLoadFailed" xml:space="preserve">
+    <value>Les tâches d’aujourd’hui n’ont pas pu être chargées.</value>
+  </data>
+  <data name="YourLists" xml:space="preserve">
+    <value>Tes listes</value>
+  </data>
+  <data name="TaskCountOne" xml:space="preserve">
+    <value>1 tâche</value>
+  </data>
+  <data name="TaskCountMany" xml:space="preserve">
+    <value>{0} tâches</value>
+  </data>
+  <data name="DayToday" xml:space="preserve">
+    <value>Aujourd’hui</value>
+  </data>
+  <data name="DayYesterday" xml:space="preserve">
+    <value>Hier</value>
+  </data>
+  <data name="DayTomorrow" xml:space="preserve">
+    <value>Demain</value>
+  </data>
+  <data name="YesterdayInline" xml:space="preserve">
+    <value>hier</value>
+  </data>
+  <data name="OverdueShort" xml:space="preserve">
+    <value>Depuis {0}</value>
+  </data>
+  <data name="OverdueLong" xml:space="preserve">
+    <value>En retard depuis {0}</value>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>Non défini</value>
+  </data>
+  <data name="CreatedOn" xml:space="preserve">
+    <value>Créée le {0}</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>Échéance</value>
+  </data>
+  <data name="DetailList" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="NoteTitle" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="CloseDetails" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="FolderMenu" xml:space="preserve">
+    <value>Modifier le dossier</value>
+  </data>
+  <data name="AddListOrFolder" xml:space="preserve">
+    <value>Ajouter une liste ou un dossier</value>
+  </data>
+  <data name="ListOrder" xml:space="preserve">
+    <value>Ordre</value>
+  </data>
+  <data name="TrashTitle" xml:space="preserve">
+    <value>Corbeille</value>
+  </data>
+  <data name="TrashTasksSection" xml:space="preserve">
+    <value>Tâches</value>
+  </data>
+  <data name="TrashListsSection" xml:space="preserve">
+    <value>Listes</value>
+  </data>
+  <data name="TrashEmpty" xml:space="preserve">
+    <value>La corbeille est vide. Les éléments supprimés y restent 30 jours.</value>
+  </data>
+  <data name="TrashLoadFailed" xml:space="preserve">
+    <value>La corbeille n’a pas pu être chargée.</value>
+  </data>
+  <data name="TrashActionFailed" xml:space="preserve">
+    <value>Cela n’a pas fonctionné. Réessaie.</value>
+  </data>
+  <data name="TrashRestore" xml:space="preserve">
+    <value>Restaurer</value>
+  </data>
+  <data name="TrashDeleteForever" xml:space="preserve">
+    <value>Supprimer définitivement</value>
+  </data>
+  <data name="TrashEmptyAction" xml:space="preserve">
+    <value>Vider la corbeille</value>
+  </data>
+  <data name="TrashConfirmEmpty" xml:space="preserve">
+    <value>Supprimer définitivement tout le contenu de la corbeille ? Cette action est irréversible.</value>
+  </data>
+  <data name="TrashConfirmDelete" xml:space="preserve">
+    <value>Supprimer définitivement « {0} » ? Cette action est irréversible.</value>
+  </data>
+  <data name="TrashConfirmButton" xml:space="preserve">
+    <value>Supprimer définitivement</value>
+  </data>
+  <data name="TrashDeletedOn" xml:space="preserve">
+    <value>Supprimé le {0}</value>
+  </data>
+  <data name="TrashListTaskCount" xml:space="preserve">
+    <value>{0} tâches</value>
+  </data>
+  <data name="SortToggle" xml:space="preserve">
+    <value>Basculer entre ordre personnalisé et date</value>
+  </data>
+  <data name="SortManual" xml:space="preserve">
+    <value>Ordre personnalisé</value>
+  </data>
+  <data name="SortByDate" xml:space="preserve">
+    <value>Par date</value>
+  </data>
+  <data name="SortSaveFailed" xml:space="preserve">
+    <value>Le tri n’a pas pu être enregistré.</value>
+  </data>
+  <data name="CompletedTitle" xml:space="preserve">
+    <value>Terminées</value>
+  </data>
+  <data name="CompletedToggle" xml:space="preserve">
+    <value>Afficher ou masquer les tâches terminées</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="SettingsOpen" xml:space="preserve">
+    <value>Ouvrir les paramètres</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Langue du système</value>
+  </data>
+  <data name="SettingsTheme" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Comme le système</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Clair</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Sombre</value>
+  </data>
+  <data name="SettingsShortcuts" xml:space="preserve">
+    <value>Clavier : Ctrl+N nouvelle tâche (dans une liste), Ctrl+T Aujourd’hui, Ctrl+, paramètres, Échap fermer les détails</value>
+  </data>
+  <data name="InexactAlarmsTitle" xml:space="preserve">
+    <value>Les rappels peuvent être en retard</value>
+  </data>
+  <data name="InexactAlarmsDetail" xml:space="preserve">
+    <value>Huskety n’est pas autorisé à programmer des alarmes exactes. Les rappels arrivent quand même, mais peut-être avec quelques minutes de retard. Autorise « Alarmes et rappels » pour Huskety dans les paramètres Android.</value>
+  </data>
+  <data name="CompletedSaveFailed" xml:space="preserve">
+    <value>L’état de cette section n’a pas pu être enregistré.</value>
+  </data>
+  <data name="AccountTitle" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="AccountLocalMode" xml:space="preserve">
+    <value>Mode local : tes tâches restent sur cet appareil. Connecte-toi pour utiliser un serveur Huskety.</value>
+  </data>
+  <data name="AccountServer" xml:space="preserve">
+    <value>Adresse du serveur</value>
+  </data>
+  <data name="AccountUserName" xml:space="preserve">
+    <value>Nom d’utilisateur</value>
+  </data>
+  <data name="AccountPassword" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="AccountDeviceName" xml:space="preserve">
+    <value>Nom de l’appareil</value>
+  </data>
+  <data name="AccountSignIn" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="AccountSignOut" xml:space="preserve">
+    <value>Se déconnecter</value>
+  </data>
+  <data name="AccountSignedInAs" xml:space="preserve">
+    <value>Connecté en tant que {0} sur {1}</value>
+  </data>
+  <data name="AccountConfirmHttp" xml:space="preserve">
+    <value>Cette adresse utilise HTTP sans chiffrement. Ne continue que sur un réseau de confiance, par exemple pour des tests à la maison.</value>
+  </data>
+  <data name="AccountConfirmHttpButton" xml:space="preserve">
+    <value>Utiliser HTTP quand même</value>
+  </data>
+  <data name="AccountFileFallback" xml:space="preserve">
+    <value>Aucun trousseau de clés du système n’a été trouvé. Le jeton de connexion est conservé dans un fichier que personne d’autre que toi ne peut lire.</value>
+  </data>
+  <data name="AccountErrorAddress" xml:space="preserve">
+    <value>Saisis une adresse de serveur valide.</value>
+  </data>
+  <data name="AccountErrorInsecure" xml:space="preserve">
+    <value>HTTP sans chiffrement n’est autorisé que pour les adresses locales et privées. Utilise plutôt https://.</value>
+  </data>
+  <data name="AccountErrorUnreachable" xml:space="preserve">
+    <value>Le serveur est injoignable.</value>
+  </data>
+  <data name="AccountErrorAppTooOld" xml:space="preserve">
+    <value>Cette application est trop ancienne pour le serveur. Mets-la à jour. Rien ne sera synchronisé d’ici là.</value>
+  </data>
+  <data name="AccountErrorCredentials" xml:space="preserve">
+    <value>Le nom d’utilisateur ou le mot de passe est incorrect.</value>
+  </data>
+  <data name="AccountErrorLocked" xml:space="preserve">
+    <value>Trop de tentatives échouées. Patiente un peu, puis réessaie.</value>
+  </data>
+  <data name="AccountErrorFailed" xml:space="preserve">
+    <value>La connexion a échoué.</value>
+  </data>
+  <data name="AccountPasswordChangeRequired" xml:space="preserve">
+    <value>Ton mot de passe est provisoire. Choisis-en un nouveau ci-dessous.</value>
+  </data>
+  <data name="AccountChangePassword" xml:space="preserve">
+    <value>Changer le mot de passe</value>
+  </data>
+  <data name="AccountCurrentPassword" xml:space="preserve">
+    <value>Mot de passe actuel</value>
+  </data>
+  <data name="AccountNewPassword" xml:space="preserve">
+    <value>Nouveau mot de passe (au moins 10 caractères)</value>
+  </data>
+  <data name="AccountPasswordChanged" xml:space="preserve">
+    <value>Mot de passe changé. Tes autres appareils ont été déconnectés.</value>
+  </data>
+  <data name="AccountPasswordRejected" xml:space="preserve">
+    <value>Le mot de passe actuel est incorrect ou le nouveau est trop court.</value>
+  </data>
+  <data name="AccountDevices" xml:space="preserve">
+    <value>Appareils</value>
+  </data>
+  <data name="AccountThisDevice" xml:space="preserve">
+    <value>Cet appareil</value>
+  </data>
+  <data name="AccountLastUsed" xml:space="preserve">
+    <value>Dernière utilisation : {0}</value>
+  </data>
+  <data name="AccountSignOutDevice" xml:space="preserve">
+    <value>Déconnecter cet appareil</value>
+  </data>
+  <data name="AccountOffline" xml:space="preserve">
+    <value>Aucune connexion au serveur.</value>
+  </data>
+  <data name="AccountActionFailed" xml:space="preserve">
+    <value>L’action a échoué.</value>
+  </data>
+  <data name="AccessTokensTitle" xml:space="preserve">
+    <value>Jetons d’accès</value>
+  </data>
+  <data name="AccessTokensEmpty" xml:space="preserve">
+    <value>Aucun jeton d’accès pour l’instant. Crées-en un par connexion pour ne jamais partager ton mot de passe.</value>
+  </data>
+  <data name="AccessTokenName" xml:space="preserve">
+    <value>Nom de la connexion</value>
+  </data>
+  <data name="AccessTokenReadOnlyOption" xml:space="preserve">
+    <value>Lecture seule</value>
+  </data>
+  <data name="AccessTokenExpiry" xml:space="preserve">
+    <value>Valable jusqu’au (facultatif)</value>
+  </data>
+  <data name="AccessTokenCreate" xml:space="preserve">
+    <value>Créer un jeton</value>
+  </data>
+  <data name="AccessTokenShownOnce" xml:space="preserve">
+    <value>Copie le jeton maintenant. Il n’est affiché qu’une seule fois et ne pourra plus l’être.</value>
+  </data>
+  <data name="AccessTokenDismiss" xml:space="preserve">
+    <value>Je l’ai copié</value>
+  </data>
+  <data name="AccessTokenRevoke" xml:space="preserve">
+    <value>Révoquer le jeton</value>
+  </data>
+  <data name="AccessTokenReadOnly" xml:space="preserve">
+    <value>Lecture seule</value>
+  </data>
+  <data name="AccessTokenReadWrite" xml:space="preserve">
+    <value>Lecture et écriture</value>
+  </data>
+  <data name="AccessTokenNeverUsed" xml:space="preserve">
+    <value>jamais</value>
+  </data>
+  <data name="AccessTokenNoExpiry" xml:space="preserve">
+    <value>jamais</value>
+  </data>
+  <data name="AccessTokenDetail" xml:space="preserve">
+    <value>{0} · créé : {1} · dernière utilisation : {2} · expire : {3}</value>
+  </data>
+  <data name="AccessTokenRejected" xml:space="preserve">
+    <value>Le jeton n’a pas été accepté. Vérifie le nom et la date d’expiration.</value>
+  </data>
+  <data name="SessionExpiredTitle" xml:space="preserve">
+    <value>Reconnecte-toi</value>
+  </data>
+  <data name="SessionExpiredDetail" xml:space="preserve">
+    <value>Ta session a expiré. Les modifications non envoyées sont conservées.</value>
+  </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Synchronisé</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Modifications en attente de synchronisation</value>
+  </data>
+  <data name="SyncStateError" xml:space="preserve">
+    <value>Échec de la synchronisation</value>
+  </data>
+  <data name="SyncStateSyncing" xml:space="preserve">
+    <value>Synchronisation …</value>
+  </data>
+  <data name="SyncLastSync" xml:space="preserve">
+    <value>Dernière synchronisation</value>
+  </data>
+  <data name="SyncNever" xml:space="preserve">
+    <value>Pas encore synchronisé</value>
+  </data>
+  <data name="SyncAgoNow" xml:space="preserve">
+    <value>à l’instant</value>
+  </data>
+  <data name="SyncAgoMinutes" xml:space="preserve">
+    <value>il y a {0} min</value>
+  </data>
+  <data name="SyncAgoHours" xml:space="preserve">
+    <value>il y a {0} h</value>
+  </data>
+  <data name="SyncAgoDays" xml:space="preserve">
+    <value>il y a {0} j</value>
+  </data>
+  <data name="SyncLastFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SyncErrorNetwork" xml:space="preserve">
+    <value>Le serveur est injoignable. Tes modifications sont conservées et seront envoyées plus tard.</value>
+  </data>
+  <data name="SyncErrorSession" xml:space="preserve">
+    <value>Ta session a expiré. Reconnecte-toi.</value>
+  </data>
+  <data name="SyncErrorServer" xml:space="preserve">
+    <value>Le serveur a répondu de façon inattendue. Tes modifications sont conservées.</value>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Synchroniser maintenant</value>
+  </data>
+  <data name="SyncRejectedTitle" xml:space="preserve">
+    <value>Une modification a été annulée</value>
+  </data>
+  <data name="SyncRejectedDetail" xml:space="preserve">
+    <value>Une modification de « {0} » ne peut plus être enregistrée et a été remplacée par la version du serveur. Raison : {1}</value>
+  </data>
+  <data name="SyncUnsyncedTitle" xml:space="preserve">
+    <value>Non synchronisé</value>
+  </data>
+  <data name="SyncUnsyncedHint" xml:space="preserve">
+    <value>Le serveur n’a pas accepté ces modifications. Elles restent sur cet appareil jusqu’à ce que tu les renvoies ou les abandonnes.</value>
+  </data>
+  <data name="SyncUnsyncedItem" xml:space="preserve">
+    <value>« {0} » : {1}</value>
+  </data>
+  <data name="SyncRetry" xml:space="preserve">
+    <value>Renvoyer</value>
+  </data>
+  <data name="SyncDiscard" xml:space="preserve">
+    <value>Abandonner</value>
+  </data>
+  <data name="SyncActionFailed" xml:space="preserve">
+    <value>L’action a échoué. Réessaie.</value>
+  </data>
+  <data name="SyncRejectedMore" xml:space="preserve">
+    <value>{0} autres modifications ont aussi été annulées.</value>
+  </data>
+  <data name="SyncReasonInvalid" xml:space="preserve">
+    <value>La valeur n’est pas autorisée.</value>
+  </data>
+  <data name="SyncReasonGone" xml:space="preserve">
+    <value>L’élément a été supprimé définitivement ou n’existe plus.</value>
+  </data>
+  <data name="SyncReasonOther" xml:space="preserve">
+    <value>Le serveur n’a pas accepté la modification.</value>
+  </data>
+  <data name="SyncDismiss" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="SyncFieldName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SyncFieldTitle" xml:space="preserve">
+    <value>Titre</value>
+  </data>
+  <data name="SyncFieldNote" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="SyncFieldList" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="SyncFieldDue" xml:space="preserve">
+    <value>Échéance</value>
+  </data>
+  <data name="SyncFieldReminder" xml:space="preserve">
+    <value>Rappel</value>
+  </data>
+  <data name="SyncFieldCompleted" xml:space="preserve">
+    <value>Terminée</value>
+  </data>
+  <data name="SyncFieldOrder" xml:space="preserve">
+    <value>Ordre</value>
+  </data>
+  <data name="SyncFieldAppearance" xml:space="preserve">
+    <value>Couleur et icône</value>
+  </data>
+  <data name="SyncFieldFolder" xml:space="preserve">
+    <value>Dossier</value>
+  </data>
+  <data name="SyncFieldSort" xml:space="preserve">
+    <value>Tri</value>
+  </data>
+  <data name="SyncFieldTrash" xml:space="preserve">
+    <value>Corbeille</value>
+  </data>
+  <data name="NoteVersionHintOne" xml:space="preserve">
+    <value>Il existe 1 autre version</value>
+  </data>
+  <data name="NoteVersionHintMany" xml:space="preserve">
+    <value>Il existe {0} autres versions</value>
+  </data>
+  <data name="NoteVersionShow" xml:space="preserve">
+    <value>Voir</value>
+  </data>
+  <data name="NoteVersionsTitle" xml:space="preserve">
+    <value>Versions</value>
+  </data>
+  <data name="NoteVersionsCurrent" xml:space="preserve">
+    <value>Actuelle</value>
+  </data>
+  <data name="NoteVersionsRestore" xml:space="preserve">
+    <value>Restaurer cette version</value>
+  </data>
+  <data name="NoteVersionsClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="NoteVersionsLoading" xml:space="preserve">
+    <value>Chargement des versions …</value>
+  </data>
+  <data name="NoteVersionsOffline" xml:space="preserve">
+    <value>Les versions ne sont disponibles qu’avec une connexion.</value>
+  </data>
+  <data name="NoteVersionsGone" xml:space="preserve">
+    <value>Cette version n’est plus disponible.</value>
+  </data>
+  <data name="NoteVersionsFailed" xml:space="preserve">
+    <value>Les versions n’ont pas pu être chargées ou restaurées.</value>
+  </data>
+  <data name="NoteVersionsEmpty" xml:space="preserve">
+    <value>Il n’y a pas d’autres versions.</value>
+  </data>
+  <data name="NoteVersionUnknownDevice" xml:space="preserve">
+    <value>Appareil inconnu</value>
+  </data>
+  <data name="NoteVersionEmpty" xml:space="preserve">
+    <value>(vide)</value>
+  </data>
+  <data name="LocalDataTitle" xml:space="preserve">
+    <value>Que faire des tâches présentes sur cet appareil ?</value>
+  </data>
+  <data name="LocalDataOne" xml:space="preserve">
+    <value>Il y a 1 tâche sur cet appareil. Si tu la conserves, ton compte aura ses listes existantes et les nouvelles. Les listes du même nom ne sont pas fusionnées ; « Réception », si.</value>
+  </data>
+  <data name="LocalDataMany" xml:space="preserve">
+    <value>Il y a {0} tâches sur cet appareil. Si tu les conserves, ton compte aura ses listes existantes et les nouvelles. Les listes du même nom ne sont pas fusionnées ; « Réception », si.</value>
+  </data>
+  <data name="LocalDataAdopt" xml:space="preserve">
+    <value>Conserver</value>
+  </data>
+  <data name="LocalDataDiscard" xml:space="preserve">
+    <value>Abandonner</value>
+  </data>
+  <data name="LocalDataConfirm" xml:space="preserve">
+    <value>Vraiment abandonner les tâches, listes et dossiers de cet appareil ? Ils seront supprimés de cet appareil et ne pourront pas être restaurés. L’application affichera ensuite les tâches de ton compte.</value>
+  </data>
+  <data name="LocalDataConfirmButton" xml:space="preserve">
+    <value>Abandonner définitivement</value>
+  </data>
+  <data name="AccountSignOutUnsentTitle" xml:space="preserve">
+    <value>Tout n’est pas encore sur le serveur</value>
+  </data>
+  <data name="AccountSignOutUnsentOne" xml:space="preserve">
+    <value>1 modification n’a pas encore été envoyée. La déconnexion supprime toutes les données du compte de cet appareil ; la modification sera donc perdue.</value>
+  </data>
+  <data name="AccountSignOutUnsentMany" xml:space="preserve">
+    <value>{0} modifications n’ont pas encore été envoyées. La déconnexion supprime toutes les données du compte de cet appareil ; les modifications seront donc perdues.</value>
+  </data>
+  <data name="AccountSignOutConfirmButton" xml:space="preserve">
+    <value>Se déconnecter quand même</value>
+  </data>
+  <data name="NtfyTitle" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="NtfyIntro" xml:space="preserve">
+    <value>Le serveur Huskety peut aussi envoyer les rappels via ntfy, même lorsque l’application est fermée. Abonne-toi au sujet dans l’application ntfy.</value>
+  </data>
+  <data name="NtfyDoubleHint" xml:space="preserve">
+    <value>Un téléphone avec ntfy et Huskety signale chaque rappel deux fois : une fois par Huskety et une fois via ntfy.</value>
+  </data>
+  <data name="BackgroundSyncHint" xml:space="preserve">
+    <value>Android décide quand Huskety se synchronise en arrière-plan, en général toutes les 15 minutes environ, parfois moins souvent. Les rappels ajoutés peu avant l’heure sur un autre appareil arrivent de façon plus fiable via ntfy.</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>Serveur ntfy</value>
+  </data>
+  <data name="NtfyServerPlaceholder" xml:space="preserve">
+    <value>Vide : adresse par défaut du serveur Huskety</value>
+  </data>
+  <data name="NtfyServerDefault" xml:space="preserve">
+    <value>Par défaut : {0}</value>
+  </data>
+  <data name="NtfyTopic" xml:space="preserve">
+    <value>Sujet</value>
+  </data>
+  <data name="NtfyToken" xml:space="preserve">
+    <value>Jeton d’accès</value>
+  </data>
+  <data name="NtfyTokenStored" xml:space="preserve">
+    <value>Un jeton est enregistré. Laisse vide pour le conserver.</value>
+  </data>
+  <data name="NtfyTokenOptional" xml:space="preserve">
+    <value>Facultatif, uniquement pour les sujets protégés</value>
+  </data>
+  <data name="NtfyRemoveToken" xml:space="preserve">
+    <value>Supprimer le jeton</value>
+  </data>
+  <data name="NtfyHideTitle" xml:space="preserve">
+    <value>Masquer le titre (envoyer les rappels sans le titre de la tâche)</value>
+  </data>
+  <data name="NtfyTest" xml:space="preserve">
+    <value>Envoyer un message de test</value>
+  </data>
+  <data name="NtfyDelete" xml:space="preserve">
+    <value>Désactiver ntfy</value>
+  </data>
+  <data name="NtfyLastError" xml:space="preserve">
+    <value>Le dernier envoi a échoué : {0}</value>
+  </data>
+  <data name="NtfySaved" xml:space="preserve">
+    <value>Enregistré.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>Message de test envoyé. Il devrait bientôt apparaître sur tous les appareils abonnés au sujet.</value>
+  </data>
+  <data name="NtfyTokenRemoved" xml:space="preserve">
+    <value>Le jeton a été supprimé.</value>
+  </data>
+  <data name="NtfyDeleted" xml:space="preserve">
+    <value>ntfy est désactivé. Le serveur n’envoie plus de rappels via ntfy.</value>
+  </data>
+  <data name="NtfyErrorNotConfigured" xml:space="preserve">
+    <value>Aucun paramètre ntfy n’est encore enregistré. Enregistre-les d’abord.</value>
+  </data>
+  <data name="NtfyErrorServerUrl" xml:space="preserve">
+    <value>L’adresse ntfy n’est pas valide. Utilise une adresse http ou https sans nom d’utilisateur, requête ni fragment, p. ex. https://ntfy.sh.</value>
+  </data>
+  <data name="NtfyErrorServerUrlRequired" xml:space="preserve">
+    <value>Ce serveur Huskety n’a pas d’adresse ntfy par défaut. Saisis l’adresse de ton serveur ntfy.</value>
+  </data>
+  <data name="NtfyErrorTopic" xml:space="preserve">
+    <value>Le sujet doit comporter de 1 à 64 caractères : lettres, chiffres, - et _.</value>
+  </data>
+  <data name="NtfyErrorToken" xml:space="preserve">
+    <value>Le jeton peut comporter au maximum 200 caractères, sans espaces et uniquement des caractères ASCII simples.</value>
+  </data>
+  <data name="NtfyErrorBlocked" xml:space="preserve">
+    <value>Le serveur Huskety n’est pas autorisé à joindre cette adresse ntfy, car elle se trouve dans un réseau interne. L’administrateur peut l’autoriser.</value>
+  </data>
+  <data name="NtfyErrorUnauthorized" xml:space="preserve">
+    <value>Le serveur ntfy a refusé le jeton d’accès ou l’accès au sujet. Vérifie le jeton et le sujet.</value>
+  </data>
+  <data name="NtfyErrorUnreachable" xml:space="preserve">
+    <value>Le serveur ntfy était injoignable ou n’a pas accepté le message. Vérifie l’adresse.</value>
+  </data>
+  <data name="PasswordReveal" xml:space="preserve">
+    <value>Afficher le mot de passe</value>
+  </data>
+  <data name="AccountSignInSucceeded" xml:space="preserve">
+    <value>Connexion réussie. Cet appareil est maintenant relié au serveur.</value>
+  </data>
+  <data name="AiTitle" xml:space="preserve">
+    <value>IA</value>
+  </data>
+  <data name="AiIntro" xml:space="preserve">
+    <value>La numérisation de listes manuscrites utilise un fournisseur d’IA doté d’une API compatible avec OpenAI. Tu peux saisir ici ton propre accès. La clé est stockée chiffrée, uniquement sur ton serveur Huskety.</value>
+  </data>
+  <data name="AiBaseUrl" xml:space="preserve">
+    <value>URL de base</value>
+  </data>
+  <data name="AiBaseUrlPlaceholder" xml:space="preserve">
+    <value>p. ex. https://api.mistral.ai/v1</value>
+  </data>
+  <data name="AiModel" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="AiModelPlaceholder" xml:space="preserve">
+    <value>p. ex. mistral-small-latest</value>
+  </data>
+  <data name="AiKey" xml:space="preserve">
+    <value>Clé API</value>
+  </data>
+  <data name="AiKeyStored" xml:space="preserve">
+    <value>Clé enregistrée – laisse vide pour la conserver</value>
+  </data>
+  <data name="AiKeyOptional" xml:space="preserve">
+    <value>Facultatif, si le fournisseur exige une clé</value>
+  </data>
+  <data name="AiTest" xml:space="preserve">
+    <value>Tester la connexion</value>
+  </data>
+  <data name="AiDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="AiSaved" xml:space="preserve">
+    <value>Accès IA enregistré.</value>
+  </data>
+  <data name="AiTestSucceeded" xml:space="preserve">
+    <value>La connexion fonctionne. Le fournisseur d’IA a accepté l’accès.</value>
+  </data>
+  <data name="AiDeleted" xml:space="preserve">
+    <value>Ton propre accès IA a été supprimé.</value>
+  </data>
+  <data name="AiSourceOwn" xml:space="preserve">
+    <value>Utilisé : ton propre accès.</value>
+  </data>
+  <data name="AiSourceAdmin" xml:space="preserve">
+    <value>Utilisé : l’accès fourni par l’administrateur.</value>
+  </data>
+  <data name="AiSourceNone" xml:space="preserve">
+    <value>Aucun accès IA n’est configuré. La numérisation est impossible.</value>
+  </data>
+  <data name="AiErrorNotConfigured" xml:space="preserve">
+    <value>Aucun accès IA n’est configuré, ni le tien ni celui de l’administrateur.</value>
+  </data>
+  <data name="AiErrorBaseUrl" xml:space="preserve">
+    <value>Saisis une adresse http ou https complète sans nom d’utilisateur, requête ni fragment, p. ex. https://api.mistral.ai/v1.</value>
+  </data>
+  <data name="AiErrorModel" xml:space="preserve">
+    <value>Saisis un nom de modèle de 200 caractères au maximum, sans espaces.</value>
+  </data>
+  <data name="AiErrorKey" xml:space="preserve">
+    <value>La clé peut comporter au maximum 1000 caractères et aucun espace.</value>
+  </data>
+  <data name="AiErrorOwnDisabled" xml:space="preserve">
+    <value>L’administrateur a désactivé les accès IA personnels. L’accès de l’administrateur s’applique, s’il est configuré.</value>
+  </data>
+  <data name="AiErrorBlocked" xml:space="preserve">
+    <value>Le serveur Huskety n’est pas autorisé à joindre cette adresse d’IA, car elle se trouve dans un réseau interne. L’administrateur peut l’autoriser.</value>
+  </data>
+  <data name="AiErrorUnauthorized" xml:space="preserve">
+    <value>Le fournisseur d’IA a refusé la clé. Vérifie la clé.</value>
+  </data>
+  <data name="AiErrorUnreachable" xml:space="preserve">
+    <value>Le fournisseur d’IA était injoignable ou a répondu par une erreur. Vérifie l’URL de base et le modèle.</value>
+  </data>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Scanner une feuille</value>
+  </data>
+  <data name="ScanSubtitle" xml:space="preserve">
+    <value>L’écriture manuscrite devient des tâches</value>
+  </data>
+  <data name="ScanTab" xml:space="preserve">
+    <value>Scanner</value>
+  </data>
+  <data name="ScanTakePhoto" xml:space="preserve">
+    <value>Prendre une photo</value>
+  </data>
+  <data name="ScanPickImage" xml:space="preserve">
+    <value>Choisir une image</value>
+  </data>
+  <data name="ScanPickerTitle" xml:space="preserve">
+    <value>Choisir la photo d’une feuille</value>
+  </data>
+  <data name="ScanChecking" xml:space="preserve">
+    <value>Préparation de la numérisation …</value>
+  </data>
+  <data name="ScanSending" xml:space="preserve">
+    <value>Lecture de la feuille …</value>
+  </data>
+  <data name="ScanReviewTitle" xml:space="preserve">
+    <value>Vérifier les suggestions</value>
+  </data>
+  <data name="ScanReviewHint" xml:space="preserve">
+    <value>Rien n’est encore enregistré. Corrige les suggestions et décoche ce dont tu n’as pas besoin ; « Ajouter les tâches » enregistre le reste.</value>
+  </data>
+  <data name="ScanTargetList" xml:space="preserve">
+    <value>Liste de destination</value>
+  </data>
+  <data name="ScanSuggestionInclude" xml:space="preserve">
+    <value>Inclure</value>
+  </data>
+  <data name="ScanSuggestionTitle" xml:space="preserve">
+    <value>Titre de la tâche</value>
+  </data>
+  <data name="ScanRemoveDate" xml:space="preserve">
+    <value>Supprimer la date</value>
+  </data>
+  <data name="ScanApply" xml:space="preserve">
+    <value>Ajouter les tâches</value>
+  </data>
+  <data name="ScanDiscard" xml:space="preserve">
+    <value>Abandonner</value>
+  </data>
+  <data name="ScanSavedOne" xml:space="preserve">
+    <value>1 tâche ajoutée à {0}</value>
+  </data>
+  <data name="ScanSavedMany" xml:space="preserve">
+    <value>{0} tâches ajoutées à {1}</value>
+  </data>
+  <data name="ScanSaveFailed" xml:space="preserve">
+    <value>Toutes les tâches n’ont pas pu être enregistrées. Les suggestions restantes sont toujours là.</value>
+  </data>
+  <data name="ScanNothingFoundTitle" xml:space="preserve">
+    <value>Rien n’a été reconnu</value>
+  </data>
+  <data name="ScanRescan" xml:space="preserve">
+    <value>Scanner à nouveau</value>
+  </data>
+  <data name="ScanLocalMode" xml:space="preserve">
+    <value>La numérisation nécessite un compte sur un serveur Huskety. Connecte-toi dans les paramètres.</value>
+  </data>
+  <data name="ScanOffline" xml:space="preserve">
+    <value>Aucune connexion au serveur Huskety. La numérisation nécessite une connexion.</value>
+  </data>
+  <data name="ScanNotConfigured" xml:space="preserve">
+    <value>Aucun accès IA n’est configuré pour ton compte. Ajoute le tien sous « IA » dans les paramètres ou demande à l’administrateur.</value>
+  </data>
+  <data name="ScanImageUnreadable" xml:space="preserve">
+    <value>L’image n’a pas pu être lue. Essaie une autre photo.</value>
+  </data>
+  <data name="ScanImageTooLarge" xml:space="preserve">
+    <value>L’image est trop volumineuse, même réduite. Essaie une autre photo.</value>
+  </data>
+  <data name="ScanUnsupportedImage" xml:space="preserve">
+    <value>Le serveur n’a pas accepté l’image. Essaie une autre photo.</value>
+  </data>
+  <data name="ScanLimit" xml:space="preserve">
+    <value>Tu as déjà scanné beaucoup de feuilles au cours de la dernière heure. Réessaie plus tard.</value>
+  </data>
+  <data name="ScanLimitMinutes" xml:space="preserve">
+    <value>Tu as déjà scanné beaucoup de feuilles au cours de la dernière heure. Réessaie dans {0} minutes.</value>
+  </data>
+  <data name="ScanBlocked" xml:space="preserve">
+    <value>Le serveur Huskety n’est pas autorisé à joindre le fournisseur d’IA, car il se trouve dans un réseau interne. L’administrateur peut autoriser l’adresse.</value>
+  </data>
+  <data name="ScanAiUnauthorized" xml:space="preserve">
+    <value>Le fournisseur d’IA a refusé la clé. Vérifie ton accès sous « IA » dans les paramètres ou demande à l’administrateur.</value>
+  </data>
+  <data name="ScanAiUnreachable" xml:space="preserve">
+    <value>Le fournisseur d’IA était injoignable ou n’a pas répondu comme prévu. Réessaie plus tard.</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>La numérisation n’a pas fonctionné. Réessaie.</value>
+  </data>
+  <data name="ScanNothingFound" xml:space="preserve">
+    <value>Aucune tâche n’a été trouvée sur l’image.</value>
+  </data>
+  <data name="ScanNoPhotoApp" xml:space="preserve">
+    <value>Aucune application de cet appareil ne permet de prendre ou de choisir des photos.</value>
+  </data>
+  <data name="ScanRetry" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Données</value>
+  </data>
+  <data name="ExportIntro" xml:space="preserve">
+    <value>Enregistre tous les dossiers, listes et tâches dans un fichier JSON, sans la corbeille. Avec un compte, l’export provient du serveur.</value>
+  </data>
+  <data name="ExportButton" xml:space="preserve">
+    <value>Exporter les données</value>
+  </data>
+  <data name="ExportPickerTitle" xml:space="preserve">
+    <value>Enregistrer l’export</value>
+  </data>
+  <data name="ExportFileType" xml:space="preserve">
+    <value>Export Huskety (JSON)</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Tes données ont été exportées.</value>
+  </data>
+  <data name="ExportOffline" xml:space="preserve">
+    <value>Le serveur est injoignable. Avec un compte, Huskety exporte depuis le serveur pour que rien ne manque. Réessaie quand tu seras en ligne.</value>
+  </data>
+  <data name="ExportSessionExpired" xml:space="preserve">
+    <value>Ta session a expiré. Reconnecte-toi pour exporter tes données.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>L’export n’a pas fonctionné. Réessaie.</value>
+  </data>
+  <data name="ExportWriteFailed" xml:space="preserve">
+    <value>Le fichier n’a pas pu être enregistré. Choisis un autre emplacement.</value>
+  </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Charge un fichier d’export dans ton compte, par exemple une sauvegarde. Les éléments existants sont ignorés, rien n’est écrasé.</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importer des données</value>
+  </data>
+  <data name="ImportPickerTitle" xml:space="preserve">
+    <value>Choisir un export</value>
+  </data>
+  <data name="ImportConfirmTitle" xml:space="preserve">
+    <value>Importer les données ?</value>
+  </data>
+  <data name="ImportConfirmText" xml:space="preserve">
+    <value>Le fichier contient {0} liste(s) et {1} tâche(s). Elles seront ajoutées à ton compte, les éléments existants restent inchangés.</value>
+  </data>
+  <data name="ImportConfirmButton" xml:space="preserve">
+    <value>Importer</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Import terminé. Nouveaux : {0} dossier(s), {1} liste(s), {2} tâche(s). Ignorés, car déjà présents : {3} dossier(s), {4} liste(s), {5} tâche(s).</value>
+  </data>
+  <data name="ImportInvalid" xml:space="preserve">
+    <value>Le fichier n’est pas un export Huskety valide. Rien n’a été importé. Choisis un fichier exporté par Huskety.</value>
+  </data>
+  <data name="ImportVersion" xml:space="preserve">
+    <value>Le fichier provient d’une version de Huskety que ce serveur ne connaît pas. Rien n’a été importé.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>Le fichier dépasse 20 Mo et ne peut pas être importé.</value>
+  </data>
+  <data name="ImportOffline" xml:space="preserve">
+    <value>Le serveur est injoignable. L’import nécessite une connexion. Réessaie quand tu seras en ligne.</value>
+  </data>
+  <data name="ImportSessionExpired" xml:space="preserve">
+    <value>Ta session a expiré. Reconnecte-toi pour importer des données.</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>L’import n’a pas fonctionné. Réessaie ; les éléments déjà présents sont ignorés.</value>
+  </data>
+  <data name="ImportReadFailed" xml:space="preserve">
+    <value>Le fichier n’a pas pu être lu. Choisis un autre fichier.</value>
+  </data>
+  <data name="ImportIntroLocal" xml:space="preserve">
+    <value>Charge un fichier d’export sur cet appareil, par exemple une sauvegarde. Les éléments existants sont ignorés, rien n’est écrasé.</value>
+  </data>
+  <data name="ImportConfirmTextLocal" xml:space="preserve">
+    <value>Le fichier contient {0} liste(s) et {1} tâche(s). Elles seront enregistrées sur cet appareil, les éléments existants restent inchangés.</value>
+  </data>
+  <data name="ImportVersionLocal" xml:space="preserve">
+    <value>Le fichier provient d’une version de Huskety que cette application ne connaît pas. Rien n’a été importé.</value>
+  </data>
+</root>

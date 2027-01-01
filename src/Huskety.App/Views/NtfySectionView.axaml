@@ -62,7 +62,9 @@
             Content="{x:Static res:Strings.NtfyRemoveToken}"
             IsEnabled="{Binding !IsBusy}"
             IsVisible="{Binding HasToken}" />
-        <CheckBox Content="{x:Static res:Strings.NtfyHideTitle}" IsChecked="{Binding HideTitle}" />
+        <CheckBox IsChecked="{Binding HideTitle}">
+            <TextBlock Text="{x:Static res:Strings.NtfyHideTitle}" TextWrapping="Wrap" />
+        </CheckBox>
         <StackPanel Classes="inline">
             <Button
                 Classes="primary"

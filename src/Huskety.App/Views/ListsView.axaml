@@ -80,11 +80,9 @@
                                             <Border Grid.Column="0" Classes="tileIcon today">
                                                 <lucide:LucideIcon Kind="Sun" />
                                             </Border>
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                Classes="itemTitle"
-                                                Text="{Binding Title}"
-                                                TextTrimming="CharacterEllipsis" />
+                                            <Viewbox Grid.Column="1" Classes="tileTitle">
+                                                <TextBlock Classes="itemTitle" Text="{Binding Title}" />
+                                            </Viewbox>
                                             <TextBlock
                                                 Grid.Column="2"
                                                 Classes="tileNumber"
@@ -105,11 +103,9 @@
                                             <Border Grid.Column="0" Classes="tileIcon inbox">
                                                 <lucide:LucideIcon Kind="Inbox" />
                                             </Border>
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                Classes="itemTitle"
-                                                Text="{Binding Name}"
-                                                TextTrimming="CharacterEllipsis" />
+                                            <Viewbox Grid.Column="1" Classes="tileTitle">
+                                                <TextBlock Classes="itemTitle" Text="{Binding Name}" />
+                                            </Viewbox>
                                             <TextBlock
                                                 Grid.Column="2"
                                                 Classes="tileNumber"

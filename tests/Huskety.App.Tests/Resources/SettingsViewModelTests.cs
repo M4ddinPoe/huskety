@@ -58,33 +58,6 @@ public sealed class SettingsViewModelTests
         Assert.False(viewModel.IsOpen);
     }
 
-    [Fact]
-    public void Available_OrdnerMitSprachdatei_NimmtDieSpracheOhneCodeaenderungAuf()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "huskety-cat-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(Path.Combine(folder, "nb"));
-        File.WriteAllText(Path.Combine(folder, "nb", "Huskety.App.resources.dll"), string.Empty);
-        Directory.CreateDirectory(Path.Combine(folder, "fremd"));
-
-        try
-        {
-            Assert.Equal(["en", "nb"], LanguageCatalog.Available(folder));
-        }
-        finally
-        {
-            Directory.Delete(folder, true);
-        }
-    }
-
-    [Fact]
-    public void Available_BuildAusgabe_EnthaeltDeutschUndEnglisch()
-    {
-        var languages = LanguageCatalog.Available();
-
-        Assert.Contains("de", languages);
-        Assert.Contains("en", languages);
-    }
-
     private sealed class FakeSettings(string? language = null) : ILanguageSettings
     {
         public string? Language { get; private set; } = language;

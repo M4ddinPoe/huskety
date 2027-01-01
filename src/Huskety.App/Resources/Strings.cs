@@ -3,7 +3,7 @@ using System.Resources;
 
 namespace Huskety.App.Resources;
 
-/// <summary>Zugriff auf die Texte der Oberflaeche (Deutsch und Englisch, je nach Systemsprache).</summary>
+/// <summary>Zugriff auf die Texte der Oberflaeche (Sprachen siehe <see cref="LanguageCatalog"/>, je nach Systemsprache oder Wahl).</summary>
 public static class Strings
 {
     private static readonly ResourceManager _manager = new("Huskety.App.Resources.Strings", typeof(Strings).Assembly);

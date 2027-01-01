@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Amministrazione Huskety</value></data>
+  <data name="Login" xml:space="preserve"><value>Accedi</value></data>
+  <data name="UserName" xml:space="preserve"><value>Nome utente</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Esci</value></data>
+  <data name="LoginFailed" xml:space="preserve"><value>Accesso non riuscito. Controlla nome utente e password.</value></data>
+  <data name="LoginTooManyAttempts" xml:space="preserve"><value>Troppi tentativi. Riprova più tardi.</value></data>
+  <data name="PasswordChangedSignInAgain" xml:space="preserve"><value>Password cambiata. Accedi di nuovo.</value></data>
+  <data name="Accounts" xml:space="preserve"><value>Account</value></data>
+  <data name="ColumnUser" xml:space="preserve"><value>Utente</value></data>
+  <data name="ColumnRole" xml:space="preserve"><value>Ruolo</value></data>
+  <data name="ColumnStatus" xml:space="preserve"><value>Stato</value></data>
+  <data name="ColumnActions" xml:space="preserve"><value>Azioni</value></data>
+  <data name="RoleUser" xml:space="preserve"><value>Utente</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Amministratore</value></data>
+  <data name="StatusActive" xml:space="preserve"><value>Attivo</value></data>
+  <data name="StatusLocked" xml:space="preserve"><value>Bloccato</value></data>
+  <data name="StatusMustChangePassword" xml:space="preserve"><value>Deve cambiare la password</value></data>
+  <data name="NewAccount" xml:space="preserve"><value>Crea account</value></data>
+  <data name="UserNameRules" xml:space="preserve"><value>Da 3 a 32 caratteri: a-z, 0-9, punto, trattino basso e trattino. Maiuscole e minuscole sono equivalenti.</value></data>
+  <data name="Create" xml:space="preserve"><value>Crea</value></data>
+  <data name="Lock" xml:space="preserve"><value>Blocca</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Sblocca</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reimposta password</value></data>
+  <data name="MakeAdmin" xml:space="preserve"><value>Rendi amministratore</value></data>
+  <data name="MakeUser" xml:space="preserve"><value>Rendi utente</value></data>
+  <data name="Delete" xml:space="preserve"><value>Elimina</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="OneTimePasswordTitle" xml:space="preserve"><value>Password monouso per {0}</value></data>
+  <data name="OneTimePasswordHint" xml:space="preserve"><value>Viene mostrata una sola volta. Comunicala all’utente, che dovrà cambiarla al prossimo accesso. Non viene salvata in forma leggibile.</value></data>
+  <data name="Outcome_Done" xml:space="preserve"><value>Fatto.</value></data>
+  <data name="Outcome_NotFound" xml:space="preserve"><value>L’account non esiste.</value></data>
+  <data name="Outcome_InvalidUserName" xml:space="preserve"><value>Il nome utente non è valido.</value></data>
+  <data name="Outcome_NameTaken" xml:space="preserve"><value>Questo nome utente è già in uso.</value></data>
+  <data name="Outcome_OwnAccount" xml:space="preserve"><value>Non puoi bloccare, eliminare o declassare il tuo account.</value></data>
+  <data name="Outcome_LastAdmin" xml:space="preserve"><value>L’ultimo amministratore non può essere bloccato, eliminato o declassato.</value></data>
+  <data name="Outcome_ConfirmationMismatch" xml:space="preserve"><value>Il nome utente non corrisponde. Non è stato eliminato nulla.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Elimina account {0}</value></data>
+  <data name="DeleteWarning" xml:space="preserve"><value>L’account e tutti i suoi dati verranno eliminati definitivamente. L’operazione non può essere annullata.</value></data>
+  <data name="DeleteConfirmLabel" xml:space="preserve"><value>Scrivi il nome utente {0} per confermare</value></data>
+  <data name="ChangePasswordTitle" xml:space="preserve"><value>Cambia password</value></data>
+  <data name="ChangePasswordRequired" xml:space="preserve"><value>Stai usando una password monouso. Scegline una nuova per continuare.</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Password attuale</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Nuova password (almeno 10 caratteri)</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Ripeti la nuova password</value></data>
+  <data name="Change" xml:space="preserve"><value>Cambia password</value></data>
+  <data name="ChangeCurrentWrong" xml:space="preserve"><value>La password attuale è errata.</value></data>
+  <data name="ChangeNewInvalid" xml:space="preserve"><value>La nuova password deve avere almeno 10 caratteri.</value></data>
+  <data name="ChangeNotEqual" xml:space="preserve"><value>Le nuove password non corrispondono.</value></data>
+  <data name="ChangeTooManyAttempts" xml:space="preserve"><value>Troppi tentativi. Riprova più tardi.</value></data>
+  <data name="NavAi" xml:space="preserve"><value>Fornitore di IA</value></data>
+  <data name="NavStatus" xml:space="preserve"><value>Stato</value></data>
+  <data name="StatusTitle" xml:space="preserve"><value>Stato del server</value></data>
+  <data name="StatusIntro" xml:space="preserve"><value>Solo cifre, nessun contenuto degli account. La pulizia è nota solo dall’ultimo avvio del server.</value></data>
+  <data name="StatusVersion" xml:space="preserve"><value>Versione del server</value></data>
+  <data name="StatusAccounts" xml:space="preserve"><value>Account</value></data>
+  <data name="StatusDatabaseSize" xml:space="preserve"><value>Dimensione del database</value></data>
+  <data name="StatusDatabaseSizeValue" xml:space="preserve"><value>{0:N1} MB</value></data>
+  <data name="StatusMaintenance" xml:space="preserve"><value>Ultima pulizia giornaliera</value></data>
+  <data name="StatusMaintenanceNever" xml:space="preserve"><value>Non ancora eseguita dall’avvio del server.</value></data>
+  <data name="StatusMaintenanceSucceeded" xml:space="preserve"><value>{0} UTC, riuscita</value></data>
+  <data name="StatusMaintenanceFailed" xml:space="preserve"><value>{0} UTC, non riuscita ({1})</value></data>
+  <data name="StatusNtfyErrors" xml:space="preserve"><value>Account con errore ntfy</value></data>
+  <data name="AiTitle" xml:space="preserve"><value>Fornitore di IA per tutti gli account</value></data>
+  <data name="AiIntro" xml:space="preserve"><value>Un fornitore compatibile con OpenAI che consente a tutti gli account di scansionare fogli senza procurarsi una chiave propria.</value></data>
+  <data name="AiBaseUrl" xml:space="preserve"><value>URL di base</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>Predefinito: {0}</value></data>
+  <data name="AiModel" xml:space="preserve"><value>Modello</value></data>
+  <data name="AiModelHint" xml:space="preserve"><value>Obbligatorio. Il modello deve poter elaborare immagini, ad es. mistral-small-latest.</value></data>
+  <data name="AiKey" xml:space="preserve"><value>Chiave</value></data>
+  <data name="AiKeyStored" xml:space="preserve"><value>È salvata una chiave. Non viene mai mostrata. Un nuovo valore la sostituisce, un campo vuoto la mantiene.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>Nessuna chiave salvata.</value></data>
+  <data name="AiAllowOwn" xml:space="preserve"><value>Consenti accessi IA personali</value></data>
+  <data name="AiAllowOwnHint" xml:space="preserve"><value>Gli utenti possono aggiungere un proprio fornitore nell’app.</value></data>
+  <data name="AiSave" xml:space="preserve"><value>Salva</value></data>
+  <data name="AiRemoveKey" xml:space="preserve"><value>Elimina chiave</value></data>
+  <data name="AiTest" xml:space="preserve"><value>Prova connessione</value></data>
+  <data name="AiTestHint" xml:space="preserve"><value>Prova le impostazioni salvate.</value></data>
+  <data name="AiKeyRemoved" xml:space="preserve"><value>Chiave eliminata.</value></data>
+  <data name="AiSave_Saved" xml:space="preserve"><value>Salvato.</value></data>
+  <data name="AiSave_InvalidBaseUrl" xml:space="preserve"><value>L’URL di base deve essere un indirizzo http(s) senza credenziali, query e frammento.</value></data>
+  <data name="AiSave_InvalidModel" xml:space="preserve"><value>Inserisci un modello (massimo 200 caratteri, senza spazi).</value></data>
+  <data name="AiSave_InvalidKey" xml:space="preserve"><value>La chiave è troppo lunga o contiene spazi. Non è stato salvato nulla.</value></data>
+  <data name="AiTest_Succeeded" xml:space="preserve"><value>Connessione riuscita.</value></data>
+  <data name="AiTest_Unauthorized" xml:space="preserve"><value>Il fornitore ha rifiutato la chiave.</value></data>
+  <data name="AiTest_Unreachable" xml:space="preserve"><value>Il fornitore non è raggiungibile o non ha risposto in tempo.</value></data>
+  <data name="AiTest_Blocked" xml:space="preserve"><value>L’indirizzo è interno e bloccato. Può essere consentito con HUSKETY_OUTBOUND_ALLOW.</value></data>
+  <data name="AiTest_KeyUnreadable" xml:space="preserve"><value>La chiave salvata non può più essere decifrata. Inseriscila di nuovo.</value></data>
+</root>
