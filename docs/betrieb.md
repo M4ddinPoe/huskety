@@ -65,8 +65,9 @@ Datenbankänderungen spielt der Server beim Start selbst ein. Ist `HUSKETY_VERSI
 Version eintragen. Welche Version läuft, zeigt `/admin/status`.
 
 Kommen mit einer Version neue Einstellungen hinzu, ändern sich [.env.example](../.env.example) und
-[docker-compose.yml](../docker-compose.yml). Die eigene `docker-compose.yml` dann neu herunterladen (eigene Änderungen
-gehören in `docker-compose.override.yml`, damit sie dabei erhalten bleiben):
+[docker-compose.yml](../docker-compose.yml). Die eigene `docker-compose.yml` dann neu herunterladen. Eigene Änderungen
+daran (etwa ein anderer Port) gehen dabei verloren und müssen neu eingetragen werden; Umgebungsvariablen in
+`docker-compose.override.yml` bleiben erhalten.
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/M4ddinPoe/huskety/main/docker-compose.yml
