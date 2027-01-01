@@ -1,4 +1,5 @@
 using System.Text;
+using Huskety.App.Application.Lists;
 using Huskety.Domain.Todos;
 
 namespace Huskety.App.Infrastructure.Sync;
@@ -32,12 +33,12 @@ internal static class SyncAppearance
     }
 
     /// <summary>
-    /// Pascal-Name der App zu Lucide-Schluessel. Ein Wert, der kein Pascal-Name ist (unbekannter Schluessel wie <c>clock3</c>
-    /// aus einer Datei oder vom Server), geht unveraendert hinaus.
+    /// Pascal-Name der App zu Lucide-Schluessel. Nur die Symbole der App (<c>ListPalette.Icons</c>) werden umgewandelt;
+    /// jeder andere Wert (unbekannter Schluessel wie <c>clock3</c>, <c>Clock3</c> oder <c>Foo</c>) geht unveraendert hinaus.
     /// </summary>
     public static string IconName(string icon)
     {
-        if (!IsPascalName(icon))
+        if (!ListPalette.Icons.Contains(icon))
         {
             return icon;
         }
@@ -69,13 +70,15 @@ internal static class SyncAppearance
             return TodoList.DefaultIcon;
         }
 
+        if (name.Any(char.IsUpper))
+        {
+            return name;
+        }
+
         var parts = name.Split('-', StringSplitOptions.RemoveEmptyEntries);
         var pascal = string.Concat(parts.Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
 
-        // Nur uebernehmen, was beim Export denselben Schluessel ergibt; alles andere bleibt unveraendert (verlustfrei).
-        return IconName(pascal) == name ? pascal : name;
+        // Nur Symbole der App werden umgewandelt; alles andere bleibt unveraendert (verlustfrei).
+        return ListPalette.Icons.Contains(pascal) && IconName(pascal) == name ? pascal : name;
     }
-
-    private static bool IsPascalName(string icon) =>
-        icon.Length > 0 && char.IsUpper(icon[0]) && icon.All(char.IsLetterOrDigit);
 }

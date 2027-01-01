@@ -31,6 +31,23 @@ public sealed class LocalImportMapperTests
     }
 
     [Theory]
+    [InlineData("Clock3")]
+    [InlineData("Foo")]
+    [InlineData("clock3")]
+    public void IconName_GespeicherterUnbekannterWert_GehtUnveraendertHinaus(string stored)
+    {
+        Assert.Equal(stored, SyncAppearance.IconName(stored));
+    }
+
+    [Theory]
+    [InlineData("Foo")]
+    [InlineData("Clock3")]
+    public void IconFromName_UnbekannterWertMitGrossbuchstaben_BleibtUnveraendert(string key)
+    {
+        Assert.Equal(key, SyncAppearance.IconFromName(key));
+    }
+
+    [Theory]
     [InlineData("clock3")]
     [InlineData("shopping--cart")]
     [InlineData("my_icon")]
