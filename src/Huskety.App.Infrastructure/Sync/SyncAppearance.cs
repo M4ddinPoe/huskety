@@ -41,7 +41,7 @@ internal static class SyncAppearance
     /// </summary>
     public static string IconName(string icon)
     {
-        if (icon.StartsWith(_foreignPrefix, StringComparison.Ordinal))
+        if (IsMarked(icon))
         {
             return icon[_foreignPrefix.Length..];
         }
@@ -69,6 +69,21 @@ internal static class SyncAppearance
         }
 
         return name.ToString();
+    }
+
+    /// <summary>
+    /// Nur eine Marke, die <see cref="IconFromName"/> setzt, wird entfernt: davor ein App-Symbol oder eine weitere Marke.
+    /// Ein vorher gespeicherter Schluessel wie <c>~foo</c> bleibt so unveraendert.
+    /// </summary>
+    private static bool IsMarked(string icon)
+    {
+        if (!icon.StartsWith(_foreignPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var rest = icon[_foreignPrefix.Length..];
+        return ListPalette.Icons.Contains(rest) || rest.StartsWith(_foreignPrefix, StringComparison.Ordinal);
     }
 
     public static string IconFromName(string? name)

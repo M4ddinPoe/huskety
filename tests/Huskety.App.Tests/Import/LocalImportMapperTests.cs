@@ -35,6 +35,8 @@ public sealed class LocalImportMapperTests
     [InlineData("Clock3")]
     [InlineData("Foo")]
     [InlineData("clock3")]
+    [InlineData("~foo")]
+    [InlineData("~Foo")]
     public void IconName_GespeicherterUnbekannterWert_GehtUnveraendertHinaus(string stored)
     {
         Assert.Equal(stored, SyncAppearance.IconName(stored));
