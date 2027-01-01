@@ -79,7 +79,7 @@ Ohne Konto liest die App die Datei selbst ein (US-702c), mit denselben Regeln wi
 (ungueltige Datei, falsche Version, mehr als 20 MB), nichts wird ueberschrieben (auch Ids im Papierkorb gelten als vergeben),
 der Eingang der Datei wird zum Eingang des Geraets, Verweise wie oben. Alles laeuft in einer SQLite-Transaktion ueber die
 normalen Schreibwege; die angelegten Felder sind damit fuer den Abgleich vorgemerkt und gehen beim Uebernehmen der lokalen
-Daten in ein Konto (US-409) mit. Wie in der App gibt es ohne `dueDate` keine `dueTime`.
+Daten in ein Konto (US-409) mit. Eine `dueTime` ohne `dueDate` bleibt wie beim Server erhalten.
 
 Der Export der App im lokalen Modus schreibt den Eingang mit einer festen UUIDv7 (dieselben Bytes wie die Kennung des
 Eingangs, mit Version 7 gekennzeichnet), damit beide Importe ihn annehmen.
