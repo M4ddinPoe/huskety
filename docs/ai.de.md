@@ -1,5 +1,7 @@
 # KI-Anbindung
 
+[English](ai.md) · **Deutsch**
+
 Huskety nutzt KI für genau eine Funktion: **Zettel scannen**. Aus dem Foto einer handgeschriebenen oder gedruckten Liste
 werden Vorschläge für Aufgaben. Die KI ist freiwillig. Ohne sie fehlt nur der Scan, alles andere funktioniert
 unverändert. Auch die Datumserkennung beim Tippen kommt ohne KI aus, sie arbeitet offline mit festen Regeln.
@@ -39,8 +41,8 @@ das Jahr achten.
 
 ## Voraussetzungen
 
-- Ein eigener [Huskety-Server](../README.md#server-installieren) ab Version 0.2.0 und ein Konto darauf. Ohne Anmeldung
-  gibt es keinen Scan.
+- Ein eigener [Huskety-Server](../README.de.md#server-installieren) ab Version 0.2.0 und ein Konto darauf. Ohne
+  Anmeldung gibt es keinen Scan.
 - Eine Verbindung zum Server. Der Scan ist die Ausnahme von „funktioniert offline“.
 - Ein KI-Anbieter mit OpenAI-kompatibler API und einem Modell, das **Bilder versteht**.
 
@@ -104,7 +106,7 @@ Heimnetz unter `192.168.1.30`:
    bleibt leer.
 
 Läuft das Modell auf demselben Rechner wie Huskety, ist es nicht unter `localhost` erreichbar, sondern unter
-`172.30.0.1`. Alles Weitere steht unter [Ausgehende Verbindungen](betrieb.md#ausgehende-verbindungen).
+`172.30.0.1`. Alles Weitere steht unter [Ausgehende Verbindungen](operations.de.md#ausgehende-verbindungen).
 
 Die Antwort muss innerhalb von 60 Sekunden da sein. Auf schwacher Hardware hilft ein kleineres Modell.
 
@@ -126,7 +128,7 @@ will, nutzt ein [lokales Modell](#lokales-modell).
 und Art eines Fehlers. Übernommene Vorschläge sind danach normale Aufgaben und werden wie alle anderen abgeglichen.
 
 **Schlüssel** liegen verschlüsselt in der Datenbank und werden nie ausgeliefert, auch nicht an den Admin. Entschlüsseln
-kann sie nur, wer auch die Dateien unter `/data/keys` hat. Deshalb gehören diese zur [Sicherung](betrieb.md#sichern)
+kann sie nur, wer auch die Dateien unter `/data/keys` hat. Deshalb gehören diese zur [Sicherung](operations.de.md#sichern)
 und die Sicherung an einen geschützten Ort.
 
 ## Grenzen
@@ -151,7 +153,7 @@ Ausgabenlimit: Wer Kosten deckeln will, stellt das beim Anbieter ein.
 | Kein KI-Zugang eingerichtet | Weder Admin noch Konto haben einen Anbieter eingetragen. Gibt es doch einen, lässt sich sein Schlüssel nicht mehr entschlüsseln, etwa nach einer Wiederherstellung ohne `/data/keys`. Dann den Schlüssel neu eintragen. |
 | Der KI-Anbieter hat den Schlüssel abgelehnt | Der Anbieter antwortet mit `401` oder `403`. Schlüssel und Berechtigungen beim Anbieter prüfen. |
 | Der KI-Anbieter war nicht erreichbar oder hat nicht passend geantwortet | Basis-URL, Modellname und Guthaben prüfen. Klappt der Verbindungstest, der Scan aber nicht, stimmt meist der Modellname nicht oder das Modell versteht keine Bilder. Ein lokales Modell kann auch zu langsam sein. |
-| Der KI-Anbieter liegt in einem internen Netz | Adresse mit `HUSKETY_OUTBOUND_ALLOW` freigeben, siehe [`outbound-blocked`](betrieb.md#outbound-blocked). |
+| Der KI-Anbieter liegt in einem internen Netz | Adresse mit `HUSKETY_OUTBOUND_ALLOW` freigeben, siehe [`outbound-blocked`](operations.de.md#outbound-blocked). |
 | Schon viele Zettel gescannt | Die Grenze von 20 Scans ist erreicht. Die App nennt die Wartezeit. |
 | Auf dem Bild wurden keine Aufgaben erkannt | Den Zettel gerade, scharf und bei gutem Licht fotografieren oder ein stärkeres Modell wählen. |
 

@@ -11,6 +11,9 @@ Huskety is a self-hosted, open-source todo app inspired by Wunderlist (AGPL-3.0)
 - **Privacy:** AI keys and ntfy tokens live only on the server, encrypted. Scanned photos are deleted after use and never logged, and neither is recognised text. Each user can only access their own data.
 - **No secrets in the repo:** no keys, tokens, real photos or personal data, including in tests and fixtures.
 - **Languages:** All user-facing text lives in resource files and exists in every supported language: German, English, Spanish, French, Italian, Danish and Norwegian (Bokmål).
+  Documents for users and operators (`README.md`, `docs/ai.md`, `docs/operations.md`, `docs/export/README.md`,
+  `THIRD_PARTY_NOTICES.md`, `poc/**/README.md`) are in English, each with a German `*.de.md` next to it;
+  change both versions together. Development documents stay German only.
 
 Workflow: Claude Code opens one pull request per story. Mistral Vibe reviews it, and review comments are addressed in the same PR.
 CI (`.github/workflows/ci.yml`) builds and tests every PR; Vibe merges only when CI is green.

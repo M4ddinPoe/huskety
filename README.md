@@ -1,105 +1,107 @@
-<p align="center"><img src="docs/design/icon/huskety.svg" alt="Huskety-Symbol: ein Husky" width="96"></p>
+<p align="center"><img src="docs/design/icon/huskety.svg" alt="Huskety icon: a husky" width="96"></p>
 
 # Huskety
 
-Huskety ist eine Aufgabenverwaltung im Stil von Wunderlist: Listen, Aufgaben, Erinnerungen, und die Daten
-bleiben bei dir. Die App läuft auf Android, Windows, macOS und Linux und funktioniert vollständig offline.
-Wer mehrere Geräte nutzt, gleicht sie über einen eigenen Server ab. Auf Wunsch liest eine KI handgeschriebene Zettel
-und macht daraus Aufgaben. Huskety ist Open Source (AGPL-3.0).
+**English** · [Deutsch](README.de.md)
 
-![Die Ansicht „Heute“ auf dem Desktop, nach Listen gruppiert](docs/screenshots/desktop-heute.png)
+Huskety is a task manager in the style of Wunderlist: lists, tasks, reminders, and your data stays with you. The app
+runs on Android, Windows, macOS and Linux and works fully offline. If you use several devices, they sync through a
+server you run yourself. If you like, an AI reads handwritten notes and turns them into tasks. Huskety is open source
+(AGPL-3.0).
 
-**Inhalt:** [Funktionen](#funktionen) · [Screenshots](#screenshots) · [Apps installieren](#apps-installieren) ·
-[Server installieren](#server-installieren) · [KI-Anbindung](#ki-anbindung) · [Dokumentation](#dokumentation) ·
-[Entwickeln](#entwickeln) · [Lizenz](#lizenz)
+![The "Today" view on the desktop, grouped by list](docs/screenshots/desktop-heute.png)
 
-## Funktionen
+**Contents:** [Features](#features) · [Screenshots](#screenshots) · [Installing the apps](#installing-the-apps) ·
+[Installing the server](#installing-the-server) · [AI integration](#ai-integration) ·
+[Documentation](#documentation) · [Development](#development) · [License](#license)
 
-**Listen und Aufgaben**
+## Features
 
-- Listen mit eigener Farbe und eigenem Symbol, auf Wunsch in Ordnern
-- Eingang für alles, was noch keine Liste hat
-- Ansicht „Heute“ mit fälligen und überfälligen Aufgaben aus allen Listen
-- Fälligkeit mit oder ohne Uhrzeit, Datum wird beim Tippen erkannt
-- Notizen mit Markdown
-- Sortieren nach eigener Reihenfolge oder Datum, erledigte Aufgaben eingeklappt
-- Papierkorb, der Gelöschtes 30 Tage aufbewahrt
+**Lists and tasks**
 
-**Erinnerungen**
+- Lists with their own colour and icon, optionally grouped in folders
+- An inbox for everything that has no list yet
+- A "Today" view with due and overdue tasks from all lists
+- Due dates with or without a time, dates are recognised while you type
+- Notes with Markdown
+- Sort by your own order or by date, completed tasks collapsed
+- A trash that keeps deleted items for 30 days
 
-- Android: Meldung auch bei geschlossener App und ohne Netz, Aufgaben lassen sich direkt darin abhaken
-- Desktop: Meldung bei geöffneter App, unter Linux als Systemmeldung, unter Windows und macOS im Fenster.
-  Verpasste Erinnerungen zeigt die App beim nächsten Start.
-- Mit Server auf Wunsch zusätzlich über [ntfy](https://ntfy.sh), auch wenn die App geschlossen ist
+**Reminders**
 
-**Abgleich über den eigenen Server (freiwillig)**
+- Android: notifications even when the app is closed and offline, tasks can be completed right from the notification
+- Desktop: notifications while the app is open, as system notifications on Linux and inside the window on Windows and
+  macOS. Missed reminders are shown the next time the app starts.
+- With a server, optionally also via [ntfy](https://ntfy.sh), even when the app is closed
 
-- Änderungen erscheinen auf verbundenen Geräten sofort, ohne Netz werden sie später nachgeholt
-- Bei widersprüchlichen Änderungen gewinnt je Feld die neueste. Bei Notizen bleibt die andere Fassung erhalten.
-- Mehrere Konten mit einer Verwaltungsseite, jedes sieht nur die eigenen Daten
-- Dokumentierte REST-API mit persönlichen Zugriffstokens, auch nur zum Lesen
+**Sync through your own server (optional)**
 
-**Zettel scannen mit KI (freiwillig, mit Server)**
+- Changes appear on connected devices right away; without a connection they are sent later
+- If changes conflict, the newest one wins per field. For notes, the other version is kept.
+- Several accounts with an administration page, each account sees only its own data
+- Documented REST API with personal access tokens, including read-only ones
 
-- Handgeschriebene oder gedruckte Liste fotografieren, Huskety schlägt daraus Aufgaben vor
-- Vorschläge prüfen, korrigieren und in eine Liste übernehmen, vorher wird nichts gespeichert
-- KI-Anbieter frei wählbar, auch ein lokales Modell (siehe [KI-Anbindung](#ki-anbindung))
+**Scanning notes with AI (optional, needs a server)**
 
-**Export und Import**
+- Take a photo of a handwritten or printed list, Huskety suggests tasks from it
+- Review, correct and add the suggestions to a list; nothing is saved before that
+- Choose any AI provider, including a local model (see [AI integration](#ai-integration))
 
-- Ordner, Listen und Aufgaben als JSON-Datei sichern und wieder einspielen, mit und ohne Konto
+**Export and import**
 
-**Bedienung**
+- Back up folders, lists and tasks as a JSON file and load them again, with or without an account
 
-- Deutsch, Englisch, Spanisch, Französisch, Italienisch, Dänisch und Norwegisch (Bokmål)
-- Helles und dunkles Thema
-- Eine Oberfläche für Handy und Desktop, mit Tastenkürzeln am Desktop
+**Usage**
+
+- English, German, Spanish, French, Italian, Danish and Norwegian (Bokmål)
+- Light and dark theme
+- One interface for phone and desktop, with keyboard shortcuts on the desktop
 
 ## Screenshots
 
-| Liste mit Details | Dunkles Thema |
+| List with details | Dark theme |
 |---|---|
-| ![Liste „Skiurlaub“ mit den Details einer Aufgabe](docs/screenshots/desktop-liste.png) | ![Dieselbe Liste im dunklen Thema](docs/screenshots/desktop-dunkel.png) |
+| ![The list "Ski holiday" with the details of a task](docs/screenshots/desktop-liste.png) | ![The same list in the dark theme](docs/screenshots/desktop-dunkel.png) |
 
-| Listen | Heute | Aufgaben |
+| Lists | Today | Tasks |
 |---|---|---|
-| ![Listenübersicht in der Handy-Ansicht](docs/screenshots/handy-listen.png) | ![„Heute“ in der Handy-Ansicht](docs/screenshots/handy-heute.png) | ![Einkaufsliste in der Handy-Ansicht](docs/screenshots/handy-liste.png) |
+| ![List overview on the phone](docs/screenshots/handy-listen.png) | !["Today" on the phone](docs/screenshots/handy-heute.png) | ![Shopping list on the phone](docs/screenshots/handy-liste.png) |
 
-## Apps installieren
+## Installing the apps
 
-Alle Pakete liegen beim [neuesten Release](https://github.com/M4ddinPoe/huskety/releases/latest). .NET muss nicht
-installiert sein. Ein Server ist nicht nötig: Ohne Anmeldung bleiben alle Aufgaben auf dem Gerät.
+All packages are attached to the [latest release](https://github.com/M4ddinPoe/huskety/releases/latest). .NET does
+not need to be installed. A server is not required: without signing in, all tasks stay on the device.
 
-| System | Datei |
+| System | File |
 |---|---|
-| Android ab 7.0 | `Huskety-<version>-android.apk` |
+| Android 7.0 or later | `Huskety-<version>-android.apk` |
 | Windows (x64) | `Huskety-<version>-win-x64.zip` |
-| macOS mit Apple-Chip | `Huskety-<version>-macos-arm64.zip` |
-| macOS mit Intel-Chip | `Huskety-<version>-macos-x64.zip` |
+| macOS with Apple chip | `Huskety-<version>-macos-arm64.zip` |
+| macOS with Intel chip | `Huskety-<version>-macos-x64.zip` |
 | Linux (x64) | `Huskety-<version>-linux-x64.tar.gz` |
 | Linux (arm64) | `Huskety-<version>-linux-arm64.tar.gz` |
 
-Die Pakete für Windows und macOS haben kein Zertifikat von Microsoft oder Apple. Deshalb warnen beide Systeme beim
-ersten Start. Ob eine Datei unverändert ist, zeigt der Vergleich mit `SHA256SUMS` aus dem Release.
+The Windows and macOS packages are not signed with a certificate from Microsoft or Apple, so both systems show a
+warning on first start. To check that a file is unchanged, compare it with `SHA256SUMS` from the release.
 
 ### Android
 
-1. APK auf dem Handy herunterladen und öffnen.
-2. Dem Browser oder Dateimanager erlauben, Apps zu installieren, wenn Android danach fragt.
-3. Meldungen erlauben, wenn die App beim ersten Setzen einer Erinnerung fragt. Zeigt sie einen Hinweis zu
-   verspäteten Erinnerungen, in den Android-Einstellungen genaue Alarme für Huskety zulassen.
+1. Download the APK on the phone and open it.
+2. Allow the browser or file manager to install apps when Android asks.
+3. Allow notifications when the app asks the first time you set a reminder. If it shows a hint about delayed
+   reminders, allow exact alarms for Huskety in the Android settings.
 
 ### Windows
 
-1. ZIP in einen eigenen Ordner entpacken, zum Beispiel `C:\Programme\Huskety`.
-2. `Huskety.App.Desktop.exe` starten.
-3. Bei der Warnung „Weitere Informationen“ und dann „Trotzdem ausführen“ wählen.
+1. Extract the ZIP into a folder of its own, for example `C:\Program Files\Huskety`.
+2. Start `Huskety.App.Desktop.exe`.
+3. At the warning, choose "More info" and then "Run anyway".
 
 ### macOS
 
-1. ZIP öffnen und `Huskety.app` in den Ordner „Programme“ ziehen.
-2. Huskety starten und die Warnung schließen.
-3. In den Systemeinstellungen unter „Datenschutz & Sicherheit“ auf „Dennoch öffnen“ klicken.
+1. Open the ZIP and drag `Huskety.app` into the "Applications" folder.
+2. Start Huskety and close the warning.
+3. In System Settings under "Privacy & Security", click "Open Anyway".
 
 ### Linux
 
@@ -109,21 +111,21 @@ cd Huskety-<version>-linux-x64
 ./Huskety.App.Desktop
 ```
 
-Auf sehr schlanken Systemen fehlen eventuell die Pakete für ICU und Fontconfig, unter Debian und Ubuntu zum Beispiel
-`libicu-dev` und `libfontconfig1`.
+Very minimal systems may lack the ICU and Fontconfig packages, on Debian and Ubuntu for example `libicu-dev` and
+`libfontconfig1`.
 
-### Aktualisieren
+### Updating
 
-Android: neues APK über die alte App installieren. Desktop: App beenden und den Programmordner oder `Huskety.app` durch
-die neue Version ersetzen. Aufgaben und Einstellungen liegen getrennt davon und bleiben erhalten.
+Android: install the new APK over the old app. Desktop: quit the app and replace the program folder or `Huskety.app`
+with the new version. Tasks and settings are stored separately and are kept.
 
-## Server installieren
+## Installing the server
 
-Der Server läuft mit Docker Compose und bringt PostgreSQL mit. Das Image gibt es für amd64 und arm64, also auch für
-einen Raspberry Pi mit 64-Bit-System. Gebraucht werden Docker mit Compose und für den Zugriff von anderen Geräten ein
-Reverse Proxy mit HTTPS.
+The server runs with Docker Compose and brings its own PostgreSQL. The image is available for amd64 and arm64, so it
+also runs on a Raspberry Pi with a 64-bit system. You need Docker with Compose and, for access from other devices, a
+reverse proxy with HTTPS.
 
-### 1. Dateien holen
+### 1. Get the files
 
 ```sh
 mkdir huskety && cd huskety
@@ -132,13 +134,13 @@ curl -fsSL https://raw.githubusercontent.com/M4ddinPoe/huskety/main/.env.example
 chmod 600 .env
 ```
 
-### 2. Einstellungen anpassen
+### 2. Adjust the settings
 
-In der Datei `.env` ist nur `POSTGRES_PASSWORD` Pflicht, zum Beispiel aus `openssl rand -hex 24`. Außerdem
-`HUSKETY_PUBLIC_URL` auf die eigene Adresse und `HUSKETY_DEFAULT_TIMEZONE` auf die eigene Zeitzone setzen. Alle
-Variablen erklärt [docs/betrieb.md](docs/betrieb.md#umgebungsvariablen).
+In `.env`, only `POSTGRES_PASSWORD` is required, for example from `openssl rand -hex 24`. Also set
+`HUSKETY_PUBLIC_URL` to your own address and `HUSKETY_DEFAULT_TIMEZONE` to your time zone. All variables are explained
+in the [operations guide](docs/operations.md#environment-variables).
 
-### 3. Starten
+### 3. Start
 
 ```sh
 docker compose pull
@@ -146,116 +148,119 @@ docker compose up -d
 curl -w '%{http_code}\n' http://127.0.0.1:8080/health
 ```
 
-Der letzte Befehl meldet `200`, sobald der Server bereit ist. Das dauert beim ersten Start einige Sekunden.
-Ist die Datenbank nicht erreichbar, meldet er `503`. Mehr zur Überwachung steht in
-[docs/betrieb.md](docs/betrieb.md#überwachung).
+The last command reports `200` as soon as the server is ready. On the first start this takes a few seconds. If the
+database cannot be reached, it reports `503`. More on monitoring is in the
+[operations guide](docs/operations.md#monitoring).
 
-Der Server ist nur auf dem Rechner selbst unter Port 8080 erreichbar. Ist der Port belegt, in `docker-compose.yml` die
-mittlere Zahl von `127.0.0.1:8080:8080` ändern und unten überall anpassen.
+The server is only reachable on the machine itself on port 8080. If the port is taken, change the middle number of
+`127.0.0.1:8080:8080` in `docker-compose.yml` and adjust it everywhere below.
 
-### 4. Admin-Konto anlegen
+### 4. Create the admin account
 
-Der Einrichtungscode gilt 30 Minuten ab dem Start. Danach erzeugt `docker compose restart server` einen neuen
-(siehe [Fehlersuche](docs/betrieb.md#der-einrichtungscode-wird-abgelehnt)).
+The setup code is valid for 30 minutes after the start. After that, `docker compose restart server` creates a new one
+(see [Troubleshooting](docs/operations.md#the-setup-code-is-rejected)).
 
 ```sh
 docker compose exec server cat /tmp/huskety-setup-code
 ```
 
-Den Code mit Benutzername und Passwort (mindestens 10 Zeichen) in eine Datei `setup.json` schreiben:
+Write the code together with a user name and password (at least 10 characters) into a file `setup.json`:
 
 ```json
-{ "code": "CODE", "userName": "admin", "password": "EIN-LANGES-PASSWORT" }
+{ "code": "CODE", "userName": "admin", "password": "A-LONG-PASSWORD" }
 ```
 
-Dann auf dem Server absenden und die Datei löschen. Hat es geklappt, meldet der Server `204`.
+Then send it on the server and delete the file. If it worked, the server reports `204`.
 
 ```sh
 curl -w '%{http_code}\n' -H 'Content-Type: application/json' -d @setup.json http://127.0.0.1:8080/api/v1/setup
 rm setup.json
 ```
 
-### 5. HTTPS einrichten
+### 5. Set up HTTPS
 
-Zertifikat und HTTPS übernimmt der Reverse Proxy. Eine Vorlage für nginx liegt in
-[deploy/nginx/huskety.conf](deploy/nginx/huskety.conf), dort Domain und Zertifikatspfade anpassen. Bei einem anderen
-Proxy darf `/api/v1/events` nicht gepuffert werden, sonst kommen Änderungen verspätet an.
+The reverse proxy takes care of the certificate and HTTPS. A template for nginx is in
+[deploy/nginx/huskety.conf](deploy/nginx/huskety.conf); adjust the domain and certificate paths there. With a different
+proxy, `/api/v1/events` must not be buffered, otherwise changes arrive late.
 
-### 6. Konten anlegen und Apps verbinden
+### 6. Create accounts and connect the apps
 
-1. `https://<deine-domain>/admin` öffnen und mit dem Admin-Konto anmelden.
-2. Für jede weitere Person ein Konto anlegen. Das Einmal-Passwort wird nur einmal angezeigt.
-3. In der App in den Einstellungen unter „Konto“ Serveradresse, Benutzername und Passwort eingeben. Mit einem
-   Einmal-Passwort verlangt die App gleich ein neues.
+1. Open `https://<your-domain>/admin` and sign in with the admin account.
+2. Create an account for every other person. The one-time password is shown only once.
+3. In the app, enter the server address, user name and password in Settings under "Account". With a one-time
+   password, the app asks for a new one right away.
 
-Gibt es auf dem Gerät schon Aufgaben, fragt die App, ob sie ins Konto übernommen werden.
+If the device already has tasks, the app asks whether to move them into the account.
 
-Wer Zettel scannen möchte, richtet danach die [KI-Anbindung](#ki-anbindung) ein.
+If you want to scan notes, set up the [AI integration](#ai-integration) next.
 
-### Betrieb
+### Operations
 
-Aktualisieren, Sichern und Wiederherstellen, ntfy, KI-Anbieter, gesperrte ausgehende Verbindungen und Fehlersuche
-beschreibt die [Betriebsanleitung](docs/betrieb.md). Vor jedem Update
-[sichern](docs/betrieb.md#sichern): Datenbank, Schlüssel unter `/data/keys` und `.env`.
+Updating, backup and restore, ntfy, AI providers, blocked outbound connections and troubleshooting are described in
+the [operations guide](docs/operations.md). [Back up](docs/operations.md#backup) before every update: the database, the
+keys under `/data/keys` and `.env`.
 
-## KI-Anbindung
+## AI integration
 
-Huskety nutzt KI nur für „Zettel scannen“. Ohne KI fehlt nur diese Funktion. Ein eigenes Modell bringt Huskety nicht
-mit: Der Server schickt das Foto an einen Anbieter mit OpenAI-kompatibler API, den du selbst einträgst, und die App
-zeigt die erkannten Aufgaben zur Prüfung.
+Huskety uses AI only for "Scan a note". Without AI, only this feature is missing. Huskety does not ship a model of its
+own: the server sends the photo to a provider with an OpenAI-compatible API that you configure yourself, and the app
+shows the recognised tasks for review.
 
-**Einrichten:** Als Admin `https://<deine-domain>/admin/ki` öffnen und drei Angaben speichern:
+**Setup:** As admin, open `https://<your-domain>/admin/ki` and save three values:
 
-| Feld | Beispiel |
+| Field | Example |
 |---|---|
-| Basis-URL | `https://api.mistral.ai/v1` (Vorgabe) |
-| Modell | `mistral-small-latest`, es muss Bilder verstehen |
-| Schlüssel | API-Schlüssel des Anbieters |
+| Base URL | `https://api.mistral.ai/v1` (default) |
+| Model | `mistral-small-latest`, it must understand images |
+| Key | The provider's API key |
 
-Das gilt für alle Konten. Wenn der Admin es nicht abschaltet, kann jedes Konto in der App unter Einstellungen → „KI“
-stattdessen einen eigenen Anbieter eintragen.
+This applies to all accounts. Unless the admin turns it off, every account can enter its own provider instead in the
+app under Settings → "AI".
 
-**Benutzen:** In der App „Zettel scannen“ öffnen, unter Android ein Foto aufnehmen oder ein Bild wählen, am Desktop eine
-Bilddatei. Danach die Vorschläge prüfen und übernehmen. Dafür braucht es ein Konto und eine Verbindung zum Server.
+**Usage:** In the app, open "Scan a note". On Android, take a photo or choose an image; on the desktop, choose an
+image file. Then review the suggestions and add them. This needs an account and a connection to the server.
 
-**Datenschutz:** Der Anbieter sieht den ganzen Zettel, aber weder Kontonamen noch vorhandene Aufgaben. Ort und andere
-Metadaten entfernt die App vorher. Huskety speichert das Foto nicht auf dem Server, Schlüssel liegen dort verschlüsselt.
-Mit einem lokalen Modell, zum Beispiel über Ollama, bleiben die Fotos im eigenen Netz.
+**Privacy:** The provider sees the whole note, but neither account names nor existing tasks. The app removes location
+and other metadata first. Huskety does not store the photo on the server, and keys are stored there encrypted. With a
+local model, for example via Ollama, photos stay in your own network.
 
-Ablauf, lokale Modelle, Grenzen, Fehlersuche und API erklärt [docs/ki.md](docs/ki.md).
+The flow, local models, limits, troubleshooting and the API are explained in [docs/ai.md](docs/ai.md).
 
-## Dokumentation
+## Documentation
 
-| Dokument | Inhalt |
+Documents for users and admins are available in English and German. Documents for development are in German only.
+
+| Document | Contents |
 |---|---|
-| [docs/ki.md](docs/ki.md) | KI-Anbindung: einrichten, benutzen, Datenschutz, Fehlersuche |
-| [docs/betrieb.md](docs/betrieb.md) | Server betreiben: Einstellungen, Updates, Sicherung, ntfy, Überwachung |
-| [docs/export/README.md](docs/export/README.md) | Format der Exportdatei |
-| [docs/openapi/v1.json](docs/openapi/v1.json) | Beschreibung der REST-API (OpenAPI) |
-| [docs/festlegungen.md](docs/festlegungen.md) | Technische Festlegungen für die Entwicklung |
-| [docs/design/README.md](docs/design/README.md) | Vorgaben für die Oberfläche |
-| [poc/README.md](poc/README.md) | Prototyp, mit dem die Handschrift-Erkennung erprobt wurde |
+| [docs/ai.md](docs/ai.md) | AI integration: setup, usage, privacy, troubleshooting |
+| [docs/operations.md](docs/operations.md) | Running the server: settings, updates, backup, ntfy, monitoring |
+| [docs/export/README.md](docs/export/README.md) | Format of the export file |
+| [docs/openapi/v1.json](docs/openapi/v1.json) | Description of the REST API (OpenAPI) |
+| [docs/festlegungen.md](docs/festlegungen.md) | Technical decisions for development (German) |
+| [docs/design/README.md](docs/design/README.md) | Design guidelines for the interface (German) |
+| [poc/README.md](poc/README.md) | Prototype used to try out handwriting recognition |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Licenses of the packages used |
 
-## Entwickeln
+## Development
 
-Huskety ist in C# geschrieben: Avalonia für alle Apps aus einem gemeinsamen Code, SQLite auf den Geräten, ASP.NET Core
-mit PostgreSQL auf dem Server.
+Huskety is written in C#: Avalonia for all apps from one shared codebase, SQLite on the devices, ASP.NET Core with
+PostgreSQL on the server.
 
-Voraussetzung ist das .NET SDK 10 (siehe `global.json`). Für die Android-App zusätzlich
+You need the .NET SDK 10 (see `global.json`). For the Android app, additionally run
 `dotnet workload install android`.
 
 ```sh
-./build.sh          # restore, Code-Style, XAML-Style, Build, alle Tests
-./build.sh run      # Desktop-App starten
-./build.sh android  # Android-APK bauen
+./build.sh          # restore, code style, XAML style, build, all tests
+./build.sh run      # start the desktop app
+./build.sh android  # build the Android APK
 ```
 
-Weitere Regeln und die Projektstruktur stehen in [CLAUDE.md](CLAUDE.md).
+Further rules and the project structure are in [CLAUDE.md](CLAUDE.md).
 
-## Release erstellen
+## Creating a release
 
-Einmalig einen Signaturschlüssel für Android anlegen, sicher aufbewahren und als Secrets hinterlegen.
-`keytool` und `gh secret set` fragen das Passwort ab:
+Once, create a signing key for Android, keep it safe and store it as secrets. `keytool` and `gh secret set` prompt for
+the password:
 
 ```sh
 keytool -genkeypair -keystore ~/huskety-release.p12 -storetype PKCS12 -alias huskety \
@@ -264,17 +269,17 @@ base64 < ~/huskety-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64
 gh secret set ANDROID_KEYSTORE_PASSWORD
 ```
 
-Danach genügt ein Tag auf `main`. Vorabversionen heißen `v1.2.3-rc.1`.
+After that, a tag on `main` is all it takes. Pre-releases are named `v1.2.3-rc.1`.
 
 ```sh
 git tag v1.2.3
 git push origin v1.2.3
 ```
 
-Ein Probelauf ohne Veröffentlichung startet mit `gh workflow run release.yml`.
+A dry run without publishing starts with `gh workflow run release.yml`.
 
-## Lizenz
+## License
 
 Copyright (C) Martin Nommensen
 
-Huskety steht unter der GNU Affero General Public License Version 3 (AGPL-3.0), siehe [LICENSE](LICENSE).
+Huskety is licensed under the GNU Affero General Public License version 3 (AGPL-3.0), see [LICENSE](LICENSE).

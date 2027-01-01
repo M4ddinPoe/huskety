@@ -1,49 +1,52 @@
-# Lizenzhinweise Dritter
+# Third-party notices
 
-Jede neue Abhaengigkeit wird hier mit ihrer Lizenz eingetragen (docs/festlegungen.md, Abschnitt Veroeffentlichung).
+**English** · [Deutsch](THIRD_PARTY_NOTICES.de.md)
 
-## Server (ab US-401)
+Every new dependency is listed here and in the German version together with its license (docs/festlegungen.md,
+section "Veroeffentlichung").
 
-| Paket                                     | Lizenz             | Verwendung                                  |
+## Server (since US-401)
+
+| Package                                   | License            | Used for                                    |
 |-------------------------------------------|--------------------|---------------------------------------------|
-| Npgsql.EntityFrameworkCore.PostgreSQL     | PostgreSQL License | EF-Core-Anbindung an PostgreSQL             |
-| Microsoft.EntityFrameworkCore (+ Relational, Design) | MIT | Datenzugriff und Migrationen                |
-| Microsoft.Extensions.Http                 | MIT                | `IHttpClientFactory` fuer ausgehende Aufrufe |
-| Microsoft.Extensions.Identity.Core        | MIT                | `PasswordHasher` (PBKDF2) fuer Passwoerter  |
-| Microsoft.AspNetCore.OpenApi (+ Microsoft.OpenApi) | MIT     | OpenAPI-Beschreibung der API aus dem Code   |
-| Microsoft.AspNetCore.DataProtection       | MIT                | Verschluesselung der ntfy-Tokens (US-503a)  |
-| dotnet-ef (Werkzeug)                      | MIT                | Migrationen erzeugen, nicht im Image        |
-| Testcontainers.PostgreSql (nur Tests)     | MIT                | PostgreSQL fuer Integrationstests           |
-| SSH.NET (nur Tests, Abhaengigkeit von Testcontainers) | MIT    | auf eine Version ohne bekannte Luecke angehoben |
-| Microsoft.AspNetCore.Mvc.Testing (nur Tests) | MIT             | Server in Tests starten                     |
-| FsCheck (nur Tests)                       | BSD-3-Clause       | Eigenschaftstests der Zusammenfuehrung      |
-| WireMock.Net.Minimal (nur Tests)          | Apache-2.0         | ntfy-Ersatz fuer die Testnachricht (US-503a) |
-| JsonSchema.Net (+ Json.More.Net, JsonPointer.Net) (nur Tests) | MIT | Exporte gegen `docs/export/v1.schema.json` pruefen (US-701a, lokaler Export US-701b) |
+| Npgsql.EntityFrameworkCore.PostgreSQL     | PostgreSQL License | EF Core provider for PostgreSQL             |
+| Microsoft.EntityFrameworkCore (+ Relational, Design) | MIT | Data access and migrations                  |
+| Microsoft.Extensions.Http                 | MIT                | `IHttpClientFactory` for outbound calls     |
+| Microsoft.Extensions.Identity.Core        | MIT                | `PasswordHasher` (PBKDF2) for passwords     |
+| Microsoft.AspNetCore.OpenApi (+ Microsoft.OpenApi) | MIT     | OpenAPI description of the API from code    |
+| Microsoft.AspNetCore.DataProtection       | MIT                | Encryption of ntfy tokens (US-503a)         |
+| dotnet-ef (tool)                          | MIT                | Generating migrations, not in the image     |
+| Testcontainers.PostgreSql (tests only)    | MIT                | PostgreSQL for integration tests            |
+| SSH.NET (tests only, dependency of Testcontainers) | MIT       | Raised to a version without known vulnerabilities |
+| Microsoft.AspNetCore.Mvc.Testing (tests only) | MIT            | Starting the server in tests                |
+| FsCheck (tests only)                      | BSD-3-Clause       | Property tests of the merge                 |
+| WireMock.Net.Minimal (tests only)         | Apache-2.0         | ntfy stand-in for the test message (US-503a) |
+| JsonSchema.Net (+ Json.More.Net, JsonPointer.Net) (tests only) | MIT | Validating exports against `docs/export/v1.schema.json` (US-701a, local export US-701b) |
 
-## App: alle Plattformen
+## App: all platforms
 
-| Paket                                     | Lizenz             | Verwendung                                  |
+| Package                                   | License            | Used for                                    |
 |-------------------------------------------|--------------------|---------------------------------------------|
-| SkiaSharp (Abhaengigkeit von Avalonia.Skia, direkt referenziert) | MIT | Fotos fuer den Scan drehen, verkleinern und ohne Metadaten neu kodieren (US-603b) |
-| SkiaSharp.NativeAssets.Linux, .macOS, .Win32 (nur Tests, in der App Abhaengigkeit von Avalonia.Desktop) | MIT | Native Skia-Bibliothek fuer die Tests von `ScanImagePreparer` |
+| SkiaSharp (dependency of Avalonia.Skia, referenced directly) | MIT | Rotating, shrinking and re-encoding scan photos without metadata (US-603b) |
+| SkiaSharp.NativeAssets.Linux, .macOS, .Win32 (tests only, in the app a dependency of Avalonia.Desktop) | MIT | Native Skia library for the tests of `ScanImagePreparer` |
 
 ## App: Android
 
-| Paket                                     | Lizenz             | Verwendung                                  |
+| Package                                   | License            | Used for                                    |
 |-------------------------------------------|--------------------|---------------------------------------------|
-| Xamarin.AndroidX.Core (Abhaengigkeit von Avalonia.Android) | Apache-2.0 | `NotificationCompat` fuer Erinnerungsmeldungen (US-501c) und `FileProvider` fuer das Kamerafoto des Scans (US-603c), ohne Google Play Services |
-| Xamarin.AndroidX.Work.Runtime             | Apache-2.0         | WorkManager: Abgleich im Hintergrund alle 15 Minuten (US-504), ohne Google Play Services |
-| Xamarin.AndroidX.Room.Runtime, Xamarin.AndroidX.Sqlite, Xamarin.AndroidX.Lifecycle.LiveData/.Service, Xamarin.KotlinX.AtomicFU (Abhaengigkeiten von Work.Runtime) | Apache-2.0 | Interne Ablage und Ablauf der Auftraege von WorkManager |
+| Xamarin.AndroidX.Core (dependency of Avalonia.Android) | Apache-2.0 | `NotificationCompat` for reminder notifications (US-501c) and `FileProvider` for the scan's camera photo (US-603c), without Google Play Services |
+| Xamarin.AndroidX.Work.Runtime             | Apache-2.0         | WorkManager: background sync every 15 minutes (US-504), without Google Play Services |
+| Xamarin.AndroidX.Room.Runtime, Xamarin.AndroidX.Sqlite, Xamarin.AndroidX.Lifecycle.LiveData/.Service, Xamarin.KotlinX.AtomicFU (dependencies of Work.Runtime) | Apache-2.0 | WorkManager's internal storage and job handling |
 
-## App: Desktop
+## App: desktop
 
-| Paket                                     | Lizenz             | Verwendung                                  |
+| Package                                   | License            | Used for                                    |
 |-------------------------------------------|--------------------|---------------------------------------------|
-| Tmds.DBus.Protocol (Abhaengigkeit von Avalonia.FreeDesktop, direkt referenziert) | MIT | Linux-Systemmeldungen ueber `org.freedesktop.Notifications` (US-502a) |
+| Tmds.DBus.Protocol (dependency of Avalonia.FreeDesktop, referenced directly) | MIT | Linux system notifications via `org.freedesktop.Notifications` (US-502a) |
 
-## Tests (App und Server)
+## Tests (app and server)
 
-| Paket                                     | Lizenz             | Verwendung                                  |
+| Package                                   | License            | Used for                                    |
 |-------------------------------------------|--------------------|---------------------------------------------|
-| NetArchTest.Rules (nur Tests)             | MIT                | Architekturtests der Schichten              |
-| Mono.Cecil (nur Tests, Abhaengigkeit von NetArchTest.Rules) | MIT | Assemblies fuer die Architekturtests lesen |
+| NetArchTest.Rules (tests only)            | MIT                | Architecture tests of the layers            |
+| Mono.Cecil (tests only, dependency of NetArchTest.Rules) | MIT | Reading assemblies for the architecture tests |

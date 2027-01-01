@@ -1,7 +1,9 @@
 # Betrieb des Huskety-Servers
 
+[English](operations.md) · **Deutsch**
+
 Diese Anleitung richtet sich an Admins, die einen Huskety-Server mit Docker Compose betreiben. Die erste Installation
-beschreibt die [README](../README.md#server-installieren). Hier steht alles, was danach kommt: Einstellungen, Updates,
+beschreibt die [README](../README.de.md#server-installieren). Hier steht alles, was danach kommt: Einstellungen, Updates,
 Sicherung und Wiederherstellung, ntfy, KI-Anbieter, Überwachung und Fehlersuche.
 
 Alle Befehle laufen im Ordner mit `docker-compose.yml` und `.env`.
@@ -104,7 +106,7 @@ ls -l "$backup" "$backup/keys"
 `$backup/keys` muss mindestens eine Datei `key-….xml` enthalten, sobald ein ntfy-Token oder KI-Schlüssel gespeichert
 wurde. Vorher ist der Ordner leer, das ist in Ordnung.
 
-Zusätzlich kann jedes Konto seine Daten in der App exportieren (Format in [docs/export](export/README.md)). Das
+Zusätzlich kann jedes Konto seine Daten in der App exportieren (Format in [docs/export](export/README.de.md)). Das
 ersetzt die Sicherung des Servers nicht: Konten, Passwörter und Einstellungen fehlen darin.
 
 ## Wiederherstellen
@@ -174,7 +176,7 @@ Mit [ntfy](https://ntfy.sh) schickt der Server Erinnerungen auch an Geräte, auf
 ## KI-Anbieter
 
 Für „Zettel scannen“ ruft der Server einen OpenAI-kompatiblen Anbieter auf. Einrichtung, lokale Modelle, Datenschutz und
-Fehlersuche erklärt [docs/ki.md](ki.md). Für den Betrieb wichtig:
+Fehlersuche erklärt [docs/ai.de.md](ai.de.md). Für den Betrieb wichtig:
 
 - Unter `/admin/ki` trägt der Admin Basis-URL, Modell und Schlüssel für alle Konten ein und legt fest, ob Konten einen
   eigenen Anbieter hinterlegen dürfen. Ein eigener Zugang geht dem des Admins vor.

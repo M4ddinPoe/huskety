@@ -1,66 +1,68 @@
-# PoC: Handschrift-Erkennung mit Mistral
+# PoC: handwriting recognition with Mistral
 
-Wegwerf-Prototyp, um die Erkennung fotografierter Zettel an echter Handschrift zu sehen. Entstanden vor der
-Scan-Funktion in App und Server, die [docs/ki.md](../../docs/ki.md) beschreibt. Laeuft nur lokal auf dem eigenen Rechner
-und gehoert nicht zur Solution (`./build.sh` baut ihn nicht mit).
+**English** · [Deutsch](README.de.md)
 
-## Einrichten
+A throwaway prototype for seeing how well photographed notes with real handwriting are recognised. It was created
+before the scan feature in the app and server, which is described in [docs/ai.md](../../docs/ai.md). It only runs
+locally on your own machine and is not part of the solution (`./build.sh` does not build it).
 
-1. Schluessel lokal ablegen (die Datei ist per `.gitignore` ausgeschlossen):
+## Setup
+
+1. Store the key locally (the file is excluded via `.gitignore`):
 
    ```bash
    cp appsettings.Local.example.json appsettings.Local.json
    ```
 
-   und darin `ApiKey` setzen.
-2. Etwa 10 Fotos (`.jpg`, `.png`, `.webp`, `.gif`, je hoechstens 10 MB) nach `photos/` legen.
-   iPhone-Fotos im HEIC-Format vorher als JPEG exportieren.
+   and set `ApiKey` in it.
+2. Put about 10 photos (`.jpg`, `.png`, `.webp`, `.gif`, at most 10 MB each) into `photos/`.
+   Export iPhone photos in HEIC format as JPEG first.
 
-## Starten
+## Running
 
-Aus diesem Ordner heraus:
+From this folder:
 
 ```bash
 dotnet run
 ```
 
-Fuer jedes Foto entsteht `output/<foto>.json` mit den erkannten Zeilen:
+For every photo, `output/<photo>.json` is created with the recognised lines:
 
 ```json
 {
-  "photo": "zettel-01.jpg",
+  "photo": "note-01.jpg",
   "model": "mistral-medium-latest",
   "durationMs": 2140,
-  "lines": ["Milch", "Zahnarzt anrufen"]
+  "lines": ["Milk", "Call the dentist"]
 }
 ```
 
-Auf der Konsole stehen nur Dateinamen, Zeilenzahl und Dauer, nie der erkannte Text.
+The console only shows file names, line counts and durations, never the recognised text.
 
-## Einstellungen
+## Settings
 
-Alle Werte liegen im Abschnitt `Recognition` von `appsettings.json`; jeder davon kann in
-`appsettings.Local.json` ueberschrieben werden.
+All values are in the `Recognition` section of `appsettings.json`; each of them can be overridden in
+`appsettings.Local.json`.
 
-| Schluessel        | Bedeutung                                                              |
+| Key               | Meaning                                                                |
 |-------------------|------------------------------------------------------------------------|
-| `Endpoint`        | Basisadresse einer OpenAI-kompatiblen API, `/chat/completions` wird angehaengt |
-| `Model`           | Modellname, muss Bilder verstehen (z. B. `mistral-medium-latest`, `mistral-small-latest`) |
-| `ApiKey`          | Schluessel, nur in `appsettings.Local.json`                            |
-| `JsonMode`        | `response_format: json_object` mitschicken (bei Servern ohne Unterstuetzung auf `false`) |
-| `Prompt`          | Anweisung an das Modell                                                |
-| `PhotosDirectory` | Fotoordner, Standard `photos`                                          |
-| `OutputDirectory` | Ausgabeordner, Standard `output`                                       |
+| `Endpoint`        | Base address of an OpenAI-compatible API; `/chat/completions` is appended |
+| `Model`           | Model name, must understand images (e.g. `mistral-medium-latest`, `mistral-small-latest`) |
+| `ApiKey`          | Key, only in `appsettings.Local.json`                                  |
+| `JsonMode`        | Send `response_format: json_object` (set to `false` for servers that do not support it) |
+| `Prompt`          | Instructions for the model                                             |
+| `PhotosDirectory` | Photo folder, default `photos`                                         |
+| `OutputDirectory` | Output folder, default `output`                                        |
 
 ## Tests
 
-Parser und Einstellungen sind in `../Huskety.Poc.Handwriting.Tests` abgedeckt. Aus `poc/` heraus:
+The parser and settings are covered in `../Huskety.Poc.Handwriting.Tests`. From `poc/`:
 
 ```bash
 dotnet test --project Huskety.Poc.Handwriting.Tests
 ```
 
-## Was nicht ins Repository darf
+## What must not go into the repository
 
-`appsettings.Local.json`, `photos/*` und `output/` sind ausgeschlossen. Vor einem Commit mit
-`git status` pruefen, dass keine Fotos, kein erkannter Text und kein Schluessel auftauchen.
+`appsettings.Local.json`, `photos/*` and `output/` are excluded. Before committing, check with `git status` that no
+photos, no recognised text and no key show up.

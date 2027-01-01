@@ -1,90 +1,93 @@
-# Exportformat `huskety-export`, Version 1
+# Export format `huskety-export`, version 1
 
-Ein Export enthaelt alle Ordner, Listen und Aufgaben eines Kontos als eine JSON-Datei. Das maschinenlesbare
-Schema liegt in [`v1.schema.json`](v1.schema.json) (JSON Schema 2020-12). Die Datentypen dazu stehen in
-`src/Huskety.Contracts/Export`, damit Server und App dasselbe Format schreiben.
+**English** · [Deutsch](README.de.md)
 
-## Abruf
+An export contains all folders, lists and tasks of an account as a single JSON file. The machine-readable schema is
+[`v1.schema.json`](v1.schema.json) (JSON Schema 2020-12). The matching data types are in
+`src/Huskety.Contracts/Export`, so that the server and the app write the same format.
 
-`GET /api/v1/export` (Anmeldung noetig, Lesen reicht) liefert den Export des angemeldeten Kontos. Die Antwort kommt
-als Datei `huskety-export-JJJJ-MM-TT.json`; das Datum ist der heutige Tag in der Zeitzone des Kontos.
+## Retrieval
 
-## Aufbau
+`GET /api/v1/export` (sign-in required, read access is enough) returns the export of the signed-in account. The
+response comes as a file `huskety-export-YYYY-MM-DD.json`; the date is today in the account's time zone.
+
+## Structure
 
 ```json
 {
   "format": "huskety-export",
   "formatVersion": 1,
   "exportedAt": "2026-12-24T11:00:00Z",
-  "folders": [ { "id": "…", "name": "Privat", "sortOrder": 0, "createdAt": "…", "updatedAt": "…" } ],
+  "folders": [ { "id": "…", "name": "Personal", "sortOrder": 0, "createdAt": "…", "updatedAt": "…" } ],
   "lists": [
     { "id": "…", "name": "Inbox", "isInbox": true, "folderId": null, "color": null, "icon": null,
       "sortMode": "manual", "sortOrder": 0, "createdAt": "…", "updatedAt": "…" }
   ],
   "tasks": [
-    { "id": "…", "listId": "…", "title": "Milch kaufen", "note": null, "dueDate": "2026-12-24", "dueTime": "09:00",
+    { "id": "…", "listId": "…", "title": "Buy milk", "note": null, "dueDate": "2026-12-24", "dueTime": "09:00",
       "reminderAt": "2026-12-24T08:30", "completed": false, "completedAt": null, "sortOrder": 0,
       "createdAt": "…", "updatedAt": "…" }
   ]
 }
 ```
 
-| Feld | Bedeutung |
-|------|-----------|
-| `format`, `formatVersion` | Immer `huskety-export` und `1`. Leser pruefen beides, bevor sie den Rest lesen. |
-| `exportedAt`, `createdAt`, `updatedAt`, `completedAt` | Zeitpunkte in UTC (ISO 8601 mit `Z`). |
-| `id`, `folderId`, `listId` | Die IDs bleiben erhalten (UUID, kleingeschrieben). |
-| `isInbox` | Genau eine Liste ist der Eingang. Aufgaben im Eingang verweisen mit `listId` auf ihn. |
-| `color`, `icon` | Farbschluessel (z. B. `green`) bzw. Lucide-Name (z. B. `shopping-cart`), unbekannte Werte bleiben erhalten. |
-| `sortMode` | `manual` oder `due`. |
-| `sortOrder` | Reihenfolge innerhalb von Ordnern, Listen bzw. einer Liste, aufsteigend. |
-| `dueDate`, `dueTime` | Faelligkeit als `YYYY-MM-DD` und `HH:mm`, lokale Zeit ohne Zeitzone. |
-| `reminderAt` | Erinnerung als `YYYY-MM-DDTHH:mm`, lokale Zeit ohne Zeitzone. |
-| `completedAt` | Erledigt-Zeitpunkt, nur bei `completed: true` gesetzt, sonst `null`. |
+| Field | Meaning |
+|-------|---------|
+| `format`, `formatVersion` | Always `huskety-export` and `1`. Readers check both before reading the rest. |
+| `exportedAt`, `createdAt`, `updatedAt`, `completedAt` | Points in time in UTC (ISO 8601 with `Z`). |
+| `id`, `folderId`, `listId` | IDs are preserved (UUID, lower case). |
+| `isInbox` | Exactly one list is the inbox. Tasks in the inbox refer to it with `listId`. |
+| `color`, `icon` | Colour key (e.g. `green`) or Lucide name (e.g. `shopping-cart`); unknown values are preserved. |
+| `sortMode` | `manual` or `due`. |
+| `sortOrder` | Order within folders, lists or a list, ascending. |
+| `dueDate`, `dueTime` | Due date as `YYYY-MM-DD` and `HH:mm`, local time without time zone. |
+| `reminderAt` | Reminder as `YYYY-MM-DDTHH:mm`, local time without time zone. |
+| `completedAt` | Completion time, only set when `completed: true`, otherwise `null`. |
 
-Alle Felder sind immer vorhanden, leere Werte stehen als `null`.
+All fields are always present; empty values are written as `null`.
 
-## Verweise
+## References
 
-Jeder Verweis zeigt auf einen Eintrag desselben Exports: `folderId` auf einen Ordner oder `null`, `listId` immer auf
-eine Liste. Liegt ein Ordner im Papierkorb, steht seine Liste ohne Ordner im Export (wie in der REST-API). Eine Aufgabe,
-deren Liste fehlt, steht im Eingang.
+Every reference points to an entry in the same export: `folderId` to a folder or `null`, `listId` always to a list. If
+a folder is in the trash, its lists appear without a folder in the export (as in the REST API). A task whose list is
+missing appears in the inbox.
 
 ## Import
 
-`POST /api/v1/import` (Anmeldung noetig, Policy `write`) spielt eine Exportdatei in das angemeldete Konto ein, etwa eine
-Sicherung oder den Export eines anderen Servers. Der Rumpf ist die Datei selbst als `application/json`, hoechstens 20 MB.
+`POST /api/v1/import` (sign-in required, policy `write`) loads an export file into the signed-in account, for example a
+backup or the export of another server. The request body is the file itself as `application/json`, at most 20 MB.
 
-- **Nichts wird ueberschrieben:** Ordner, Listen und Aufgaben, deren ID es auf dem Server schon gibt, werden uebersprungen,
-  auch wenn die ID einem anderen Konto gehoert, im Papierkorb liegt oder endgueltig entfernt wurde (Loeschmarkierung).
-- **Eingang:** Die Liste mit `isInbox: true` wird nicht angelegt, ihre Aufgaben landen im Eingang des Kontos.
-- **Verweise:** Ein Verweis zaehlt, wenn das Ziel mit demselben Import angelegt wird oder im Konto ausserhalb des
-  Papierkorbs existiert. Sonst steht die Aufgabe im Eingang bzw. die Liste ohne Ordner.
-- **Zeitstempel:** Angelegt wird wie ueber die REST-API: jedes Feld mit dem Zeitpunkt des Imports und der Kennung der
-  Sitzung. `createdAt`, `updatedAt` und `completedAt` der Datei werden nicht uebernommen. Der Abgleich verteilt die
-  importierten Eintraege danach an alle Geraete.
-- **Ganz oder gar nicht:** Alles laeuft in einer Transaktion. Ist die Datei ungueltig oder scheitert etwas, ist nichts gespeichert.
-- **Antwort:** `{ "folders": { "imported": 1, "skipped": 0 }, "lists": { … }, "tasks": { … } }`. Der Eingang zaehlt nicht mit.
+- **Nothing is overwritten:** folders, lists and tasks whose ID already exists on the server are skipped, even if the ID
+  belongs to another account, is in the trash or was permanently removed (deletion marker).
+- **Inbox:** the list with `isInbox: true` is not created; its tasks go into the account's inbox.
+- **References:** a reference counts if the target is created by the same import or exists in the account outside the
+  trash. Otherwise the task goes into the inbox, or the list has no folder.
+- **Timestamps:** entries are created as through the REST API: every field with the time of the import and the ID of
+  the session. `createdAt`, `updatedAt` and `completedAt` from the file are not taken over. Sync then distributes the
+  imported entries to all devices.
+- **All or nothing:** everything runs in one transaction. If the file is invalid or something fails, nothing is saved.
+- **Response:** `{ "folders": { "imported": 1, "skipped": 0 }, "lists": { … }, "tasks": { … } }`. The inbox is not
+  counted.
 
-| Status | Problem-Type | Wann |
+| Status | Problem type | When |
 |--------|--------------|------|
-| 400 | `import-invalid` | Kein gueltiges JSON, `format` ist nicht `huskety-export`, ein Pflichtfeld fehlt oder ist `null`, ein unbekanntes Feld, ein Grenzwert ist ueberschritten, eine ID ist keine UUIDv7 oder doppelt, nicht genau ein Eingang |
-| 413 | `import-too-large` | Die Datei ist groesser als 20 MB |
-| 415 | `import-invalid` | Der Inhaltstyp ist nicht `application/json` |
-| 422 | `import-version` | `formatVersion` ist nicht `1` |
+| 400 | `import-invalid` | Not valid JSON, `format` is not `huskety-export`, a required field is missing or `null`, an unknown field, a limit is exceeded, an ID is not a UUIDv7 or is duplicated, not exactly one inbox |
+| 413 | `import-too-large` | The file is larger than 20 MB |
+| 415 | `import-invalid` | The content type is not `application/json` |
+| 422 | `import-version` | `formatVersion` is not `1` |
 
-## Import im lokalen Modus
+## Import in local mode
 
-Ohne Konto liest die App die Datei selbst ein (US-702c), mit denselben Regeln wie `POST /api/v1/import`: gleiche Pruefung
-(ungueltige Datei, falsche Version, mehr als 20 MB), nichts wird ueberschrieben (auch Ids im Papierkorb gelten als vergeben),
-der Eingang der Datei wird zum Eingang des Geraets, Verweise wie oben. Alles laeuft in einer SQLite-Transaktion ueber die
-normalen Schreibwege; die angelegten Felder sind damit fuer den Abgleich vorgemerkt und gehen beim Uebernehmen der lokalen
-Daten in ein Konto (US-409) mit. Eine `dueTime` ohne `dueDate` bleibt wie beim Server erhalten.
+Without an account, the app reads the file itself (US-702c), with the same rules as `POST /api/v1/import`: the same
+checks (invalid file, wrong version, more than 20 MB), nothing is overwritten (IDs in the trash count as taken too), the
+file's inbox becomes the device's inbox, and references work as above. Everything runs in one SQLite transaction
+through the normal write paths; the created fields are therefore marked for sync and are included when the local data
+is moved into an account (US-409). A `dueTime` without a `dueDate` is kept, as on the server.
 
-Der Export der App im lokalen Modus schreibt den Eingang mit einer festen UUIDv7 (dieselben Bytes wie die Kennung des
-Eingangs, mit Version 7 gekennzeichnet), damit beide Importe ihn annehmen.
+In local mode, the app's export writes the inbox with a fixed UUIDv7 (the same bytes as the inbox ID, marked as
+version 7), so that both imports accept it.
 
-## Nicht enthalten
+## Not included
 
-Papierkorb (geloeschte Eintraege und Aufgaben geloeschter Listen), Loeschmarkierungen, aufgehobene Notizfassungen,
-Sitzungen, Zugriffstokens, KI- und ntfy-Einstellungen sowie die Zeitstempel und Geraete-IDs der einzelnen Felder.
+The trash (deleted entries and tasks of deleted lists), deletion markers, kept note versions, sessions, access tokens,
+AI and ntfy settings, and the per-field timestamps and device IDs.

@@ -1,68 +1,69 @@
-# PoC: Handschrift-Erkennung
+# PoC: handwriting recognition
 
-Dieser Proof of Concept zeigt, wie gut ein KI-Modell fotografierte, handgeschriebene Zettel
-(Aufgaben- und Einkaufslisten) lesen kann. Er ist ein Wegwerf-Prototyp fuer die Scan-Funktion
-von Huskety: eine kleine Konsolenanwendung, die Fotos aus einem Ordner nacheinander an Mistral
-schickt und die erkannten Zeilen je Foto als JSON-Datei speichert.
+**English** · [Deutsch](README.de.md)
 
-Die Scan-Funktion ist inzwischen in App und Server eingebaut, mit eigenem Code und eigenem Prompt. Wie sie funktioniert
-und eingerichtet wird, steht in [docs/ki.md](../docs/ki.md). Der PoC bleibt als Werkzeug, um Modelle und Prompts an
-eigenen Zetteln auszuprobieren.
+This proof of concept shows how well an AI model can read photographed, handwritten notes (to-do and shopping lists).
+It is a throwaway prototype for Huskety's scan feature: a small console application that sends photos from a folder
+to Mistral one after another and saves the recognised lines of each photo as a JSON file.
 
-Der PoC gehoert nicht zur Solution, `./build.sh` baut und testet ihn nicht mit.
+The scan feature is now built into the app and server, with its own code and its own prompt. How it works and how to
+set it up is described in [docs/ai.md](../docs/ai.md). The PoC remains as a tool for trying out models and prompts on
+your own notes.
 
-| Ordner                          | Inhalt                                             |
+The PoC is not part of the solution; `./build.sh` does not build or test it.
+
+| Folder                          | Contents                                           |
 |---------------------------------|----------------------------------------------------|
-| `Huskety.Poc.Handwriting`       | Konsolenanwendung, Einstellungen und Fotoordner    |
-| `Huskety.Poc.Handwriting.Tests` | Tests, laufen ohne Schluessel und ohne Netzzugriff |
+| `Huskety.Poc.Handwriting`       | Console application, settings and photo folder     |
+| `Huskety.Poc.Handwriting.Tests` | Tests, run without a key and without network access |
 
-## Voraussetzungen
+## Requirements
 
 - .NET SDK 10
-- API-Schluessel von Mistral (oder einer anderen OpenAI-kompatiblen API, deren Modell Bilder versteht)
+- An API key from Mistral (or another OpenAI-compatible API whose model understands images)
 
-## Verwenden
+## Usage
 
-> **Achtung:** Die Fotos werden an den eingestellten Anbieter uebertragen, standardmaessig
-> `https://api.mistral.ai/v1`. Nur Zettel verwenden, bei denen das in Ordnung ist.
+> **Caution:** The photos are sent to the configured provider, by default `https://api.mistral.ai/v1`. Only use notes
+> for which that is acceptable.
 
-1. In den Ordner der Anwendung wechseln. Einstellungen und Fotos werden im aktuellen Ordner gesucht:
+1. Change into the application folder. Settings and photos are looked up in the current folder:
 
    ```bash
    cd poc/Huskety.Poc.Handwriting
    ```
 
-2. Lokale Einstellungen anlegen und darin `ApiKey` eintragen:
+2. Create local settings and enter `ApiKey` there:
 
    ```bash
    cp appsettings.Local.example.json appsettings.Local.json
    ```
 
-3. Fotos (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, je hoechstens 10 MB) nach `photos/` legen.
+3. Put photos (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, at most 10 MB each) into `photos/`.
 
-4. Starten:
+4. Start:
 
    ```bash
    dotnet run
    ```
 
-5. Ergebnisse ansehen: Fuer jedes erkannte Foto liegt eine Datei `output/<foto>.json` bereit, zum
-   Beispiel `output/zettel-01.jpg.json`. Ein erneuter Lauf ueberschreibt sie.
+5. Look at the results: for every recognised photo there is a file `output/<photo>.json`, for example
+   `output/zettel-01.jpg.json`. Running again overwrites it.
 
-Schlaegt ein Foto fehl, steht der Grund auf der Konsole und der Lauf geht mit dem naechsten weiter.
+If a photo fails, the reason is printed on the console and the run continues with the next one.
 
-Ausgabeformat und alle Einstellungen (Modell, Adresse, Prompt, Ordner) beschreibt die
-[README der Anwendung](Huskety.Poc.Handwriting/README.md).
+The output format and all settings (model, address, prompt, folders) are described in the
+[application's README](Huskety.Poc.Handwriting/README.md).
 
 ## Tests
 
-Aus dem Ordner `poc/` heraus:
+From the `poc/` folder:
 
 ```bash
 dotnet test --project Huskety.Poc.Handwriting.Tests
 ```
 
-## Nicht einchecken
+## Do not commit
 
-Schluessel (`appsettings.Local.json`), Fotos (`photos/`) und Ergebnisse (`output/`) bleiben lokal
-und sind per `.gitignore` ausgeschlossen.
+Keys (`appsettings.Local.json`), photos (`photos/`) and results (`output/`) stay local and are excluded via
+`.gitignore`.
