@@ -11,8 +11,9 @@ internal sealed class LocalTimeRules
     public LocalTimeRules(ClockWords words)
     {
         var afterWord = words.AtIsEnough ? $@"(?:{words.At})\s*(?<h>\d{{1,2}})(?:[:.](?<m>\d{{2}}))?(?:\s?h)?|" : string.Empty;
+        var dayPart = $"{words.Afternoon}|{words.Night ?? "(?!)"}|{words.Morning}";
         _time = new Regex(
-            $@"(?<!\w)(?:{afterWord}(?:(?:{words.At})\s*)?(?<h>\d{{1,2}})(?::(?<m>\d{{2}})(?:\s?h)?|\s?h(?:\s?(?<m>\d{{2}}))?|\s?heures?))"
+            $@"(?<!\w)(?:{afterWord}(?:(?:{words.At})\s*)?(?<h>\d{{1,2}})(?::(?<m>\d{{2}})(?:\s?h)?|\s?h(?:\s?(?<m>\d{{2}}))?|\s?heures?)|(?<h>\d{{1,2}})(?=\s*(?:{dayPart})))"
                 + $@"(?:\s*(?:(?<am>am|a\.m\.)|(?<pm>pm|p\.m\.|{words.Afternoon}|(?<night>{words.Night ?? "(?!)"}))|{words.Morning}))?(?!\w|[:.]\d)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             TimeSpan.FromMilliseconds(200));
