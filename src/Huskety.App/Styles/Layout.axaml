@@ -282,6 +282,12 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusTileIcon}" />
         <Setter Property="Margin" Value="{StaticResource MarginTileIcon}" />
     </Style>
+    <!--  Passt der Name nicht neben die Zahl (z. B. "Aujourd'hui"), wird er etwas kleiner statt abgeschnitten.  -->
+    <Style Selector="Button.smartTile Viewbox.tileTitle">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="StretchDirection" Value="DownOnly" />
+        <Setter Property="Margin" Value="{StaticResource MarginTileTitle}" />
+    </Style>
     <Style Selector="Border.tileIcon.today">
         <Setter Property="Background" Value="{DynamicResource TodaySubtleBrush}" />
     </Style>

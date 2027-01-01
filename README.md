@@ -53,7 +53,8 @@ server you run yourself. If you like, an AI reads handwritten notes and turns th
 
 **Usage**
 
-- English and German, light and dark theme
+- English, German, Spanish, French, Italian, Danish and Norwegian (Bokmål)
+- Light and dark theme
 - One interface for phone and desktop, with keyboard shortcuts on the desktop
 
 ## Screenshots

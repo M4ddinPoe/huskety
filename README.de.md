@@ -53,7 +53,8 @@ und macht daraus Aufgaben. Huskety ist Open Source (AGPL-3.0).
 
 **Bedienung**
 
-- Deutsch und Englisch, helles und dunkles Thema
+- Deutsch, Englisch, Spanisch, Französisch, Italienisch, Dänisch und Norwegisch (Bokmål)
+- Helles und dunkles Thema
 - Eine Oberfläche für Handy und Desktop, mit Tastenkürzeln am Desktop
 
 ## Screenshots

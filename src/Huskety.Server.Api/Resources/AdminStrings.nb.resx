@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Huskety-administrasjon</value></data>
+  <data name="Login" xml:space="preserve"><value>Logg inn</value></data>
+  <data name="UserName" xml:space="preserve"><value>Brukernavn</value></data>
+  <data name="Password" xml:space="preserve"><value>Passord</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Logg ut</value></data>
+  <data name="LoginFailed" xml:space="preserve"><value>Innloggingen mislyktes. Kontroller brukernavn og passord.</value></data>
+  <data name="LoginTooManyAttempts" xml:space="preserve"><value>For mange forsøk. Prøv igjen senere.</value></data>
+  <data name="PasswordChangedSignInAgain" xml:space="preserve"><value>Passordet er endret. Logg inn på nytt.</value></data>
+  <data name="Accounts" xml:space="preserve"><value>Kontoer</value></data>
+  <data name="ColumnUser" xml:space="preserve"><value>Bruker</value></data>
+  <data name="ColumnRole" xml:space="preserve"><value>Rolle</value></data>
+  <data name="ColumnStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ColumnActions" xml:space="preserve"><value>Handlinger</value></data>
+  <data name="RoleUser" xml:space="preserve"><value>Bruker</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="StatusActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="StatusLocked" xml:space="preserve"><value>Sperret</value></data>
+  <data name="StatusMustChangePassword" xml:space="preserve"><value>Må endre passord</value></data>
+  <data name="NewAccount" xml:space="preserve"><value>Opprett konto</value></data>
+  <data name="UserNameRules" xml:space="preserve"><value>3 til 32 tegn: a-z, 0-9, punktum, understrek og bindestrek. Det skilles ikke mellom store og små bokstaver.</value></data>
+  <data name="Create" xml:space="preserve"><value>Opprett</value></data>
+  <data name="Lock" xml:space="preserve"><value>Sperr</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Opphev sperring</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Tilbakestill passord</value></data>
+  <data name="MakeAdmin" xml:space="preserve"><value>Gjør til administrator</value></data>
+  <data name="MakeUser" xml:space="preserve"><value>Gjør til bruker</value></data>
+  <data name="Delete" xml:space="preserve"><value>Slett</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="OneTimePasswordTitle" xml:space="preserve"><value>Engangspassord for {0}</value></data>
+  <data name="OneTimePasswordHint" xml:space="preserve"><value>Vises bare én gang. Gi det videre til brukeren, som må endre det ved neste innlogging. Det lagres ikke i lesbar form.</value></data>
+  <data name="Outcome_Done" xml:space="preserve"><value>Ferdig.</value></data>
+  <data name="Outcome_NotFound" xml:space="preserve"><value>Kontoen finnes ikke.</value></data>
+  <data name="Outcome_InvalidUserName" xml:space="preserve"><value>Brukernavnet er ikke gyldig.</value></data>
+  <data name="Outcome_NameTaken" xml:space="preserve"><value>Brukernavnet er allerede tatt.</value></data>
+  <data name="Outcome_OwnAccount" xml:space="preserve"><value>Du kan ikke sperre, slette eller nedgradere din egen konto.</value></data>
+  <data name="Outcome_LastAdmin" xml:space="preserve"><value>Den siste administratoren kan ikke sperres, slettes eller nedgraderes.</value></data>
+  <data name="Outcome_ConfirmationMismatch" xml:space="preserve"><value>Brukernavnet stemmer ikke. Ingenting ble slettet.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Slett kontoen {0}</value></data>
+  <data name="DeleteWarning" xml:space="preserve"><value>Kontoen og alle dataene i den slettes permanent. Dette kan ikke angres.</value></data>
+  <data name="DeleteConfirmLabel" xml:space="preserve"><value>Skriv brukernavnet {0} for å bekrefte</value></data>
+  <data name="ChangePasswordTitle" xml:space="preserve"><value>Endre passord</value></data>
+  <data name="ChangePasswordRequired" xml:space="preserve"><value>Du bruker et engangspassord. Velg et nytt passord for å fortsette.</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Nåværende passord</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Nytt passord (minst 10 tegn)</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Gjenta nytt passord</value></data>
+  <data name="Change" xml:space="preserve"><value>Endre passord</value></data>
+  <data name="ChangeCurrentWrong" xml:space="preserve"><value>Det nåværende passordet er feil.</value></data>
+  <data name="ChangeNewInvalid" xml:space="preserve"><value>Det nye passordet må ha minst 10 tegn.</value></data>
+  <data name="ChangeNotEqual" xml:space="preserve"><value>De nye passordene er ikke like.</value></data>
+  <data name="ChangeTooManyAttempts" xml:space="preserve"><value>For mange forsøk. Prøv igjen senere.</value></data>
+  <data name="NavAi" xml:space="preserve"><value>KI-leverandør</value></data>
+  <data name="NavStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="StatusTitle" xml:space="preserve"><value>Serverstatus</value></data>
+  <data name="StatusIntro" xml:space="preserve"><value>Bare tall, ikke noe innhold fra kontoene. Oppryddingen er bare kjent siden serveren sist ble startet.</value></data>
+  <data name="StatusVersion" xml:space="preserve"><value>Serverversjon</value></data>
+  <data name="StatusAccounts" xml:space="preserve"><value>Kontoer</value></data>
+  <data name="StatusDatabaseSize" xml:space="preserve"><value>Databasestørrelse</value></data>
+  <data name="StatusDatabaseSizeValue" xml:space="preserve"><value>{0:N1} MB</value></data>
+  <data name="StatusMaintenance" xml:space="preserve"><value>Siste daglige opprydding</value></data>
+  <data name="StatusMaintenanceNever" xml:space="preserve"><value>Ikke kjørt siden serveren startet.</value></data>
+  <data name="StatusMaintenanceSucceeded" xml:space="preserve"><value>{0} UTC, vellykket</value></data>
+  <data name="StatusMaintenanceFailed" xml:space="preserve"><value>{0} UTC, mislyktes ({1})</value></data>
+  <data name="StatusNtfyErrors" xml:space="preserve"><value>Kontoer med ntfy-feil</value></data>
+  <data name="AiTitle" xml:space="preserve"><value>KI-leverandør for alle kontoer</value></data>
+  <data name="AiIntro" xml:space="preserve"><value>En OpenAI-kompatibel leverandør som lar alle kontoer skanne lapper uten å skaffe en egen nøkkel.</value></data>
+  <data name="AiBaseUrl" xml:space="preserve"><value>Basis-URL</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>Standard: {0}</value></data>
+  <data name="AiModel" xml:space="preserve"><value>Modell</value></data>
+  <data name="AiModelHint" xml:space="preserve"><value>Obligatorisk. Modellen må kunne behandle bilder, f.eks. mistral-small-latest.</value></data>
+  <data name="AiKey" xml:space="preserve"><value>Nøkkel</value></data>
+  <data name="AiKeyStored" xml:space="preserve"><value>En nøkkel er lagret. Den vises aldri. En ny verdi erstatter den, et tomt felt beholder den.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>Ingen nøkkel lagret.</value></data>
+  <data name="AiAllowOwn" xml:space="preserve"><value>Tillat egne KI-tilganger</value></data>
+  <data name="AiAllowOwnHint" xml:space="preserve"><value>Brukere kan legge til sin egen leverandør i appen.</value></data>
+  <data name="AiSave" xml:space="preserve"><value>Lagre</value></data>
+  <data name="AiRemoveKey" xml:space="preserve"><value>Slett nøkkel</value></data>
+  <data name="AiTest" xml:space="preserve"><value>Test tilkoblingen</value></data>
+  <data name="AiTestHint" xml:space="preserve"><value>Tester de lagrede innstillingene.</value></data>
+  <data name="AiKeyRemoved" xml:space="preserve"><value>Nøkkelen er slettet.</value></data>
+  <data name="AiSave_Saved" xml:space="preserve"><value>Lagret.</value></data>
+  <data name="AiSave_InvalidBaseUrl" xml:space="preserve"><value>Basis-URL-en må være en http(s)-adresse uten påloggingsinformasjon, spørring og fragment.</value></data>
+  <data name="AiSave_InvalidModel" xml:space="preserve"><value>Skriv inn en modell (høyst 200 tegn, uten mellomrom).</value></data>
+  <data name="AiSave_InvalidKey" xml:space="preserve"><value>Nøkkelen er for lang eller inneholder mellomrom. Ingenting ble lagret.</value></data>
+  <data name="AiTest_Succeeded" xml:space="preserve"><value>Tilkoblingen var vellykket.</value></data>
+  <data name="AiTest_Unauthorized" xml:space="preserve"><value>Leverandøren avviste nøkkelen.</value></data>
+  <data name="AiTest_Unreachable" xml:space="preserve"><value>Får ikke kontakt med leverandøren, eller den svarte ikke i tide.</value></data>
+  <data name="AiTest_Blocked" xml:space="preserve"><value>Adressen er intern og blokkert. Den kan tillates med HUSKETY_OUTBOUND_ALLOW.</value></data>
+  <data name="AiTest_KeyUnreadable" xml:space="preserve"><value>Den lagrede nøkkelen kan ikke lenger dekrypteres. Skriv den inn på nytt.</value></data>
+</root>

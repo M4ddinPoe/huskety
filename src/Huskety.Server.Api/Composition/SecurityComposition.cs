@@ -8,7 +8,10 @@ namespace Huskety.Server.Api.Composition;
 /// <summary>Anmeldung, Richtlinien, Verwaltungsseite (Razor Pages) und Sprachen.</summary>
 internal static class SecurityComposition
 {
-    private static readonly string[] _cultures = ["en", "de"];
+    /// <summary>Sprachen der Verwaltungsseite und der ntfy-Nachrichten, die erste ist die Standardsprache.</summary>
+    internal static IReadOnlyList<string> Languages { get; } = ["en", "da", "de", "es", "fr", "it", "nb"];
+
+    private static readonly string[] _cultures = [.. Languages];
 
     public static IServiceCollection AddHusketySecurity(this IServiceCollection services)
     {
@@ -54,16 +57,25 @@ internal static class SecurityComposition
 
     public static WebApplication UseHusketySecurity(this WebApplication app)
     {
-        app.UseRequestLocalization(new RequestLocalizationOptions()
-            .SetDefaultCulture(_cultures[0])
-            .AddSupportedCultures(_cultures)
-            .AddSupportedUICultures(_cultures));
+        app.UseRequestLocalization(Localization());
         app.Use(AdminResponseHeaders);
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseAntiforgery();
         app.MapRazorPages();
         return app;
+    }
+
+    private static RequestLocalizationOptions Localization()
+    {
+        var options = new RequestLocalizationOptions()
+            .SetDefaultCulture(_cultures[0])
+            .AddSupportedCultures(_cultures)
+            .AddSupportedUICultures(_cultures);
+        var header = options.RequestCultureProviders.OfType<AcceptLanguageHeaderRequestCultureProvider>().Single();
+        options.RequestCultureProviders[options.RequestCultureProviders.IndexOf(header)] =
+            new NorwegianAcceptLanguageProvider { Options = options };
+        return options;
     }
 
     // Kein JavaScript, keine fremden Quellen. Kein Zwischenspeichern, weil Seiten ein Einmal-Passwort zeigen koennen.

@@ -1,0 +1,1083 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Huskety</value>
+  </data>
+  <data name="EmptyStateText" xml:space="preserve">
+    <value>Oppgavene dine vises her.</value>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Lister</value>
+  </data>
+  <data name="ListsEmpty" xml:space="preserve">
+    <value>Ingen lister ennå. Opprett den første listen din nedenfor.</value>
+  </data>
+  <data name="NewListPlaceholder" xml:space="preserve">
+    <value>Ny liste</value>
+  </data>
+  <data name="AddList" xml:space="preserve">
+    <value>Legg til liste</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Flytt opp</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Flytt ned</value>
+  </data>
+  <data name="NoListSelected" xml:space="preserve">
+    <value>Velg en liste for å redigere den.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Tilbake til listene</value>
+  </data>
+  <data name="EditorName" xml:space="preserve">
+    <value>Navn</value>
+  </data>
+  <data name="EditorColor" xml:space="preserve">
+    <value>Farge</value>
+  </data>
+  <data name="EditorColorHex" xml:space="preserve">
+    <value>Hex-verdi</value>
+  </data>
+  <data name="EditorIcon" xml:space="preserve">
+    <value>Ikon</value>
+  </data>
+  <data name="InvalidColor" xml:space="preserve">
+    <value>Skriv inn en farge som #2E9E6A.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Lagre</value>
+  </data>
+  <data name="DeleteList" xml:space="preserve">
+    <value>Slett liste</value>
+  </data>
+  <data name="DeleteConfirmQuestion" xml:space="preserve">
+    <value>Denne listen inneholder {0} oppgave(r). Vil du slette listen og alle oppgavene i den?</value>
+  </data>
+  <data name="DeleteConfirmButton" xml:space="preserve">
+    <value>Slett</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="DragHint" xml:space="preserve">
+    <value>Du kan også dra lister med musen i oversikten.</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>Ingen mappe</value>
+  </data>
+  <data name="EditorFolder" xml:space="preserve">
+    <value>Mappe</value>
+  </data>
+  <data name="NewFolderPlaceholder" xml:space="preserve">
+    <value>Ny mappe</value>
+  </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Legg til mappe</value>
+  </data>
+  <data name="ToggleFolder" xml:space="preserve">
+    <value>Utvid eller skjul mappe</value>
+  </data>
+  <data name="RenameFolder" xml:space="preserve">
+    <value>Gi mappen nytt navn</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Slett mappe (listene i den beholdes)</value>
+  </data>
+  <data name="ConfirmRename" xml:space="preserve">
+    <value>Bruk navnet</value>
+  </data>
+  <data name="ToggleTask" xml:space="preserve">
+    <value>Merk som fullført eller ikke fullført</value>
+  </data>
+  <data name="RenameTask" xml:space="preserve">
+    <value>Gi oppgaven nytt navn</value>
+  </data>
+  <data name="DeleteTask" xml:space="preserve">
+    <value>Slett oppgave</value>
+  </data>
+  <data name="TasksEmpty" xml:space="preserve">
+    <value>Ingen oppgaver ennå. Skriv inn en ovenfor og trykk Enter.</value>
+  </data>
+  <data name="TasksLoadFailed" xml:space="preserve">
+    <value>Oppgavene kunne ikke lastes inn.</value>
+  </data>
+  <data name="TaskSaveFailed" xml:space="preserve">
+    <value>Endringen kunne ikke lagres.</value>
+  </data>
+  <data name="NewTaskPlaceholder" xml:space="preserve">
+    <value>Legg til en oppgave</value>
+  </data>
+  <data name="AddTask" xml:space="preserve">
+    <value>Legg til oppgave</value>
+  </data>
+  <data name="ListSettings" xml:space="preserve">
+    <value>Listeinnstillinger</value>
+  </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Innboks</value>
+  </data>
+  <data name="MoveTask" xml:space="preserve">
+    <value>Flytt oppgave</value>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Skriv et notat (Markdown)</value>
+  </data>
+  <data name="NoteEdit" xml:space="preserve">
+    <value>Rediger</value>
+  </data>
+  <data name="NoteSaveFailed" xml:space="preserve">
+    <value>Notatet kunne ikke lagres.</value>
+  </data>
+  <data name="NoteLoadFailed" xml:space="preserve">
+    <value>Notatet kunne ikke lastes inn.</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>Forfallsdato</value>
+  </data>
+  <data name="DueTime" xml:space="preserve">
+    <value>Klokkeslett (valgfritt)</value>
+  </data>
+  <data name="DueClear" xml:space="preserve">
+    <value>Fjern forfallsdato</value>
+  </data>
+  <data name="DueSaveFailed" xml:space="preserve">
+    <value>Forfallsdatoen kunne ikke lagres.</value>
+  </data>
+  <data name="ReminderTitle" xml:space="preserve">
+    <value>Påminnelse</value>
+  </data>
+  <data name="ReminderBefore" xml:space="preserve">
+    <value>Før forfall</value>
+  </data>
+  <data name="ReminderFixed" xml:space="preserve">
+    <value>Eller på et fast tidspunkt</value>
+  </data>
+  <data name="ReminderClear" xml:space="preserve">
+    <value>Fjern påminnelse</value>
+  </data>
+  <data name="ReminderNone" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="ReminderAtDue" xml:space="preserve">
+    <value>Ved forfall</value>
+  </data>
+  <data name="ReminderHourBefore" xml:space="preserve">
+    <value>1 time før</value>
+  </data>
+  <data name="ReminderDayBefore" xml:space="preserve">
+    <value>1 dag før</value>
+  </data>
+  <data name="ReminderMinutesBefore" xml:space="preserve">
+    <value>{0} minutter før</value>
+  </data>
+  <data name="ReminderSaveFailed" xml:space="preserve">
+    <value>Påminnelsen kunne ikke lagres.</value>
+  </data>
+  <data name="ReminderLoadFailed" xml:space="preserve">
+    <value>Påminnelsen kunne ikke lastes inn.</value>
+  </data>
+  <data name="ReminderChannelName" xml:space="preserve">
+    <value>Påminnelser</value>
+  </data>
+  <data name="ReminderChannelDescription" xml:space="preserve">
+    <value>Påminnelser om oppgavene dine, som du kan merke som fullført med én gang.</value>
+  </data>
+  <data name="ReminderNotificationDone" xml:space="preserve">
+    <value>Fullført</value>
+  </data>
+  <data name="ReminderBannerLabel" xml:space="preserve">
+    <value>Påminnelse</value>
+  </data>
+  <data name="ReminderBannerOpen" xml:space="preserve">
+    <value>Åpne</value>
+  </data>
+  <data name="ReminderBannerClose" xml:space="preserve">
+    <value>Lukk</value>
+  </data>
+  <data name="MissedRemindersOne" xml:space="preserve">
+    <value>1 tapt påminnelse</value>
+  </data>
+  <data name="MissedRemindersMany" xml:space="preserve">
+    <value>{0} tapte påminnelser</value>
+  </data>
+  <data name="MissedRemindersShow" xml:space="preserve">
+    <value>Vis</value>
+  </data>
+  <data name="MissedRemindersTitle" xml:space="preserve">
+    <value>Tapte påminnelser</value>
+  </data>
+  <data name="DateHintDue" xml:space="preserve">
+    <value>Forfaller: {0}</value>
+  </data>
+  <data name="DateHintDueTime" xml:space="preserve">
+    <value>Forfaller: {0}, {1} · påminnelse kl. {1}</value>
+  </data>
+  <data name="DateHintDismiss" xml:space="preserve">
+    <value>Forkast datoen som ble funnet</value>
+  </data>
+  <data name="TodayTitle" xml:space="preserve">
+    <value>I dag</value>
+  </data>
+  <data name="TodayEmpty" xml:space="preserve">
+    <value>Ingenting forfaller i dag. Nyt dagen.</value>
+  </data>
+  <data name="TodayLoadFailed" xml:space="preserve">
+    <value>Dagens oppgaver kunne ikke lastes inn.</value>
+  </data>
+  <data name="YourLists" xml:space="preserve">
+    <value>Listene dine</value>
+  </data>
+  <data name="TaskCountOne" xml:space="preserve">
+    <value>1 oppgave</value>
+  </data>
+  <data name="TaskCountMany" xml:space="preserve">
+    <value>{0} oppgaver</value>
+  </data>
+  <data name="DayToday" xml:space="preserve">
+    <value>I dag</value>
+  </data>
+  <data name="DayYesterday" xml:space="preserve">
+    <value>I går</value>
+  </data>
+  <data name="DayTomorrow" xml:space="preserve">
+    <value>I morgen</value>
+  </data>
+  <data name="YesterdayInline" xml:space="preserve">
+    <value>i går</value>
+  </data>
+  <data name="OverdueShort" xml:space="preserve">
+    <value>Siden {0}</value>
+  </data>
+  <data name="OverdueLong" xml:space="preserve">
+    <value>Forfalt siden {0}</value>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>Ikke angitt</value>
+  </data>
+  <data name="CreatedOn" xml:space="preserve">
+    <value>Opprettet {0}</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>Forfaller</value>
+  </data>
+  <data name="DetailList" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="NoteTitle" xml:space="preserve">
+    <value>Notat</value>
+  </data>
+  <data name="CloseDetails" xml:space="preserve">
+    <value>Lukk</value>
+  </data>
+  <data name="FolderMenu" xml:space="preserve">
+    <value>Rediger mappe</value>
+  </data>
+  <data name="AddListOrFolder" xml:space="preserve">
+    <value>Legg til liste eller mappe</value>
+  </data>
+  <data name="ListOrder" xml:space="preserve">
+    <value>Rekkefølge</value>
+  </data>
+  <data name="TrashTitle" xml:space="preserve">
+    <value>Papirkurv</value>
+  </data>
+  <data name="TrashTasksSection" xml:space="preserve">
+    <value>Oppgaver</value>
+  </data>
+  <data name="TrashListsSection" xml:space="preserve">
+    <value>Lister</value>
+  </data>
+  <data name="TrashEmpty" xml:space="preserve">
+    <value>Papirkurven er tom. Slettede elementer blir liggende her i 30 dager.</value>
+  </data>
+  <data name="TrashLoadFailed" xml:space="preserve">
+    <value>Papirkurven kunne ikke lastes inn.</value>
+  </data>
+  <data name="TrashActionFailed" xml:space="preserve">
+    <value>Det fungerte ikke. Prøv igjen.</value>
+  </data>
+  <data name="TrashRestore" xml:space="preserve">
+    <value>Gjenopprett</value>
+  </data>
+  <data name="TrashDeleteForever" xml:space="preserve">
+    <value>Slett permanent</value>
+  </data>
+  <data name="TrashEmptyAction" xml:space="preserve">
+    <value>Tøm papirkurven</value>
+  </data>
+  <data name="TrashConfirmEmpty" xml:space="preserve">
+    <value>Vil du slette alt i papirkurven permanent? Dette kan ikke angres.</value>
+  </data>
+  <data name="TrashConfirmDelete" xml:space="preserve">
+    <value>Vil du slette «{0}» permanent? Dette kan ikke angres.</value>
+  </data>
+  <data name="TrashConfirmButton" xml:space="preserve">
+    <value>Slett permanent</value>
+  </data>
+  <data name="TrashDeletedOn" xml:space="preserve">
+    <value>Slettet {0}</value>
+  </data>
+  <data name="TrashListTaskCount" xml:space="preserve">
+    <value>{0} oppgaver</value>
+  </data>
+  <data name="SortToggle" xml:space="preserve">
+    <value>Bytt mellom egen rekkefølge og dato</value>
+  </data>
+  <data name="SortManual" xml:space="preserve">
+    <value>Egen rekkefølge</value>
+  </data>
+  <data name="SortByDate" xml:space="preserve">
+    <value>Etter dato</value>
+  </data>
+  <data name="SortSaveFailed" xml:space="preserve">
+    <value>Sorteringen kunne ikke lagres.</value>
+  </data>
+  <data name="CompletedTitle" xml:space="preserve">
+    <value>Fullført</value>
+  </data>
+  <data name="CompletedToggle" xml:space="preserve">
+    <value>Vis eller skjul fullførte oppgaver</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Innstillinger</value>
+  </data>
+  <data name="SettingsOpen" xml:space="preserve">
+    <value>Åpne innstillinger</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Språk</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Systemspråk</value>
+  </data>
+  <data name="SettingsTheme" xml:space="preserve">
+    <value>Utseende</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Følg systemet</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Lyst</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Mørkt</value>
+  </data>
+  <data name="SettingsShortcuts" xml:space="preserve">
+    <value>Tastatur: Ctrl+N ny oppgave (i en liste), Ctrl+T I dag, Ctrl+, innstillinger, Esc lukk detaljer</value>
+  </data>
+  <data name="InexactAlarmsTitle" xml:space="preserve">
+    <value>Påminnelser kan bli forsinket</value>
+  </data>
+  <data name="InexactAlarmsDetail" xml:space="preserve">
+    <value>Huskety har ikke tillatelse til å stille inn nøyaktige alarmer. Påminnelser kommer likevel, men kanskje noen minutter for sent. Tillat «Alarmer og påminnelser» for Huskety i Android-innstillingene.</value>
+  </data>
+  <data name="CompletedSaveFailed" xml:space="preserve">
+    <value>Tilstanden til denne delen kunne ikke lagres.</value>
+  </data>
+  <data name="AccountTitle" xml:space="preserve">
+    <value>Konto</value>
+  </data>
+  <data name="AccountLocalMode" xml:space="preserve">
+    <value>Lokal modus: Oppgavene dine blir på denne enheten. Logg inn for å bruke en Huskety-server.</value>
+  </data>
+  <data name="AccountServer" xml:space="preserve">
+    <value>Serveradresse</value>
+  </data>
+  <data name="AccountUserName" xml:space="preserve">
+    <value>Brukernavn</value>
+  </data>
+  <data name="AccountPassword" xml:space="preserve">
+    <value>Passord</value>
+  </data>
+  <data name="AccountDeviceName" xml:space="preserve">
+    <value>Enhetsnavn</value>
+  </data>
+  <data name="AccountSignIn" xml:space="preserve">
+    <value>Logg inn</value>
+  </data>
+  <data name="AccountSignOut" xml:space="preserve">
+    <value>Logg ut</value>
+  </data>
+  <data name="AccountSignedInAs" xml:space="preserve">
+    <value>Logget inn som {0} på {1}</value>
+  </data>
+  <data name="AccountConfirmHttp" xml:space="preserve">
+    <value>Denne adressen bruker ukryptert HTTP. Fortsett bare på et nettverk du stoler på, for eksempel til testing hjemme.</value>
+  </data>
+  <data name="AccountConfirmHttpButton" xml:space="preserve">
+    <value>Bruk HTTP likevel</value>
+  </data>
+  <data name="AccountFileFallback" xml:space="preserve">
+    <value>Fant ikke noe nøkkellager i systemet. Innloggingstokenet lagres i en fil som bare du kan lese.</value>
+  </data>
+  <data name="AccountErrorAddress" xml:space="preserve">
+    <value>Skriv inn en gyldig serveradresse.</value>
+  </data>
+  <data name="AccountErrorInsecure" xml:space="preserve">
+    <value>Ukryptert HTTP er bare tillatt for lokale og private adresser. Bruk https:// i stedet.</value>
+  </data>
+  <data name="AccountErrorUnreachable" xml:space="preserve">
+    <value>Får ikke kontakt med serveren.</value>
+  </data>
+  <data name="AccountErrorAppTooOld" xml:space="preserve">
+    <value>Denne appen er for gammel for serveren. Oppdater appen. Ingenting synkroniseres før det.</value>
+  </data>
+  <data name="AccountErrorCredentials" xml:space="preserve">
+    <value>Feil brukernavn eller passord.</value>
+  </data>
+  <data name="AccountErrorLocked" xml:space="preserve">
+    <value>For mange mislykkede forsøk. Vent litt og prøv igjen.</value>
+  </data>
+  <data name="AccountErrorFailed" xml:space="preserve">
+    <value>Innloggingen mislyktes.</value>
+  </data>
+  <data name="AccountPasswordChangeRequired" xml:space="preserve">
+    <value>Passordet ditt er midlertidig. Velg et nytt nedenfor.</value>
+  </data>
+  <data name="AccountChangePassword" xml:space="preserve">
+    <value>Endre passord</value>
+  </data>
+  <data name="AccountCurrentPassword" xml:space="preserve">
+    <value>Nåværende passord</value>
+  </data>
+  <data name="AccountNewPassword" xml:space="preserve">
+    <value>Nytt passord (minst 10 tegn)</value>
+  </data>
+  <data name="AccountPasswordChanged" xml:space="preserve">
+    <value>Passordet er endret. De andre enhetene dine er logget ut.</value>
+  </data>
+  <data name="AccountPasswordRejected" xml:space="preserve">
+    <value>Det nåværende passordet er feil, eller det nye er for kort.</value>
+  </data>
+  <data name="AccountDevices" xml:space="preserve">
+    <value>Enheter</value>
+  </data>
+  <data name="AccountThisDevice" xml:space="preserve">
+    <value>Denne enheten</value>
+  </data>
+  <data name="AccountLastUsed" xml:space="preserve">
+    <value>Sist brukt {0}</value>
+  </data>
+  <data name="AccountSignOutDevice" xml:space="preserve">
+    <value>Logg ut denne enheten</value>
+  </data>
+  <data name="AccountOffline" xml:space="preserve">
+    <value>Det er ingen forbindelse til serveren.</value>
+  </data>
+  <data name="AccountActionFailed" xml:space="preserve">
+    <value>Handlingen mislyktes.</value>
+  </data>
+  <data name="AccessTokensTitle" xml:space="preserve">
+    <value>Tilgangstokener</value>
+  </data>
+  <data name="AccessTokensEmpty" xml:space="preserve">
+    <value>Ingen tilgangstokener ennå. Opprett ett for hver tilkobling, så slipper du å dele passordet ditt.</value>
+  </data>
+  <data name="AccessTokenName" xml:space="preserve">
+    <value>Navn på tilkoblingen</value>
+  </data>
+  <data name="AccessTokenReadOnlyOption" xml:space="preserve">
+    <value>Bare lesing</value>
+  </data>
+  <data name="AccessTokenExpiry" xml:space="preserve">
+    <value>Gyldig til (valgfritt)</value>
+  </data>
+  <data name="AccessTokenCreate" xml:space="preserve">
+    <value>Opprett token</value>
+  </data>
+  <data name="AccessTokenShownOnce" xml:space="preserve">
+    <value>Kopier tokenet nå. Det vises bare én gang og kan ikke vises igjen.</value>
+  </data>
+  <data name="AccessTokenDismiss" xml:space="preserve">
+    <value>Jeg har kopiert det</value>
+  </data>
+  <data name="AccessTokenRevoke" xml:space="preserve">
+    <value>Trekk tilbake token</value>
+  </data>
+  <data name="AccessTokenReadOnly" xml:space="preserve">
+    <value>Bare lesing</value>
+  </data>
+  <data name="AccessTokenReadWrite" xml:space="preserve">
+    <value>Lesing og skriving</value>
+  </data>
+  <data name="AccessTokenNeverUsed" xml:space="preserve">
+    <value>aldri</value>
+  </data>
+  <data name="AccessTokenNoExpiry" xml:space="preserve">
+    <value>aldri</value>
+  </data>
+  <data name="AccessTokenDetail" xml:space="preserve">
+    <value>{0} · opprettet: {1} · sist brukt: {2} · utløper: {3}</value>
+  </data>
+  <data name="AccessTokenRejected" xml:space="preserve">
+    <value>Tokenet ble ikke godtatt. Kontroller navnet og utløpsdatoen.</value>
+  </data>
+  <data name="SessionExpiredTitle" xml:space="preserve">
+    <value>Logg inn på nytt</value>
+  </data>
+  <data name="SessionExpiredDetail" xml:space="preserve">
+    <value>Innloggingen din er utløpt. Endringer som ikke er sendt, beholdes.</value>
+  </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Synkronisert</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Endringer venter på synkronisering</value>
+  </data>
+  <data name="SyncStateError" xml:space="preserve">
+    <value>Synkronisering mislyktes</value>
+  </data>
+  <data name="SyncStateSyncing" xml:space="preserve">
+    <value>Synkroniserer …</value>
+  </data>
+  <data name="SyncLastSync" xml:space="preserve">
+    <value>Siste synkronisering</value>
+  </data>
+  <data name="SyncNever" xml:space="preserve">
+    <value>Ikke synkronisert ennå</value>
+  </data>
+  <data name="SyncAgoNow" xml:space="preserve">
+    <value>akkurat nå</value>
+  </data>
+  <data name="SyncAgoMinutes" xml:space="preserve">
+    <value>for {0} min siden</value>
+  </data>
+  <data name="SyncAgoHours" xml:space="preserve">
+    <value>for {0} t siden</value>
+  </data>
+  <data name="SyncAgoDays" xml:space="preserve">
+    <value>for {0} d siden</value>
+  </data>
+  <data name="SyncLastFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SyncErrorNetwork" xml:space="preserve">
+    <value>Får ikke kontakt med serveren. Endringene dine beholdes og sendes senere.</value>
+  </data>
+  <data name="SyncErrorSession" xml:space="preserve">
+    <value>Innloggingen din er utløpt. Logg inn på nytt.</value>
+  </data>
+  <data name="SyncErrorServer" xml:space="preserve">
+    <value>Serveren svarte uventet. Endringene dine beholdes.</value>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Synkroniser nå</value>
+  </data>
+  <data name="SyncRejectedTitle" xml:space="preserve">
+    <value>En endring ble tilbakestilt</value>
+  </data>
+  <data name="SyncRejectedDetail" xml:space="preserve">
+    <value>En endring av «{0}» kan ikke lenger lagres og ble tilbakestilt til serverens versjon. Årsak: {1}</value>
+  </data>
+  <data name="SyncUnsyncedTitle" xml:space="preserve">
+    <value>Ikke synkronisert</value>
+  </data>
+  <data name="SyncUnsyncedHint" xml:space="preserve">
+    <value>Serveren godtok ikke disse endringene. De blir på denne enheten til du sender dem på nytt eller forkaster dem.</value>
+  </data>
+  <data name="SyncUnsyncedItem" xml:space="preserve">
+    <value>«{0}»: {1}</value>
+  </data>
+  <data name="SyncRetry" xml:space="preserve">
+    <value>Send på nytt</value>
+  </data>
+  <data name="SyncDiscard" xml:space="preserve">
+    <value>Forkast</value>
+  </data>
+  <data name="SyncActionFailed" xml:space="preserve">
+    <value>Handlingen mislyktes. Prøv igjen.</value>
+  </data>
+  <data name="SyncRejectedMore" xml:space="preserve">
+    <value>{0} andre endringer ble også tilbakestilt.</value>
+  </data>
+  <data name="SyncReasonInvalid" xml:space="preserve">
+    <value>Verdien er ikke tillatt.</value>
+  </data>
+  <data name="SyncReasonGone" xml:space="preserve">
+    <value>Elementet ble fjernet permanent eller finnes ikke lenger.</value>
+  </data>
+  <data name="SyncReasonOther" xml:space="preserve">
+    <value>Serveren godtok ikke endringen.</value>
+  </data>
+  <data name="SyncDismiss" xml:space="preserve">
+    <value>Lukk</value>
+  </data>
+  <data name="SyncFieldName" xml:space="preserve">
+    <value>Navn</value>
+  </data>
+  <data name="SyncFieldTitle" xml:space="preserve">
+    <value>Tittel</value>
+  </data>
+  <data name="SyncFieldNote" xml:space="preserve">
+    <value>Notat</value>
+  </data>
+  <data name="SyncFieldList" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="SyncFieldDue" xml:space="preserve">
+    <value>Forfallsdato</value>
+  </data>
+  <data name="SyncFieldReminder" xml:space="preserve">
+    <value>Påminnelse</value>
+  </data>
+  <data name="SyncFieldCompleted" xml:space="preserve">
+    <value>Fullført</value>
+  </data>
+  <data name="SyncFieldOrder" xml:space="preserve">
+    <value>Rekkefølge</value>
+  </data>
+  <data name="SyncFieldAppearance" xml:space="preserve">
+    <value>Farge og ikon</value>
+  </data>
+  <data name="SyncFieldFolder" xml:space="preserve">
+    <value>Mappe</value>
+  </data>
+  <data name="SyncFieldSort" xml:space="preserve">
+    <value>Sortering</value>
+  </data>
+  <data name="SyncFieldTrash" xml:space="preserve">
+    <value>Papirkurv</value>
+  </data>
+  <data name="NoteVersionHintOne" xml:space="preserve">
+    <value>Det finnes 1 annen versjon</value>
+  </data>
+  <data name="NoteVersionHintMany" xml:space="preserve">
+    <value>Det finnes {0} andre versjoner</value>
+  </data>
+  <data name="NoteVersionShow" xml:space="preserve">
+    <value>Vis</value>
+  </data>
+  <data name="NoteVersionsTitle" xml:space="preserve">
+    <value>Versjoner</value>
+  </data>
+  <data name="NoteVersionsCurrent" xml:space="preserve">
+    <value>Gjeldende</value>
+  </data>
+  <data name="NoteVersionsRestore" xml:space="preserve">
+    <value>Gjenopprett denne versjonen</value>
+  </data>
+  <data name="NoteVersionsClose" xml:space="preserve">
+    <value>Lukk</value>
+  </data>
+  <data name="NoteVersionsLoading" xml:space="preserve">
+    <value>Laster inn versjoner …</value>
+  </data>
+  <data name="NoteVersionsOffline" xml:space="preserve">
+    <value>Versjoner er bare tilgjengelige med tilkobling.</value>
+  </data>
+  <data name="NoteVersionsGone" xml:space="preserve">
+    <value>Denne versjonen er ikke lenger tilgjengelig.</value>
+  </data>
+  <data name="NoteVersionsFailed" xml:space="preserve">
+    <value>Versjonene kunne ikke lastes inn eller gjenopprettes.</value>
+  </data>
+  <data name="NoteVersionsEmpty" xml:space="preserve">
+    <value>Det finnes ingen andre versjoner.</value>
+  </data>
+  <data name="NoteVersionUnknownDevice" xml:space="preserve">
+    <value>Ukjent enhet</value>
+  </data>
+  <data name="NoteVersionEmpty" xml:space="preserve">
+    <value>(tom)</value>
+  </data>
+  <data name="LocalDataTitle" xml:space="preserve">
+    <value>Hva skal skje med oppgavene på denne enheten?</value>
+  </data>
+  <data name="LocalDataOne" xml:space="preserve">
+    <value>Det er 1 oppgave på denne enheten. Hvis du beholder den, får kontoen din både de eksisterende listene og de nye. Lister med samme navn slås ikke sammen, men det gjør innboksen.</value>
+  </data>
+  <data name="LocalDataMany" xml:space="preserve">
+    <value>Det er {0} oppgaver på denne enheten. Hvis du beholder dem, får kontoen din både de eksisterende listene og de nye. Lister med samme navn slås ikke sammen, men det gjør innboksen.</value>
+  </data>
+  <data name="LocalDataAdopt" xml:space="preserve">
+    <value>Behold</value>
+  </data>
+  <data name="LocalDataDiscard" xml:space="preserve">
+    <value>Forkast</value>
+  </data>
+  <data name="LocalDataConfirm" xml:space="preserve">
+    <value>Vil du virkelig forkaste oppgavene, listene og mappene på denne enheten? De fjernes fra denne enheten og kan ikke gjenopprettes. Etterpå viser appen oppgavene i kontoen din.</value>
+  </data>
+  <data name="LocalDataConfirmButton" xml:space="preserve">
+    <value>Forkast for godt</value>
+  </data>
+  <data name="AccountSignOutUnsentTitle" xml:space="preserve">
+    <value>Ikke alt er på serveren ennå</value>
+  </data>
+  <data name="AccountSignOutUnsentOne" xml:space="preserve">
+    <value>1 endring er ikke sendt ennå. Når du logger ut, slettes alle kontoens data fra denne enheten, så endringen går tapt.</value>
+  </data>
+  <data name="AccountSignOutUnsentMany" xml:space="preserve">
+    <value>{0} endringer er ikke sendt ennå. Når du logger ut, slettes alle kontoens data fra denne enheten, så endringene går tapt.</value>
+  </data>
+  <data name="AccountSignOutConfirmButton" xml:space="preserve">
+    <value>Logg ut likevel</value>
+  </data>
+  <data name="NtfyTitle" xml:space="preserve">
+    <value>Varsler</value>
+  </data>
+  <data name="NtfyIntro" xml:space="preserve">
+    <value>Huskety-serveren kan også sende påminnelser via ntfy, selv når appen er lukket. Abonner på emnet i ntfy-appen.</value>
+  </data>
+  <data name="NtfyDoubleHint" xml:space="preserve">
+    <value>En telefon med både ntfy og Huskety viser hver påminnelse to ganger: én gang fra Huskety og én gang via ntfy.</value>
+  </data>
+  <data name="BackgroundSyncHint" xml:space="preserve">
+    <value>Android bestemmer når Huskety synkroniserer i bakgrunnen, vanligvis omtrent hvert 15. minutt, noen ganger sjeldnere. Påminnelser du legger til på en annen enhet rett før tiden, kommer mer pålitelig fram via ntfy.</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>ntfy-server</value>
+  </data>
+  <data name="NtfyServerPlaceholder" xml:space="preserve">
+    <value>Tom: standardadressen til Huskety-serveren</value>
+  </data>
+  <data name="NtfyServerDefault" xml:space="preserve">
+    <value>Standard: {0}</value>
+  </data>
+  <data name="NtfyTopic" xml:space="preserve">
+    <value>Emne</value>
+  </data>
+  <data name="NtfyToken" xml:space="preserve">
+    <value>Tilgangstoken</value>
+  </data>
+  <data name="NtfyTokenStored" xml:space="preserve">
+    <value>Et token er lagret. La feltet stå tomt for å beholde det.</value>
+  </data>
+  <data name="NtfyTokenOptional" xml:space="preserve">
+    <value>Valgfritt, bare for beskyttede emner</value>
+  </data>
+  <data name="NtfyRemoveToken" xml:space="preserve">
+    <value>Fjern token</value>
+  </data>
+  <data name="NtfyHideTitle" xml:space="preserve">
+    <value>Skjul tittel (send påminnelser uten oppgavetittelen)</value>
+  </data>
+  <data name="NtfyTest" xml:space="preserve">
+    <value>Send testmelding</value>
+  </data>
+  <data name="NtfyDelete" xml:space="preserve">
+    <value>Slå av ntfy</value>
+  </data>
+  <data name="NtfyLastError" xml:space="preserve">
+    <value>Siste sending mislyktes: {0}</value>
+  </data>
+  <data name="NtfySaved" xml:space="preserve">
+    <value>Lagret.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>Testmeldingen er sendt. Den bør snart dukke opp på alle enheter som abonnerer på emnet.</value>
+  </data>
+  <data name="NtfyTokenRemoved" xml:space="preserve">
+    <value>Tokenet er fjernet.</value>
+  </data>
+  <data name="NtfyDeleted" xml:space="preserve">
+    <value>ntfy er slått av. Serveren sender ikke lenger påminnelser via ntfy.</value>
+  </data>
+  <data name="NtfyErrorNotConfigured" xml:space="preserve">
+    <value>Ingen ntfy-innstillinger er lagret ennå. Lagre dem først.</value>
+  </data>
+  <data name="NtfyErrorServerUrl" xml:space="preserve">
+    <value>ntfy-adressen er ugyldig. Bruk en http- eller https-adresse uten brukernavn, spørring eller fragment, f.eks. https://ntfy.sh.</value>
+  </data>
+  <data name="NtfyErrorServerUrlRequired" xml:space="preserve">
+    <value>Denne Huskety-serveren har ingen standardadresse for ntfy. Skriv inn adressen til ntfy-serveren din.</value>
+  </data>
+  <data name="NtfyErrorTopic" xml:space="preserve">
+    <value>Emnet må ha 1 til 64 tegn: bokstaver, tall, - og _.</value>
+  </data>
+  <data name="NtfyErrorToken" xml:space="preserve">
+    <value>Tokenet kan ha høyst 200 tegn, uten mellomrom og bare med vanlige ASCII-tegn.</value>
+  </data>
+  <data name="NtfyErrorBlocked" xml:space="preserve">
+    <value>Huskety-serveren har ikke lov til å koble til denne ntfy-adressen fordi den ligger i et internt nettverk. Administratoren kan tillate den.</value>
+  </data>
+  <data name="NtfyErrorUnauthorized" xml:space="preserve">
+    <value>ntfy-serveren avviste tilgangstokenet eller tilgangen til emnet. Kontroller token og emne.</value>
+  </data>
+  <data name="NtfyErrorUnreachable" xml:space="preserve">
+    <value>Fikk ikke kontakt med ntfy-serveren, eller den godtok ikke meldingen. Kontroller adressen.</value>
+  </data>
+  <data name="PasswordReveal" xml:space="preserve">
+    <value>Vis passord</value>
+  </data>
+  <data name="AccountSignInSucceeded" xml:space="preserve">
+    <value>Du er logget inn. Denne enheten er nå koblet til serveren.</value>
+  </data>
+  <data name="AiTitle" xml:space="preserve">
+    <value>KI</value>
+  </data>
+  <data name="AiIntro" xml:space="preserve">
+    <value>Skanning av håndskrevne lister bruker en KI-leverandør med et OpenAI-kompatibelt API. Her kan du legge inn din egen tilgang. Nøkkelen lagres bare kryptert på Huskety-serveren din.</value>
+  </data>
+  <data name="AiBaseUrl" xml:space="preserve">
+    <value>Basis-URL</value>
+  </data>
+  <data name="AiBaseUrlPlaceholder" xml:space="preserve">
+    <value>f.eks. https://api.mistral.ai/v1</value>
+  </data>
+  <data name="AiModel" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="AiModelPlaceholder" xml:space="preserve">
+    <value>f.eks. mistral-small-latest</value>
+  </data>
+  <data name="AiKey" xml:space="preserve">
+    <value>API-nøkkel</value>
+  </data>
+  <data name="AiKeyStored" xml:space="preserve">
+    <value>Nøkkel lagret – la feltet stå tomt for å beholde den</value>
+  </data>
+  <data name="AiKeyOptional" xml:space="preserve">
+    <value>Valgfritt, hvis leverandøren krever en nøkkel</value>
+  </data>
+  <data name="AiTest" xml:space="preserve">
+    <value>Test tilkoblingen</value>
+  </data>
+  <data name="AiDelete" xml:space="preserve">
+    <value>Fjern</value>
+  </data>
+  <data name="AiSaved" xml:space="preserve">
+    <value>KI-tilgang lagret.</value>
+  </data>
+  <data name="AiTestSucceeded" xml:space="preserve">
+    <value>Tilkoblingen virker. KI-leverandøren godtok tilgangen.</value>
+  </data>
+  <data name="AiDeleted" xml:space="preserve">
+    <value>Din egen KI-tilgang er fjernet.</value>
+  </data>
+  <data name="AiSourceOwn" xml:space="preserve">
+    <value>I bruk: din egen tilgang.</value>
+  </data>
+  <data name="AiSourceAdmin" xml:space="preserve">
+    <value>I bruk: tilgangen fra administratoren.</value>
+  </data>
+  <data name="AiSourceNone" xml:space="preserve">
+    <value>Ingen KI-tilgang er satt opp. Skanning er ikke mulig.</value>
+  </data>
+  <data name="AiErrorNotConfigured" xml:space="preserve">
+    <value>Ingen KI-tilgang er satt opp, verken din egen eller administratorens.</value>
+  </data>
+  <data name="AiErrorBaseUrl" xml:space="preserve">
+    <value>Skriv inn en fullstendig http- eller https-adresse uten brukernavn, spørring eller fragment, f.eks. https://api.mistral.ai/v1.</value>
+  </data>
+  <data name="AiErrorModel" xml:space="preserve">
+    <value>Skriv inn et modellnavn på høyst 200 tegn og uten mellomrom.</value>
+  </data>
+  <data name="AiErrorKey" xml:space="preserve">
+    <value>Nøkkelen kan ha høyst 1000 tegn og ingen mellomrom.</value>
+  </data>
+  <data name="AiErrorOwnDisabled" xml:space="preserve">
+    <value>Administratoren har slått av egne KI-tilganger. Administratorens tilgang gjelder, hvis den er satt opp.</value>
+  </data>
+  <data name="AiErrorBlocked" xml:space="preserve">
+    <value>Huskety-serveren har ikke lov til å koble til denne KI-adressen fordi den ligger i et internt nettverk. Administratoren kan tillate den.</value>
+  </data>
+  <data name="AiErrorUnauthorized" xml:space="preserve">
+    <value>KI-leverandøren avviste nøkkelen. Kontroller nøkkelen.</value>
+  </data>
+  <data name="AiErrorUnreachable" xml:space="preserve">
+    <value>Fikk ikke kontakt med KI-leverandøren, eller den svarte med en feil. Kontroller basis-URL og modell.</value>
+  </data>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Skann en lapp</value>
+  </data>
+  <data name="ScanSubtitle" xml:space="preserve">
+    <value>Håndskrift blir til oppgaver</value>
+  </data>
+  <data name="ScanTab" xml:space="preserve">
+    <value>Skann</value>
+  </data>
+  <data name="ScanTakePhoto" xml:space="preserve">
+    <value>Ta bilde</value>
+  </data>
+  <data name="ScanPickImage" xml:space="preserve">
+    <value>Velg bilde</value>
+  </data>
+  <data name="ScanPickerTitle" xml:space="preserve">
+    <value>Velg et bilde av en lapp</value>
+  </data>
+  <data name="ScanChecking" xml:space="preserve">
+    <value>Forbereder skanningen …</value>
+  </data>
+  <data name="ScanSending" xml:space="preserve">
+    <value>Leser lappen …</value>
+  </data>
+  <data name="ScanReviewTitle" xml:space="preserve">
+    <value>Se gjennom forslag</value>
+  </data>
+  <data name="ScanReviewHint" xml:space="preserve">
+    <value>Ingenting er lagret ennå. Rett forslagene og fjern haken for det du ikke trenger; «Legg til oppgaver» lagrer resten.</value>
+  </data>
+  <data name="ScanTargetList" xml:space="preserve">
+    <value>Målliste</value>
+  </data>
+  <data name="ScanSuggestionInclude" xml:space="preserve">
+    <value>Ta med</value>
+  </data>
+  <data name="ScanSuggestionTitle" xml:space="preserve">
+    <value>Oppgavetittel</value>
+  </data>
+  <data name="ScanRemoveDate" xml:space="preserve">
+    <value>Fjern dato</value>
+  </data>
+  <data name="ScanApply" xml:space="preserve">
+    <value>Legg til oppgaver</value>
+  </data>
+  <data name="ScanDiscard" xml:space="preserve">
+    <value>Forkast</value>
+  </data>
+  <data name="ScanSavedOne" xml:space="preserve">
+    <value>1 oppgave lagt til i {0}</value>
+  </data>
+  <data name="ScanSavedMany" xml:space="preserve">
+    <value>{0} oppgaver lagt til i {1}</value>
+  </data>
+  <data name="ScanSaveFailed" xml:space="preserve">
+    <value>Ikke alle oppgavene kunne lagres. De gjenværende forslagene er fortsatt her.</value>
+  </data>
+  <data name="ScanNothingFoundTitle" xml:space="preserve">
+    <value>Ingenting gjenkjent</value>
+  </data>
+  <data name="ScanRescan" xml:space="preserve">
+    <value>Skann på nytt</value>
+  </data>
+  <data name="ScanLocalMode" xml:space="preserve">
+    <value>Skanning krever en konto på en Huskety-server. Logg inn under Innstillinger.</value>
+  </data>
+  <data name="ScanOffline" xml:space="preserve">
+    <value>Ingen forbindelse til Huskety-serveren. Skanning krever tilkobling.</value>
+  </data>
+  <data name="ScanNotConfigured" xml:space="preserve">
+    <value>Ingen KI-tilgang er satt opp for kontoen din. Legg til din egen under «KI» i Innstillinger, eller spør administratoren.</value>
+  </data>
+  <data name="ScanImageUnreadable" xml:space="preserve">
+    <value>Bildet kunne ikke leses. Prøv et annet bilde.</value>
+  </data>
+  <data name="ScanImageTooLarge" xml:space="preserve">
+    <value>Bildet er for stort selv når det forminskes. Prøv et annet bilde.</value>
+  </data>
+  <data name="ScanUnsupportedImage" xml:space="preserve">
+    <value>Serveren godtok ikke bildet. Prøv et annet bilde.</value>
+  </data>
+  <data name="ScanLimit" xml:space="preserve">
+    <value>Du har allerede skannet mange lapper den siste timen. Prøv igjen senere.</value>
+  </data>
+  <data name="ScanLimitMinutes" xml:space="preserve">
+    <value>Du har allerede skannet mange lapper den siste timen. Prøv igjen om {0} minutter.</value>
+  </data>
+  <data name="ScanBlocked" xml:space="preserve">
+    <value>Huskety-serveren har ikke lov til å koble til KI-leverandøren fordi den ligger i et internt nettverk. Administratoren kan tillate adressen.</value>
+  </data>
+  <data name="ScanAiUnauthorized" xml:space="preserve">
+    <value>KI-leverandøren avviste nøkkelen. Kontroller tilgangen din under «KI» i Innstillinger, eller spør administratoren.</value>
+  </data>
+  <data name="ScanAiUnreachable" xml:space="preserve">
+    <value>Fikk ikke kontakt med KI-leverandøren, eller den svarte ikke som forventet. Prøv igjen senere.</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>Skanningen fungerte ikke. Prøv igjen.</value>
+  </data>
+  <data name="ScanNothingFound" xml:space="preserve">
+    <value>Fant ingen oppgaver i bildet.</value>
+  </data>
+  <data name="ScanNoPhotoApp" xml:space="preserve">
+    <value>Det er ingen app på denne enheten som kan ta eller velge bilder.</value>
+  </data>
+  <data name="ScanRetry" xml:space="preserve">
+    <value>Prøv igjen</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="ExportIntro" xml:space="preserve">
+    <value>Lagrer alle mapper, lister og oppgaver som en JSON-fil, uten papirkurven. Med en konto kommer eksporten fra serveren.</value>
+  </data>
+  <data name="ExportButton" xml:space="preserve">
+    <value>Eksporter data</value>
+  </data>
+  <data name="ExportPickerTitle" xml:space="preserve">
+    <value>Lagre eksport</value>
+  </data>
+  <data name="ExportFileType" xml:space="preserve">
+    <value>Huskety-eksport (JSON)</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Dataene dine er eksportert.</value>
+  </data>
+  <data name="ExportOffline" xml:space="preserve">
+    <value>Får ikke kontakt med serveren. Med en konto eksporterer Huskety fra serveren, slik at ingenting mangler. Prøv igjen når du er på nett.</value>
+  </data>
+  <data name="ExportSessionExpired" xml:space="preserve">
+    <value>Innloggingen din er utløpt. Logg inn på nytt for å eksportere dataene dine.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Eksporten fungerte ikke. Prøv igjen.</value>
+  </data>
+  <data name="ExportWriteFailed" xml:space="preserve">
+    <value>Filen kunne ikke lagres. Velg en annen plassering.</value>
+  </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Laster inn en eksportfil i kontoen din, for eksempel en sikkerhetskopi. Eksisterende elementer hoppes over, og ingenting overskrives.</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importer data</value>
+  </data>
+  <data name="ImportPickerTitle" xml:space="preserve">
+    <value>Velg eksport</value>
+  </data>
+  <data name="ImportConfirmTitle" xml:space="preserve">
+    <value>Vil du importere data?</value>
+  </data>
+  <data name="ImportConfirmText" xml:space="preserve">
+    <value>Filen inneholder {0} liste(r) og {1} oppgave(r). De legges til i kontoen din, og eksisterende elementer forblir uendret.</value>
+  </data>
+  <data name="ImportConfirmButton" xml:space="preserve">
+    <value>Importer</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Importen er fullført. Nye: {0} mappe(r), {1} liste(r), {2} oppgave(r). Hoppet over fordi de allerede finnes: {3} mappe(r), {4} liste(r), {5} oppgave(r).</value>
+  </data>
+  <data name="ImportInvalid" xml:space="preserve">
+    <value>Filen er ikke en gyldig Huskety-eksport. Ingenting ble importert. Velg en fil som er eksportert av Huskety.</value>
+  </data>
+  <data name="ImportVersion" xml:space="preserve">
+    <value>Filen kommer fra en versjon av Huskety som denne serveren ikke kjenner. Ingenting ble importert.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>Filen er større enn 20 MB og kan ikke importeres.</value>
+  </data>
+  <data name="ImportOffline" xml:space="preserve">
+    <value>Får ikke kontakt med serveren. Import krever tilkobling. Prøv igjen når du er på nett.</value>
+  </data>
+  <data name="ImportSessionExpired" xml:space="preserve">
+    <value>Innloggingen din er utløpt. Logg inn på nytt for å importere data.</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Importen fungerte ikke. Prøv igjen; elementer som allerede finnes, hoppes over.</value>
+  </data>
+  <data name="ImportReadFailed" xml:space="preserve">
+    <value>Filen kunne ikke leses. Velg en annen fil.</value>
+  </data>
+  <data name="ImportIntroLocal" xml:space="preserve">
+    <value>Laster inn en eksportfil på denne enheten, for eksempel en sikkerhetskopi. Eksisterende elementer hoppes over, og ingenting overskrives.</value>
+  </data>
+  <data name="ImportConfirmTextLocal" xml:space="preserve">
+    <value>Filen inneholder {0} liste(r) og {1} oppgave(r). De lagres på denne enheten, og eksisterende elementer forblir uendret.</value>
+  </data>
+  <data name="ImportVersionLocal" xml:space="preserve">
+    <value>Filen kommer fra en versjon av Huskety som denne appen ikke kjenner. Ingenting ble importert.</value>
+  </data>
+</root>

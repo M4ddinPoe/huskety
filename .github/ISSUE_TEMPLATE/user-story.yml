@@ -81,6 +81,6 @@ body:
       options:
         - label: Alle Abnahmekriterien erfuellt und durch Tests abgedeckt
         - label: "`./build.sh` ist gruen"
-        - label: Texte auf Deutsch und Englisch vorhanden
+        - label: Texte in allen unterstuetzten Sprachen vorhanden
         - label: Neue Abhaengigkeiten in `THIRD_PARTY_NOTICES.md` und `THIRD_PARTY_NOTICES.de.md` eingetragen
         - label: Review durch Mistral Vibe abgeschlossen

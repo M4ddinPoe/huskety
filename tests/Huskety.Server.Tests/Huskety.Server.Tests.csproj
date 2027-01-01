@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- Im Invariant-Modus kennt .NET sonst "en" und "de" nicht, die der Server fuer die Verwaltungsseite braucht. -->
+    <!-- Im Invariant-Modus kennt .NET sonst die Sprachen nicht, die der Server fuer die Verwaltungsseite braucht. -->
     <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
   </PropertyGroup>
 

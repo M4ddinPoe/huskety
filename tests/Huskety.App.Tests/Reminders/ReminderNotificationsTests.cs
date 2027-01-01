@@ -25,6 +25,11 @@ public sealed class ReminderNotificationsTests : IDisposable
     [Theory]
     [InlineData("de", "Eingang", "Erledigt")]
     [InlineData("en", "Inbox", "Done")]
+    [InlineData("es", "Entrada", "Completada")]
+    [InlineData("fr", "Réception", "Terminée")]
+    [InlineData("it", "In arrivo", "Completata")]
+    [InlineData("da", "Indbakke", "Udført")]
+    [InlineData("nb", "Innboks", "Fullført")]
     public void For_AufgabeImEingang_ZeigtDenEingangInDerSpracheDerApp(string language, string inbox, string done)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);

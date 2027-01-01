@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Huskety.App.Application.Abstractions;
 using Huskety.App.Application.Tasks;
@@ -6,7 +7,7 @@ namespace Huskety.App.Infrastructure.Recognition;
 
 /// <summary>
 /// Erkennt Tag und Uhrzeit im Titel ("Morgen 9 Uhr Zahnarzt" ergibt "Zahnarzt", morgen, 9:00).
-/// Eine Uhrzeit ohne Tag wird nicht erkannt; bleibt kein Titel uebrig, gibt es keine Erkennung.
+/// Die Woerter richten sich nach der Sprache der App, siehe <see cref="RecognitionRules"/>. Eine Uhrzeit ohne Tag wird nicht erkannt; bleibt kein Titel uebrig, gibt es keine Erkennung.
 /// </summary>
 internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
 {
@@ -23,8 +24,9 @@ internal sealed class DateRecognizer(TimeProvider time) : IDateRecognizer
         }
 
         var today = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
-        var clock = TimeRules.Find(text);
-        var day = DateRules.Find(clock is null ? text : Mask(text, clock.Index, clock.Length), today);
+        var rules = RecognitionRules.For(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        var clock = rules.FindTime(text);
+        var day = rules.FindDay(clock is null ? text : Mask(text, clock.Index, clock.Length), today);
         if (day is null)
         {
             return null;

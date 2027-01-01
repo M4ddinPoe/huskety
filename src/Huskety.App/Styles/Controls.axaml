@@ -342,10 +342,8 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="Transparent">
-                    <StackPanel
-                        HorizontalAlignment="Center"
-                        Orientation="Horizontal"
-                        Spacing="8">
+                    <!--  Grid statt StackPanel, damit lange Beschriftungen umbrechen koennen.  -->
+                    <Grid HorizontalAlignment="Center" ColumnDefinitions="Auto,*">
                         <Border
                             Name="PART_Circle"
                             Width="{StaticResource SizeCheckbox}"
@@ -367,12 +365,14 @@
                         </Border>
                         <ContentPresenter
                             Name="PART_ContentPresenter"
+                            Grid.Column="1"
+                            Margin="{StaticResource MarginCheckBoxText}"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             IsVisible="{TemplateBinding Content,
                                                         Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </ControlTemplate>
         </Setter>

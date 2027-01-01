@@ -101,6 +101,7 @@ public sealed class NtfyReminderRetryTests(PostgresFixture postgres) : IDisposab
     [Theory]
     [InlineData("de", "Eine Aufgabe ist fällig")]
     [InlineData("en", "A task is due")]
+    [InlineData("nb", "En oppgave forfaller")]
     public async Task Service_TitelVerborgen_SendetHinweisInDerSpracheDesServers(string culture, string expected)
     {
         _kit.Answer(200);

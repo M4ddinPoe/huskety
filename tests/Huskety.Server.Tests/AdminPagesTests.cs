@@ -49,6 +49,24 @@ public sealed class AdminPagesTests(PostgresFixture postgres)
         Assert.True(AdminWebClient.IsRedirectTo(response, "/admin/login"));
     }
 
+    [Theory]
+    [InlineData("es", "Nombre de usuario")]
+    [InlineData("fr", "Mot de passe")]
+    [InlineData("it", "Nome utente")]
+    [InlineData("da", "Brugernavn")]
+    [InlineData("nb", "Brukernavn")]
+    [InlineData("nn", "Brukernavn")]
+    public async Task Login_SpracheDesBrowsers_ZeigtUebersetzteSeite(string language, string expected)
+    {
+        await using var factory = await StartWithAdminAsync();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
+
+        var html = await client.GetStringAsync("/admin/login", TestContext.Current.CancellationToken);
+
+        Assert.Contains(expected, WebUtility.HtmlDecode(html), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Login_NutzerOhneAdminRolle_BekommtKeinenZugangUndDieselbeMeldung()
     {

@@ -10,7 +10,7 @@ Huskety is a self-hosted, open-source todo app inspired by Wunderlist (AGPL-3.0)
 - **Sync:** Last write wins per field. For notes, the losing version is kept. Never introduce changes that silently drop user data.
 - **Privacy:** AI keys and ntfy tokens live only on the server, encrypted. Scanned photos are deleted after use and never logged, and neither is recognised text. Each user can only access their own data.
 - **No secrets in the repo:** no keys, tokens, real photos or personal data, including in tests and fixtures.
-- **Languages:** All user-facing text lives in resource files and exists in German and English.
+- **Languages:** All user-facing text lives in resource files and exists in every supported language: German, English, Spanish, French, Italian, Danish and Norwegian (Bokmål).
   Documents for users and operators (`README.md`, `docs/ai.md`, `docs/operations.md`, `docs/export/README.md`,
   `THIRD_PARTY_NOTICES.md`, `poc/**/README.md`) are in English, each with a German `*.de.md` next to it;
   change both versions together. Development documents stay German only.
@@ -151,7 +151,7 @@ Build bricht bei jeder Warnung ab (`TreatWarningsAsErrors`, .NET-Analyzer, Sonar
   - `Text.axaml`: TextBlock-Klassen (`headline`, `title`, `sectionTitle`, `caption`, `overdue`, ...).
 - Views setzen nur `Classes="..."`.
 - In Views verboten: Hex-Farben, literale `Foreground/Background/FontSize/FontWeight/...`, `<Style>`,
-  literale Texte (alle Texte kommen aus den Ressourcen, Deutsch und Englisch).
+  literale Texte (alle Texte kommen aus den Ressourcen, in allen unterstuetzten Sprachen).
 - Jede View deklariert `x:DataType` (Compiled Bindings).
 - Jede `{DynamicResource X}`/`{StaticResource X}` muss in `App/Styles` definiert sein.
 - XAML-Formatierung: XamlStyler (`Settings.XamlStyler`), via `./build.sh format`.

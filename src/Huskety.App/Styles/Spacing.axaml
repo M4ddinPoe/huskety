@@ -27,6 +27,8 @@
     <Thickness x:Key="MarginPagePhone">16,16,16,12</Thickness>
     <Thickness x:Key="MarginOverviewHeader">4,4,4,12</Thickness>
     <Thickness x:Key="MarginTileIcon">0,0,8,0</Thickness>
+    <Thickness x:Key="MarginTileTitle">0,0,4,0</Thickness>
+    <Thickness x:Key="MarginCheckBoxText">8,0,0,0</Thickness>
     <Thickness x:Key="MarginSidebar">0,0,20,0</Thickness>
     <Thickness x:Key="MarginDetails">20,0,0,0</Thickness>
     <Thickness x:Key="MarginListRow">0,0,0,2</Thickness>
