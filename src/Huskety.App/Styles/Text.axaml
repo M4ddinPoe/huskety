@@ -110,6 +110,10 @@
         <Setter Property="Width" Value="{StaticResource SizeFieldLabel}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!--  In Formularen steht die Bezeichnung ueber dem Feld und darf so lang sein, wie die Sprache es braucht.  -->
+    <Style Selector="StackPanel &gt; TextBlock.fieldLabel">
+        <Setter Property="Width" Value="NaN" />
+    </Style>
     <Style Selector="TextBlock.fieldValue">
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
         <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />

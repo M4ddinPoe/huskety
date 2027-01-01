@@ -22,8 +22,13 @@
   <string>de</string>
   <key>CFBundleLocalizations</key>
   <array>
+    <string>da</string>
     <string>de</string>
     <string>en</string>
+    <string>es</string>
+    <string>fr</string>
+    <string>it</string>
+    <string>nb</string>
   </array>
   <key>NSHighResolutionCapable</key>
   <true/>

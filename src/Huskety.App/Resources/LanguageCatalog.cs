@@ -3,32 +3,24 @@ using System.Globalization;
 namespace Huskety.App.Resources;
 
 /// <summary>
-/// Findet die vorhandenen Sprachen und setzt die aktive. Eine Sprache ist da, sobald ihre
-/// Satellitendatei <c>Strings.&lt;kultur&gt;.resx</c> uebersetzt wurde; an den Ansichten aendert sich nichts.
+/// Kennt die vorhandenen Sprachen und setzt die aktive. Eine neue Sprache braucht <c>Strings.&lt;kultur&gt;.resx</c> und einen
+/// Eintrag in der Liste; an den Ansichten aendert sich nichts.
 /// </summary>
 public static class LanguageCatalog
 {
-    private const string _satelliteFile = "Huskety.App.resources.dll";
+    /// <summary>Norwegisch gibt es nur als Bokmål. Systeme melden auch "no" und "nn", die .NET nicht auf "nb" zurueckfuehrt.</summary>
+    private const string _norwegian = "nb";
+
+    /// <summary>
+    /// Feste Liste statt einer Suche nach Satellitendateien: Auf Android stecken sie im Paket und liegen in keinem Ordner.
+    /// </summary>
+    private static readonly string[] _languages = ["da", "de", "en", "es", "fr", "it", _norwegian];
 
     /// <summary>Die Systemsprache; beim ersten Zugriff erfasst, bevor <see cref="Apply"/> die Kultur aendert. Datums- und Zahlenformate bleiben unberuehrt.</summary>
     private static readonly CultureInfo _system = CultureInfo.InstalledUICulture;
 
-    /// <summary>Die Standardsprache der Ressourcen (Strings.resx).</summary>
-    public static string NeutralLanguage => "en";
-
-    /// <summary>Kulturkuerzel aller vorhandenen Sprachen, sortiert, einschliesslich der Standardsprache.</summary>
-    public static IReadOnlyList<string> Available() => Available(AppContext.BaseDirectory);
-
-    public static IReadOnlyList<string> Available(string baseDirectory)
-    {
-        var codes = Directory.Exists(baseDirectory)
-            ? Directory.GetDirectories(baseDirectory)
-                .Where(directory => File.Exists(Path.Combine(directory, _satelliteFile)))
-                .Select(directory => Path.GetFileName(directory))
-                .Where(IsCulture)
-            : [];
-        return [.. codes.Append(NeutralLanguage).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
-    }
+    /// <summary>Kulturkuerzel aller vorhandenen Sprachen, sortiert, einschliesslich der Standardsprache (Strings.resx, Englisch).</summary>
+    public static IReadOnlyList<string> Available() => _languages;
 
     /// <summary>Name der Sprache in ihrer eigenen Sprache, zum Beispiel "Deutsch" oder "Norsk bokmål".</summary>
     public static string DisplayName(string code)
@@ -40,10 +32,14 @@ public static class LanguageCatalog
     /// <summary>Setzt die Sprache der Oberflaeche; null oder eine unbekannte Wahl bedeutet Systemsprache.</summary>
     public static void Apply(string? code)
     {
-        var culture = code is not null && IsCulture(code) ? CultureInfo.GetCultureInfo(code) : _system;
+        var culture = WithTexts(code is not null && IsCulture(code) ? CultureInfo.GetCultureInfo(code) : _system);
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentUICulture = culture;
     }
+
+    /// <summary>Die Kultur, deren Texte gelten: jedes Norwegisch wird zu Bokmål, alles andere bleibt unveraendert.</summary>
+    internal static CultureInfo WithTexts(CultureInfo culture) =>
+        culture.Name.Split('-')[0] is "no" or "nn" ? CultureInfo.GetCultureInfo(_norwegian) : culture;
 
     private static bool IsCulture(string code)
     {

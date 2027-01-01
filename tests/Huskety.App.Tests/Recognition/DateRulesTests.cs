@@ -4,6 +4,8 @@ namespace Huskety.App.Tests.Recognition;
 
 public sealed class DateRulesTests
 {
+    private readonly DateRules _rules = new(RecognitionLanguages.GermanAndEnglish);
+
     [Theory]
     [InlineData(2026, 3, 1, 2028, 2, 29)]
     [InlineData(2027, 12, 1, 2028, 2, 29)]
@@ -15,7 +17,7 @@ public sealed class DateRulesTests
     {
         var today = new DateOnly(todayYear, todayMonth, todayDay);
 
-        var hit = DateRules.Find("29.2.", today);
+        var hit = _rules.Find("29.2.", today);
 
         Assert.NotNull(hit);
         Assert.Equal(new DateOnly(year, month, day), hit.Value);
@@ -24,7 +26,7 @@ public sealed class DateRulesTests
     [Fact]
     public void Find_TagOhneJahrHeute_GiltHeute()
     {
-        var hit = DateRules.Find("1.3.", new DateOnly(2026, 3, 1));
+        var hit = _rules.Find("1.3.", new DateOnly(2026, 3, 1));
 
         Assert.NotNull(hit);
         Assert.Equal(new DateOnly(2026, 3, 1), hit.Value);
@@ -33,7 +35,7 @@ public sealed class DateRulesTests
     [Fact]
     public void Find_TagOhneJahrBereitsVorbei_GiltImNaechstenJahr()
     {
-        var hit = DateRules.Find("28.2.", new DateOnly(2026, 3, 1));
+        var hit = _rules.Find("28.2.", new DateOnly(2026, 3, 1));
 
         Assert.NotNull(hit);
         Assert.Equal(new DateOnly(2027, 2, 28), hit.Value);
@@ -42,7 +44,7 @@ public sealed class DateRulesTests
     [Fact]
     public void Find_SchalttagMitJahrOhneSchaltjahr_GibtNullZurueck()
     {
-        Assert.Null(DateRules.Find("29.2.2027", new DateOnly(2026, 3, 1)));
+        Assert.Null(_rules.Find("29.2.2027", new DateOnly(2026, 3, 1)));
     }
 
     // 2026-03-02 ist ein Montag, 2026-03-08 ein Sonntag.
@@ -57,7 +59,7 @@ public sealed class DateRulesTests
     public void Find_NextWochentag_LiegtInDerKalenderwocheNachHeute(
         string text, int todayYear, int todayMonth, int todayDay, int year, int month, int day)
     {
-        var hit = DateRules.Find(text, new DateOnly(todayYear, todayMonth, todayDay));
+        var hit = _rules.Find(text, new DateOnly(todayYear, todayMonth, todayDay));
 
         Assert.NotNull(hit);
         Assert.Equal(new DateOnly(year, month, day), hit.Value);

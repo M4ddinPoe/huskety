@@ -136,7 +136,7 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   `AutomationProperties.Name` nennt den Zustand. Antippen zeigt letzte Abgleichzeit und gegebenenfalls den Fehler.
   Der Zustand ist nie nur Farbe: jeder Zustand hat ein eigenes Symbol und der Text steht im Flyout.
 - `smartTile`: Kachel fuer "Heute" und "Eingang" in einer Zeile: farbiges Symbol 36 × 36 (Radius 12),
-  Name, Zahl rechts.
+  Name, Zahl rechts. Ein zu langer Name (z. B. "Aujourd'hui") wird kleiner dargestellt, nicht abgeschnitten.
 - Papierkorb (US-313): Eintrag unten in der Seitenleiste, am Smartphone unter der Listenuebersicht, gebaut wie
   "Heute" und "Eingang" als `listRow` mit Papierkorb-Symbol (Symbol links, Name, Zahl rechts). Die Ansicht hat Titel und "Papierkorb leeren" (`secondary`) oben,
   darunter die Abschnitte "Aufgaben" und "Listen" aus `taskRow`-Zeilen: Titel, darunter Herkunft und
@@ -268,6 +268,7 @@ Nach `App/Styles/Controls.axaml` und `Layout.axaml`. Namen sind die Style-Klasse
   Fassungen steht statt Liste und Vergleich ein Hinweis (`meta`), offline "Fassungen sind nur mit Verbindung abrufbar".
 - `groupHeader`: kleines Listensymbol und Listenname ueber den Aufgaben einer Liste.
 - `detailField`: Symbol, Bezeichnung (Breite 92, `TextSecondary`), Wert (600).
+- `fieldLabel` in Formularen: steht ueber dem Feld, linksbuendig und ohne feste Breite.
 - `overdueBanner`: `DangerSubtle` mit Warnsymbol und Text in `Danger`, Radius 12.
 - `fab`: Plus-Knopf 58 × 58, Radius 20, `Accent`, leichter Schatten. Nur Smartphone.
 - `tabBar`: weiss, drei Tabs "Heute", "Listen", "Scannen" (Lucide `camera`; "Scannen" nur, wenn das Geraet scannen
